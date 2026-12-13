@@ -57,6 +57,14 @@ func run():
     actor.pose(unit,Vector3.BACK*.05,.016,null)
    var after=model.rig.get_bone_global_pose(model.bones.RightHand)
    check(after.is_finite() and after.origin.distance_to(before.origin)>.01,key+" animates under load")
+   if key=="archon0":
+    unit.k="wizard"
+    unit.spell={pulses=0,slot=2}
+    actor.pose(unit,Vector3.ZERO,.016,null)
+    check(model.rig.get_bone_pose_position(model.bones.Hips).y<.4 and not model.equipment[0].visible,"Meditation sits the elf and hides the staff")
+    unit.spell={}
+    actor.pose(unit,Vector3.ZERO,.016,null)
+    check(model.rig.get_bone_pose_position(model.bones.Hips).y>.8 and model.equipment[0].visible,"Ending meditation restores the stance and staff")
    actor.queue_free()
  world.queue_free()
  await process_frame

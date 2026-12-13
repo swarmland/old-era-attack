@@ -124,7 +124,7 @@ func reach(side,wrist):
  point_at_joint(arm,elbow,joint)
  point_at_joint(elbow,hand,shoulder+axis*d)
 
-func animate(actor,distance,overlay,impact,duck=0.,air=0.,settle=0.):
+func animate(actor,distance,overlay,impact,duck=0.,air=0.,settle=0.,seated=false):
  mesh.material_overlay=overlay
  var running=smoothstep(.55,.98,actor.pace)
  stride=fposmod(stride+minf(distance,.25)/lerpf(1.55,2.55,running),1.)
@@ -160,7 +160,16 @@ func animate(actor,distance,overlay,impact,duck=0.,air=0.,settle=0.):
  var lean=.22*duck+.14*settle+weight*.15+.036+breath+drive*.15-impact*.14
  var twist=.14+arc*(wind*.54-drive*.83-recover*.21)+swing*.12
  rig.set_bone_pose_position(bones.Hips,hip.lerp(origin.lerp(fast,running),weight)+Vector3(0,-.033*drive,.058*drive))
- if steed:
+ if seated:
+  lean=.08+breath
+  twist=0.
+  rig.set_bone_pose_position(bones.Hips,Vector3(hip.x,.34+breath,hip.z))
+  for side in ["Left","Right"]:
+   var outward=1. if side=="Left" else -1.
+   rotate_joint(side+"UpLeg",Vector3(-1.64,outward*.78,0))
+   rotate_joint(side+"Leg",Vector3(1.96,-outward*.82,0))
+   rotate_joint(side+"Foot",Vector3(-.38,0,0))
+ elif steed:
   for side in ["Left","Right"]:
    var sign_x=1. if side=="Left" else -1.
    rotate_joint(side+"UpLeg",Vector3(-.98,0,sign_x*.64))
@@ -208,6 +217,11 @@ func animate(actor,distance,overlay,impact,duck=0.,air=0.,settle=0.):
   reach("Right",anchor+frame*Vector3(.052,-.147,.146))
   reach("Left",anchor+frame*Vector3(-.073,-.138,-.16))
   equipment[0].transform=Transform3D(frame.scaled_local(Vector3.ONE*.81),anchor)
+  return
+ for prop in equipment: prop.visible=not seated
+ if seated:
+  reach("Right",Vector3(-.34,.5,.32))
+  reach("Left",Vector3(.34,.5,.32))
   return
  for i in equipment.size():
   var key="RightHand" if i==0 else "LeftHand"
