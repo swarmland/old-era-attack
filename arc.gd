@@ -77,7 +77,7 @@ func shell(center,profile,dye,roundness=0):
 func trim(x,y,z,w,h,length,c,n=0):
  shell(Vector3(x,y,z),[[0,w,h,0],[-length,w,h,0]],c,n)
 
-func gun(long):
+func gun(long,held=false):
  var end=TIPS[int(long)]
  var panel=WINE if long else ENAMEL
  shell(Vector3.ZERO,[[.43,.079,.105,-.056],[.27,.09,.102,-.03],[.18,.088,.115,0],[-.21,.081,.093,.012],[-.34,.064,.081,0]],DARK)
@@ -134,6 +134,7 @@ func gun(long):
    trim(side*.045,.167,.193,.004,.005,.004,RUNE,8)
   trim(0,.117,-.532,.008,.038,.026,DARK)
   trim(0,.151,-.53,.006,.008,.015,RUNE)
+ if held: return
  gauntlet()
  # Small shards of light bloom and collapse in the same surface as the prop.
  for i in 9:

@@ -14,6 +14,9 @@ var spell_preview={}
 var inspect_aura=false
 var wall_ghosts=[]
 var champion
+var champion_scenes={}
+var regalia={}
+var lion_texture:Texture2D
 var preview_actor
 var studio=OmniLight3D.new()
 var plinth_grain:Texture2D
@@ -416,7 +419,7 @@ func _ready():
   elif k=="dragon": material=scales
   elif k!="peak": material=enamel
   build_meshes(k,data[k],material)
-  if k in formation.TROOPS: formation.prepare(self,k,data[k])
+  if k in formation.TROOPS: formation.prepare(self,k)
  add_child(cam)
  cam.current=true
  cam.add_child(studio)
@@ -708,7 +711,7 @@ func render(sim,me,dt):
     add_child(node)
     node.position=pos(b.p)
     node.assemble(self,b.k=="whelp")
-   elif kit.has(model_key+"-1"):
+   elif kit.has(model_key+"-1") or model_key.left(-1) in ["treant","golem"]:
     node=Gait.new()
     add_child(node)
     node.position=pos(b.p)
@@ -865,7 +868,7 @@ func render(sim,me,dt):
  impacts.render(self,sim.effects,dt,menu,detail)
 
 func fighter_size(race):
- return [Vector3.ONE,Vector3(.94,1.07,.94),Vector3(1.18,.84,1.18),Vector3(1.12,1.04,1.12)][race]
+ return [Vector3.ONE,Vector3(.94,1.07,.94),Vector3(.94,.84,.94),Vector3(1.12,1.04,1.12)][race]
 
 func showcase(race,team,time,role):
  studio.visible=race>=0

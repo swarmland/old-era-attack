@@ -30,7 +30,7 @@ a{color:#efcb8d;text-underline-offset:.24em}
 #details a{font:1.08rem Georgia;text-decoration:none}
 #details a:hover{text-decoration:underline}
 section{margin:1.7rem 0;border-top:1px solid #33424e;padding-top:1.1rem}
-section p{color:#b6c4d0;line-height:1.65}
+#sources a{margin-right:1em;white-space:nowrap}section p{color:#b6c4d0;line-height:1.65}
 </style>
 <main>
 <header><h1>Crownfall</h1><small>CHARACTER GALLERY</small></header>
@@ -43,8 +43,8 @@ section p{color:#b6c4d0;line-height:1.65}
 <footer><button id="before">Before</button><span>Drag across the Godot render to compare</span><button id="after">After</button></footer>
 <section>
 <small>DESIGN STUDIES</small>
-<p><a id="study">Open concept sheet</a> · <a href="veyra.webp">Veyra in Godot</a></p>
-<div id="details"></div>
+<p><a id="study">Open original concept sheet</a> · <a href="veyra.webp">Veyra in Godot</a></p>
+<div id="details"></div><p id="sources"></p>
 </section>
 </main>
 <script>
@@ -73,6 +73,23 @@ for(const key of ['warriors','wizards','kings','shooters','army','riders','guard
   const sheet=({kings:'royals',shooters:'royals',riders:'army'})[key] || key
   $('#study').href='../court/'+sheet+'.png'
   $('#details').replaceChildren()
+  const sources=$('#sources')
+  sources.replaceChildren('Sculpt references · ')
+  const names={
+   warriors:['vanguard','sun_knight','stonewarden','reaver'],
+   wizards:['wizard','archon','geomancer','stormbinder'],
+   kings:['king','king_elf','king_dwarf'],
+   shooters:['shooter','shooter_elf','shooter_dwarf'],
+   army:['villager','soldier','archer','guard'],
+   riders:['horse','soldier','archer'],
+   guardians:['warden','treant','golem','tidecaller']
+  }
+  for(const file of names[key]){
+   const link=document.createElement('a')
+   link.textContent=file.replaceAll('_',' ').replace(/\b\w/g, c=>c.toUpperCase())
+   link.href='../champions/'+file+'.png'
+   sources.append(link,'  ')
+  }
   for(const [file,name] of portraits[key] || []){
    const a=document.createElement('a')
    const image=new Image()

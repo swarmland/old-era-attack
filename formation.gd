@@ -1,6 +1,5 @@
 extends RefCounted
-# Merge the articulated Blender parts at distance. Preserve material and
-# limb boundaries during vertex clustering, then animate in one GPU draw.
+# The distant batches share two team meshes per troop, baked from the live rig.
 const TROOPS=["soldier","archer","cavalry","scout"]
 var groups={}
 var counts={}
@@ -9,55 +8,35 @@ var shader=ShaderMaterial.new()
 func _init():
  shader.shader=preload("res://formation.gdshader")
 
-func prepare(world,k,data):
- var geometry=[]
- var cells={}
- for face in data[1]:
-  var part=int(face[4])
-  if part==9: part=0 # Rider follows the body at distance.
-  var tri=[]
-  for corner in [1,3,2]:
-   var v=data[0][int(face[corner])]
-   var p=Vector3(v[0],v[1],v[2])
-   var grid=Vector3i((p*14.).round())
-   var key=Vector4i(grid.x,grid.y,grid.z,part)
-   if not cells.has(key): cells[key]=[p,1]
-   else:
-    cells[key][0]+=p
-    cells[key][1]+=1
-   tri.append(cells[key])
-  if tri[0]!=tri[1] and tri[1]!=tri[2] and tri[0]!=tri[2]:
-   geometry.append([face[0],tri,part])
+func prepare(world,k):
+ var file=FileAccess.open("res://art/champions/"+k+".lod",FileAccess.READ)
+ if not file: return # Allow a fresh bake from the full rigs.
+ var data=file.get_var()
  var arrays=[]
  arrays.resize(Mesh.ARRAY_MAX)
- var verts=PackedVector3Array()
- var normals=PackedVector3Array()
- var tags=PackedVector2Array()
- for face in geometry:
-  for corner in face[1]: verts.append(corner[0]/float(corner[1]))
-  var n=(verts[-1]-verts[-3]).cross(verts[-2]-verts[-3]).normalized()
-  for j in 3:
-   normals.append(n)
-   tags.append(Vector2(face[2],1. if k in ["cavalry","scout"] else 0.))
- arrays[Mesh.ARRAY_VERTEX]=verts
- arrays[Mesh.ARRAY_NORMAL]=normals
- arrays[Mesh.ARRAY_TEX_UV]=tags
- for variant in 6:
+ arrays[Mesh.ARRAY_VERTEX]=data[0]
+ arrays[Mesh.ARRAY_NORMAL]=data[1]
+ arrays[Mesh.ARRAY_TEX_UV]=data[2]
+ arrays[Mesh.ARRAY_INDEX]=data[4]
+ var meshes=[]
+ for team in 2:
   var colors=PackedColorArray()
-  var palette={"team":world.COLORS[variant%2]}
-  for face in geometry:
-   var key=face[0]
-   if not palette.has(key): palette[key]=Color(world.PALETTES[variant/2].get(key,key))
-   for j in 3: colors.append(palette[key])
+  for c in data[3]:
+   var dye=smoothstep(.014,.092,minf(c.g,c.b)-c.r)
+   var banner=world.COLORS[team]*clampf(c.v*2.8,.94,1.64)
+   var paint=c.lerp(banner,dye)
+   colors.append(Color(paint.r,paint.g,paint.b,1.))
   arrays[Mesh.ARRAY_COLOR]=colors
   var mesh=ArrayMesh.new()
   mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
   mesh.surface_set_material(0,shader)
+  meshes.append(mesh)
+ for variant in 6:
   var batch=MultiMesh.new()
   batch.transform_format=MultiMesh.TRANSFORM_3D
   batch.use_colors=true
   batch.use_custom_data=true
-  batch.mesh=mesh
+  batch.mesh=meshes[variant%2]
   var node=MultiMeshInstance3D.new()
   node.multimesh=batch
   node.visible=false
@@ -70,6 +49,7 @@ func start():
  for id in counts: counts[id]=0
 
 func add(id,actor,unit,delta,dt):
+ if not groups.has(id): return false
  var m=groups[id].multimesh
  var i=counts[id]
  if m.instance_count==0:

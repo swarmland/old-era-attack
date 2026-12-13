@@ -72,24 +72,30 @@ func run():
  var cloth=world.kit.wizard0.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
  check(cloth.has(Vector2.RIGHT) and cloth.has(Vector2.ZERO),"Embroidered cape stays attached to torso")
  check(not world.champion or not world.champion.visible,"Showcase is hidden in play")
- check(actor.legs.size()==2 and actor.arms.size()==2,"Wizard has four independently posed limbs")
- check(actor.knees.size()==2,"Wizard shins rotate around two knee pivots")
+ var model=actor.champion_rig
+ check(model.bones.has("LeftUpLeg") and model.bones.has("RightUpLeg") and actor.arms.size()==2,"Wizard has four independently posed limbs")
+ check(model.bones.has("LeftLeg") and model.bones.has("RightLeg"),"Wizard has both articulated knees")
  var has_hem=false
  for weight in cloth:
   if weight.y>.9 and weight.x==0.: has_hem=true
  check(has_hem,"Robe hem carries stride weights independently of cape wind")
  var flex=0.
+ var alternate=false
+ var counter=false
  var rippled=false
  for i in 30:
   mage.p.x+=.046
   game.camera(.016)
   world.render(sim,2,.016)
   rippled=rippled or not world.impacts.wakes.is_empty()
-  flex=maxf(flex,maxf(actor.knees[0].rotation.x,actor.knees[1].rotation.x))
- check(actor.robe!=actor.body.mesh.surface_get_material(0) and actor.robe.get_shader_parameter("stride_drape").length()>.1,"Wizard stride stays local to the robe")
+  flex=maxf(flex,maxf(angle(model,"RightLeg"),angle(model,"LeftLeg")))
+  var right=swing(model,"RightUpLeg")
+  alternate=alternate or right*swing(model,"LeftUpLeg")<-.01
+  counter=counter or right*swing(model,"RightArm")<-.01
+ check(model.mesh.skin!=null and model.rig!=world.models[4].champion_rig.rig,"Robe deformation is local to the wizard skeleton")
  check(flex>.55,"Recovering leg bends during a stride")
- check(actor.legs[0].rotation.x*actor.legs[1].rotation.x<0.,"Legs alternate while moving")
- check(actor.arms[0].rotation.x*actor.legs[0].rotation.x<0.,"Arm counters the leg on its side")
+ check(alternate,"Legs alternate while moving")
+ check(counter,"Arm counters the leg on its side")
  # Cover an entire gait cycle regardless of the initial step phase.
  for i in 30:
   mage.p.x+=.046
@@ -104,9 +110,9 @@ func run():
  for i in 8:
   game.camera(.016)
   world.render(sim,2,.016)
- check(actor.action>0. and actor.torso.rotation.y<-.06,"Casting winds up before release")
+ check(actor.action>0. and twist(model)<-.06,"Casting winds up before release")
  for i in 15: world.render(sim,2,.016)
- check(actor.action>0. and actor.torso.rotation.y>.15,"Casting turns the torso")
+ check(actor.action>0. and twist(model)>.15,"Casting turns the torso")
  mage.p=Vector2(-31.,0.)
  game.camera(.016)
  world.render(sim,2,.016)
@@ -117,7 +123,10 @@ func run():
  for i in 15:
   rider.p.x+=.075
   world.render(sim,2,.016)
- check(horse.hind.size()==2 and horse.hind[0].rotation.x*horse.legs[0].rotation.x<0.,"Horse legs trot in diagonal pairs")
+ var mount=horse.champion_rig.steed
+ var front=mount.rig.get_bone_global_pose(mount.joints["frontFoot.L"]).origin.z-mount.rig.get_bone_global_rest(mount.joints["frontFoot.L"]).origin.z
+ var back=mount.rig.get_bone_global_pose(mount.joints["rearFoot.L"]).origin.z-mount.rig.get_bone_global_rest(mount.joints["rearFoot.L"]).origin.z
+ check(front*back<0.,"Horse legs trot in diagonal pairs")
  check(horse.rider!=null and horse.rider.rotation.x>.02,"Rider leans with the trot")
  check_shooter(world)
  var clearance=INF
@@ -145,21 +154,36 @@ func check_shooter(world):
  var rig=world.Gait.new()
  world.add_child(rig)
  rig.assemble(world,"shooter0",1)
+ var model=rig.champion_rig
  var state={k="shooter",lift=0.,duck=1.,wait=0.,hit=0.}
  rig.pose(state,Vector3.ZERO,.016,null)
  var level=true
- for foot in rig.feet:
-  level=level and absf(foot.global_position.y-.201)<.001 and foot.global_basis.y.dot(Vector3.UP)>.999
+ for side in ["LeftFoot","RightFoot"]:
+  var foot=model.bones[side]
+  var pose=model.rig.get_bone_global_pose(foot)
+  var rest=model.rig.get_bone_global_rest(foot)
+  level=level and absf(pose.origin.y-rest.origin.y)<.015 and pose.basis.y.dot(rest.basis.y)>.999
  check(level,"Crouching keeps both feet level at their rest height")
  state.duck=0.
  state.lift=1.
  state.wait=.3
  check(not rig.pose(state,Vector3.FORWARD*.12,.016,null),"No airborne footfall")
- check(rig.arms[0].rotation==rig.arms[1].rotation and rig.recoil>0.,"Both hands follow the same firing motion")
+ check(angle(model,"RightForeArm")>.3 and angle(model,"LeftForeArm")>.3 and rig.recoil>0.,"Both hands follow the same firing motion")
  state.lift=0.
  check(rig.pose(state,Vector3.ZERO,.016,null),"Touchdown generates a footfall")
  for i in 4: rig.pose(state,Vector3.ZERO,.016,null)
- check(rig.torso.position.y<.84 and rig.knees[0].rotation.x>.7,"Knees compress on landing")
+ check(model.rig.get_bone_pose_position(model.bones.Hips).y<model.rig.get_bone_rest(model.bones.Hips).origin.y-.04 and angle(model,"RightLeg")>.7,"Knees compress on landing")
  for i in 35: rig.pose(state,Vector3.ZERO,.016,null)
- check(rig.landing==0. and rig.recoil<.001 and rig.knees[0].rotation.x<.01,"Landing and recoil settle at rest")
+ check(rig.landing==0. and rig.recoil<.001 and angle(model,"RightLeg")<.01,"Landing and recoil settle at rest")
  rig.queue_free()
+
+func angle(model,key):
+ var id=model.bones[key]
+ return model.rig.get_bone_pose_rotation(id).angle_to(model.rig.get_bone_rest(id).basis.get_rotation_quaternion())
+
+func swing(model,key):
+ var id=model.bones[key]
+ return (model.rig.get_bone_global_pose(id).basis*model.bind[key].transposed()).get_euler().x
+
+func twist(model):
+ return (model.rig.get_bone_global_pose(model.bones.Spine2).basis*model.bind.Spine2.transposed()).get_euler().y

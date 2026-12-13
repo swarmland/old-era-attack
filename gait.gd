@@ -1,8 +1,10 @@
 extends Node3D
+const Champion=preload("res://champion.gd")
 
 # All motion is local to the renderer. Keep the root at ground level for
 # selection, shadows and the guardian's orbit.
-var torso=Node3D.new()
+var champion_rig
+var torso:Node3D
 var legs=[]
 var arms=[]
 var knees=[]
@@ -42,6 +44,15 @@ func pivot_mesh(world,key,parent,anchor,origin):
 func assemble(world,key,id):
  phase=id*2.4
  breath_time=id*1.7
+ if Champion.supports(key):
+  champion_rig=Champion.new()
+  add_child(champion_rig)
+  if champion_rig.mount(world,self,key):
+   champion_rig.animate(self,0.,null,0.)
+   return
+  champion_rig.queue_free()
+  champion_rig=null
+ torso=Node3D.new()
  add_child(torso)
  torso.position.y=.879
  body=world.mesh_node(world.kit[key],Vector3.DOWN*.879,torso)
@@ -91,7 +102,7 @@ func assemble(world,key,id):
 
 # Keep the same cycle when a troop changes between its near rig and a batch.
 func advance_stride(distance,dt):
- var mounted=not hind.is_empty()
+ var mounted=rider!=null or not hind.is_empty()
  var frequency=2.18 if mounted else 2.95
  var before=floori((phase+PI*.5)/PI)
  phase+=minf(distance*frequency,dt*18.)
@@ -153,6 +164,9 @@ func pose(unit,delta_pos:Vector3,dt:float,overlay):
  previous_height=air
  var settle=pulse(.24-landing,0.,.064,.24)
  var tuck=smoothstep(0.,.58,air)
+ if champion_rig:
+  champion_rig.animate(self,distance,overlay,clampf(unit.hit/.13,0.,1.),duck,air,settle)
+  return (footfall and air<=0.) or landed
  var ground=1.-tuck
  var breath=sin(breath_time)*.012*(1.-pace)
  var hit=clampf(unit.hit/.13,0.,1.)

@@ -25,8 +25,8 @@ void vertex(){
 void fragment(){
  float rim=pow(1.-clamp(dot(VIEW,NORMAL),0.,1.),3.);
  float light=smoothstep(.02,1.62,elevation);
- vec3 dye=mix(COLOR.rgb,vec3(dot(COLOR.rgb,vec3(.25,.62,.13))),.22);
- ALBEDO=dye*mix(vec3(.45,.41,.36),vec3(.88),light);
- EMISSION=vec3(.64,.21,.045)*flash+light*(dye*.16+rim*vec3(.115,.14,.17));
+ vec3 dye=pow(COLOR.rgb,vec3(.83));
+ ALBEDO=dye*mix(vec3(.45,.41,.36),vec3(1.05),light);
+ EMISSION=vec3(.64,.21,.045)*flash+light*(dye*.28+rim*vec3(.115,.14,.17));
  ROUGHNESS=.74-.2*light;
 }

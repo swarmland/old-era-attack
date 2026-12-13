@@ -83,6 +83,9 @@ func shot(k,role,p,pitch,yaw=-PI/2,zoom=33.):
    cam.fov=43
    var aim=g.world.pos(p,1.27)
    var delta=Vector3(1.4,.15,3.7)
+   if k=="knight" and "vanguard" in OS.get_cmdline_user_args():
+    aim.y=1.48
+    delta=Vector3(-1.67,.28,4.26)
    if k=="fleet":
     aim=Vector3(-355,1.,226)
     delta=Vector3(-3,4,12)
@@ -109,6 +112,13 @@ func play():
   await process_frame
   RenderingServer.force_draw(false)
  save_frame("lobby")
+ if "vanguard" in OS.get_cmdline_user_args():
+  await shot("play-vanguard",0,Vector2(-397.,238.),-.1)
+  await shot("knight",0,Vector2(-389.,239.),0.)
+  g.queue_free()
+  await create_timer(.3).timeout
+  quit(result)
+  return
  if "realism" in OS.get_cmdline_user_args():
   g.graphics_notice=0
   await shot("bridge",2,Vector2(-368,241),-.15,-1.3)
