@@ -4,7 +4,7 @@ extends RefCounted
 const NAMES=["Gilt Warden","Briarheart","Basalt Titan","Tidecaller","Sentinel"]
 const MOVES=["Gold Rush","Bramble","Tremor","Geyser"]
 const COLORS=[Color("ffca52"),Color("adf17a"),Color("ff9566"),Color("63edff"),Color("dfaeff")]
-const MODELS=["guard2","treant2","golem2","archon2","guard2"]
+const MODELS=["warden2","treant2","golem2","tidecaller2","guard2"]
 const SIZES=[1.36,.73,.94,1.22,1.]
 const HP=[165,155,225,210,130]
 const RADIUS=[2.35,2.7,3.65,2.45]

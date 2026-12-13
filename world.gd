@@ -178,6 +178,11 @@ func smooth_edges(faces,normals,threshold):
 
 # Store surface type in unused vertex alpha before applying faction palettes.
 # Negative UV2.y selects a wardrobe swatch or a face atlas quadrant.
+# Four rows of the court atlas. Keep fallback pigments for distant formations.
+const COURT=["154251","f3ddb4","504541","503a32","354325","1f324f","784933","273f59",
+ "772530","e0d4bc","235562","364863","787573","cc9756","70432e","585558"]
+const CRESTS={"warrior":0,"sun_knight":1,"stonewarden":2,"reaver":3,
+ "wizard":4,"archon":5,"geomancer":6,"stormbinder":7,"king":8,"shooter":11,"tidecaller":7}
 const WARDROBE={
  "757471":-1., "team":-2., "741f29":-2., "623a31":-3., "845035":-3.,
  "75818a":-4., "46526a":-4., "8ea5b6":-4., "576473":-4., "bc743a":-4., "ffb733":-4.,
@@ -186,12 +191,13 @@ const WARDROBE={
 
 func surface_type(k,key):
  if key in ["757471","75818a"]: return .8
- if k=="shooter" and WARDROBE.get(key,0.)<=-5.: return .97
- if (k=="king" or k in MAGES) and key in ["452a21","d3bda4","274140","161418","f8eccd"]: return .77
- if k in ["king","villager"] or k in MAGES:
+ if (k in FIGHTERS or k in ["king","archer","scout","shooter"]) and WARDROBE.get(key,0.)<=-5.:
+  return .961
+ if (k in ["king","tidecaller"] or k in MAGES or k in FIGHTERS) and key in ["452a21","d3bda4","274140","161418","f8eccd"]: return .77
+ if k in ["king","villager","tidecaller","archer","scout"] or k in MAGES or k in FIGHTERS:
   if key in ["bd8462","cf996f","a26b4d","79814f"]: return .97
   if key in ["948776","a18a54","713c24","393133","755242","c6a968","5c3724"]: return .84
- if k in MAGES and key in ["a8fff5","ceff8b","ffd77e","f4aaff"]: return .73
+ if (k in MAGES or k=="tidecaller") and key in ["a8fff5","ceff8b","ffd77e","f4aaff"]: return .73
  if k=="shooter" and key in ["77ffdf","5fded6"]: return .73
  if k in ["cavalry","scout"] and key in ["714132","49332d","2d2525"]: return .84
  if k=="wall": return 0.
@@ -206,7 +212,8 @@ func surface_type(k,key):
  if key=="ffbb56": return .94
  if key=="ffe965": return .9
  if key in ["ffb733","bc743a","ffe6a4","ffda54","ed9429"]: return .2
- if k in ["golem","crags"]: return 0.
+ if k=="golem": return .045
+ if k=="crags": return 0.
  if k in ["mountain","gold"] or (k=="water" and key!="39d5de"): return 0.
  if key=="39d5de": return .1
  if key=="623a31" and k!="bridge": return 1.
@@ -235,8 +242,22 @@ func build_meshes(k,data,material):
   "bridge","grove","autumn","coppice","copper","cottage","guildhall","curtain","belfry","dragon","crags","hoard","grain","wheat"]
  var variants=6 if k in REALMS else (2 if k in FIGHTERS or (k in MAGES and k!="archon") else 3)
  if k in ["king","shooter"]: variants=2
+ if k in ["warden","tidecaller"]:
+  variants=1
+  first_variant=2
  if neutral: variants=1
- var playable=k in FIGHTERS or k in MAGES or k in ["king","shooter"]
+ var playable=k in FIGHTERS or k in MAGES or k in ["king","shooter","tidecaller"]
+ var dressed=playable or k in ["guard","warden","villager","soldier","archer","scout","cavalry"]
+ var fabrics=WARDROBE.duplicate()
+ if dressed:
+  for i in COURT.size(): fabrics[COURT[i]]=-10.-i
+  fabrics["623a31"]=-24.
+  fabrics["75818a"]=-22.
+  fabrics["46526a"]=-22.
+  if k=="warden": fabrics["46526a"]=-23.
+  if k=="shooter": fabrics["30404a"]=-13.
+  if k=="warden": fabrics["787573"]=-23.
+  if k=="tidecaller": fabrics["team"]=-20.
  for part in parts:
   var verts=PackedVector3Array()
   var normals=PackedVector3Array()
@@ -251,16 +272,18 @@ func build_meshes(k,data,material):
    verts.append(b)
    for j in 3: normals.append(normal)
   var tree=k in ["tree","maple","grove","autumn","coppice","copper","treant"]
-  if k!="peak": smooth_edges(faces,normals,.18 if tree else .61)
+  if k!="peak": smooth_edges(faces,normals,.18 if tree or (part==8 and playable) else .61)
   var arrays=[]
   arrays.resize(Mesh.ARRAY_MAX)
   arrays[Mesh.ARRAY_VERTEX]=verts
   arrays[Mesh.ARRAY_NORMAL]=normals
   # UV2 holds local occlusion and the crop wind mask. Preserve UV for cloth.
-  if data.size()>2 or k=="wheat":
+  if data.size()>2 or k=="wheat" or dressed:
    var environment=PackedVector2Array()
    for tri in faces:
-    var channel=WARDROBE.get(tri[0],0.) if playable else float(k=="wheat")
+    var channel=fabrics.get(tri[0],0.) if dressed else float(k=="wheat")
+    if tri[4]==3 and CRESTS.has(k) and tri[0] in ["team","30404a"]:
+     channel=-10.-CRESTS[k]
     for corner in [1,3,2]:
      var shadow=data[2][int(tri[corner])]/255. if data.size()>2 else 0.
      if k=="dragon":
@@ -276,7 +299,6 @@ func build_meshes(k,data,material):
    var folded=PackedVector3Array()
    var resting_normals=PackedVector3Array()
    for tri in faces:
-    var channel=WARDROBE.get(tri[0],0.) if playable else float(k=="wheat")
     for corner in [1,3,2]:
      var point=data[4][int(tri[corner])-int(data[3])]
      folded.append(Vector3(point[0],point[1],point[2]))
@@ -303,7 +325,7 @@ func build_meshes(k,data,material):
    var cloth=PackedVector2Array()
    for tri in faces:
     var mark=Vector2.RIGHT if tri[4]==3 else Vector2.ZERO
-    if k in MAGES and mark==Vector2.ZERO:
+    if playable and mark==Vector2.ZERO:
      for j in 3:
       var height=verts[cloth.size()].y
       cloth.append(Vector2(0.,1.-smoothstep(.18,.96,height)))
@@ -316,6 +338,8 @@ func build_meshes(k,data,material):
    if k in FIGHTERS: race=FIGHTERS.find(k)
    if k in MAGES: race=MAGES.find(k)
    var palette={"team":COLORS[team]}
+   if k=="tidecaller": palette.team=Color("228991")
+   if k=="warden": palette.team=Color("184655")
    var colors=PackedColorArray()
    for tri in faces:
     var key=tri[0]
@@ -375,6 +399,8 @@ func _ready():
  enamel.set_shader_parameter("vault",landscape.vault)
  enamel.set_shader_parameter("skyline",landscape.skyline)
  Surfaces.bind(enamel,"wardrobe","res://art/wardrobe/materials.png")
+ Surfaces.bind(enamel,"veterans","res://art/wardrobe/veterans.png")
+ Surfaces.bind(enamel,"court","res://art/wardrobe/court.png")
  Surfaces.bind(enamel,"portraits","res://art/wardrobe/faces.png")
  Surfaces.bind_maps(enamel,["cliff","blocks","planks"])
  Surfaces.bind_maps(canopy,["bark"])

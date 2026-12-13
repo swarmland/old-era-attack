@@ -366,9 +366,9 @@ def court_face(x,y,z,skin,hair,race,king,masked=False):
         (1.207,.038,.074,.107,0,.04),(1.225,.084,.135,.074,0,.04),
         (1.25,.123,.167,.059,0,.04),(1.28,.153,.176,.041,0,.04),
         (1.303,.164,.184,.039,.012,.064),(1.31,.166,.188,.039,.015,.058),
-        (1.319,.169,.186,.039,.016,.062),(1.345,.177,.186,.038,.01,.043),
-        (1.363,.184,.189,.037,.043,.045),(1.378,.19,.19,.037,.076,.046),
-        (1.395,.198,.194,.034,.064,.038),(1.423,.204,.201,.031,.039,.03),
+        (1.319,.169,.186,.039,.016,.062),(1.345,.177,.186,.038,.013,.036),
+        (1.363,.184,.189,.037,.033,.039),(1.378,.19,.19,.037,.058,.041),
+        (1.395,.198,.194,.034,.056,.034),(1.423,.204,.201,.031,.039,.03),
         (1.444,.207,.201,.028,.036,.028),(1.46,.209,.199,.025,.028,.028),
         (1.478,.21,.203,.025,.02,.036),(1.499,.214,.215,.024,.006,.04),
         (1.518,.217,.217,.022,0,.04),(1.561,.216,.215,.014,0,.04),
@@ -385,6 +385,10 @@ def court_face(x,y,z,skin,hair,race,king,masked=False):
         socket=max(0,1-((a-.08)/.078)**2)*max(0,1-((h-y-1.46)/.044)**2)
         cheek=max(0,1-((a-.119)/.092)**2)*max(0,1-((h-y-1.407)/.073)**2)
         v[i]=(u,h,d+nose/(1+(a/w)**3)-.014*socket+.019*cheek)
+    # Catchlights sit just in front of the recessed orbital surface.
+    if current not in ('scout','archer','villager'):
+        for side in [-1,1]:
+            orb('f8eccd',x+side*.08-.007,y+1.466,z+.205,.005,.004,.004,6)
     if masked:
         loft([navy,leather,'576473','576473',brass],[(x,y+h,z+o,r,d) for h,o,r,d in [
             (1.18,.035,.143,.192),(1.23,.05,.182,.222),(1.285,.062,.201,.238),
@@ -435,7 +439,20 @@ def court_face(x,y,z,skin,hair,race,king,masked=False):
             lock(hair,[(s*sin(a)*r,h,cos(a)*r+off,w,d) for h,r,off,w,d in [
                 (1.145+.078*sin(j*2.+s),.253,-.024,.009,.012),(1.345,.219,.012,.049,.061),
                 (1.51,.208,.012,.055,.065),(1.616,.184,.017,.07,.069),(1.723,.071,.011,.046,.044)]])
+    if race==1:
+        for side in [-1,1]:
+            for j in range(8):
+                sweep(hair,[(x+side*(.188+.012*j+.038*sin(t*8+j)),
+                           y+1.599-(.75+.123*sin(j))*t,z+.061-.047*j+.132*sin(t*4),
+                           .022*(1.-t*t)+.002) for t in [i/9 for i in range(10)]],5)
     if race not in (0,2): return
+    if current not in ('scout','archer','villager'):
+        for j in range(-16,17):
+            u=j/16
+            tip=1.019+.149*u*u+.063*sin(j*2.3)+(.076 if king else 0)
+            sweep(hair,[(x+.182*u+.013*sin(9*t+j),y+1.324-(1.324-tip)*t,
+                        z+.273-.138*u*u+(.201-.13*u*u)*t+.014*sin(7*t+j),
+                        .017*(1.-t*t)+.001) for t in [0,.22,.44,.66,.82,.94,1]],5)
     # A continuous beard under a handful of curved, overlapping locks.
     lock(hair,[(0,1.117 if king else 1.034,.419,.024,.022),(0,1.126,.363,.099,.056),(0,1.241,.209,.186,.127),
                (0,1.311,.139,.204,.137),(0,1.351,.109,.18,.1)],24)
@@ -459,7 +476,7 @@ def portrait(x,y,z,role,race,hero):
         court_face(x,y,z,['bd8462','cf996f','a26b4d'][race],None,race,False,True)
         return
     if role in ('archer','scout'):
-        portrait(x,y,z,'villager',race,False)
+        court_face(x,y,z,'bd8462','5c3724',0,False)
         loft([navy,team,team,navy],[(x,y+h,z+off,r,d) for h,off,r,d in [
             (1.51,0,.289,.285),(1.558,0,.31,.349),(1.685,-.044,.291,.276),
             (1.818,-.141,.164,.151),(1.841,-.315,.008,.019)]],16,.032)
@@ -482,7 +499,7 @@ def portrait(x,y,z,role,race,hero):
                 for j in range(4):
                     a=side*(.045+.034*j)
                     sweep('0c1117',[(x+a,y+1.28,z+.294-.97*a*a,.009),(x+a,y+1.37,z+.311-2.27*a*a,.01)],5)
-            if role=='guard':
+            if role=='guard' and current!='warden':
                 sweep([brass,gold,ivory],[(x+side*a,y+b,z+d,r) for a,b,d,r in [
                    (.221,1.45,0,.062),(.301,1.54,-.017,.085),(.37,1.704,-.083,.056),(.373,1.932,-.19,.002)]])
         sweep(c,[(x,y+h,z+d,r) for h,d,r in [
@@ -492,27 +509,7 @@ def portrait(x,y,z,role,race,hero):
     skin=['bd8462','cf996f','a26b4d','79814f'][race]
     hair=['948776','a18a54','713c24','393133'][race]
     if role=="king": hair=["755242","c6a968","713c24"][race]
-    if hero:
-        court_face(x,y,z,skin,hair,race,role=='king')
-        return
-    if role=='villager': hair='5c3724'
-    loft(skin,[(x,y+h,z+dz,r,d) for h,r,d,dz in [
-      (1.216,.133,.129,0),(1.299,.142,.176,.044),(1.328,.178,.188,.051),
-      (1.409,.213,.211,.035),(1.504,.221,.217,.026),(1.618,.211,.212,.013),(1.709,.145,.149,.012)]],18)
-    orb(hair,x,y+1.539,z-.064,.234,.236,.221,12)
-    loft(skin,[(x,y+h,z+d,r,t) for h,d,r,t in [(1.388,.249,.041,.029),(1.414,.252,.044,.067),(1.506,.225,.022,.021)]],8)
-    for i in (-1,1):
-        orb(skin,x+.208*i,y+1.425,z+.02,.041,.078,.043,6)
-        box('452a21',x+i*.088,y+1.468,z+.226,.104,.022,.021,(0,i*.32,i*.096))
-        orb('dad7c5',x+i*.085,y+1.471,z+.236,.039,.009,.012,6)
-        orb('302923',x+i*.083,y+1.471,z+.246,.013,.012,.008,6)
-        box(hair,x+i*.098,y+1.492,z+.222,.144,.028,.042,(0,i*.38,i*.17))
-        for j in range(3 if hero else 1):
-            orb(hair,x+i*(.187+.021*j),y+1.407,z+.118-j*.106,.052,.201,.072,6)
-    box('643931',x,y+1.35,z+.238,.108,.015,.018)
-    if role=='villager':
-        part(team,x,y+1.548,z,.26,.083,.23,12)
-        orb('565343',x,y+1.625,z-.04,.243,.132,.236)
+    court_face(x,y,z,skin,hair,race,role=='king')
 
 def sweep(paint,path,n=8):
     """Carry a continuous cross-section around a curved trim or crest."""
@@ -683,10 +680,20 @@ def regalia(x,y,z,k,race):
         orb('bc85ef',x,y+1.592,z+.276,.056,.096,.035)
     elif k=='warrior':
         for j in range(11):
-            sweep(team if j%2 else '275368',[(x+(j-5)*.017+.036*sin(j+5*d),y+h-.012*abs(j-5)+.033*sin(j*3+d*6),z+d,r) for h,d,r in [
+            sweep('802c26' if j%2 else '531c20',[(x+(j-5)*.017+.036*sin(j+5*d),y+h-.012*abs(j-5)+.033*sin(j*3+d*6),z+d,r) for h,d,r in [
                 (1.596,.047,.026),(1.755,.071,.036),(1.865,-.085,.043),(1.9,-.217,.042),(1.87,-.322,.037),
                 (1.762,-.427,.031),(1.552,-.491,.026),(1.431,-.545,.018),(1.307+.104*sin(j),-.605-.013*j,.002)]])
-    if k=='king': diadem(x,y,z)
+    if k=='king':
+        diadem(x,y,z)
+        if race==1:
+            for side in [-1,1]:
+                for j in range(4):
+                    sweep(repousse,[(x+side*r,y+h-j*.041,z+.09-j*.082,w)
+                         for r,h,w in [(.14,1.63,.026),(.21,1.81,.031),(.374+j*.044,2.05,.002)]])
+        elif race==2:
+            for j in range(8):
+                a=tau*j/8
+                box(repousse,x+.281*sin(a),y+1.612,z+.281*cos(a),.16,.195,.056,(0,a,0))
 
 def sleeve(x,y,z,k,lineage,hero,s):
     mage=k=='wizard'
@@ -769,6 +776,42 @@ def focus_staff(x,y,z,race):
     core=['a8fff5','ceff8b','ffd77e','f4aaff'][race]
     loft([brass,wood,brass,leather,brass,wood,brass,gold],[(x,y+h,z,r,r) for h,r in [
          (.014,.022),(.107,.048),(.665,.034),(.692,.051),(.997,.051),(1.023,.042),(1.68,.04),(1.733,.068),(1.794,.041)]],12)
+    # Each school has a different silhouette and an emissive heart.
+    if current=='tidecaller':
+        orb('a8fff5',x,y+1.961,z,.159,.163,.159,20)
+        for j in range(8):
+            a=tau*j/8
+            sweep(repousse,[(x+sin(a+t)*r,y+h,z+cos(a+t)*r,w) for t,h,r,w in [
+                (0,1.664,.041,.036),(.5,1.863,.176,.024),(1,2.027,.185,.013),(1.3,2.136,.096,.003)]])
+        return
+    if race==1:
+        for j in range(2):
+            sweep(repousse,[(x+(.235-.065*j)*cos(a),y+1.941+(.235-.065*j)*sin(a),z+.076*j*sin(a),.013)
+                 for a in [tau*i/32 for i in range(33)]],6)
+        orb('a8fff5',x,y+1.941,z,.092,.104,.092,16)
+        for side in [-1,1]:
+            for j in range(3):
+                u=x+side*(.132+.042*j)
+                sweep(brass,[(u,y+1.79,z,.006),(u,y+1.493+.068*j,z,.005)],5)
+                orb(ivory,u,y+1.493+.068*j,z,.019,.035)
+        return
+    if race==2:
+        for j in range(6):
+            a=tau*j/6
+            sweep([runes,plate,repousse],[(x+r*cos(a),y+h+.077*cos(3*a),z+r*sin(a),w)
+                for r,h,w in [(0,1.739,.066),(.109,1.81,.082),(.178,2.008,.061),(.201,2.047,.029)]],5)
+    if race==0:
+        for j in range(2):
+            sweep('564733',[(x+.203*cos(a),y+1.947+.211*sin(a),z+.047*sin(a*5+j*pi),.018)
+                 for a in [tau*i/40 for i in range(41)]],7)
+        for j in range(17):
+            a=tau*j/17
+            orb(leaves,x+.219*cos(a),y+1.947+.23*sin(a),z+.033*cos(j),.041,.062,.026,6)
+            if j%3==0: orb(ivory,x+.214*cos(a),y+1.947+.21*sin(a),z+.066,.03,.035,.021)
+    if race==3:
+        for j in range(4):
+            sweep(plate,[(x+r*cos(t+j*pi/2),y+1.51+.083*t,z+r*sin(t+j*pi/2),.023)
+                  for t,r in [(i*.44,.062+.011*i) for i in range(16)]],7)
     for s in [-1,1]:
         sweep([brass,gold,brass,gold],[(x+s*a,y+h,z+d,r) for a,h,d,r in [
             (0,1.718,0,.055),(.126,1.829,0,.036),(.184,1.962,-.019,.027),(.142,2.106,-.045,.021),(.076,2.19,-.068,.003)]])
@@ -827,6 +870,140 @@ def equipment(x,y,z,k,race,hero,hands):
         if hero: joints.update({j:-2 for j in range(first,len(f))})
         return
     if hero: joints.update({j:2 for j in range(first,len(f))})
+
+
+# Pigments double as fabric IDs in the game and as fallback colors in Blender.
+castle,sun,alpine,harness,leaves,lunar,runes,waves,velvet,ermine,damask,linen,plate,repousse,hide,mail=(
+    '154251 f3ddb4 504541 503a32 354325 1f324f 784933 273f59 772530 e0d4bc 235562 364863 787573 cc9756 70432e 585558'.split())
+
+def vestments(x,y,z,k,race):
+    # Open overgown. Cut each panel on the bias, flaring below the belt.
+    mage=k=='wizard'
+    king=k=='king'
+    scout=k in ('shooter','archer','scout')
+    cloth={'wizard':[leaves,lunar,runes,waves], 'warrior':[castle,sun,alpine,harness],
+           'king':[velvet,damask,runes],'shooter':[linen,leaves,alpine]}.get(k,[hide if k=='villager' else castle])[race]
+    border=repousse if k in ('wizard','king','warrior','guard') else hide
+    if current=='tidecaller': cloth=waves
+    long=mage or king
+    for side in [-1,1]:
+        count=23
+        hem=.085 if mage else (.17 if king else (.377 if scout else .306))
+        for row,t in enumerate([0,.05,.24,.49,.71,.89,.96,.977,1]):
+            for j in range(count):
+                u=j/(count-1)
+                a=.025+u*2.44+t*(.19+.16*side+.12*sin(4*u))
+                fold=.023*sin(18*a+3*t)+.012*sin(31*a-t)+.009*cos(43*a+5*t)
+                r=.346+.173*t+fold+(.12*t if mage else 0)
+                d=.305+.106*t+fold+(.102*t if long else 0)
+                h=.694-t*(.694-hem)+t*t*(.066*cos(5*u+side)+.021*sin(19*u))
+                v.append((x+side*r*sin(a),y+h,z+d*cos(a)))
+                if row and j:
+                    q=len(v)-1
+                    poly=[q-count-1,q-1,q,q-count]
+                    color=border if j in (1,count-1) or row==7 else cloth
+                    face(color,poly if side>0 else poly[::-1])
+        # Cascading shoulder cape, three overlapping scalloped courses.
+        if k=='villager': continue
+        layers=3 if k in ('warrior','king','guard','soldier','cavalry') else 2
+        outer=ermine if king else (plate if k in ('soldier','cavalry','guard') else cloth)
+        for layer in range(layers):
+            for row,t in enumerate([0,.22,.5,.76,.91,.965,1]):
+                for j in range(25):
+                    a=.12+j*3.05/24
+                    lift=sin(a)
+                    reach=.245+.399*t-.029*layer+.017*sin(13*a+t)
+                    d=.178+.152*t-.012*layer+.017*sin(15*a+2*t)
+                    h=1.296-.246*t*t+.06*lift-.045*layer*t-.064*cos(a)*t
+                    h+=.013*cos(12*a)*t*t+.032*side*t
+                    v.append((x+side*reach*lift,y+h,z+d*cos(a)))
+                    if row and j:
+                        q=len(v)-1
+                        poly=[q-1,q,q-25,q-26]
+                        color=border if row==6 else (outer if layer==0 else (mail if scout else plate))
+                        face(color,poly if side>0 else poly[::-1])
+        # Cloak pins and slack curb chain.
+        orb(repousse,x+side*.254,y+1.149,z+.302,.068,.069,.031,12)
+        orb(team,x+side*.254,y+1.151,z+.327,.039,.044,.021,10)
+        for j in range(10):
+            t=j/10
+            orb(repousse,x+side*.249*t,y+1.039+.108*t*t,z+.348-.032*t*t,.016,.014,.012,6)
+    # Slung belt, contrasting keeper and pouch.
+    loft([brass,hide,hide,brass],[(x,y+h,z,r,d) for h,r,d in [
+        (.637,.37,.318),(.645,.374,.323),(.68,.37,.319),(.712,.364,.311),(.72,.36,.304)]],32)
+    loft([hide,hide,leather,hide],[(x+.294,y+h,z+.23,r,d) for h,r,d in [
+        (.476,.064,.035),(.494,.103,.068),(.593,.112,.071),(.637,.105,.078),(.684,.088,.059)]],12)
+    orb(brass,x+.294,y+.597,z+.31,.019,.018,.011)
+
+def headwear(x,y,z,k,race):
+    if k in ('scout','archer'):
+        # Roll the hood back from the brows.
+        for side in [-1,1]:
+            sweep(hide,[(x+side*u,y+h,z+d,r) for u,h,d,r in [
+                (.22,1.255,.115,.054),(.248,1.491,.158,.048),(.18,1.618,.181,.043),(0,1.679,.211,.041)]])
+    if k=='villager':
+        # Weathered felt hat and a narrow leather band.
+        loft([hide,'a08865',hide,'a08865','a08865'],[(x,y+h,z,r,r*.94) for h,r in [
+            (1.543,.24),(1.579,.402),(1.61,.395),(1.63,.273),(1.742,.238),(1.763,.188)]],24,.032)
+    if k=='shooter' and race==1:
+        for side in [-1,1]:
+            sweep('cf996f',[(x+side*r,y+h,z+d,w) for r,h,d,w in [
+                (.251,1.427,.064,.048),(.342,1.511,.038,.059),(.476,1.638,-.068,.003)]])
+            for j in range(4):
+                sweep(leaves,[(x+side*r,y+h-.032*j,z+d-.044*j,w) for r,h,d,w in [
+                    (.196,1.61,.194,.021),(.316,1.675,.041,.045),(.38,1.812,-.173,.003)]])
+    if k=='shooter' and race==2:
+        for side in [-1,1]:
+            for j in range(3):
+                sweep('713c24',[(x+side*u,y+h-.033*j,z+d+.043*j,r) for u,h,d,r in [
+                    (.169,1.397,.156,.043),(.223,1.281,.284,.049),(.178,1.103,.367,.033),(.201,.949,.421,.003)]])
+    if k=='shooter':
+        # Brass goggles sit above the eyes along the hood seam.
+        for side in [-1,1]:
+            for c,d,r in [(hide,.19,.096),(repousse,.217,.083),(navy,.242,.066),('77ffdf',.25,.047)]:
+                orb(c,x+side*.102,y+1.642,z+d,r,r,.022,14)
+            orb(ivory,x+side*.102-.018,y+1.66,z+.27,.012,.011,.006)
+    if k=='guard' and current=='warden':
+        for j in range(23):
+            a=tau*j/23
+            length=.485+.121*(j%2)
+            sweep(repousse,[(x+sin(a)*r,y+1.56+cos(a)*r,z-.192,w) for r,w in [(.19,.016),(.324,.041),(length,.001)]],6)
+        orb(repousse,x,y+1.447,z+.238,.204,.238,.083,16)
+        for side in [-1,1]:
+            orb(navy,x+side*.083,y+1.449,z+.314,.066,.018,.012)
+    if current=='tidecaller':
+        for j in range(-6,7):
+            a=j*.233
+            sweep(['228991',repousse,'a8fff5'],[(x+sin(a)*r,y+h-.16*a*a,z+cos(a)*r,w)
+                 for r,h,w in [(.224,1.58,.031),(.301,1.74,.041),(.427,1.979,.021),(.48,2.055,.004)]],7)
+            orb('a8fff5',x+.427*sin(a),y+1.979-.16*a*a,z+.427*cos(a),.024,.028)
+        return
+    if k=='warrior' and race==1:
+        for side in [-1,1]:
+            for j in range(6):
+                sweep(repousse,[(x+side*u,y+h+.026*j,z+d-.063*j,r) for u,h,d,r in [
+                    (.143,1.513,.141,.026),(.26,1.611,.093,.048),(.376,1.74,.032,.028),(.474+.021*j,1.889,-.044,.002)]],7)
+    if k=='wizard' and race==1:
+        for side in [-1,1]:
+            sweep(repousse,[(x+side*u,y+h,z-.092,r) for u,h,r in [
+                (.129,1.575,.052),(.266,1.672,.047),(.336,1.801,.032),(.328,1.954,.016),(.268,2.054,.002)]])
+    if race==3:
+        for side in [-1,1]:
+            for j in range(6):
+                sweep('393133',[(x+side*(.199+.027*j+.058*sin(5*t+j)),y+1.64-t*(.59+.036*j),
+                                z+.045-.065*j+.32*t,.042*(1-t**4)+.003) for t in [i/10 for i in range(11)]],6)
+    if k=='wizard' and race==2:
+        for j in range(9):
+            a=tau*j/9
+            part(runes,x+.232*sin(a),y+1.632,z+.232*cos(a),.073,.191+.116*cos(3*a),.044,5,rot=(.18*cos(a),0,-.18*sin(a)))
+    if k=='warrior' and race==2:
+        for j in range(-2,3):
+            for strand in range(3):
+                sweep('713c24',[(x+j*.061+.019*cos(t*25+strand*tau/3),
+                      y+1.297-(.476-.04*abs(j))*t,z+.282+.209*sin(t*1.6)+.015*sin(t*25+strand*tau/3),
+                      .017*(1-t**5)+.002) for t in [i/17 for i in range(18)]],5)
+            sweep('713c24',[(x+j*.061,y+h,z+d,r) for h,d,r in [(1.32,.246,.039),(1.16,.369,.061),(.91+.047*abs(j),.444,.033),(.807+.047*abs(j),.463,.003)]])
+            part(repousse,x+j*.061,y+.91+.047*abs(j),z+.444,.042,.051)
 
 def person(x,y,z,k,lineage=0):
     # Joint IDs: thighs ±1, shoulders ±2, cloak 3, leaves 4, shins ±5, hind legs ±6, feet ±7, head 8, rider 9.
@@ -905,11 +1082,21 @@ def person(x,y,z,k,lineage=0):
     else:
         garments(x,y,z,mage,articulated,k)
         finery(x,y,z,k,lineage)
+    vestments(x,y,z,k,lineage)
     head_start=len(v)
     head_faces=len(f)
-    portrait(x,y,z,k,lineage,articulated)
+    open_face=k=='warrior' and lineage!=0
+    if open_face:
+        portrait(x,y,z,'wizard',lineage,True)
+    else:
+        portrait(x,y,z,k,lineage,articulated)
+    headwear(x,y,z,k,lineage)
     # Compress the cranium around the base of the neck.
-    if k not in ["king","wizard","shooter"]:
+    if k in ('archer','villager','scout'):
+        for j in range(head_start,len(v)):
+            u,b,d=v[j]
+            v[j]=(x+.82*(u-x),b,z+.88*(d-z))
+    elif not open_face and k not in ["king","wizard","shooter"]:
         for j in range(head_start,len(v)):
             X,Y,Z=v[j]
             v[j]=(round(x+(X-x)*.84,4),round(y+1.21+(Y-y-1.21)*.86,4),round(z+(Z-z)*.88,4))
@@ -937,9 +1124,9 @@ def person(x,y,z,k,lineage=0):
         if articulated:
             if head_start<=j<head_end:
                 # Keep crown, beard, eye line and hood together as the neck turns.
-                width*=.785 if k!='warrior' else .855
-                depth*=.813 if k!='warrior' else .87
-                height=1.528+(h-1.23)*(.569 if k!='warrior' else .6)
+                width*=.785 if open_face or k!='warrior' else .855
+                depth*=.813 if open_face or k!='warrior' else .87
+                height=1.528+(h-1.23)*(.569 if open_face or k!='warrior' else .6)
                 Z+=.044
             elif clothes_start<=j<head_start:
                 waist=max(0.,1.-abs(h-.75)/.35)
@@ -949,6 +1136,10 @@ def person(x,y,z,k,lineage=0):
             if not head_start<=j<head_end:
                 width*={"wizard":.86,"king":1.,"warrior":.96,"shooter":.89}[k]
                 depth*=.92
+        if articulated:
+            breadth=[1.,.98,1.055,1.07][lineage]
+            width*=breadth
+            depth*=breadth**.6
         v[j]=tuple(round(q,4) for q in (x+(X-x)*width,y+height,z+(Z-z)*depth))
 
 def oak(autumn,backdrop=False,old=False):
@@ -1370,6 +1561,17 @@ def elder():
     limb([(0,2.761,.682,.059),(0,2.805,.613,.096),(0,2.982,.5,.057),(0,3.221,.433,.026)])
     orb(team,0,1.736,.432,.149,.246,.081,12)
     orb('ffe965',0,1.74,.507,.056,.138,.042,12)
+    # Forked living crown standing proud of the foliage.
+    for side in [-1,1]:
+        limb([(side*r,h,d,w) for r,h,d,w in [(.224,3.048,.41,.118),(.612,3.53,.65,.107),
+              (1.14,3.857,.74,.093),(1.614,4.331,.64,.054),(1.77,4.96,.53,.006)]])
+        for j in range(4):
+            a=.616+j*.29
+            h=3.56+j*.218
+            limb([(side*a,h,.68,.073),(side*(a-.115),h+.364,.754,.046),
+                  (side*(a+.046),h+.734+.127*sin(j),.673,.005)])
+            for t in range(3):
+                orb('ffe965',side*(a-.057*t),h+.117*t,.754,.033,.039,.032,5)
     # Young shoots on the shoulder ridges, elbows, and backs of the hands.
     for j in range(33):
         a=2.4*j
@@ -1407,6 +1609,11 @@ def titan():
         part(team,side*1.16,1.395,.231,.399,.158,.403,9)
         for j in range(3):
             part('bc743a',side*(.83+j*.17),2.51,0,.138,.73-.116*j,.01,5,rot=(0,0,-side*(.23+.23*j)))
+        for j in range(12):
+            a=tau*j/12
+            rock(rng,side*(1.041+.413*sin(a)),.344*cos(a),.168,.32+.44*rng.random(),'39393e',2.416-.23*sin(a))
+        for j in range(5):
+            rock(rng,side*(.119+j*.073),.542-.05*j,.103,.37+.23*rng.random(),'35353a',2.298+.07*j)
     rock(rng,0,0,.63,1.16,'626567',.715)
     rock(rng,0,0,.89,1.07,'565c64',1.534)
     part(team,0,1.346,0,.661,.143,.715,9)
@@ -1449,9 +1656,14 @@ def mount(k):
             X=.202*side
             Z=.628*end
             loft(chestnut,[(X,h,Z+offset,r,d) for h,offset,r,d in [
-                (.095,.038,.067,.078),(.299,0,.052,.068),(.53,-.066,.087,.082),
-                (.68,-.049,.077,.096),(.889,.04,.139,.139),(1.19,0,.16,.194)]],9)
-            part(mane,X,.015,Z+.062,.111,.133,.083,9,.144)
+                (.087,.064,.076,.079),(.166,.009,.06,.065),(.209,-.022,.072,.085),
+                (.265,-.025,.052,.058),(.454,-.049,.049,.055),(.536,-.065,.063,.089),
+                (.584,-.067,.079,.101),(.649,-.036,.067,.087),(.791,.026,.095,.113),
+                (.912,.059,.131,.153),(1.112,.033,.162,.211),(1.246,0,.124,.158)]],14)
+            orb(chestnut,X,1.091,Z+.068,.172,.291,.214,12)
+            loft(mane,[(X,h,Z+d,w,w*1.31) for h,d,w in [
+                (.006,.076,.108),(.022,.079,.11),(.049,.068,.103),(.129,.027,.075)]],14)
+
             joints.update({j:side*(1 if end==1 else 6) for j in range(start,len(f))})
     for j in range(5):
         sweep(mane,[(.031*(j-2),h,d-.019*j,r) for h,d,r in [
@@ -1476,10 +1688,32 @@ def mount(k):
             sweep([slate,team,team,slate],[(s*a,h,d,r) for a,h,d,r in [
                 (.07,1.217,1.036,.13),(.236,1.236,.934,.117),(.314,1.207,.757,.118),(.358,1.232,.55,.092),(.339,1.392,.268,.061)]])
             orb(brass,s*.292,1.21,.891,.062,.069,.051)
+        # Shoulder cloth follows the curve of the barrel.
+        for row in range(9):
+            t=row/8
+            for j in range(23):
+                u=j/22
+                h=1.46-.59*t-.122*sin(pi*u)*t+.068*cos(2*pi*u)
+                w=.28+.14*sin(t*2.1)+.012*cos(31*u+3*t)
+                v.append((s*w,h,.376-.979*u-.07*t))
+                if row and j:
+                    q=len(v)-1
+                    ids=[q-24,q-23,q,q-1]
+                    face(repousse if row==8 or j in (1,22) else (castle if k=='cavalry' else hide),ids if s<0 else ids[::-1])
     if k=='cavalry':
         orb(brass,0,1.207,1.123,.103,.142,.054)
         orb(team,0,1.211,1.153,.082,.116,.046)
         sweep(steel,[(0,1.709,1.498,.018),(0,1.812,1.43,.059),(0,1.986,1.304,.098),(0,2.051,1.149,.068)])
+    # Layer the mane down the crest and vary the length of each lock.
+    for j in range(23):
+        t=j/22
+        for side in [-1,1]:
+            sweep(mane,[(side*r,1.517+.59*t-h,.425+.525*t+d,.004+.033*w)
+                  for r,h,d,w in [(0,0,0,.7),(.097,.014,-.078,1),(.197,.156,-.047,.86),
+                       (.227,.348+.086*sin(j*4),.026,.02)]],6)
+    for j in range(13):
+        sweep(mane,[(.085*sin(j+2*t),1.41-t,-.851-.31*t-.16*sin(2*t),.044*(1.-t*.8))
+               for t in [0,.297,.55,.758,.887+.143*sin(3*j)]],6)
     start=len(v)
     rider_start=len(f)
     person(0,.682,-.06,k)
@@ -2144,9 +2378,12 @@ def crags():
         for j in range(7):
             rock(rng,s*(12.8+j*.43),5.3+j*1.05,2.72,8.9-j*.96,'665853')
 
-for k in 'palace stable academy armory tower tree gold water mountain wall warrior shooter wizard king soldier guard villager archer cavalry scout siege treant maple peak sun_knight stonewarden reaver archon geomancer stormbinder golem bridge grove autumn cottage guildhall curtain belfry coppice copper dragon crags hoard farm wheat grain king_elf king_dwarf shooter_elf shooter_dwarf'.split():
+for k in 'palace stable academy armory tower tree gold water mountain wall warrior shooter wizard king soldier guard villager archer cavalry scout siege treant maple peak sun_knight stonewarden reaver archon geomancer stormbinder golem bridge grove autumn cottage guildhall curtain belfry coppice copper dragon crags hoard farm wheat grain king_elf king_dwarf shooter_elf shooter_dwarf warden tidecaller'.split():
+    current=k
     v=[];f=[];cols=[];joints={}
     if k=='dragon': wing_start,roost=wyrm()
+    elif k=='warden': person(0,0,0,'guard')
+    elif k=='tidecaller': person(0,0,0,'wizard',1)
     elif k=='crags': crags()
     elif k=='hoard': hoard()
     elif k=='farm': farm()

@@ -8,7 +8,9 @@ uniform sampler2D blocks_nor_gl : repeat_enable,filter_linear_mipmap;
 uniform sampler2D planks_diff : repeat_enable,filter_linear_mipmap;
 uniform sampler2D planks_nor_gl : repeat_enable,filter_linear_mipmap;
 uniform sampler2D noise_map : repeat_enable,filter_linear_mipmap;
+uniform sampler2D court : repeat_disable,filter_linear_mipmap;
 uniform sampler2D wardrobe : repeat_disable,filter_linear_mipmap;
+uniform sampler2D veterans : repeat_disable,filter_linear_mipmap;
 uniform sampler2D portraits : repeat_disable,filter_linear_mipmap;
 uniform vec3 stride_drape = vec3(0.);
 varying vec3 local_pos;
@@ -16,7 +18,7 @@ varying vec3 axis;
 void vertex(){
  local_pos=VERTEX;
  // Compress the lid geometry and its texture together around the eye line.
- if(UV2.y < -4.5){
+ if(UV2.y < -4.5 && UV2.y > -8.5){
   vec2 delta=vec2(abs(VERTEX.x)-.0381,VERTEX.y-1.6589);
   float cycle=mod(TIME+MODEL_MATRIX[3].x*.18,4.67);
   float blink=1.-smoothstep(.012,.108,abs(cycle-.54));
@@ -203,6 +205,27 @@ void fragment(){
   if(swatch==4.) base*=.31+fabric.g*1.48;
   rough+=.4*(fabric.g-.4);
  }
+ // Mirror inside each swatch. Narrow the UV footprint before the
+ // coarsest mip levels would bleed colors across the atlas.
+ if(swatch>=10.){
+  float id=swatch-10.;
+  vec2 tile=vec2(mod(id,4.),floor(id*.25));
+  float freq=id>=12.?3.9:1.93;
+  vec2 coord=vec2(p.x+.53*p.z,-p.y)*freq+vec2(.35,.09);
+  if(UV.x>.5) coord=vec2(.5+p.x*1.34,.5+(1.018-p.y)*1.29);
+  vec2 sample_uv=.5-abs(fract(.5*coord)*2.-1.);
+  float mip=clamp(log2(max(.001,length(fwidth(coord))*265.)),0.,4.);
+  vec3 silk=textureLod(court,(tile+.5+.88*sample_uv)*.25,mip).rgb;
+  float thread=smoothstep(.09,.35,silk.r-silk.b);
+  metal=id>=12. && id!=14.?.81:.39*thread;
+  base=silk*(1.09+.21*rough);
+  if(UV.x>.5){
+   float dyed=(1.-thread)*smoothstep(.19,.34,abs(p.x));
+   base=mix(base,COLOR.rgb*(.6+silk.g),dyed*.88);
+  }
+  rough+=.25*(silk.g-.43);
+  NORMAL=relief(VERTEX,NORMAL,silk.g*.0012);
+ }
  float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
  float lamp=step(.99,COLOR.r)*step(.88,COLOR.g)*step(.46,COLOR.b)*step(COLOR.b,.56);
  ALBEDO=base*(bridge?1.:mix(.69,1.,smoothstep(0.,.78,p.y)));
@@ -216,6 +239,10 @@ void fragment(){
   light=mix(vec3(.19,.143,.095)+.17*grain,sky,smoothstep(.009,.28,r.y+.103*rough));
  }
  EMISSION=base*metal*light*(.39+.37*rim)+vec3(.86,.91,1.)*rim*.013+lamp*vec3(.5,.28,.092);
+ if(swatch>=10.){
+  // Preserve embroidery and etched detail on the unlit side of a unit.
+  EMISSION+=base*(.13+.12*rim);
+ }
  if(pool){
   ROUGHNESS=.23;
   SPECULAR=.52;
@@ -238,7 +265,8 @@ void fragment(){
   // Faceted spell crystals retain their school color in shadow.
   ROUGHNESS=.19;
   METALLIC=.12;
-  EMISSION=COLOR.rgb*(.46+.41*rim+.13*grain);
+  float pulse=.5+.5*sin(2.73*TIME+19.*p.y);
+  EMISSION=COLOR.rgb*(.68+.59*rim+.32*pulse+.16*grain);
  }
  if(COLOR.a>.955 && COLOR.a<.985){
   // Warm light on thin skin. Keep fabric weave off the cheeks.
@@ -254,9 +282,15 @@ void fragment(){
    float mask=smoothstep(.083,.131,p.z)*(1.-smoothstep(.36,.452,abs(uv.x-.5)));
    mask*=smoothstep(.005,.095,uv.y)*(1.-smoothstep(.89,.987,uv.y));
    vec3 face=texture(portraits,.5*(tile+clamp(uv,vec2(.02),vec2(.98)))).rgb;
+   if(COLOR.a<.966){
+    vec2 veteran_uv=vec2(.5+p.x*5.91,(1.6589-p.y)*5.64+.227);
+    if(race==1.) veteran_uv.y+=.022;
+    face=texture(veterans,.5*(tile+clamp(veteran_uv,vec2(.02),vec2(.98)))).rgb;
+   }
    ALBEDO=mix(ALBEDO,face,mask);
   }
-  EMISSION=ALBEDO*vec3(.23,.145,.109)+vec3(.083,.026,.016)*rim;
+  float bounce=1.-smoothstep(-.8,.18,(mat3(INV_VIEW_MATRIX)*NORMAL).y);
+  EMISSION=ALBEDO*(vec3(.28,.204,.171)+bounce*vec3(.37,.25,.21))+vec3(.083,.026,.016)*rim;
   ROUGHNESS=.64;
 
  }
@@ -269,7 +303,9 @@ void fragment(){
  if(COLOR.a>.825 && COLOR.a<.86){
   float strand=texture(noise_map,vec2(23.*(p.x+.44*p.z)+.22*grain,p.y*1.29)).r;
   float fiber=sin(412.*(p.x+.44*p.z)+grain*14.+strand*6.);
-  ALBEDO=COLOR.rgb*(.45+.81*strand+.083*fiber);
+  float glimmer=sin(p.x*1273.+p.z*722.+strand*8.+fiber);
+  ALBEDO=COLOR.rgb*(.43+.81*strand+.105*fiber+.082*glimmer);
+  NORMAL=relief(VERTEX,NORMAL,.00046*(fiber+.4*glimmer));
   METALLIC=0.;
   SPECULAR=.25;
   ROUGHNESS=.71;
@@ -279,6 +315,16 @@ void fragment(){
   float tip=smoothstep(.0,.88,p.y);
   ALBEDO=base*mix(vec3(.39,.41,.24),vec3(1.05,.94,.78),tip);
   EMISSION=base*tip*.18;
+ }
+ // Veins of molten ore break through the Titan's fractured basalt.
+ if(COLOR.a>.035 && COLOR.a<.055){
+  vec3 q=p*2.92+rough*.31;
+  float seam=abs(sin(q.x+q.z*1.37+sin(2.8*q.y))+.52*cos(q.y*3.1-q.z));
+  float width=clamp(fwidth(seam),.012,.32);
+  float pulse=.83+.17*sin(TIME*1.65+p.y*3.);
+  float vein=(1.-smoothstep(.012,.042+width,seam))*smoothstep(.32,.58,grain);
+  ALBEDO*=.53+.5*pores;
+  EMISSION+=vec3(1.68,.326,.032)*pulse*(vein+.19*exp(-seam*9.));
  }
  float cavity=smoothstep(.07,1.,UV2.x);
  ALBEDO*=1.-.47*cavity;

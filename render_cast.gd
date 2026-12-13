@@ -7,7 +7,7 @@ const GROUPS={
  "shooters":["shooter0","shooter2","shooter4"],
  "army":["villager1","soldier1","archer1","guard2"],
  "riders":["cavalry1","scout1"],
- "guardians":["guard2","treant2","golem2","archon2"]
+ "guardians":["warden2","treant2","golem2","tidecaller2"]
 }
 
 func _initialize(): capture.call_deferred()
@@ -23,6 +23,28 @@ func capture():
  var args=OS.get_cmdline_user_args()
  var path="res://.tmp/cast/"+("latest" if args.is_empty() else args[0])
  DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path))
+ if "portraits" in args:
+  for group in ["warriors","wizards","kings","shooters"]:
+   for i in GROUPS[group].size():
+    var key=GROUPS[group][i]
+    var actor=world.Gait.new()
+    world.add_child(actor)
+    actor.assemble(world,key,i)
+    actor.position=Vector3(-9.,0.,0.)
+    actor.rotation.y=-.24
+    actor.pose({k=group.left(-1),wait=0.,hit=0.},Vector3.ZERO,.016,null)
+    var focus=actor.position+Vector3.UP*1.49
+    cam.position=focus+Vector3(0,.08,1.98)
+    cam.look_at(focus)
+    for frame in 3:
+     await process_frame
+     RenderingServer.force_draw(false)
+    if root.get_texture().get_image().save_png(path+"/"+key+".png")!=OK:
+     quit(1)
+     return
+    actor.queue_free()
+  quit()
+  return
  for group in GROUPS:
   if args.size()>1 and group not in args: continue
   var row=Node3D.new()

@@ -45,9 +45,9 @@ func assemble(world,key,id):
  add_child(torso)
  torso.position.y=.879
  body=world.mesh_node(world.kit[key],Vector3.DOWN*.879,torso)
- # Only the robed torsos need a local stride. An instance uniform on
- # the shared scenery shader would reserve slots for the entire map.
- if key.left(-1) in world.MAGES:
+ # Split coats follow the animated legs. Only full robes conceal the shins.
+ var full_robe=key.left(-1) in world.MAGES or key=="tidecaller2"
+ if world.kit.has(key+"5"):
   robe=body.mesh.surface_get_material(0).duplicate()
   body.material_override=robe
  if world.kit.has(key+"8"):
@@ -74,7 +74,7 @@ func assemble(world,key,id):
    var shin=world.mesh_node(world.kit[key+str(side*5)],Vector3.DOWN*.506,knee)
    # A floor-length robe encloses these meshes. Keep all pivots live so
    # foot planting, body motion and ground effects use the same skeleton.
-   if robe:
+   if full_robe:
     thigh.visible=false
     shin.visible=false
    knees.append(knee)

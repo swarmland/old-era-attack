@@ -64,6 +64,11 @@ func run():
     for tag in mask:
      if tag.y==-5.-race: found=true
     check(found,name+" has the correct face quadrant")
+ for key in ["king0","shooter2","reaver0","tidecaller2"]:
+  var draped=false
+  for uv in world.kit[key].surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]:
+   if uv.y>.12 and uv.x==0.: draped=true
+  check(draped,key+" has flexible coat panels")
  var cloth=world.kit.wizard0.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
  check(cloth.has(Vector2.RIGHT) and cloth.has(Vector2.ZERO),"Embroidered cape stays attached to torso")
  check(not world.champion or not world.champion.visible,"Showcase is hidden in play")

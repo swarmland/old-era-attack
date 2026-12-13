@@ -18,6 +18,21 @@ func run():
  var world=g.world
  var m=g.sim
  shooter_art(world.view_model,m.u[1].duplicate(true))
+ var camp_models={}
+ for key in m.Guardians.MODELS:
+  var mesh=world.kit.get(key)
+  check(mesh!=null and not camp_models.has(mesh),"Distinct camp model "+key)
+  camp_models[mesh]=true
+ for key in ["sun_knight0","stonewarden0","reaver0","king0","shooter2","wizard0","tidecaller2"]:
+  var arrays=world.kit[key+"8"].surface_get_arrays(0)
+  var skin=0
+  for color in arrays[Mesh.ARRAY_COLOR]:
+   if color.a>.955 and color.a<.985:
+    skin+=1
+    if (color.a<.966)!=(key not in ["wizard0","tidecaller2"]):
+     skin=-1
+     break
+  check(skin>0,"Correct face atlas on "+key)
  for role in ["king","shooter"]:
   var shapes=[]
   for race in 3:
@@ -27,21 +42,23 @@ func run():
    check(vertices==world.kit[role+str(2*race+1)+"8"].surface_get_array_len(0),"Both banners share "+key+" geometry")
   check(shapes[0]!=shapes[1] and shapes[0]!=shapes[2] and shapes[1]!=shapes[2],role+" has three distinct silhouettes")
  for model in ["palace0","curtain2","bridge2","wall0","hoard2","farm0",
-    "warrior0","king2","shooter4","geomancer1","archer0","villager1","scout1","guard2"]:
+    "warrior0","king2","shooter4","geomancer1","archer0","villager1","scout1","guard2","warden2","tidecaller2"]:
   var arrays=world.kit[model].surface_get_arrays(0)
   var weights=arrays[Mesh.ARRAY_TEX_UV2]
   var valid_shade=weights!=null and weights.size()==arrays[Mesh.ARRAY_VERTEX].size()
   var shaded=false
   var hero=model in ["warrior0","king2","shooter4","geomancer1"]
   var dressed=false
+  var costume=hero or model in ["archer0","villager1","scout1","guard2","warden2","tidecaller2"]
   if valid_shade:
    for uv in weights:
     if uv.x>.1: shaded=true
     if uv.x<0. or uv.x>1.: valid_shade=false
     if uv.y!=0.:
-     if hero and uv.y in [-1.,-2.,-3.,-4.]: dressed=true
+     if costume and (uv.y in [-1.,-2.,-3.,-4.] or (uv.y<=-10. and uv.y>=-25.)): dressed=true
+     elif model in ["archer0","villager1","scout1"] and uv.y==-5.: continue
      else: valid_shade=false
-  if hero: check(dressed,"Wardrobe mapped on "+model)
+  if costume: check(dressed,"Wardrobe mapped on "+model)
   check(valid_shade and shaded,"Baked shading without wind on "+model)
  var ears=world.kit.wheat0.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]
  check(ears!=null and ears[0]==Vector2(0,1),"Crop uses wind without static occlusion")
@@ -125,7 +142,7 @@ func run():
   if level==0:
    var batch=world.formation.groups["soldier"+str(2*m.crowns[0].race)].multimesh
    check(batch.use_colors and batch.visible_instance_count>0,"Active soldier batches carry per-instance colours")
-  for slot in ["wardrobe","portraits"]:
+  for slot in ["wardrobe","portraits","court","veterans"]:
    var atlas=world.kit.king0.surface_get_material(0).get_shader_parameter(slot)
    check(atlas.get_width()==256 if level==0 else atlas.get_width()>=1024,slot+" resolution matches tier")
   check(world.meadow.get_shader_parameter("turf_diff").get_width()==(256 if level==0 else 1024),"Surface resolution matches tier")

@@ -229,6 +229,11 @@ void fragment(){
   c=mix(c,vec3(.42,.24,.12)*(.64+.4*rib),breast);
   c*=vec3(.93,.95,.93)*(.24+.26*scale_map.g+.27*scale_map.b+.51*grain+.37*mottling);
   c*=mix(vec3(.68,.72,.77),vec3(1.07,.96,.84),smoothstep(.21,.74,mottling));
+  // Oxblood ridges over charcoal scales, with heat visible in the seams.
+  float fired=smoothstep(.28,.76,mottling*.57+grain*.24+scale_map.g*.31);
+  c*=mix(vec3(.56,.53,.55),vec3(1.49,.71,.56),fired);
+  float hot=(1.-smoothstep(.13,.39,scale_map.r))*smoothstep(.46,.74,mottling);
+  glow+=vec3(1.,.147,.023)*hot*(.17+.68*breath+.36*fury);
   c*=.86+.214*scale_map.b;
   h+=.033*relief/density+.003*mottling+.006*rib*breast;
   // Soft pigment at the carved nostril follows the depression instead
