@@ -1,0 +1,13 @@
+pair,policy,swap,west,east,winner,method,seconds,west_first_hit,east_first_hit,west_breach,east_breach
+0,neither,0,0000,1111,west,regicide,1495,1482,-1,1488,-1
+0,neither,1,1111,0000,east,siege,1880,1661,1780,1733,1864
+0,first,0,0000,1111,west,regicide,1494,1482,-1,1488,-1
+0,first,1,1111,0000,east,siege,1947,1652,1552,1885,1861
+0,second,0,0000,1111,west,regicide,1496,1482,-1,1488,-1
+0,second,1,1111,0000,east,siege,1941,1575,1635,1899,1860
+0,both,0,0000,1111,west,regicide,1494,1482,-1,1488,-1
+0,both,1,1111,0000,west,regicide,1773,1651,1552,1725,-1
+2,neither,0,3101,0212,east,siege,1808,1454,1709,1682,1791
+2,neither,1,0212,3101,west,siege,1730,1566,1592,1666,1596
+2,both,0,3101,0212,west,regicide,1765,1454,1558,1756,-1
+2,both,1,0212,3101,west,regicide,1731,1565,1669,1718,-1

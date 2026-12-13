@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crownfall · Character gallery</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#09131b;color:#eee7d7;font:16px system-ui}
+main{margin:auto;max-width:min(1200px,130vh);padding:3vh 3vw}
+header,nav,footer{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+header{justify-content:space-between}
+h1{font:clamp(1.7rem,4vw,2.5rem) Georgia;margin:0}
+small{letter-spacing:.18em;color:#eab971;font-size:.73rem}
+nav{margin:1em 0}
+button{border:1px solid #3a4b57;background:#142633;color:#d6e1ea;cursor:pointer;border-radius:4px;font:inherit;font-size:.88rem;padding:.5em .85em}
+button[aria-pressed=true],button:hover{background:#f0ca88;color:#182129;border-color:#f0ca88}
+figure{position:relative;margin:0;aspect-ratio:16/9;overflow:hidden;background:#172831;border:1px solid #857051}
+img{position:absolute;width:100%;height:100%;object-fit:cover}
+#old{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#edge{position:absolute;left:var(--cut);height:100%;border-left:2px solid #ffecb6;filter:drop-shadow(0 0 3px black)}
+#edge:after{content:"↔";position:absolute;top:50%;transform:translate(-50%,-50%);background:#ffecb6;color:#12232d;padding:.35em .5em;border-radius:50%}
+input{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+figure:focus-within{outline:2px solid #ffecb6}
+footer{margin-top:.9em;justify-content:space-between}
+span{font-size:.85rem;color:#aec4ce}
+@media(max-width:520px){span{width:100%;order:3}}
+</style>
+<main>
+<header><h1>Crownfall</h1><small>CHARACTER GALLERY</small></header>
+<nav aria-label="Character groups"></nav>
+<figure style="--cut:0%">
+<img id="current" alt="Updated models"><img id="old" alt="Original models">
+<div id="edge" hidden></div>
+<input type="range" value="0" min="0" max="100" aria-label="Percentage showing original models">
+</figure>
+<footer><button id="before">Before</button><span>Drag across the Godot render to compare</span><button id="after">After</button></footer>
+</main>
+<script>
+const $=selector=>document.querySelector(selector)
+const slider=$('input')
+function split(percent){
+ slider.value=percent
+ $('figure').style.setProperty('--cut',percent+'%')
+ $('#edge').hidden=percent==0||percent==100
+ $('#before').setAttribute('aria-pressed',percent==100)
+ $('#after').setAttribute('aria-pressed',percent==0)
+}
+for(const key of ['warriors','wizards','kings','shooters','army','riders','guardians']){
+ const button=document.createElement('button')
+ button.textContent=key[0].toUpperCase()+key.slice(1)
+ button.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',button===b))
+  $('#current').src=key+'-after.webp'
+  $('#old').src=key+'-before.webp'
+ }
+ $('nav').append(button)
+}
+slider.oninput=()=>split(slider.value)
+$('#before').onclick=()=>split(100)
+$('#after').onclick=()=>split(0)
+$('nav button').click()
+split(0)
+</script>
+</html>

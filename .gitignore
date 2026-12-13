@@ -1,0 +1,14 @@
+.godot/
+.tmp/
+*.blend1
+*.log
+
+__pycache__/
+
+.ruff_cache/
+.venv/
+
+# Local playtest captures and exported demos
+/recordings/*
+!/recordings/.gdignore
+/Crownfall-*.mp4

@@ -1,0 +1,13 @@
+# Group related constants and state beside their feature.
+disable:
+  - class-definitions-order
+# Allow existing dense data tables, simulation modules and early guard returns.
+max-line-length: 180
+max-file-lines: 1500
+max-public-methods: 65
+max-returns: 30
+excluded_directories: !!set
+  .git: null
+  .tmp: null
+  .godot: null
+  .venv: null

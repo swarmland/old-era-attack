@@ -1,0 +1,664 @@
+# Crownfall
+
+[Strategy and counterplay](STRATEGY.md) · [Contributing](CONTRIBUTING.md) · [DevOps and playtest releases](DEVOPS.md) · [Testing](#testing)
+
+An original 4v4 fantasy strategy and action prototype for Godot 4.7.2. The Sundered Vale is a single fixed map with [two victory routes](#win-a-match). Tide starts west and Ember starts east.
+
+[Watch Tide Council](recordings/squad/index.html) · [47-minute film](recordings/squad/Tide-Council.mp4) · [Run a headless agent match](playtest/README.md)
+
+![The Sundered Vale crossing](art/valley-light/after-pass.png)
+
+[Compare the woodland pass](art/craft/compare.html#elder) · [Scenery and portraits](art/craft/compare.html) · [Compare the new lighting](art/valley-light/compare.html) · [Wizard](art/valley-light/play-wizard.png) · [King](art/valley-light/play-king.png) · [Earlier preset comparison](art/alpine/compare.html) · [Dragon breath](art/alpine/ultra-play-dragon-breath.png) · [Spells](art/alpine/ultra-spells.png) · [Graphics settings and benchmarks](#performance)
+
+[Watch the particle comparison](Crownfall-Particles.mp4) for fire, frost, renewal, storm magic, radiant bursts, river crossings and dragon breath. Recreate the seven scripted scenes with `godot --fixed-fps 30 --script render_particles.gd -- latest`. Use `potato` in place of `latest` for the lowest preset. Each run writes 315 numbered frames to `.tmp/particles/<name>/`.
+
+[Watch the 15-second animation comparison](Crownfall-Animations.mp4) for the Warrior, Wizard, Shooter, King and cavalry. The reel drives each rig with scripted movement and combat events. Run `godot --fixed-fps 30 --script render_motion.gd` to capture the current 450 frames in `.tmp/motion-reel/`. A new run replaces those numbered frames.
+
+[Compare the playable lineages, troops and guardians](art/cast/index.html) in matched Godot renders. Open the gallery locally, choose a group and drag across the image. Run `godot --script render_cast.gd -- latest` to reproduce all seven lineups in `.tmp/cast/latest/`. Append group names such as `warriors riders` to render a subset.
+
+The current build pairs the Blender kit with [bundled surfaces and an HDR sky](art/surfaces/README.md), wind-driven spruces and a mountain range shared by rendering and water reflections. Run `godot --script render_review.gd -- alpine` to capture the staged gameplay views in `.tmp/review/`. Add `potato` after `alpine` to capture the low-end preset. The [walled towns](art/wards/compare.html) and [first visual pass](art/realism/compare.html) comparisons are archived separately.
+
+Earlier builds · [Watch the autumn gameplay demo](Crownfall-autumn.mp4) · [Original prototype](Crownfall-demo.mp4)
+
+## Play
+
+On this Mac double-click **Play Crownfall.command**, or import **project.godot** in Godot 4.7.2 and press F5. The Blender assets are already generated. Choose a banner and role, then **Play with bots**.
+
+**First game?** Choose **Solo**, pick a role and lineage, then click **Tutorial** above **Play with bots**. The guide runs inside a solo match. **N** skips the current exercise and **H** ends the guide while keeping your match.
+
+1. Press **M** to find the enemy keep. Press **L** to see the [nearest rich spring](art/tutorial-water.png). Capturing water lets your population grow and supports irrigation.
+2. Close the map with **M**. Hold **F1** and move the pointer over any highlighted ability. Release **F1** to start the clock. If F1 is unavailable, press **N** to continue.
+3. Follow the gold highlights to move and practice three actions. The Warrior rushes, attacks and uses a lineage skill. The Shooter zooms, takes a practice shot and reloads. The Wizard attacks, heals and creates a wall. The King starts gathering, sends the army and [assigns a farmer](art/tutorial-farm.png). During that lesson, **Space** returns the camera to the farm.
+4. Press **V** to call an AI escort. If you recently rallied, wait for the shared cooldown. Press **Enter** to dismiss the final card and continue playing.
+
+![Character selection](art/ui-mage.png)
+
+Use **Up / Down** to change role and **Left / Right** to change lineage. Click a banner to choose a side. Each combination has a live 3D preview. **Enter** starts the selected mode.
+
+- **Solo** fills the other seven seats with bots.
+- **Host** opens a waiting room. Keep **Invite only** selected for a private game or choose **Open by IP** for direct admission.
+- **Join** accepts a private invite or an open host’s address.
+
+### Play with friends
+
+1. Pick your team, role and lineage. Select **Host → Create lobby**. Check the [lobby address](art/private-lobby.png). Use **Next IP** to switch network interfaces or type the address your friends can reach.
+2. Select **Copy invite** and send it privately. The invite contains the address and an automatically generated session password. Anyone with that string can join an available seat until the host ends the session.
+3. Friends pick a preferred banner, role and lineage, then **Join → Paste → Find a seat**. Review the [live seat picker](art/seat-picker.png), choose an open role and press **Join Tide** or **Join Ember**.
+4. Check both teams and select **Start match**. The clock stays at zero until then. Bots cover empty seats. To invite someone mid-match, the host can use **Esc → Copy invite**.
+
+**Best fit** recommends a seat within the chosen server. It favors the smaller human team, then your preferred hero role, lineage and banner. King is a separate preference. If you picked a hero, the game only suggests King when all hero seats are taken. You can choose another open seat to play alongside friends. Nobody changes teams automatically.
+
+**Held** means a disconnected player has up to 30 seconds to return. **Inherited** means the character keeps a previous player’s lineage. You can wait up to a minute for an opening. If someone takes your seat first, select another one in the same window.
+
+Use the same build on a trusted network. Crownfall connects directly over UDP 28470. A local address works on the same network, and 127.0.0.1 works only on the host device. For remote friends, use a reachable address or a shared private network. Invites do not create a relay or configure your router.
+
+### In the match
+
+[Compare the HUD across all four roles](art/royal/index.html). The gold portrait ring tracks Warrior and Wizard experience. A gold edge on Warrior Q signals full momentum. Each blue Wizard segment buys one spell. Darkened abilities show a cooldown or the missing resource cost. Teammate portraits carry the same role marks as the minimap.
+
+Hover over a HUD icon for its name, shortcut and effect. **Hold F1** to [inspect icons](art/ui-inspect.png) with the mouse in any role, including Shooter and Wizard. Release F1 or press Esc to regain control. Inspection blocks new gameplay inputs while the match continues. With the Warrior, Wizard and King you can also hover directly during play.
+
+The [King's command grid](art/royal/king-city.webp) groups units on **1–6** and buildings on **7–0**. Hover an icon for its cost and requirements. A padlock marks a missing building or assault requirement. The gold figure beside your race counts idle residents. Smaller figures beside resources count assigned workers. Press **M** for the assault checklist.
+
+Press **F7** to switch between [Full](art/royal/play-wizard.webp) and [Compact](art/royal/play-compact.webp) HUDs during play. Compact keeps the minimap, team messages, health, role meters and active threats visible. It filters minor gathering sites and allied workers, farms and walls from the hero minimap, collapses the shop and team cards, and keeps the King's production and population controls available. The Warrior and Wizard can click the gold strip to reopen the shop or click the HUD switch on the bottom bar. The layout lasts until you quit.
+
+Press **Esc** to open the [match menu](art/ui-pause.png) for role controls, sound and graphics. Solo play pauses. Online matches continue. If the map, roster or building placement is active, Esc closes that first. Leaving requires [confirmation](art/ui-confirm.png). Ending a hosted game disconnects everyone. After a solo game, **Play again** starts a fresh match with your selected character.
+
+**All players need the same build.** Protocol 14 sends separate, visibility-filtered updates to each team. Earlier clients and hosts are incompatible. The host runs combat at 20 ticks per second and sends up to ten snapshots per second to each player. **Syncing match** stays visible until your first valid update arrives.
+
+If updates stop for a second, the game shows **Waiting for host** and pauses gameplay input. A brief interruption recovers automatically when updates resume. After nine seconds without progress or a dropped connection, the client tries to reconnect for up to 20 seconds. Play resumes once a fresh update arrives. The host holds your seat for 30 seconds from when it detects the disconnect. A bot plays for you while the match runs, so your character can move, earn gold or die.
+
+Press **Esc** to stop retrying. Cancelling, timing out or closing the game discards your reconnect ticket. You may need to wait for the reservation to expire before joining manually. Choosing **Leave** during play frees the seat when the host receives the request. If the host closes the match, the session ends for everyone.
+
+The host decides what each team can see before sending updates. Hidden enemy heroes retain public scoreboard entries. Their live positions and health stay on the host. Enemy treasuries, army orders and private notices stay out of your updates. Public map landmarks, claims, palace and gate health, shrine status and announced objectives remain visible.
+
+For fair play, use a dedicated host controlled by a trusted operator. A player hosting a game runs the authoritative simulation and can inspect it. This direct-connect prototype has no account authentication, encrypted transport, public matchmaking, NAT traversal or server-side detection of input automation. Use it with trusted players. See [Multiplayer authority](MULTIPLAYER.md).
+
+### Dedicated hosting
+
+Run `godot --headless -- dedicated` from the project root to host on this computer. Choose **Join** and enter `127.0.0.1`. All eight seats are playable. The server skips graphics and local audio, and relays team voice and chat. For a trusted LAN, pass the server’s local interface IP after `dedicated`. See [server operations](DEVOPS.md#dedicated-host).
+
+The match pauses when everyone disconnects. Rejoin within 90 seconds to resume an unfinished match. A finished match resets when everyone leaves. Closing the server loses the in-memory match.
+
+## Match chat
+
+- Hold **C** for the [chat wheel](art/chat-wheel.png), move the mouse toward a call and release **C** to send it to your team. Return to the center or press **Esc** to cancel. **Need help** also makes the same AI backup request as **V**.
+- Press **Enter** for team chat or **Shift+Enter** for everyone. Warrior, Wizard and King can also click or Shift-click the chat icon between the roster and menu. Type up to 120 characters, then press **Enter** to send or **Esc** to cancel. Opening chat brings back recent messages. The match continues while you type.
+- Hold **X** to talk to teammates in multiplayer. Release to stop. Toggle incoming and outgoing voice with **Shift+J** as King or **J** as any other role. The King uses **J** to sail. The sound setting also silences playback. If the meter stays flat, check microphone access for Godot and the system input device.
+
+Solo chat is local. Bots only respond to the backup command. Online, the host relays text and voice using your assigned role. Traffic is unencrypted, so play on a trusted network.
+
+## AI teammates and opponents
+
+Every match has one Warrior, Shooter, Wizard and King on each side. Start solo for seven bots or host a game for friends. The host chooses one of six starting lineup pairs for the AI. Players keep their own selections. The first human in an open seat can choose a race. Later replacements inherit that seat’s race, health, purchases and progression.
+
+![Field roster showing one player and seven AI heroes](art/field-roster.png)
+
+- **T** opens the live scoreboard. Compare palace health, King status, shrine captures and hero kills. Check ally health, AI tasks and respawn timers. Enemy hero health and assignments stay hidden. The [scouting report](art/scouting.png) remembers enemy hero sectors and siege sightings for 15 seconds, and farms, stables, armories and universities for 90 seconds. Times show how long ago your team saw each clue. A dash means no recent sighting. Hover over the icons for names. The match continues. Press **T**, **Esc** or **Close** to return.
+- Watch **T** for **Cover siege**. A bot Shooter can screen the leading royal engine or fall back when a teammate spots an incoming one. Scout the approach early to give them time to return. [See how to play around the rotation](STRATEGY.md#force-a-split-at-the-gate).
+- The [match summary](art/match-summary.png) shows kills, deaths and assists for each role. Stats stay with the role when control changes. Army and guardian kills can add a death without giving a hero a kill. A Wizard gets credit for kills by their summons.
+- Press **Z** to [rally teammates](art/rallies/king.png) at the cursor or where you aim on the ground (up to 18 m for Shooter). On the expanded map use **Z**, **V** or middle-click. The flag lasts at least 14 seconds and extends with the responding bot’s travel distance. A dotted line on the map tracks the responding bot. Follow the [direction marker](art/rallies/turn.png) during play. The squad strip shows each ally’s health, distance from your character and recall or respawn status.
+- As King, use **Shift+Q** on a guarded gold-ringed camp to request a clear and reserve a worker for at least 30 seconds. A free bot heads there, and human teammates can help. The worker continues their old job until the last guardian falls. The [worker tracker](art/rallies/sent.png) then shows the trip to camp. The first harvest claims the resource. Farms and food carriers are excluded from the reservation. Use **G** to cancel the reservation and restore automatic gathering. Replacing the flag cancels a pending reservation too.
+- One free combat bot heads to the flag and fights nearby enemies. Bots already escorting or rallying stay on their current assignments. With no free bot, the team still gets the marker. Placing a flag starts the same 15-second cooldown as calling an escort.
+- **V** outside the expanded map calls one available AI combat hero to cover you for 10 seconds. The 15-second cooldown starts only if a teammate answers. A Wizard is preferred when you are hurt. Kings stay on city duty.
+- Below 40% health, a nearby AI teammate within 16 m can come to help for four seconds. Bots also cover shrine duty if the usual runner is down or busy. Players already on the shrine can take over the capture.
+- When a guest disconnects, the host hands the character to AI and clears stale movement and targeting. A replacement can join that role mid-match. If the host leaves, the session ends.
+
+The bots use rule-based decisions on the host. No external AI service is required. The [latest balance tests](BALANCE.md) include backup and shrine rotations.
+
+## Performance
+
+Use **F8** or the Graphics button in the hall or pause menu to cycle through the four presets. Ultra is the default. For a low-end machine, double-click **Play Crownfall - Potato.command** or start Godot with `-- potato`. You can also use `-- balanced`, `-- high` or `-- ultra`. Switching to or from Potato reloads textures and can cause a short pause. Settings last until quit.
+
+| Preset | Requested 3D scale | Water reflections | Scenery and shadows | Burst / trail / wake cap |
+| --- | ---: | --- | --- | ---: |
+| Potato | 60% | Animated shallows | 256 px surface maps, simplified trees and coarse mountain meshes, no sun shadows or screen pass | 6 / 12 / 6 |
+| Balanced | 82% | 9 screen steps | Single shadow map, fewer plants, no MSAA | 12 / 28 / 12 |
+| High | 100% | 17 screen steps | Two shadow cascades, MSAA, brush and drifting leaves | 18 / 44 / 20 |
+| Ultra | 100% | 26 screen steps and world-space mountain rays | Longest shadows, fullest canopy detail and particle density | 24 / 64 / 32 |
+
+`impacts.gd` batches bursts, trails and wakes separately. Potato keeps the ground ring, initial flash and water ripples. Higher tiers add crystal shards, smoke, sparks, arcs, ribbons and droplets. Effect styles use the existing event colors and the simulation still controls damage areas and timing.
+
+The overlay stays at native resolution. The engine and graphics driver determine the actual internal scale. The river and fourteen water sources use reflection rays against the visible scene depth on Balanced and above. Ultra additionally marches rays through the same terrain height field that displaces the mountains. This lets the water reflect peaks outside the camera view. Moving characters, buildings and trees can disappear from reflections when offscreen. The technique runs in shaders on the Compatibility renderer without requiring dedicated ray-tracing hardware. Ultra also traces reflections on nearby ocean water. Lower tiers use the sky and animated shallows there.
+
+High and Ultra temporarily reduce shadows, foliage, effects and screen samples when slow frames accumulate. Four seconds of frames under 20 ms restores detail. There is no simulation slowdown or automatic texture reload. A distant King camera also switches to lighter trees, a single shadow map and simpler ground cover. Distant soldiers, riders, scouts and archers share animated meshes. Heroes and royal guards keep articulated models. Damage warnings, sight checks and control inputs remain separate from the limits on decorative effects.
+
+### Battle rendering and HUD performance
+
+The King’s camera overlooks 64 additional troops with 24 bursts and 24 trails every eight frames. The renderer reuses HUD drawing commands between unchanged simulation samples. Camera movement, input and simulation updates refresh the HUD. Visibility uses nearby observers and an exact distance test. The minimap reuses resource symbols from the shared icon atlas.
+
+| Army view | Mean frame time, ms | Average of run p95 values, ms | Median draw calls per run |
+| --- | ---: | ---: | ---: |
+| Ultra, stationary | 18.10 → 11.60 | 23.77 → 17.81 | 1,083–1,084 → 867 |
+| Potato, stationary | 18.13 → 8.72 | 24.82 → 12.57 | 879 → 663 |
+| Ultra, panning | 14.99 → 12.21 | 17.65 → 15.65 | 1,083 → 867 |
+
+[Individual runs including Wizard](art/performance/timings.csv) · [Original pan](art/performance/original.webp) · [Updated pan](art/performance/updated.webp)
+
+Godot 4.7.2 OpenGL on Apple M5 Pro. Each camera warms up for 30 frames and measures 120. Stationary results average two runs per build with the order reversed on the second pair. Panning used one pair. Frame times varied between launches, especially in the Wizard view. One Potato Wizard run slowed from 11.66 to 12.36 ms. Both presets ran on the same Mac, so these figures do not predict performance on low-end hardware.
+
+Reproduce with `godot --windowed --resolution 1152x720 --fixed-fps 60 --script benchmark.gd -- ultra storm capture`. Replace `ultra` with `potato` or append `pan` for the moving camera. Capture mode explicitly draws each frame and saves the last image per camera to `.tmp/bench/`. The fixed step controls simulation time. Frame timings use elapsed wall time.
+
+### Archipelago graphics review
+
+Open the [interactive gallery](art/realism/index.html) locally. Eleven matched cameras compare the previous and current Ultra builds. All seventeen views support Potato and Ultra side by side. The fleet, portrait, knight and Veyra detail shots use staged cameras. The raid includes the HUD. Wind, water and idle motion can differ between captures.
+
+Capture the views with `godot --windowed --resolution 1440x900 --fixed-fps 60 --script render_review.gd -- realism ultra`. Substitute `potato`, `balanced` or `high` for other presets. Copy images out of `.tmp/review` before running another preset.
+
+Ocean shelves, loose stone, ground cover and additional trees are decorative. Ultra reuses three shadowless lights for visible spell bursts, merging nearby flashes. Ships share a single mesh per design and team. See the [graphics measurements](art/realism/README.md) for frame costs and limitations.
+
+### Valley lighting and performance
+
+The [earlier valley comparison](art/valley-light/compare.html) opens at the fortress gate. Choose **Lamp towers · Ultra** or **Lamp towers · Potato** and drag the divider to see the changes. The new slate lantern roofs and warm windows appear on every setting. Potato uses moving cloud shadows and worn tracks in the ground material. Balanced and higher add trailing ivy, wildflowers, curved reeds and lilies. High and Ultra also sample the cloud field along the camera ray for low-lying mist in perspective views. The river plants use four independently culled sections and never cast shadows.
+
+[Stress test measurements](art/valley-light/lanterns/timings.csv) compare one run per build and preset on an Apple M5 Pro at 1152 × 720 in Godot 4.7.2 OpenGL. Army mean frame time changed from 15.34 to 15.77 ms on Ultra and 14.56 to 14.83 ms on Potato. Army p95 changed from 19.60 to 18.51 ms on Ultra and 17.77 to 19.41 ms on Potato. Run-to-run variation and actual low-end hardware remain worth checking. Reproduce with `godot --windowed --resolution 1152x720 --script benchmark.gd -- ultra storm` or `potato storm`.
+
+Compare the previous citadel and landscape on [Ultra](art/valley-light/compare.html#high) and [Potato](art/valley-light/compare.html#low). Both use animated faction banners, inlaid courtyard stone and the same mountain relief map. Potato uses fewer than a fifth of the mountain triangles and skips cliff texture layers. The ground fog softens with distance in perspective views. The minimap still reads the original mask. Reproduce the shots with `godot --windowed --resolution 1152x720 --script render_review.gd -- citadel`.
+
+[Citadel stress tests](art/valley-light/citadel/timings.csv) used Godot 4.7.2 with OpenGL on an Apple M5 Pro at 1152 × 720. In the army scene, mean frame times went from 15.40 to 15.92 ms on Ultra and 14.49 to 15.09 ms on Potato. The 95th percentile went from 17.70 to 19.86 ms and 17.77 to 19.65 ms respectively. These are one baseline run and averages of two updated runs using `benchmark.gd -- ultra storm` and `benchmark.gd -- potato storm`. Low-end hardware remains untested.
+
+The earlier [valley lighting comparison](art/valley-light/compare.html#valley) uses staged Godot captures with matching cameras. Drag the divider to compare the new mountain snow, valley haze, river shallows and foliage. Wind and water move independently on each run. Reproduce the views with `godot --resolution 1280x720 --script render_review.gd -- valley`.
+
+Grass is split into 24 m cells and fades before culling. Distant backdrop trees and buildings skip shadow submission. The water shader rejects bad depth matches and skips the mountain trace where a valid nearby reflection fills the pixel. The HUD builds a single tintable texture from its icon paths. Unit visibility, positions, health and objective status remain live.
+
+[Measured runs](art/valley-light/timings.csv) on an Apple M5 Pro using Godot 4.7.2, OpenGL Compatibility and a 1280 × 720 window. Use `godot --audio-driver Dummy --resolution 1280x720 --script benchmark.gd -- ultra storm` or replace `ultra` with `potato`. The King stress scene adds 64 troops and triggers repeated bursts and trails. Frame times are in milliseconds. Lower is better.
+
+| Scene | Mean before → after | p95 before → after | Median draws before → after |
+| --- | ---: | ---: | ---: |
+| Ultra crossing | 16.70 → 12.91 | 18.37 → 17.34 | 1,236 → 788 |
+| Ultra army | 23.31 → 16.52 | 28.44 → 18.63 | 1,888 → 1,104 |
+| Potato crossing | 15.58 → 10.71 | 18.51 → 16.36 | 929 → 500 |
+| Potato army | 23.40 → 15.71 | 28.29 → 20.86 | 1,668 → 920 |
+
+Ultra averages two run means and two run p95 values for each build, in previous / updated / updated / previous order. Potato used one run per build on the same machine. Each camera warms up for 30 frames and measures 120. Actual low-end hardware and online matches were not benchmarked.
+
+### Earlier alpine combat stress test
+
+Run `godot --script benchmark.gd -- storm ultra` and substitute each preset name. The test uses 30 warmup frames and 120 measured frames per camera at 1280 × 800. The King overlooks 64 additional troops with 24 area bursts and 24 trails requested every eight frames. The Wizard stands near the crossing. The benchmark advances the game by a fixed 1/60 second per frame so the time-based quality reduction stays off. It requests VSync off.
+
+| Build | Wizard mean / p95 ms | King mean / p95 ms | King median draws | King median primitives |
+| --- | ---: | ---: | ---: | ---: |
+| Prior Quality | 16.89 / 20.73 | 29.15 / 33.87 | 2,722 | 2,478,543 |
+| Ultra | 16.66 / 17.70 | 20.39 / 28.30 | 1,405 | 995,630 |
+| High | 16.64 / 17.89 | 23.88 / 32.86 | 1,405 | 994,430 |
+| Balanced | 16.31 / 18.27 | 20.99 / 29.90 | 1,405 | 993,758 |
+| Potato | 16.38 / 17.77 | 20.49 / 28.77 | 1,185 | 300,042 |
+
+These are single local runs on an Apple M5 Pro, Godot 4.7.2, OpenGL Compatibility. The prior build used the same effect injection and scene. Timing varies with system load, particularly around 16.7 ms. Potato reduces submitted geometry by about 88% from the previous build in this fight. Its frame rate on actual low-end hardware remains untested.
+
+Run `godot --headless --script test_graphics.gd` to verify burst limits, visibility, quality recovery and simulation independence. Regenerate the mountain data with `python3 art/bake_range.py` using NumPy. The generated field ships with the game.
+
+### Walled towns and river update
+
+One local run per mode at 1280 × 800 on an Apple M5 Pro with Godot 4.7.2 and the Compatibility renderer. Frame times are mean / 95th percentile in milliseconds. Changes of a few milliseconds can reflect system load.
+
+| Scene | Previous Quality | Current Quality | Current Performance |
+| --- | ---: | ---: | ---: |
+| Setup (ms) | 1438 | 1556 | 1634 |
+| Wizard at bridge | 14.86 / 20.09 | 17.01 / 26.27 | 15.89 / 25.19 |
+| King with 64 extra troops | 24.30 / 25.90 | 26.13 / 33.42 | 22.59 / 27.34 |
+
+In that build, perspective cameras traced river reflections against visible scene depth. Offscreen scenery fell back to the sky and water material. Overhead views skipped reflection tracing. Decorative town meshes are outside the playable bounds and take no part in targeting or pathfinding.
+
+### First visual pass
+
+The previous visual update was measured at 1280 × 800 on an Apple M5 Pro with Godot 4.7.2 and the Compatibility renderer. These are single local runs. Frame times show the mean followed by the 95th percentile in milliseconds. Performance cut the army scene from 2.39 million to 0.83 million primitives, though the frame time benefit varied.
+
+| Scene | Before | Quality | Performance |
+| --- | ---: | ---: | ---: |
+| Setup (ms) | 925 | 1438 | 1768 |
+| Wizard at the bridge | 17.15 / 25.83 | 14.86 / 20.09 | 15.89 / 19.06 |
+| King with 64 extra troops | 22.63 / 29.05 | 24.30 / 25.90 | 23.12 / 27.19 |
+
+### Historical benchmarks
+
+The earlier [benchmark results](performance.csv) cover the optimization work preceding this visual update. Each figure below is the median of three run averages. Lower times are better.
+
+| Workload | Previous | Quality |
+| --- | ---: | ---: |
+| Scene setup | 784 ms | 661 ms |
+| Wizard frame at the bridge | 12.77 ms | 10.29 ms |
+| King frame with 64 extra troops | 21.49 ms | 18.67 ms |
+| Opening simulation tick | 1.85 ms | 0.66 ms |
+| Crowded simulation tick | 3.39 ms | 1.26 ms |
+
+The frame test uses 30 warmup frames and 120 measured frames per scene, with a fixed gameplay step and VSync requested off. Frame timings vary with system load. One baseline army run averaged 123 ms despite a 32 ms 95th percentile. The CSV retains that run and one separate Performance mode sample. These measurements cover local play only.
+
+To repeat the comparison on this build, run the following commands from the project root. The standard headless run measures 300 simulation ticks each for the opening, 64 extra mixed troops and a battle with 260 extra soldiers. Compare mean and 95th percentile tick times on the same machine. Each scenario prints a hash of the final units, resources, shrine and pending attacks. [The turn index test](test_turn_index.gd) also compares movement, targeting and combat effects with full scans on every tick. The network run measures compression on changing match states and checks snapshot round trips without connecting to a server.
+
+```sh
+godot --script benchmark.gd
+godot --script benchmark.gd -- fast
+godot --headless --script benchmark.gd
+godot --headless --script benchmark.gd -- network
+```
+
+## Tactical map
+
+Press **M** to open the map, then **M** or **Esc** to return. Combat continues. Hover markers in the expanded view to identify them. The white arrow is you. The King sees a rectangle, the Warrior and Wizard see their angled camera footprint, and the Shooter sees a wedge showing the direction of aim. Dark areas are outside team sight. Resources and palaces remain marked there.
+
+- **King** can click or drag either map to pan, then press **Space** after closing to recenter. Right-click land on the compact map to advance your selected group. On the expanded map, right-click a deposit to send one villager or request a raid. Right-click open ground to advance the selected army group, or hold **Shift** while right-clicking to defend. Resource filters disable ground orders by right-click so a missed pin does not send the army away. On either map, hover a resource and press **Q** for all villagers or **Shift+Q** for one. **G** returns everyone to automatic gathering. Aim **E** at a rally point on either map.
+- **Warrior and Wizard** can click either map to move. The dashed line marks a movement order.
+- **Shooter** gets a free cursor while the map is expanded. Mouse look, firing and ability hotkeys resume after closing.
+
+The King can also click training orders or select a building and click the ground to place it. Esc cancels placement. The Warrior can click shop tiles and talent upgrades. All existing number shortcuts still work.
+
+[King HUD](art/royal/king-city.webp) · [Expanded map](art/archipelago/headlands-atlas.webp) · [Respawn view](art/interface/wizard.png)
+
+### Water map
+
+Press **L** from the battlefield to see the [ten rich springs](art/archipelago/water.webp). Press **L** again to switch between the two map views. **M** or **Esc** returns to play. Match each lettered pin to its row. Unseen springs show straight-line distance from your hero. Visible springs show guard or refill status. A flag shows the controlling team and remaining claim time. An unclaimed spring outside team sight hides its guards and stock. Gold dashed lines trace loaded carriers heading to the castle.
+
+- **All roles** can hover a spring pin or its row and press **V** to rally there. Middle-click works too. The usual rally cooldown applies.
+- **King** can click a spring row to close the map and pan there without moving the King. Hover a [spring row](art/rallies/water.png) and press **Shift+Q** to call a raid or send one villager immediately if clear. **Q** sends all villagers, including farmers.
+- **While respawning**, use **L**, **M** or **T** to check water, the full battlefield or the roster. The respawn timer remains visible on either map.
+
+## The Sundered Vale
+
+![The Sundered Vale](art/archipelago/headlands-atlas.webp)
+
+Tide starts on the southwest island and Ember on the northeast. The playable map spans 1,140 × 828 m. Seven bridges span 68–76 m between the new headlands. At least 51 m of open water separates the shores. The six landmasses cover 291,034 m² before bridges, measured at one metre per cell.
+
+Each capital has two [tower-defended crossings](art/archipelago/headlands-bridge.webp). Tide connects to Westwatch and the Crownlands. Ember connects to Northreach and the Crownlands. To reach the opposite resource island by land, cross the mainland. Neutral guards defend the three independent crossings from Westwatch, Northreach and Eldergold to the mainland. Ships can pass beneath the bridges.
+
+| Region | Starting harvestable stock |
+| --- | ---: |
+| Crownlands | 35,000 |
+| Eldergold in the northwest | 6,700 |
+| Westwatch and Northreach | 2,800 each |
+| Tide and Ember | 1,350 each |
+
+Each city has unguarded gold, wood, stone and water nearby. Gold rings mark the 45 rich sites. Defeat all guardians to open a site for **either team**. Guardians stay dead, so protect the route after the fight. Ordinary deposits yield 6 per villager every two seconds, rich deposits yield 12. Regional budgets cover deposits only. Farm output, passive income and dragon loot are separate.
+
+The trails on the islands and mainland grant **12% extra speed**. Wading across the river away from the three crossings costs **38% speed**. Land units need a bridge or transport to cross open sea.
+
+Hover a crossing on the expanded map to see its endpoints and length. Select a resource in the legend to isolate it. Click the same row to clear the filter. Hover a resource to preview the trip from your city gate. As King, click a deposit to pin the route and pan to the destination. Click again or click empty ground to clear it. A new hover temporarily replaces the pinned preview. The distance estimate follows public terrain and bridges. Units adjust for buildings, trees and other obstacles as they travel.
+
+![Route to Eldergold](art/archipelago/headlands-route.webp)
+
+The minimap prioritizes rich sites, water and active assignments. On the expanded map, move the cursor over a grove to reveal individual trees.
+
+### King's fleet
+
+![Warship and transport off Tide](art/royal/king-port.webp)
+
+The Fleet panel expands at Steel age (level 3). Build a University if you do not already have one. Use the fleet panel below the treasury or these keys. The host checks ownership, research, funds and the six-ship limit.
+
+| Key | Action |
+| --- | --- |
+| **I** | Research shipbuilding once for 120 gold and 160 wood. |
+| **O** | Launch a warship for 100 gold and 120 wood. It attacks nearby visible enemies automatically. |
+| **P** | Launch a transport for 50 gold and 90 wood. |
+| **J** | Send the fleet to the cursor in the world or on the map. A land target selects the nearest coast. |
+| **K** | Within 12 m, each empty transport takes one trained siege engine first, or up to six soldiers, archers, scouts or cavalry. Loaded transports disembark on open shore within 12 m. |
+
+Hover any fleet command for costs and requirements. Click the Fleet heading to cycle the camera through your ships. The counters track ships against the fleet limit and occupied berths against total capacity. An engine uses all six berths but counts as one unit.
+
+Click the sail icon to preview the lead ship’s anchorage, then click the destination in the world or on the map. Press **M** while targeting to preview the lead ship’s course, distance and estimated sailing time around land. After you give the order, dashed lines mark destinations.
+
+![A transport plotting a landing behind Ember’s towers](art/archipelago/headlands-landing.webp)
+
+For a siege landing, select **Ranged** and use **E** to march a trained engine to the coast near your transport. Press **K** to board, sail to an unguarded shore and press **K** again to unload. Give the group a new march order inland. The usual assault requirements still apply.
+
+Embarked troops still count toward population and consume food. A sunken transport loses everyone aboard. Heroes and automatic royal siege waves must use bridges.
+
+### Harvesting
+
+Kingdom specialties add 3 per harvest. Craft age adds 2 to every harvest. Both teams draw from the same stock. Empty sites refill after **24 seconds**. Hover a visible site to check yield and reserves. As King, look for dashed worker routes and aqua rings around assigned sites.
+
+## Neutral guardians
+
+![A Wizard and Warrior at the stone camp](art/guardian-camp.png)
+
+| Rich site | Leader | Special attack | Escorts |
+| --- | --- | --- | --- |
+| Gold | Gilt Warden | Gold Rush hits your marked position after 0.85 seconds for 288 damage to heroes. | None |
+| Wood | Briarheart | Bramble deals 152 damage to heroes after 1 second and slows movement by 40% for 1.8 seconds. | 1 Sentinel |
+| Stone | Basalt Titan | Tremor hits a 3.65 m radius around the Titan after 1.2 seconds for 384 damage to heroes. | 2 Sentinels |
+| Water | Tidecaller | Geyser erupts at your marked position after 0.9 seconds for 256 damage to heroes. | None |
+
+Watch the [red warning circle](art/guardian-warning.png). Step clear before it fills, or blind or defeat the caster. Each leader waits five seconds after the scheduled impact before starting another special. Hover a visible deposit on the map to see how many guards remain.
+
+Guards engage within 7 m of the deposit and stop chasing beyond 10 m. Attacks from outside that boundary deal half damage. After five quiet seconds, guardians regain 9 HP per second. Wizards can awaken a rich tree only after the last guard falls. Doing so consumes that resource permanently.
+
+## Raid the northern mines
+
+![Veyra guarding the hoard in Godot](art/dragon/references/roost/alpine.webp)
+
+[Watch Veyra unfold her wings and defend the mines](Crownfall-Veyra-Roost.mp4) · [Veyra’s alpine visual target](art/dragon/references/veyra-alpine.png) · [Matched Godot views and art direction](art/dragon/references/README.md)
+
+**Earlier builds**
+
+[Watch Veyra Awakens](Crownfall-Veyra-Awakens.mp4) · [Before and after](art/dragon/awakening/comparison.webp) · [Raid footage, model details and frame costs](art/dragon/awakening/README.md) · [Earlier dragon review](art/dragon/review/README.md)
+
+At **36:00** both teams get a warning. At **36:30** Veyra wakes between the two northern gold mines. Open [the map](art/dragon/play-dragon-map.png) and rally with **V**. Enter the 16 m circle to deal damage. Get within 9 m or land a hit to start the fight.
+
+* The [Shooter can pick off flying hatchlings](art/dragon/play-dragon.png). Each living hatchling reduces damage to Veyra by 12%, up to 48%. Aim at their bodies as they rise and fall.
+* Step sideways out of the rolling breath and back away from the close-range quake. Below half health Veyra casts every four seconds and calls up to three hatchlings every eight seconds.
+* Leaving the basin empty for nine seconds restores Veyra to full health and clears the brood. Enemy heroes can stay behind and finish the fight.
+
+The team landing the **last hit** immediately banks **600 gold, 350 wood, 300 stone and 200 water**. This payout does not count as gathering at rich sites. [Dragon Scale](art/dragon/play-dragon-scale.png) reduces incoming damage by **20% for five minutes** for the King, heroes, workers, summoned creatures and other living troops, including reinforcements. Buildings, walls and siege engines are exempt. Veyra returns seven minutes after defeat.
+
+**Timing the push.** A kill at 37:30 protects your team until 42:30. If your assault unlocks at 40:00, that leaves 2½ minutes to escort an engine or enter the courtyard. Keep your rich sites staffed during the raid. If the other team takes Veyra, target its unprotected engines and delay the push until Scale wears off.
+
+## Win a match
+
+The target is a **45-minute average** on the seven-bridge map. See [match timings and playtest limits](BALANCE.md). There is no match timer that awards victory. Each side develops independently. The first side to destroy the opposing keep by siege **or** defeat the King in his courtyard wins immediately.
+
+### Find your next move
+
+The strip beside the shrine timer shows one action for your role. Press **M** to see all four assault goals or click the strip as Warrior or King. Hover a row for details. Goals can progress together. Once all four are complete, the map shows the two ways to win.
+
+**Rich sites** counts different sites your team has harvested. **Sites held** counts active claims. Losing a claim slows research, but your team keeps credit for the harvest.
+
+### Develop the kingdom
+
+1. **Clear a gold-ringed camp.** Use **M** to locate one. Kill its neutral guardians, then send a villager with **Shift+Q** as King. Use **Q** for all workers. A successful harvest claims the site for 100 seconds. Each harvest renews the claim or flips it to the other team. The colored outer ring on the map shows control.
+2. **Spread out and defend supply lines.** The first rich harvest starts development at 0.68 points per second. Each active claim adds 0.25, up to three. Craft age at one third adds 2 per harvest. Steel age at two thirds adds 20% health to newly raised military units. Each capital starts with two city towers, four bridge towers, a fortified gate and two royal guards.
+3. **Prepare the assault.** Earn 3,240 development points, gather at least 4,200 total resources from at least two distinct rich sites, and reach 12 combined Warrior and Wizard levels. Spending resources never removes progress. Both leveling heroes earn 60 XP per new rich site and 40 XP per 900 rich resources. The Shooter still progresses through equipment. The HUD tracks these goals.
+
+At three continuously held claims, Craft takes **12:36**, Steel takes **25:11** and full research takes **37:46**, all measured from the first rich harvest. Steel unlocks shipbuilding research at the University. Two claims stretch full research to **45:46**. Hover Research on the map to see the remaining time at your current rate. Losing a claim slows future progress. It never removes an age or resets the research bar.
+
+### Choose a victory route
+
+- **Siege.** Escort siege units to the enemy keep. Only siege can damage its 3,600 HP. Train them with **6** after building an armory and university. With those buildings and an active claim, a royal engine also departs on readiness and then every 90 seconds while supplied. Royal engines follow the central road automatically, even when you recall your army. An intact gate absorbs 55% of incoming keep damage up to its remaining HP. Once the gate breaks, heroes can enter. Each engine builds a [damage bonus against the exposed keep](art/stronghold/siege-pressure.png). The first hit deals normal damage. Land the next hit within three seconds to gain 25%, then 50%, then 75% on the fourth and later hits. A longer gap resets that engine. The label above it shows the next bonus and time remaining. Defenders can interrupt a streak or destroy the engine. A replacement starts at normal damage.
+- **Regicide.** Break the gate tower, walk through the opening with a combat hero, defeat every royal guard (340 HP each) from inside the courtyard, then kill the 3,600 HP King. Army troops and summons cannot land the killing blow. This route needs no siege buildings.
+- **Defense.** The King stays within the castle. Press **U** or click the gold shield in the Build row once to station two more guards for 60 gold and 80 stone. Build additional towers outside the walls. Damaging a castle objective raises an 18-second alarm, refreshed by subsequent hits. A fresh alarm refreshes allied hero recalls. Losing the gate refreshes them once more, even during an ongoing alarm. Further hits during that alarm give no extra refresh. Combat heroes can press **B** during the alarm to channel directly into the courtyard. **F** as King brings the army back, calls AI heroes home during the alarm and prompts human allies to recall. Human allies choose whether to answer.
+
+### Supply the royal engines
+
+Hold **three rich sites** for full strength. One active claim gives the next engine 70% health, two give 85%, and three or more give 100%. Full strength starts at 3,200 HP and increases by 10 HP per second after assault readiness, capped at 9,600 HP. Supply is checked at deployment. Capturing or losing a site leaves engines already in play unchanged. With no claims, deployment pauses. Taking a new site after a missed wave sends one engine and restarts the 90-second interval.
+
+The [King’s deployment panel](art/stronghold/play-siege-king.png) forecasts health and time to launch. Look for gold-edged diamonds on the map. On the [castle approach](art/stronghold/play-siege.png), heroes see the enemy gate’s remaining health and how many guards are left after the breach. During a home alarm, the defense countdown takes priority.
+
+[Gate approach](art/stronghold/citadel.png) · [Inside the courtyard](art/stronghold/court.png) · [Timing tests](BALANCE.md)
+
+## Fight for the shrines
+
+![Warrior capturing the north shrine](art/shrine.png)
+
+The north shrine opens at **1:25**. Each window lasts 30 seconds, followed by 20 seconds of downtime before the next shrine opens. Three consecutive captures by one side move the next contest to the opposite team's approach road, 75 metres east or west of the middle. Both teams have the same capture time and rewards. The following contest returns to a ford. The [tactical map](art/archipelago/headlands-atlas.webp) shows the next location. A gold diamond marks the objective.
+
+Hold the circle with a living hero for four seconds. Troops and guardians cannot capture it. Both teams inside freeze progress. Leaving it empty slowly drains progress. An opponent must erase any progress you built before gaining their own. Sending several heroes helps defend the circle but does not speed up capture.
+
+A capture grants **two treants** for 40 seconds, 50 city gold and 15 water. Each of the three combat roles on that team also earns 20 gold. Treants follow the King's march orders. Before assault readiness, bots alternate Warriors and Wizards on shrine duty, allowing 14 seconds for travel.
+
+## Survive a fight
+
+### Resurrection and rescues
+
+Warriors and Wizards return at their base shrine after **12 seconds at level 1**, plus two seconds per level, up to **30 seconds at level 10**. Shooters have no levels, so they wait 12 seconds plus four seconds per equipped item, up to 28 seconds. The timer locks when you fall. Both timed and early returns restore full health and mana and grant three seconds of protection. A returning hero moves 65% faster for up to 30 seconds or until reaching 300 metres from home. Combat and recall end that travel bonus. It does not stack with haste.
+
+1. Find the [fallen teammate](art/rescue/pickup.webp) marked with a gold cross. Move within 2.8 m and press **G** to pick them up. The closest available teammate is selected automatically.
+2. Follow the dotted route on your map to the [turquoise resurrection shrine](art/rescue/return.webp) outside your own castle gate. Enter the circle to bring them back immediately. You can fight while carrying one ally. Recall is unavailable until you deliver or drop them.
+3. Press **G** again to drop them for another rescuer. Falling also drops your passenger. Their timer keeps counting down the whole time, so a failed rescue never delays them.
+
+While down, press **M** to follow the route. The [respawn panel](art/rescue/dead.webp) shows the carrier and remaining distance. Nearby available hero bots can help when out of combat and close enough to beat the timer. Only Warriors, Shooters and Wizards can carry or be revived. The King’s death still ends the match. **G** retains its auto-gather function for Kings.
+
+### Combat controls
+
+- **B** starts a three-second recall for combat heroes to your home position while your palace stands. It restores 30% of maximum health and refills mana. Move, take damage, use a combat ability, fire, or press B again to cancel. A successful return has a 24-second cooldown.
+- **Red striped circles** warn of enemy attacks. Blue circles belong to your team. Quake and Sunfall land after 0.8 seconds, Grenade after 0.95 seconds and Wizard E spells after 0.65 seconds. A Wizard’s warning lasts for the cast. Interrupting it prevents the hit. The damage check uses each target's collision radius.
+- Damage an enemy hero in the last six seconds before defeat to earn an assist. Healing a wounded contributor or rallying them with War cry in the same window also counts. Each helper earns 20 gold once. The King sends that gold to the city. Warriors and Wizards also get 25 XP. Last hits keep their usual rewards.
+
+## Roles
+
+| Role | Movement and attack | Q | E | F | R |
+| --- | --- | --- | --- | --- | --- |
+| Warrior | Click ground to move or an enemy's feet to chase. Basic attacks are automatic. | Sweeping attack | Rush toward cursor | Defense or Frenzy | Delayed area attack |
+| Shooter | WASD and mouse. Left click fires or throws. Right click toggles zoom. | Previous equipment | Lineage power | — | Reload |
+| Wizard | Left-click to move or chase. Basic attacks are automatic. Aim spells with the cursor. | Heal an area | Damage an area | Summon an ally | Raise a temporary wall |
+
+Warrior and Wizard share a lower, north-up perspective camera. Scroll to zoom, left-click terrain to move, or click an enemy to follow and attack in range.
+
+The **King** manages a city and issues [army orders](#command-the-army). The role has no active skills, hero recall or spell cooldowns.
+
+Wizard spells [take time to cast](#wizard-cast-times) and cost 20 mana on release. Hold the right mouse button to preview your wall. Hold **Shift** for self-healing and three alternate spells. Warriors use cooldowns without mana.
+
+## Surviving a fight
+
+The Warrior starts with 3,950 HP, the Shooter with 3,550 and the Wizard with 2,950. Plan for multiple rounds of abilities. The [fight timing report](BALANCE.md) measures close-range fights from engagement to defeat. Focus fire can drop one hero much earlier.
+
+- **Disengage to recover.** After seven seconds without dealing or taking damage, you recover 1.8% of maximum HP per second in the field and 6% near home. A pale segment previews the next second of healing. Inspect the health bar for the countdown. Recall and active heals still work during the delay.
+- **Protect teammates.** Wizard Q restores twice the listed healing to other friendly heroes, including the King. Self-healing and healing for troops and buildings use the listed value.
+- **Respect defenses.** Camps, the dragon, troops and castle defenses hit heroes harder than they hit one another. Summons controlled by a Wizard use their normal damage against heroes.
+
+## Progression and comebacks
+
+![Shop prices, a talent point and a 30 gold bounty on an enemy](art/balance.png)
+
+**Warriors and Wizards** gain a level every 100 XP up to level 10. A hero kill grants 50 XP and a hero assist grants 25 XP. Most other kills grant 20 XP. Each level adds 200 maximum HP, one talent point and a share of base power (2% for Warriors, 7% for Wizards). Press **4** for Strength (+5% of base power for Warriors, +7% for Wizards) or **5** for 260 more HP.
+
+**Shooters** earn gold without leveling. Each item, including Prism, adds 100 current and maximum HP on top of its listed effect. Filling all four slots adds 400 HP before Vitality bonuses.
+
+**Temporary troops** from shrines and Wizard summons grant half the usual reward when killed. That's 11 gold and 10 XP for a Warrior or Wizard, plus 4 city gold. Shooters get the gold only. A King sends all 15 gold to the city. Expiring troops and destroyed walls yield nothing.
+
+**Bounties** appear above heroes who have defeated at least three enemy heroes without dying. End the streak to earn up to 45 extra gold on top of the usual 45. Three kills are worth 15 extra, four are worth 30 and five or more are worth 45. A King who claims the bounty sends it to the city. Death clears the streak.
+
+Each combat role has four inventory slots. Use **1–3** as Warrior or Wizard and **5–7** as Shooter, in the order below. Each of these items costs 60 gold. Power bonuses add together and the shop shows the bonus from the next purchase.
+
+| Key | Item | First copy | Each additional copy |
+| --- | --- | --- | --- |
+| 1 | Power | +20% of base power | +10% |
+| 2 | Vitality | +550 HP | +320 HP |
+| 3 | Blast radius | +0.85 m | +0.85 m |
+
+After the fourth slot fills, the shop offers [three tonics](recordings/squad/tonics.jpg) on the same three keys. Each costs 120 gold, lasts 45 seconds and starts a shared 120-second cooldown. Ember adds 10% damage against units, Oak reduces incoming damage by 12%, and Gale increases movement speed by 15% when a stronger speed bonus is absent. Your equipped items stay in place.
+
+Bot heroes spend earned gold and talent points every eight seconds. The first person taking over a bot inherits its purchases. After a human has claimed the role, a substitute bot leaves the player's inventory and talents alone.
+
+See the [balance report](BALANCE.md) for the bot match comparison and its limitations.
+
+## Choose a Warrior
+
+The first player to take each Warrior slot picks a race independently of the King and Shooter. Replacements inherit that choice. Hover over the ability bar to see each skill and cooldown. Click an enemy to chase it. Rush away with **E** to break pursuit.
+
+### Warrior passives
+
+Each living Warrior projects an **8 m aura** from the start. It reaches allied Shooters, Wizards, soldiers, archers, scouts, cavalry and summoned treants or golems. Warriors receive no bonus from their own aura. Kings, villagers, siege engines and buildings are excluded. Moving out of range or losing the Warrior ends coverage immediately.
+
+Hold **F1** to [see the aura boundary](art/warrior-aura.png) and hover over the badge on your portrait. The Warrior sees how many allies are in range. Shooters and Wizards see the badge while covered.
+
+| Lineage | Passive | How to use it |
+| --- | --- | --- |
+| Vanguard | Vanguard's Call | Allies deal 6% more damage to units above half HP when both attacker and target are in the aura. Lead the initial push. |
+| Sun Knight | Sunlight | Each damaging basic hit against a unit heals the ally with the lowest percentage of HP if below half health. Heroes recover 8 HP and troops recover 4. |
+| Stonewarden | Stone Veil | Allies take 8% less damage when the source is more than 8 m from them. Stay near ranged allies under fire. |
+| Stonewarden | Sure Footing | Slows reduce allied movement speed by 20% instead of 40%. Escort troops through hostile magic. |
+| Reaver | Blood Hunt | Allies deal 8% more damage to units below 25% HP. Stay close to allied attackers as fleeing enemies leave the aura. |
+
+### Active skills
+
+**Guard** by aiming **F** toward an attacking hero. Each lineage keeps its usual F effect. For the first half second, a 120° arc stays pointed where you aimed. The first hero hit from that direction grants one Momentum and blocks half its damage, up to 100 before shields. The [gold arc](art/skills/guard.webp) signals that the block also refreshed **Q**. Try Q, guard the return hit with F, then Q again. You still need three Momentum for the bonus. Opponents can flank, bait the guard with a light hit or wait for it to expire. Troops and summons do not trigger it.
+
+**Rush** with **E** onto a visible enemy to start chasing them if they survive contact. Aim at open ground to reposition. Rushing away from your target cancels pursuit. When enemies overlap, movement orders favor the center closest to your cursor.
+
+**Momentum** builds on timed guards and basic hits against enemy units and guardians. You can change targets. Reach three stacks to empower **Q**, refreshing the six-second timer with each hit or guard. A miss costs the cooldown but preserves your charge. Death clears it.
+
+| Warrior | Q and its Momentum bonus | E | F | R |
+| --- | --- | --- | --- | --- |
+| [Human Vanguard](art/warrior-races.png) | Cleave gains 45 damage and 2 m of reach | Charge 9 m | Iron skin reduces damage by 68% for 3 seconds | Quake deals 135 within 6 m around you |
+| [Elf Sun Knight](art/sun-knight.png) | Siphon heals you for 36 on hit. Empower it to also heal allies and yourself for 45 | Vault 13 m | War cry shields and hastens the group | Aim Sunfall at a distant cluster |
+| [Dwarf Stonewarden](art/stonewarden.png) | Crush slows by 40%. Empower it to double the slow duration to 4 seconds and shield yourself | Tremor rushes 6 m and slows | Bulwark shields nearby allies for 3 seconds | Aim Fault line to slow enemies for 4 seconds |
+| [Orc Reaver](art/reaver.png) | Rend hits wounded units harder. Empower it to recover 25 HP per unit, up to 75 | Pounce 10 m and gain haste | Frenzy shields you for 0.5 seconds. For 2.5 seconds it doubles attack speed and heals 15% of basic damage to units | Ruin deals 210 instead of 130 to units below half health |
+
+All four ultimates land after 0.8 seconds. Sunfall and Fault line can target ground up to 18 m away. Quake and Ruin strike where you stood when you cast them.
+
+![Reaver at full Momentum during Frenzy](art/warrior-combat.png)
+
+## Choose a Shooter
+
+![Shooter selection](art/shooter-races.png)
+
+The first player to take each Shooter slot picks a race independently of the King. Replacements inherit that choice for the rest of the match.
+
+![Shooter equipment and ammo](art/shooter-kit.png)
+
+- **1** draws the rapid-fire Arc carbine. **2** draws the slower, longer-range Star rifle. Right click toggles focus on the carbine or the magnified rifle scope.
+- Select **3** for the Ember orb or **4** for the Flash prism. Left click throws it and returns you to your gun. Scroll to cycle equipment or use **Q** to swap back.
+- Each gun keeps its own ammo count. **R** recharges the active gun. Holding fire on an empty cell also recharges it. Switching cancels the recharge.
+- Hold **Ctrl** to crouch or **Shift** to walk. Tap **Space** to jump. Your height affects sightlines and incoming shots. Walls and other solid obstacles still block movement.
+
+ Shooter attacks and abilities deal 65% damage to buildings within 18 m of the building edge and 30% beyond that distance.
+
+Land three direct hits on enemy units or guardians to trigger your trait. Each hit renews the four-second timer under the reticle. You can switch targets. Misses and hits on buildings give no charge. Death clears it. Press **8** to spend 100 gold and one slot on a unique **Prism** that reduces the requirement to two hits.
+
+| Race | Trait | E power |
+| --- | --- | --- |
+| Human Sunwatch | **Sunmark** makes the target take 12% extra damage from your team for 4 seconds. A finishing hit leaves you one hit from marking the next enemy. | **Rally** speeds up you and allies within 9 m for 4 seconds. Recharges in 13 seconds. |
+| [Elf Windrunner](art/windrunner.png) | **Renewal** restores 25 HP and grants a short burst of speed. Once every 3 seconds it also restores 35 HP to the allied hero with the lowest health percentage within 15 m. | **Slipstep** dashes up to 7 m in your movement direction or forward if stationary. Solid terrain stops you. Recharges in 8 seconds. |
+| [Dwarf Runekeeper](art/haven.png) | **Stoneguard** refreshes a 30 HP barrier lasting up to 5 seconds. | **Haven** protects allies inside a stationary 6 m radius for 5 seconds. Recharges in 16 seconds. |
+
+When Rally or Haven is ready, the [number beside E](art/skills/rally.webp) counts other allies in range. For example, **+4** means the cast can cover you and four others. Haven stays where you cast it.
+
+## Choose a Wizard
+
+The first player in each Wizard slot picks a race independently of the other roles. Replacements inherit the choice. Aim at the ground up to 18 m away. Each of the five blue bars in the spell panel pays for one spell. Mana regenerates at 4 per second and each basic hit on an enemy unit or guardian restores another 4.
+
+| Wizard | Q healing | E damage | F summon | R terrain |
+| --- | --- | --- | --- | --- |
+| [Human Grove Sage](art/grove-sage.png) | Mend restores 85 HP within 5 m | Nova deals 95 within 5 m | Awaken turns a tree into a 260 HP treant for 38s | Rampart raises a straight wall for 10s |
+| [Elf Archon](art/archon.png) | Bloom restores 60 HP within 8 m | Spark deals 132 within 2.5 m | Elder oak turns a tree into a 360 HP treant for 22s | Bastion spans five sections for 7s |
+| [Dwarf Geomancer](art/geomancer.png) | Ward restores 45 HP and shields units for 1.5s | Rift deals 75 and slows units for 3s | Golem summons a 300 HP stone guardian on open ground for 16s | Citadel forms a reinforced V for 12s |
+| [Orc Stormbinder](art/stormbinder.png) | Surge restores 50 HP and hastens units for 3s | Tempest deals 85 and drains up to 25 HP per unit, capped at 45 | Wildling turns a tree into a fast 230 HP treant for 18s | [Snare](art/snare.png) curves around the far side of the target for 6s |
+
+### Wizard cast times
+
+Tap a spell key to lock the target. The Wizard stays in place and pauses basic attacks while the [cast bar](art/skills/cast.webp) fills. **Space** cancels. Blindness, death and starting a recall interrupt the cast. Ordinary damage does not. You can cast again as soon as the current spell finishes if its key is ready.
+
+| Key | Standard spell | Cast time | With Shift | Cast time |
+| --- | --- | ---: | --- | ---: |
+| Q | Healing | 0.55 s | Self heal | 0.55 s |
+| E | Area damage | 0.65 s | Frost pulse | 0.35 s |
+| F | Summon | 1.15 s | Purify | 0.40 s |
+| R | Wall | 0.90 s | Shatter | 0.60 s |
+
+All four lineages and bots use these timings. The E warning starts immediately and damage lands when the bar fills. A small bar under a visible Wizard’s health shows cast progress. Only a successful release spends mana and starts the cooldown. A lost tree cancels its summon even if another tree is nearby.
+
+### Hold Shift for alternate spells
+
+[View the alternate spell bar and targeting rings](art/wizard-shift.png)
+
+Every Wizard can use these from the start. Each costs 20 mana and shares the cooldown of its matching key. Casting Purify means waiting before you can summon. Release Shift to return to your lineage spells.
+
+| Key | Spell | Effect |
+| --- | --- | --- |
+| Shift + Q | Self heal | Center your lineage heal on yourself. |
+| Shift + E | Frost pulse | Hit enemy troops and heroes within 6 m of you for 45 damage and slow movement by 40% for 2 seconds. Neutral creatures are unaffected. |
+| Shift + F | Purify | Remove blindness, slows and Sunmark within 5 m of your aim point. Each cleansed ally gains a one-second shield. Longer shields are preserved. A blinded caster needs an ally to help. |
+| Shift + R | Shatter | Break visible summoned wall sections within 5 m of your aim point, including your own. Permanent defenses stay intact. |
+
+Hold Shift to see [green F markers](art/skills/purify.webp) over allies you can cleanse, the blue Frost pulse circle around you and the green Purify and Shatter target area. Frost pulse, Purify and Shatter spend no mana or cooldown when they have no valid target.
+
+### Summoning and walls
+
+**F** picks the nearest eligible tree within 4 m of your aim point, except for Golem. A green ring shows the selected tree. Transforming it removes that wood source for the rest of the match. Summons earn gold and XP for their Wizard on kills.
+
+**Hold right click** to preview the wall without casting. Green sections fit and red sections are blocked. **R** places the clear sections for a single spell cost. Moving units and unseen enemies can affect the final placement. Failed summons and fully blocked walls cost no mana or cooldown.
+
+![Stormbinder preview with three clear and two blocked sections](art/wall-preview.png)
+
+## Choose a kingdom
+
+![Race selection for the King](art/royal/king-menu.webp)
+
+Choose King, then choose one of the three races. The first human King on each side locks the choice for the match. A replacement inherits that city, including its treasury and orders. Team colors still identify Tide and Ember. A race affects the city, King and army. Your three teammates keep their own hero kits.
+
+| Race | Workers bring back 9 instead of 6 | Specialty |
+| --- | --- | --- |
+| Humans | Gold | Vanguard soldiers move 25% faster and deal 35% more damage |
+| Elves | Wood | Ranger archers move 15% faster and gain 2 m of range |
+| Dwarves | Stone | Towers and trained Breaker siege units deal 30% more damage |
+
+## Command the army
+
+![King commanding the Line group at Steel age](art/royal/king-defense.webp)
+
+Pan with **WASD** and zoom with the wheel. Click the portrait or press **Space** to locate the King. Left-click open ground in the courtyard to reposition him. The two marks on the research bar show when Craft and Steel unlock.
+
+Click a friendly troop to select its entire group. Click a selected group again to locate a unit. **Right-click** to advance, **Shift + right-click** to guard. You can also click **March** or **Guard** and then click the destination. Right-click cancels a pending field order.
+
+Click an Army group or press **Tab** to cycle. **Line** controls infantry and treants, **Ranged** controls archers and trained siege, and **Riders** controls scouts and cavalry. **All** issues one order to all three groups. New units inherit the current orders. Heavy royal siege reinforcements pursue the palace independently.
+
+- **E** advances the selected group to the cursor. Aim at the battlefield or either map.
+- **Shift+E** guards a position. Troops stay near the flag and return after a fight. Try guarding a mine with Line while Ranged pushes down the road.
+- **F** recalls every group to defend the palace approach and sends the King home.
+
+## Feed the village
+
+[Opening population and food controls](art/royal/king-city.webp)
+
+The population panel shows food left over or missing after the next meal. Hover the food row for deliveries in transit, farmers and idle residents. The ring around the resident icon tracks the next birth. **Y** shows your farm count and **L** shows springs held. Hover either for details.
+
+Start with **10 residents**, 60 castle food and one farm. Let automatic workers cover the farm and local water. Deploy more villagers with **1** before sending workers to distant sites. To expand, clear a gold-ringed water source and use **Shift+Q** to assign one villager there. Harvest renews control for 100 seconds. Opponents can take the claim by harvesting there themselves.
+
+| Controlled rich water sites | Maximum residents | Farms irrigated per cycle |
+| ---: | ---: | ---: |
+| 0 | 15 | 1 |
+| 1 | 60 | 4 |
+| 2 | 105 | 7 |
+| 3 or more | 150 | 10 |
+
+- **Water supply.** Each population slot also requires three stored water. Reaching 150 takes three claims and 450 water. Falling below the current population pauses births. The castle well refills only up to three water.
+- **Farming.** Press **Y** or click **Build farm** and place a field for 45 wood on either side of the castle. The dashed line previews the route to the granary. Every 12 seconds residents drink one water per ten people, rounded up. Each irrigated plot then spends three water to grow 20 grain. A field holds two harvests.
+- **Deliveries.** Point at a friendly farm and press **Q** to assign one farmer. Villagers carry up to 20 food to the nearest side of the castle wall. Grain in a field or in transit cannot feed residents. Losing the carrier costs the load. Reassigned carriers finish their delivery first. **G** restores automatic jobs, including farming. On the expanded map gold dotted lines show loaded workers heading home.
+- **Growth.** Each resident needs one food at each 12-second meal. Food above the next meal’s requirement fills the population bar. A larger surplus shortens the wait. New residents live at the castle until assigned. Villagers, scouts and cavalry use one idle resident each. Reserve guards require two. Converting a villager into a soldier, archer or siege crew leaves the population unchanged.
+- **[Famine](art/interface/risk.png).** Each missed meal kills one random resident per ten missing rations, rounded up. Idle citizens, permanent workers, trained troops and royal guards are at risk. Player characters, temporary units and free royal engines are exempt. Deaths award no gold or XP. If no workers or idle residents remain, **1** reassigns an ordinary troop or brings in a single emergency worker if there is water capacity.
+
+## Running a city
+
+Start by hovering open ground near your palace and pressing **7** to build an armory. **1** trains villagers. New units alternate sides of the road in a mirrored formation. Each city advances its own formation when training succeeds. **2** and **3** convert an existing villager into a soldier or archer. **8** builds a stable for scouts (**4**). A university (**9**) unlocks cavalry (**5**, stable required) and siege (**6**, assault readiness, armory and villager required). **0** builds a defensive tower. Build within 27 m of the keep, leaving the courtyard and gate approach clear. Orders resolve immediately. Hover over a row to see its requirements. The resource icons show costs and the small bars beneath each resource count assigned workers.
+
+After essential farm and water jobs are covered, automatic workers seek the nearest stocked, unlocked site when their source runs dry. Manually assigned workers wait for the refill. If a Wizard transforms their tree, they seek a new site. At a clear site, **Shift+Q** assigns the nearest available villager not already working at the targeted site, leaving other assignments intact. Point Q at gold, trees, mountains or water to reassign them as a group. The city also earns a small passive income. Guard exposed workers against raids. Every eight seconds a bot King checks the treasury, builds, trains and looks for allies to protect using the same prices as a player. A blocked movement order can route around connected walls, forests, mines and buildings. Villagers approach the edge of a resource or farm. A hero ordered into a sealed enemy castle waits outside until the team qualifies and the gate falls. New orders cancel the current detour.
+
+WASD movement and dashes stay directional. A narrow entrance can still slow a crowd, especially when siege engines need more room. Moving units use local separation, so a stationary group can temporarily block a passage.
+
+## Project
+
+- **warrior.gd**, **shooter.gd** and **wizard.gd** define hero races, skills and combat bonuses.
+- **[production.gd](production.gd)** defines city prices, prerequisites, staffing and placement. The King’s production grid and bot rulers read the same catalog. **[test_production.gd](test_production.gd)** verifies the cost and population effects of all eleven orders on both teams.
+- **population.gd** manages water capacity, irrigation, grain delivery, births, meals and famine.
+- **stronghold.gd** handles site claims, development, courtyard movement, alarms and assault eligibility.
+- **kingdoms.gd** defines the three city races, troop groups and standing orders.
+- **veyra.gd** poses the boss and hatchlings. **wyrm.gdshader** projects the scale texture in model space and lights each creature independently. The texture ships with the game. Rebuild it with `python3 art/scales.py` in an environment with NumPy.
+- **dragon.gd** runs the northern raid, hatchlings, hoard and timed armor bonus.
+- **guardians.gd** defines camp patrols, pursuit, recovery and special attacks.
+- **vale.gd** defines the terrain routes, deposits, guardians and gathering rules.
+- **[reconnect.gd](reconnect.gd)** manages temporary seat reservations and retry timing.
+- **bots.gd** selects lineups, manages seat handoffs, chooses city investments and assigns AI escorts and shrine runners.
+- **[roster.gd](roster.gd)** defines team membership, player slot IDs, role and race identifiers, and lineage colors. Use `Roster.members(team)` for all four players or `Roster.heroes(team)` for the three field heroes.
+- **[loadouts.gd](loadouts.gd)** handles player seat claims, inheritance, and the ability names, descriptions and cooldowns used by the HUD. The role scripts implement the abilities. **[test_roster.gd](test_roster.gd)** checks both teams and every playable lineage.
+- **commands.gd** defines the action IDs shared by controls, menus, bots and multiplayer. Use `production(index)` to translate a city menu row into an action. Farm construction uses ID 39 because ID 30 orders the whole army to advance.
+- **[navigation.gd](navigation.gd)** runs A* searches on the host when direct steering hits a solid obstacle. It shares grids by clearance and castle access, limits searches to six per simulation tick and keeps routes out of network snapshots. Run `godot --headless --script test_navigation.gd` for movement fixtures.
+- **match.gd** runs the authoritative simulation at 20 ticks per second. Keep unit processing order stable when editing turn planning, targeting, attacks or movement.
+- **[replication.gd](replication.gd)** tracks each remote player's outstanding snapshots, acknowledgements and timeout. The host skips full queues and sends the latest world when space opens. Cosmetic events during missed frames may be skipped.
+- **[state_stream.gd](state_stream.gd)** builds a separate unit delta per active team and sends a complete frame on join, recovery, every two seconds and at victory.
+- **snapshot.gd** defines the shared state sent every second tick under normal conditions. The host sends rally orders separately for each team. Keep the field order compatible with the fixture in **test_protocol.gd**. The host filters visibility in **team_view.gd** before encoding. The renderer uses the same **sight.gd** rules for the fog overlay.
+- **game.gd** handles input, cameras, ENet and bot handoff.
+- **world.gd** builds the meshes and renders combat effects. **gait.gd** poses the limbs, head and rider. **formation.gd** shares the stride cycle with distant troops. **arc.gd** animates the Shooter’s first-person equipment.
+- **landscape.gd** places scenery and builds grass patches and a seamless noise texture. **meadow**, **field**, **horizon**, **water** and **pulse** shaders render the terrain, wind, sky, shoreline and spells. **canopy** and **drift** animate treetops and falling leaves. **enamel** shades the heroes, bridge and mineral deposits. **telegraph.gdshader** draws the shrine, recall and delayed attacks.
+- **hud.gd** lays out match controls. **hud_canvas.gd** draws shared widgets and tooltips, **hud_art.gd** maps portraits and abilities to the four WebP sheets in **ui/**, **hud_icons.gd** defines vector icons and **sound.gd** synthesizes audio.
+- **art/Crownfall.blend** contains the editable low-poly models. Blender 5.2 generated it and **kit.json** from **art/forge.py**. The runtime reads the JSON. Regenerating overwrites both files. Preserve manual edits separately.
+
+## Testing
+
+Run `make setup` once to install lint tools. Use `make lint` for static checks, `make check` for lint and offline tests, or `make verify` for lint and the full suite.
+
+Run from the project root with Python 3 and Godot. Set `GODOT` to the executable path if the runner cannot find it.
+
+```sh
+python3 run_tests.py
+python3 run_tests.py --network --full
+```
+
+The runner launches each suite in a separate headless process and writes logs under `.tmp/tests/`. Add `--network` for the local ENet and voice test or `--full` for an accelerated bot match. The timeout is two minutes per suite and ten minutes for the full match.
+
+To run just the protocol tests or benchmark the simulation with Godot on your PATH, use
+
+```sh
+godot --headless --script test_protocol.gd
+godot --headless --script benchmark.gd
+godot --headless --script benchmark.gd -- network
+```
+
+Run `godot --script preview.gd` with a display to capture the menu and all four roles in `.tmp/`. The scenery export includes a third array of per-vertex occlusion values for scenery and characters in their rest poses. Godot packs these into UV2.x. UV2.y marks crops that bend in the wind. To regenerate the models, run `blender --background --python art/forge.py` after backing up any manual edits to the Blender file and JSON.
