@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Old Era Attack · The Walled Towns</title>
+<style>
+body{margin:0;background:#09191e;color:#faf2de;font:16px system-ui}
+main{width:min(94vw,1280px);margin:3vh auto}
+h1{font:normal clamp(24px,4vw,42px) Georgia;margin:0 0 12px}
+figure{margin:0;position:relative;--split:45%}
+img{width:100%;display:block}
+#old{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+figure:after{content:"";position:absolute;inset:0 auto 0 var(--split);border-left:2px solid #ffcf7a}
+label{display:flex;align-items:center;gap:16px;margin-top:12px}
+input{flex:1;accent-color:#ffcf7a;cursor:ew-resize}
+a{color:#8fdccf;margin-right:18px;line-height:2}
+</style>
+<main>
+<h1>Old Era Attack · The Walled Towns</h1>
+<label style="margin-bottom:12px">Camera
+<select id="camera" style="font:inherit;background:#163137;color:inherit;padding:5px">
+<option value="crossing">Crossing</option><option value="citadel">Palace</option>
+<option value="river">River</option><option value="forest">Forest</option>
+<option value="play-king">King</option><option value="play-shooter">Shooter</option>
+<option value="play-warrior">Warrior</option><option value="play-wizard">Wizard</option>
+</select></label>
+<figure><img src="crossing.png" alt="Current Godot render"><img id="old" src="../realism/crossing.png" alt="Previous Godot render"></figure>
+<label>Before<input type="range" value="45" aria-label="Percentage of original scene visible" oninput="document.querySelector('figure').style.setProperty('--split',this.value+'%')">After</label>
+<p>Drag the slider or use the arrow keys to compare the same camera in Godot.</p>
+<nav><a href="play-wizard.png">Wizard</a><a href="play-warrior.png">Warrior</a><a href="play-king.png">King</a><a href="play-shooter.png">Shooter</a><a href="river.png">Riverbank</a><a href="forest.png">Forest</a><a href="citadel.png">Palace</a><a href="west.png">West bank</a></nav>
+</main>
+<script>
+const camera = document.getElementById("camera");
+function compare() {
+  const shot = camera.value + ".png";
+  document.getElementById("old").src = "../realism/" + shot;
+  document.querySelector("figure img").src = shot;
+}
+camera.addEventListener("change", compare);
+compare();
+</script>
+</html>

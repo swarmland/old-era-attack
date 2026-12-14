@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Old Era Attack · The Sundered Vale</title>
+<style>
+*{box-sizing:border-box}body{background:#09151d;color:#f5edda;margin:0;font:15px system-ui}main{width:min(96vw,1280px,calc((100vh - 170px)*1.6));margin:2vh auto}header,nav,footer{display:flex;gap:.65em;align-items:center;flex-wrap:wrap}h1{font:clamp(22px,3vw,38px) Georgia;margin:0 auto 0 0}button,select{border:1px solid #51646b;color:inherit;background:#112732;padding:.55em .9em;font:inherit;border-radius:5px;cursor:pointer}button[aria-pressed=true]{border-color:#ffc56f;color:#ffc56f;background:#2a3637}nav{margin:1.1em 0}figure{--split:40%;position:relative;aspect-ratio:1.6;margin:0;background:#102431;overflow:hidden}img,input{position:absolute;inset:0;width:100%;height:100%}#old{clip-path:inset(0 calc(100% - var(--split)) 0 0)}input{opacity:0;margin:0;cursor:ew-resize}figure:focus-within{outline:2px solid #e1ae57}b{position:absolute;bottom:12px;left:12px;padding:7px 13px;background:#061926df;border-radius:4px}b+b{right:12px;left:auto}i{position:absolute;left:var(--split);height:100%;width:2px;background:#fff0ca;box-shadow:0 0 4px #000}i:after{position:absolute;content:'↔';top:48%;left:-19px;border-radius:50%;background:#142531;color:#ffe1a5;font:22px/38px system-ui;width:38px;text-align:center}footer{color:#aec3cd;margin-top:.8em}small{margin-left:auto}@media(max-width:900px),(max-height:520px){main{width:96vw}button{font-size:13px;padding:.45em}}
+</style>
+<main>
+<header><h1>Old Era Attack · The Sundered Vale</h1><select aria-label="Compare against Ultra" id="preset"><option value="before">Previous build</option><option value="low">Potato preset</option></select></header>
+<nav aria-label="View"></nav>
+<figure>
+<img id="current" alt="Ultra gameplay"><img id="old" alt="Comparison gameplay"><b id="label">Previous build</b><b>Ultra</b><i></i>
+<input type="range" min="0" max="100" value="40" aria-label="Reveal left image">
+</figure>
+<footer>Drag across the scene or use the arrow keys.<small>Godot 4.7.2 · Matched cameras · 1280 × 800</small></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s)
+const scenes={river:'River',ridge:'North ridge',forest:'Grove',water:'Spring','play-wizard':'Crossing',spells:'Spell effects','play-dragon-breath':'Veyra','play-king':'Citadel'}
+let scene='river'
+function draw(){
+ const preset=$('select').value
+ if(preset==='before' && Object.keys(scenes).indexOf(scene)>4)scene='river'
+ $('#label').textContent=$('select').selectedOptions[0].textContent
+ $('#old').src=preset+'-'+scene+'.png'
+ $('#current').src='ultra-'+scene+'.png'
+ $('nav').replaceChildren()
+ Object.entries(scenes).forEach(([key,title],index)=>{
+  if(index>4&&preset==='before')return
+  const btn=document.createElement('button')
+  btn.textContent=title
+  btn.setAttribute('aria-pressed',scene===key)
+  btn.onclick=()=>{scene=key;draw()}
+  $('nav').append(btn)
+ })
+}
+$('input').oninput=e=>$('figure').style.setProperty('--split',e.target.value+'%')
+$('select').onchange=draw
+draw()
+</script>
+</html>

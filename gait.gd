@@ -1,0 +1,291 @@
+extends Node3D
+const Champion=preload("res://champion.gd")
+
+# All motion is local to the renderer. Keep the root at ground level for
+# selection, shadows and the guardian's orbit.
+var champion_rig
+var torso:Node3D
+var legs=[]
+var arms=[]
+var knees=[]
+var hind=[]
+var feet=[]
+var head:Node3D
+var rider:Node3D
+var landing=0.
+var previous_height=0.
+var duration=.5
+var reverse=false
+var recoil=0.
+var windup=0.
+var follow=0.
+var strike=0.
+var turn=0.
+var previous_yaw=0.
+var initialized=false
+var body:MeshInstance3D
+var robe:ShaderMaterial
+var phase=0.
+var pace=0.
+var travel=Vector3.ZERO
+var action=0.
+var previous_wait=0.
+var previous_swing=0.
+var breath_time=0.
+var cooldowns=[]
+
+func pivot_mesh(world,key,parent,anchor,origin):
+ var joint=Node3D.new()
+ parent.add_child(joint)
+ joint.position=anchor-origin
+ world.mesh_node(world.kit[key],-anchor,joint)
+ return joint
+
+func assemble(world,key,id):
+ phase=id*2.4
+ breath_time=id*1.7
+ if Champion.supports(key):
+  champion_rig=Champion.new()
+  add_child(champion_rig)
+  if champion_rig.mount(world,self,key):
+   champion_rig.animate(self,0.,null,0.)
+   return
+  champion_rig.queue_free()
+  champion_rig=null
+  if key.left(-1) in Champion.HOUSEHOLD: key="soldier"+key.right(1)
+ torso=Node3D.new()
+ add_child(torso)
+ torso.position.y=.879
+ body=world.mesh_node(world.kit[key],Vector3.DOWN*.879,torso)
+ # Split coats follow the animated legs. Only full robes conceal the shins.
+ var full_robe=key.left(-1) in world.MAGES or key=="tidecaller2"
+ if world.kit.has(key+"5"):
+  robe=body.mesh.surface_get_material(0).duplicate()
+  body.material_override=robe
+ if world.kit.has(key+"8"):
+  var neck=Vector3(0,1.524,.024) if world.kit.has(key+"5") else Vector3.UP*1.464
+  head=pivot_mesh(world,key+"8",torso,neck,torso.position)
+ if world.kit.has(key+"9"):
+  rider=pivot_mesh(world,key+"9",torso,Vector3(0,1.5,-.06),torso.position)
+ for side in [-1,1]:
+  var hip=Node3D.new()
+  add_child(hip)
+  var mounted=world.kit.has(key+str(side*6))
+  hip.position=Vector3(0,1.06,.628) if mounted else Vector3.UP*.864
+  var thigh=world.mesh_node(world.kit[key+str(side)],-hip.position,hip)
+  if mounted:
+   var rear=Node3D.new()
+   add_child(rear)
+   rear.position=Vector3(0,1.06,-.628)
+   world.mesh_node(world.kit[key+str(side*6)],-rear.position,rear)
+   hind.append(rear)
+  if world.kit.has(key+str(side*5)):
+   var knee=Node3D.new()
+   hip.add_child(knee)
+   knee.position=Vector3.UP*(.506-.864)
+   var shin=world.mesh_node(world.kit[key+str(side*5)],Vector3.DOWN*.506,knee)
+   # A floor-length robe encloses these meshes. Keep all pivots live so
+   # foot planting, body motion and ground effects use the same skeleton.
+   if full_robe:
+    thigh.visible=false
+    shin.visible=false
+   knees.append(knee)
+   var ankle=Vector3(.129*side,.201,-.066*side)
+   feet.append(pivot_mesh(world,key+str(side*7),knee,ankle,Vector3.UP*.506))
+  legs.append(hip)
+  if not world.kit.has(key+str(side*2)): continue
+  var shoulder=Node3D.new()
+  torso.add_child(shoulder)
+  var pivot=Vector3(.239*side,1.37,0)
+  shoulder.position=pivot-Vector3.UP*.879
+  world.mesh_node(world.kit[key+str(side*2)],-pivot,shoulder)
+  arms.append(shoulder)
+
+# Keep the same cycle when a troop changes between its near rig and a batch.
+func advance_stride(distance,dt):
+ var mounted=rider!=null or not hind.is_empty()
+ var frequency=2.18 if mounted else 2.95
+ var before=floori((phase+PI*.5)/PI)
+ phase+=minf(distance*frequency,dt*18.)
+ var speed=distance/maxf(.001,dt)
+ pace=lerpf(pace,clampf(speed*(.26 if mounted else .35),0.,1.),1.-exp(-13.*dt))
+ return before!=floori((phase+PI*.5)/PI) and pace>.28
+
+func pulse(t,start,peak,end):
+ return smoothstep(start,peak,t)*(1.-smoothstep(peak,end,t))
+
+func update_action(unit,dt):
+ var swing=unit.get("swing_until",0.)
+ var acting=unit.wait>previous_wait+.035 or swing>previous_swing
+ if unit.has("cd") and not arms.is_empty() and unit.k!="shooter":
+  for i in mini(cooldowns.size(),unit.cd.size()):
+   if unit.cd[i]>cooldowns[i]+.05: acting=true
+  cooldowns.assign(unit.cd)
+ previous_wait=unit.wait
+ previous_swing=swing
+ if initialized and acting:
+  reverse=not reverse
+  match unit.k:
+   "wizard": duration=.78
+   "king": duration=.88
+   "shooter": duration=.16
+   _: duration=.51
+  action=1.
+ else: action=maxf(0.,action-dt/duration)
+ var t=1.-action
+ windup=pulse(t,0.,.22,.48)
+ strike=pulse(t,.16,.46,.89)
+ follow=pulse(t,.37,.62,1.)
+ if unit.k=="wizard" and unit.get("spell"):
+  windup=1.
+  strike=0.
+  follow=0.
+ # A new shot may interrupt recovery. Preserve its remaining displacement.
+ recoil=1. if acting and initialized and unit.k=="shooter" else recoil*exp(-21.*dt)
+
+func pose(unit,delta_pos:Vector3,dt:float,overlay):
+ var stride_scale=maxf(.65,scale.y)
+ var distance=delta_pos.length()/stride_scale
+ var blend=1.-exp(-13.*dt)
+ var local=Basis(Vector3.UP,-rotation.y)*delta_pos
+ travel=travel.lerp(local.normalized() if distance>.14*dt else Vector3.ZERO,blend)
+ var yaw=angle_difference(previous_yaw,rotation.y) if initialized else 0.
+ turn=lerpf(turn,clampf(yaw/maxf(.001,dt)*.065,-.33,.33),blend)
+ previous_yaw=rotation.y
+ var footfall=advance_stride(distance,dt)
+ update_action(unit,dt)
+ initialized=true
+ breath_time+=dt*2.35
+ var step=sin(phase)
+ var duck=unit.get("duck",0.)
+ var air=unit.get("lift",0.)/stride_scale
+ var landed=previous_height>0. and air<=0.
+ if landed: landing=.24
+ else: landing=maxf(0.,landing-dt)
+ previous_height=air
+ var settle=pulse(.24-landing,0.,.064,.24)
+ var tuck=smoothstep(0.,.58,air)
+ if champion_rig:
+  if unit.k=="shooter": champion_rig.equip(unit.get("weapon",0))
+  var spell=unit.get("spell",{})
+  var seated=unit.k=="wizard" and spell.has("pulses") and spell.get("slot")==2
+  champion_rig.animate(self,distance,overlay,clampf(unit.hit/.13,0.,1.),duck,air,settle,seated,unit.get("crawl",0.))
+  return (footfall and air<=0.) or landed
+ var ground=1.-tuck
+ var breath=sin(breath_time)*.012*(1.-pace)
+ var hit=clampf(unit.hit/.13,0.,1.)
+ var twist=.34*strike-.19*windup+.13*follow
+ var reach=.2*strike-.08*windup
+ if unit.k=="warrior": twist*=(-1. if reverse else -.61)
+ if unit.k=="king": twist=-.29*strike+.11*windup
+ if unit.k=="shooter":
+  twist=.034*recoil
+  reach=-.057*recoil
+ var bounce=(.043*step*step-.025)*pace*ground
+ var lift=bounce+air-duck*.37-.092*settle
+ torso.position=Vector3(.031*cos(phase)*pace,.879+lift+breath,reach*.32)
+ torso.rotation=Vector3(.112*travel.z+reach+.17*duck+.12*settle-.128*hit,
+  -.119*step*travel.z+twist,.043*cos(phase)*pace-.092*travel.x-turn*.48)
+ # Let the resting chest settle onto the trailing leg. Walking, crouching,
+ # casting and recoil take back control without moving the foot anchors.
+ if not knees.is_empty():
+  var idle=(1.-pace)*ground*(1.-duck)*(1.-action)*(1.-settle)
+  var weight=.022+.007*sin(breath_time*.47)
+  torso.position.x+=weight*idle
+  torso.rotation.z+=weight*idle
+  torso.rotation.y+=idle*(.145 if unit.k=="warrior" else -.075 if unit.k=="king" else .036)
+  torso.rotation.x+=idle*(.071 if unit.k=="shooter" else .024)
+ if robe:
+  # X and Y are the motion of the right leg in the ground plane.
+  # The left leg travels in opposition. Z carries the raised knee.
+  robe.set_shader_parameter("stride_drape",Vector3(step*travel.x,step*travel.z,pace*cos(phase)))
+ body.material_overlay=overlay
+ if head:
+  head.rotation=Vector3(-.58*torso.rotation.x+.024*sin(breath_time*.76),
+   turn*.72-.58*torso.rotation.y+.059*sin(breath_time*.51)*(1.-pace),-.53*torso.rotation.z)
+ if rider:
+  rider.position.y=1.5-.879+.078*pace*pow(cos(phase-.36),2)
+  rider.rotation.x=.106*pace+.074*sin(phase*2.-.58)*pace+.23*strike
+  rider.rotation.z=-turn*.5
+ for i in 2:
+  var side=2*i-1
+  var forward=step*side
+  var raised=maxf(0.,cos(phase)*side)*pace*ground
+  var hip=legs[i]
+  if not hind.is_empty():
+   hip.rotation.x=-forward*.49*pace
+   hind[i].rotation.x=-hip.rotation.x
+   var contact=1.06*cos(hip.rotation.x)
+   hip.position.y=contact+.157*raised
+   hind[i].position.y=contact+.135*maxf(0.,-cos(phase)*side)*pace
+   continue
+  var bend=0.
+  if not knees.is_empty():
+   bend=raised*(.93-.62*duck)+1.93*duck+tuck*(.91+.31*side)+.98*settle*(1.-duck)
+  hip.rotation.x=-forward*travel.z*.54*ground-bend*.48-tuck*.16*side
+  hip.rotation.z=forward*travel.x*.465*ground+side*(.072*duck+.078*tuck)
+  if not knees.is_empty():
+   var knee=knees[i]
+   knee.rotation.x=bend
+   var foot=feet[i]
+   # Solve in local space using the exported ankle offset. Keep the sole
+   # level in stance, rolling the toe only during the recovery step.
+   var chain=hip.basis*knee.basis
+   foot.basis=chain.transposed()*Basis(Vector3.RIGHT,.33*raised+.23*tuck)
+   var ankle=hip.basis*knee.position+chain*foot.position
+   hip.position.y=.201-ankle.y+.126*raised+air+.069*tuck
+  else:
+   hip.position.y=.864*cos(hip.rotation.x)*cos(hip.rotation.z)+.115*raised
+  if not arms.is_empty(): pose_arm(unit.k,i,forward,breath,tuck,settle)
+ if unit.k=="wizard" and unit.get("spell",{}).has("pulses") and unit.spell.slot==2:
+  torso.position.y=.33+breath
+  torso.rotation=Vector3(.08,0,0)
+  for i in 2:
+   var side=2*i-1
+   legs[i].position.y=.32
+   legs[i].rotation=Vector3(-1.98,-side*.7,0)
+   if not knees.is_empty(): knees[i].rotation.x=2.42
+   if not arms.is_empty(): arms[i].rotation=Vector3(-.68,side*.34,side*.2)
+ return (footfall and air<=0.) or landed
+
+func contact_point():
+ # The phase crosses a quarter turn as the recovering foot plants.
+ var i=1 if sin(phase)>0. else 0
+ var point=position
+ if not feet.is_empty():
+  point=feet[i].global_position
+ elif not hind.is_empty():
+  point=legs[i].to_global(Vector3(.2*(2*i-1),-1.,.06))
+ else:
+  point=legs[i].to_global(Vector3(.12*(2*i-1),-.86,.05))
+ point.y=position.y
+ return point
+
+func pose_arm(role,i,forward,breath,tuck,settle):
+ var side=2*i-1
+ var shoulder=arms[i]
+ var swing=forward*travel.z*.29+breath*1.9
+ var roll=side*(.061+pace*.073)
+ var ready=(1.-action)*(1.-tuck)*(1.-pace*.76) if not knees.is_empty() else 0.
+ match role:
+  "shooter":
+   # Shared pitch keeps both hands on the same prop.
+   shoulder.rotation=Vector3(.056*pace*sin(phase)+.151*recoil+breath+.21*tuck-.13*settle,0,0)
+  "wizard":
+   # Raise the focus and open the free hand before releasing the spell.
+   var cast=windup+.83*strike
+   shoulder.rotation=Vector3(swing*.56+(.29*strike-.21*windup if i else -1.06*cast),
+    side*.22*strike,roll+side*(.48*cast+.16*follow))
+   if not i: shoulder.rotation.x+=.19*ready
+  "king":
+   shoulder.rotation=Vector3(swing*.61+(-.94*strike+.12*follow if i else -.3*strike),
+    side*.21*strike,roll+side*(.61*strike+.12*follow))
+   shoulder.rotation+=Vector3(.23,-.14,-.24)*ready if i else Vector3(-.07,-.15,.075)*ready
+  _:
+   var arc=1. if reverse else -1.
+   if i:
+    shoulder.rotation=Vector3(swing-.55*windup+.94*strike+.34*follow,
+     arc*(.64*windup-.75*follow),roll+.35*windup+.21*strike)
+   else:
+    shoulder.rotation=Vector3(swing*.6-.34*strike,-.32*windup,roll-.21*windup-.09*strike)
+   shoulder.rotation+=Vector3(.28,-.11,-.25)*ready if i else Vector3(-.12,-.21,.12)*ready

@@ -1,0 +1,222 @@
+extends Control
+
+const Roster=preload("res://roster.gd")
+var game
+var title = SystemFont.new()
+var body = SystemFont.new()
+var bold = SystemFont.new()
+const INK = Color("0d1b29")
+const PANEL = Color("152837")
+const IVORY = Color("fff3d9")
+const GOLD = Color("f5bf60")
+const FAINT = Color("a9bfc9")
+const TEAMS = [Color("49d8d2"),Color("ff7764"),Color("d79aff")]
+const BRASS=Color("c49c60")
+const LINE=Color("385064")
+const BASE=Color("081624")
+
+var icons=preload("res://hud_icons.gd").new()
+var tip_title=""
+var tip_body=""
+var tip_image:Texture2D
+var tip_rect=Rect2()
+var can_hover=false
+var pointer=Vector2.ZERO
+
+func glyph(key,x,y,c=IVORY,scale_factor=1.):
+ icons.paint(self,key,Vector2(x,y),c,scale_factor)
+
+func hovered(rect:Rect2) -> bool:
+ return can_hover and rect.has_point(pointer)
+
+func explain(rect:Rect2,heading:String,detail:String="",preview:Texture2D=null):
+ if not hovered(rect): return
+ tip_title=heading
+ tip_body=detail
+ tip_rect=rect
+ tip_image=preview
+
+func draw_tip():
+ if not can_hover: return
+ if game.comms.inspecting and tip_title.is_empty():
+  frame(size.x*.5-218,size.y-192,436,38)
+  label(size.x*.5,size.y-167,"Hover an icon    ·    Release F1 to resume controls",16,GOLD,bold,true)
+ if tip_title.is_empty(): return
+ draw_rect(tip_rect,GOLD,false,1.5)
+ var inset=84. if tip_image else 0.
+ var width=352.+inset
+ var flags=TextServer.BREAK_MANDATORY|TextServer.BREAK_WORD_BOUND|TextServer.BREAK_ADAPTIVE
+ var lines=body.get_multiline_string_size(tip_body,HORIZONTAL_ALIGNMENT_LEFT,width-32-inset,16,flags).y
+ var height=44. if tip_body.is_empty() else 53.+lines
+ if tip_image: height=maxf(100.,height)
+ var x=clampf(pointer.x-width*.5,12.,size.x-width-12.)
+ var y=tip_rect.end.y+12.
+ if tip_rect.end.x<=280:
+  x=292.
+  y=pointer.y-height*.5
+ elif tip_rect.position.x>=size.x-358:
+  x=size.x-375.-width
+  y=pointer.y-height*.5
+ elif y+height>size.y-12: y=tip_rect.position.y-height-12.
+ y=clampf(y,12.,size.y-height-12.)
+ frame(x,y,width,height)
+ box(x+1,y+1,width-2,height-2,BASE)
+ box(x,y,3,height,GOLD)
+ if tip_image:
+  var icon_rect=Rect2(x+14,y+(height-72.)*.5,72,72)
+  draw_texture_rect(tip_image,icon_rect,false)
+  draw_rect(icon_rect,BRASS,false,1.)
+ label(x+16+inset,y+28,tip_title,17,GOLD,bold)
+ if not tip_body.is_empty():
+  draw_multiline_string(body,Vector2(x+16+inset,y+52),tip_body,HORIZONTAL_ALIGNMENT_LEFT,width-32-inset,16,-1,IVORY,flags)
+
+# Keep CanvasItem commands between identical simulation samples. Input,
+# moving cameras, targeting and menus always get a fresh draw. A deadline
+# still refreshes chat, voice activity and timeouts during network stalls.
+var drawn_tick=-INF
+var drawn_at=-INF
+var drawn_view=Transform3D.IDENTITY
+var drawn_zoom=0.
+var drawn_slot=-1
+var dirty=true
+
+func _input(_event):
+ dirty=true
+
+func refresh_frame():
+ var cam=game.world.cam
+ var live=game.me<0 or game.options or game.roster or game.tutorial or game.lobby.staging
+ live=live or game.placement>=0 or game.marker>0. or game.comms.busy()
+ if not live and not dirty and drawn_slot==game.me and drawn_tick==game.sim.clock:
+  if game.elapsed-drawn_at<game.TICK_SECONDS and cam.transform==drawn_view and cam.size==drawn_zoom:
+   return
+ drawn_slot=game.me
+ drawn_tick=game.sim.clock
+ drawn_at=game.elapsed
+ drawn_view=cam.transform
+ drawn_zoom=cam.size
+ dirty=false
+ queue_redraw()
+
+func _ready():
+ texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+ mouse_filter=MOUSE_FILTER_IGNORE
+ title.font_names=["Georgia","DejaVu Serif"]
+ body.font_names=["Avenir Next","Helvetica Neue","Arial"]
+ bold.font_names=body.font_names
+ bold.font_weight=700
+
+func box(x,y,w,h,c):
+ draw_rect(Rect2(x,y,w,h),c)
+
+func game_title(x,y,width,points,center=false):
+ var caption=ProjectSettings.get_setting("application/config/name")
+ while points>12 and title.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x>width:
+  points-=1
+ label(x,y,caption,points,IVORY,title,center)
+
+func label(x,y,s,n=18,c=IVORY,f=body,center=false):
+ var align = f.get_string_size(str(s),HORIZONTAL_ALIGNMENT_LEFT,-1,n).x*.5 if center else 0.
+ draw_string(f,Vector2(x-align,y),str(s),HORIZONTAL_ALIGNMENT_LEFT,-1,n,c)
+
+func diamond(x,y,r,c):
+ icons.stamp(self,"diamond",Vector2(x,y),c,r*4./3.)
+
+func crest(p,race,scale_factor=1.):
+ var c=Roster.COLORS[race]
+ draw_set_transform(p,0,Vector2.ONE*scale_factor)
+ draw_colored_polygon(PackedVector2Array([Vector2(-20,-19),Vector2(20,-19),Vector2(17,10),Vector2(0,24),Vector2(-17,10)]),c)
+ draw_colored_polygon(PackedVector2Array([Vector2(-18,-17),Vector2(18,-17),Vector2(15,9),Vector2(0,21),Vector2(-15,9)]),INK)
+ match race:
+  0:
+   draw_colored_polygon(PackedVector2Array([Vector2(-12,-8),Vector2(-5,-2),Vector2(0,-12),Vector2(5,-2),Vector2(12,-8),Vector2(9,5),Vector2(-9,5)]),c)
+   box(-8,7,16,2,c)
+  1:
+   draw_colored_polygon(PackedVector2Array([Vector2(-8,5),Vector2(-7,-4),Vector2(9,-13),Vector2(8,1),Vector2(-3,9)]),c)
+   draw_line(Vector2(-8,11),Vector2(5,-7),INK,2.5,true)
+   draw_line(Vector2(-10,13),Vector2(2,-3),c,1.5,true)
+  2:
+   for i in [-1,1]:
+    draw_polyline(PackedVector2Array([Vector2(-12,5),Vector2(-3,-10),Vector2(8,7)])*Transform2D(0,Vector2(i,1),0,Vector2.ZERO),c,3,true)
+   diamond(0,8,4,c)
+  3:
+   for i in [-1,1]:
+    draw_polyline(PackedVector2Array([Vector2(12*i,-11),Vector2(10*i,0),Vector2(3*i,7),Vector2(0,-4)]),c,3,true)
+   diamond(0,10,3,c)
+ draw_set_transform(Vector2.ZERO)
+
+func gradient(rect,top,bottom,horizontal=false):
+ var p=rect.position
+ draw_polygon(PackedVector2Array([p,p+Vector2(rect.size.x,0),rect.end,p+Vector2(0,rect.size.y)]),
+  PackedColorArray([top,bottom if horizontal else top,bottom,top if horizontal else bottom]))
+
+func ornament(x,y,w,c):
+ box(x-w*.5,y,w,1,Color(c,.5))
+ diamond(x,y,7,c)
+ diamond(x,y,4,BASE)
+
+func crown(p,c,r):
+ draw_set_transform(p,0,Vector2.ONE*r)
+ draw_colored_polygon(PackedVector2Array([Vector2(-20,-9),Vector2(-9,0),Vector2(0,-15),Vector2(9,0),Vector2(20,-9),Vector2(15,10),Vector2(-15,10)]),c)
+ box(-15,13,30,3,c)
+ diamond(0,3,4,BASE)
+ for j in [-1,0,1]: diamond(j*21,-14 if j else -20,2.4,c)
+ draw_set_transform(Vector2.ZERO)
+
+func role_icon(p,role,c):
+ if role==3:
+  crown(p,c,.86)
+  return
+ if role==1:
+  draw_arc(p,9,0,TAU,32,c,2,true)
+  for j in 4:
+   var dir=Vector2.from_angle(j*PI/2.)
+   draw_line(p+dir*4,p+dir*15,c,2,true)
+  return
+ draw_set_transform(p)
+ if role==0:
+  draw_colored_polygon(PackedVector2Array([Vector2(-16,-13),Vector2(0,-18),Vector2(16,-13),Vector2(13,6),Vector2(0,18),Vector2(-13,6)]),c)
+  draw_colored_polygon(PackedVector2Array([Vector2(-12,-10),Vector2(0,-14),Vector2(12,-10),Vector2(9,4),Vector2(0,13),Vector2(-9,4)]),BASE)
+  diamond(0,-1,7,c)
+ else:
+  for i in 4:
+   var v=Vector2.from_angle(i*PI*.5)
+   draw_colored_polygon(PackedVector2Array([v*21,v.orthogonal()*5,-v.orthogonal()*5]),c)
+  for j in [-1,1]:
+   for k in [-1,1]: diamond(j*10,k*10,2.5,c)
+  diamond(0,0,3,BASE)
+ draw_set_transform(Vector2.ZERO)
+
+func section(x,y,w,text):
+ label(x,y,text,15,BRASS,bold)
+ var left=x+bold.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x+17
+ box(left,y-5,x+w-left,1,LINE)
+ diamond(x+w,y-5,3,BRASS)
+
+func bar(x,y,w,h,value,c):
+ box(x-1,y-1,w+2,h+2,INK)
+ box(x,y,w,h,Color("35414a"))
+ box(x,y,w*clampf(value,0,1),h,c)
+
+func frame(x,y,w,h):
+ var rect=Rect2(x,y,w,h)
+ draw_rect(rect.grow(2),Color("07132099"))
+ draw_rect(rect,Color("091824ea"))
+ draw_rect(rect,Color("b19b6888"),false,1)
+ for dx in [0,w]:
+  for dy in [0,h]: diamond(x+dx,y+dy,2,GOLD)
+
+func keycap(x,y,key,c=GOLD):
+ box(x,y,24,22,Color("273845"))
+ draw_rect(Rect2(x,y,24,22),Color("4b5c66"),false,1)
+ label(x+12,y+16,key,11 if key=="Tab" else 15,c,bold,true)
+
+func wheat(p,c,s=1.):
+ draw_set_transform(p,0,Vector2.ONE*s)
+ draw_line(Vector2(0,11),Vector2(0,-9),c,2,true)
+ for i in 3:
+  for side in [-1,1]:
+   var y=6-i*5
+   draw_colored_polygon(PackedVector2Array([Vector2(0,y),Vector2(6*side,y-2),Vector2(7*side,y-7),Vector2(2*side,y-5)]),c)
+ diamond(0,-10,3,c)
+ draw_set_transform(Vector2.ZERO)

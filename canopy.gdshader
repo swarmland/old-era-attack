@@ -1,0 +1,64 @@
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley;
+uniform sampler2D bark_diff : repeat_enable,filter_linear_mipmap;
+uniform sampler2D bark_nor_gl : repeat_enable,filter_linear_mipmap;
+uniform sampler2D noise_map : repeat_enable,filter_linear_mipmap;
+uniform sampler2D spray : repeat_disable,filter_linear_mipmap;
+uniform float hero_depth=0.;
+varying vec3 point;
+varying vec3 local_axis;
+varying float height;
+void vertex(){
+ point=VERTEX;
+ local_axis=NORMAL;
+ height=smoothstep(1.6,6.3,VERTEX.y);
+ vec3 root=MODEL_MATRIX[3].xyz;
+ float gust=.6+.55*sin(TIME*.79+root.x*.23-root.z*.17);
+ float wind=TIME*1.35+root.x*.42+root.z*.17;
+ float flutter=max(UV.y,0.)*.041*gust*sin(wind*3.6+VERTEX.z*3.);
+ VERTEX.x+=height*gust*(sin(wind)*.099+sin(2.3*wind+VERTEX.z)*.04)+flutter;
+ VERTEX.z+=height*cos(wind*1.3+VERTEX.x)*.06;
+}
+void fragment(){
+ // Cut a narrow window through foreground branches without hiding the enemy.
+ // VERTEX is in view space. The camera follows the hero at chest height.
+ if(UV.x>=0. && hero_depth>0. && -VERTEX.z<hero_depth-.24){
+  vec2 at=VERTEX.xy*hero_depth/max(-VERTEX.z,.01);
+  at.y-=clamp(at.y,-.55,1.54);
+  float visibility=smoothstep(.68,1.31,length(at));
+  float grain=fract(52.982*fract(dot(floor(FRAGCOORD.xy),vec2(.06711,.00584))));
+  if(grain>mix(.32,1.,visibility)) discard;
+ }
+ vec3 c=COLOR.rgb;
+ if(UV.x>=0.){
+  vec2 leaf=texture(spray,UV,-.48).rg;
+  if(leaf.r<.41) discard;
+  float value=leaf.g/max(leaf.r,.01);
+  vec3 up=mat3(VIEW_MATRIX)*vec3(0.,1.,0.);
+  // Keep both sides lit by skylight while retaining the bend of the leaf.
+  NORMAL=normalize(NORMAL*sign(dot(NORMAL,up)+.0001)+.48*up);
+  float openness=smoothstep(.25,2.4,length(point.xz)*.85+height*.83);
+  vec3 pigment=mix(c,vec3(dot(c,vec3(.28,.62,.1))),.21)*(.46+.83*value)*(.69+.39*openness);
+  float veins=texture(noise_map,point.xz*.94+point.y*.29).r;
+  pigment*=mix(vec3(.73,.79,.82),vec3(1.23,1.12,.76),smoothstep(.22,.85,UV.y*.56+.44*veins));
+  ALBEDO=pigment*(.69+.42*veins)*mix(vec3(.72,.81,.86),vec3(1.06,.99,.9),openness);
+  float glow=max(0.,dot(mat3(INV_VIEW_MATRIX)*(-VIEW),normalize(vec3(-.6,.59,.54))));
+  EMISSION=pigment*(.085+pow(glow,4.)*.56)*openness;
+ }else if(COLOR.a>.86 && COLOR.a<.94){ ALBEDO=c; EMISSION=c*.82;
+ }else if(max(c.b,c.r)>c.g*1.65 || c.b>c.r*1.36){ ALBEDO=c;
+ }else{
+  // Blend the two bark projections in local space, including on rotated trees.
+  vec2 weights=pow(abs(local_axis.xz),vec2(4.));
+  float along=weights.x/max(.001,weights.x+weights.y);
+  vec3 coord=point*vec3(.79,-.36,.79);
+  vec3 wood=mix(texture(bark_diff,coord.xy).rgb,texture(bark_diff,coord.zy).rgb,along);
+  vec2 bump=mix(texture(bark_nor_gl,coord.xy).rg,texture(bark_nor_gl,coord.zy).rg,along)*2.-1.;
+  vec3 up=mat3(VIEW_MATRIX)*vec3(0.,1.,0.);
+  NORMAL=normalize(NORMAL+.69*(bump.x*cross(up,NORMAL)+bump.y*up));
+  float moss=texture(noise_map,point.xz*.91+point.y*.42).r;
+  float base=1.-smoothstep(.06,.96,point.y+.87*(moss-.5));
+  ALBEDO=mix(wood*.82+c*.29,wood*vec3(.61,.91,.31),base*smoothstep(.29,.58,moss))*(1.-base*.29);
+ }
+ ROUGHNESS=.95;
+ SPECULAR=.09;
+}

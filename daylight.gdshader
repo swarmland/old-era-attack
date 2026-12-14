@@ -1,0 +1,209 @@
+shader_type spatial;
+// Before transparent spell effects, world markers, and CanvasLayer controls.
+render_mode unshaded, cull_disabled, depth_draw_never, depth_test_disabled, fog_disabled, shadows_disabled;
+uniform sampler2D scene : hint_screen_texture, repeat_disable, filter_linear;
+uniform sampler2D depth : hint_depth_texture, repeat_disable, filter_nearest;
+#include "res://range.gdshaderinc"
+#include "res://swell.gdshaderinc"
+uniform bool terrain_rays=true;
+uniform sampler2D clouds : repeat_enable,filter_linear_mipmap;
+uniform int samples=12;
+uniform int ray_steps=26;
+uniform vec2 springs[20];
+// Trace the same world-space displacement field as the visible peaks.
+// The ray can continue past the edge of the frame or behind the camera.
+vec3 mountains(vec3 base,vec3 origin,vec3 ray,vec3 eye,float fresnel){
+ if(!terrain_rays || ray.y<.005 || ray.y>.91) return base;
+ // Limit the expensive ray march to the actual den, including approach from sea.
+ vec2 delta=vec2(0.,-57.)-origin.xz;
+ float along=max(0.,dot(delta,ray.xz)/max(.01,dot(ray.xz,ray.xz)));
+ if(length(delta-ray.xz*along)>25.) return base;
+ // Skip empty water and approach directly to the bounding cylinder.
+ float half_span=25./max(.01,length(ray.xz));
+ float start=max(.12,along-half_span);
+ float last=start;
+ float stride=min(1.6,(along+half_span-start)/38.);
+ if(origin.y+ray.y*last>30.) return base;
+ for(int i=1;i<=38;i++){
+  float t=start+float(i)*stride;
+  vec3 at=origin+t*ray;
+  if(at.y>30.) break;
+  if(range_sample(at.xz).r*30.-.16>at.y){
+   for(int j=0;j<5;j++){
+    float mid=(last+t)*.5;
+    vec3 q=origin+ray*mid;
+    if(range_sample(q.xz).r*30.-.16>q.y) t=mid;
+    else last=mid;
+   }
+   at=origin+ray*t;
+   return mix(base,alpine(at,range_sample(at.xz),vec3(1.),.51,eye)*vec3(.82,.93,.96),fresnel);
+  }
+  last=t;
+ }
+ return base;
+}
+void vertex(){POSITION=vec4(VERTEX.xy,1.,1.);}
+vec3 reconstruct(vec2 uv, mat4 inv_proj){
+ float z=textureLod(depth,uv,0.).r;
+ #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+ vec3 ndc=vec3(uv,z)*2.-1.;
+ #else
+ vec3 ndc=vec3(uv*2.-1.,z);
+ #endif
+ vec4 v=inv_proj*vec4(ndc,1.);
+ return v.xyz/v.w;
+}
+float occlusion(vec3 p,vec2 uv,mat4 inv_proj,vec2 scale,vec2 pixel){
+ vec3 dx=dFdx(p),dy=dFdy(p);
+ float reject=smoothstep(.08,.65,abs(dx.z)+abs(dy.z));
+ float range_fade=1.-smoothstep(50.,92.,-p.z);
+ if(range_fade<=0. || reject>=1.) return 0.;
+ vec3 normal=normalize(cross(dx,dy));
+ if(normal.z<0.) normal=-normal;
+ float phase=fract(52.982*fract(dot(pixel,vec2(.06711056,.00583715))))*.81;
+ vec2 dir=vec2(cos(phase),sin(phase));
+ float sum=0.;
+ for(int i=0;i<12;i++){
+  if(i>=samples) break;
+  float t=(float(i)+1.)/float(samples);
+  vec2 offset=dir*scale*(.065+.92*t*t);
+  vec3 delta=reconstruct(uv+offset,inv_proj)-p;
+  float r2=dot(delta,delta);
+  float facing=max(0.,dot(normal,delta)*inversesqrt(.0002+r2)-.135);
+  sum+=facing*max(0.,1.-r2*.85);
+  dir=mat2(vec2(-.737,.675),vec2(-.675,-.737))*dir;
+ }
+ return min(.405,.153*sum*12./float(samples))*(1.-reject)*range_fade;
+}
+// Trace river, spring and near-ocean pixels. Reject surfaces behind the camera and fade to
+// the sky already drawn by meadow when a reflection leaves the viewport.
+vec3 stream_reflection(vec3 color,vec3 p,vec3 wp,mat4 view,mat4 proj,mat4 inv_proj,mat4 inv_view,float ortho){
+ bool ocean=terrain_rays && abs(wp.y+.75)<.035 && -p.z<100.;
+ if(!ocean && abs(wp.y)>.048) return color;
+ float bank=abs(wp.x-1.45*sin(.24*wp.z));
+ bool river=abs(wp.y)<.009 && bank<2.27 && wp.z>=-32. && wp.z<60.8 && abs(wp.z)>2.78;
+ bool spring=false;
+ if(abs(wp.y-.04)<.006){
+  for(int k=0;k<20;k++){
+   if(distance(wp.xz,springs[k])<2.){spring=true;break;}
+  }
+ }
+ if(!ocean && !river && !spring) return color;
+ vec2 drift=wp.xz*vec2(3.6,7.)+vec2(TIME*.33,TIME*.96);
+ float wind=sin(drift.x+sin(drift.y))*.017+sin(2.61*drift.y+.83*drift.x)*.007;
+ vec3 normal=normalize(mat3(view)*vec3(wind,1.,.014*sin(drift.y*1.64+drift.x*.41)+.007*cos(drift.y*.55)));
+ if(ocean){
+  vec3 bands;
+  normal=mat3(view)*ocean_normal(clouds,wp.xz,TIME,true,bands);
+ }
+ vec3 incoming=ortho>.5?vec3(0.,0.,-1.):normalize(p);
+ vec3 dir=reflect(incoming,normal);
+ float weight=(spring||ocean?1.:1.-smoothstep(1.84,2.27,bank))*(.29+.62*pow(1.-abs(dot(normal,incoming)),2.));
+ // A nearby reflection replaces the distant one. Trace the range only
+ // for missing rays and at the edge of the screen.
+ if(ocean) weight*=.74*(1.-smoothstep(55.,98.,-p.z));
+ float hit=0.;
+ vec3 reflected=vec3(0.);
+ float last=.08;
+ for(int i=1;i<=26;i++){
+  if(i>ray_steps) break;
+  float t=.09+float(i*i)*.052;
+  vec3 sample_pos=p+dir*t;
+  if(sample_pos.z>-.1 || sample_pos.z< -150.) break;
+  vec4 clip=proj*vec4(sample_pos,1.);
+  vec2 uv=clip.xy/clip.w*.5+.5;
+  vec2 edge=min(uv,1.-uv);
+  float fade=smoothstep(.005,.085,min(edge.x,edge.y));
+  if(fade<=0.) break;
+  float gap=reconstruct(uv,inv_proj).z-sample_pos.z;
+  if(gap>=0.){
+   if(gap>.51+.17*t || (ocean && t<.24)) break;
+   // Bisect the segment to recover thin contacts along the bank.
+   for(int j=0;j<4;j++){
+    float mid=(last+t)*.5;
+    vec3 q=p+dir*mid;
+    clip=proj*vec4(q,1.);
+    uv=clip.xy/clip.w*.5+.5;
+    if(reconstruct(uv,inv_proj).z>q.z) t=mid;
+    else last=mid;
+   }
+   float contact=reconstruct(uv,inv_proj).z;
+   float error=abs(contact-(p.z+dir.z*t));
+   hit=fade*(1.-smoothstep(.12,.42,error))*smoothstep(1.,1.8,-contact);
+   reflected=textureLod(scene,uv,0.).rgb*vec3(.78,.91,.95);
+   break;
+  }
+  last=t;
+ }
+ vec3 distant=color;
+ if(hit<.999) distant=mountains(color,wp,mat3(inv_view)*dir,inv_view[3].xyz,weight*.82);
+ return mix(distant,mix(color,reflected,weight),hit);
+}
+// Approximate shafts from visible openings between branches. Limit the
+// gather to sunward perspective views and fade it near screen borders.
+float shafts(vec2 uv,vec3 sight,vec3 sun,float distance_m,mat4 proj,mat4 inv_proj){
+ float facing=smoothstep(.59,.96,dot(sight,normalize(vec3(-.67,.485,.56))));
+ if(facing<.002 || sun.z>-.16 || distance_m<2.) return 0.;
+ vec4 source=proj*vec4(sun,0.);
+ vec2 span=source.xy/source.w*.5+.5-uv;
+ float reach=min(.42,.19/max(.01,length(span)));
+ float sum=0.;
+ for(int i=0;i<12;i++){
+  float t=(float(i)+.5)/12.;
+  vec2 sample_uv=uv+span*t*reach;
+  vec2 edge=min(sample_uv,1.-sample_uv);
+  float margin=min(edge.x,edge.y);
+  if(margin<=0.) break;
+  float gap=-reconstruct(sample_uv,inv_proj).z;
+  sum+=smoothstep(32.,87.,gap)*(1.-t)*smoothstep(.0,.069,margin);
+ }
+ return facing*smoothstep(2.,14.,distance_m)*sum/6.;
+}
+// Integrate a shallow layer of mist up to the first opaque surface.
+// Project through the same drifting cloud field as the meadow shadows.
+vec3 valley_air(vec3 color,vec3 eye,vec3 sight,float distance_m,float haze){
+ float end=min(distance_m,74.);
+ if(end<4. || sight.y>.8) return color;
+ float mist=0.;
+ vec2 travel=TIME*vec2(.003,.001);
+ for(int i=0;i<4;i++){
+  vec3 q=eye+sight*(end*(float(i)+.5)*.25);
+  float water=1.-smoothstep(2.,13.,abs(q.x-1.45*sin(q.z*.24)));
+  float layer=1.-smoothstep(.1,3.8+water*2.,q.y);
+  vec2 uv=(q.xz+q.y*vec2(1.37,-1.15))*.009+travel;
+  float beam=smoothstep(.35,.73,textureLod(clouds,uv,1.5).r);
+  mist+=(.34+.66*beam)*(.21+layer*(.42+water*1.12)+haze*.45);
+ }
+ float density=mist*.0022*(end-4.)*(1.-smoothstep(.41,.8,sight.y));
+ return mix(color,vec3(.82,.864,.91)+vec3(.18,.012,-.19)*haze,clamp(density,0.,.31));
+}
+void fragment(){
+ vec2 uv=SCREEN_UV;
+ vec3 col=textureLod(scene,uv,0.).rgb;
+ vec3 p=reconstruct(uv,INV_PROJECTION_MATRIX);
+ float ortho=PROJECTION_MATRIX[3][3];
+ vec2 meters=.5*vec2(PROJECTION_MATRIX[0][0],abs(PROJECTION_MATRIX[1][1]))/mix(max(-p.z,1.),1.,ortho);
+ float ao=occlusion(p,uv,INV_PROJECTION_MATRIX,meters,FRAGCOORD.xy);
+ col=stream_reflection(col,p,(INV_VIEW_MATRIX*vec4(p,1.)).xyz,VIEW_MATRIX,PROJECTION_MATRIX,INV_PROJECTION_MATRIX,INV_VIEW_MATRIX,ortho);
+ col*=1.-ao*vec3(1.,.95,.88);
+ // Airlight increases toward the sun and with distance through the valley.
+ vec3 sight=normalize(mat3(INV_VIEW_MATRIX)*p);
+ float haze=pow(max(dot(sight,normalize(vec3(-.74,.407,.537))),0.),6.);
+ float depth_weight=smoothstep(3.,58.,length(p));
+ col=mix(col,vec3(1.,.822,.60),haze*depth_weight*.235*(1.-ortho));
+ if(ortho<.5 && samples>=8) col=valley_air(col,CAMERA_POSITION_WORLD,sight,length(p),haze);
+ if(ortho<.5 && samples>=12){
+  float rays=shafts(uv,sight,mat3(VIEW_MATRIX)*vec3(-.67,.485,.56),length(p),PROJECTION_MATRIX,INV_PROJECTION_MATRIX);
+  col=mix(col,vec3(1.,.87,.614),rays*.16);
+ }
+ // Gentle highlight rolloff, cool shade and warm sunlight.
+ float l=dot(col,vec3(.24,.66,.10));
+ col=mix(vec3(l),col,.79);
+ col*=mix(vec3(.94,1.01,1.09),vec3(1.06,1.014,.96),smoothstep(.16,.76,l));
+ col=col*(1.12-.12*col);
+ col=mix(col,smoothstep(vec3(-.045),vec3(1.055),col),.28);
+ vec2 q=uv-.5;
+ col*=1.-.49*pow(dot(q,q),1.38);
+ ALBEDO=clamp(col,0.,1.);
+ ALPHA=1.;
+}

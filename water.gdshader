@@ -1,0 +1,47 @@
+shader_type spatial;
+#include "res://sky_light.gdshaderinc"
+#include "res://swell.gdshaderinc"
+uniform sampler2D noise_map : repeat_enable,filter_linear_mipmap;
+uniform sampler2D land : filter_linear,repeat_disable;
+uniform bool chop=true;
+varying vec2 point;
+void vertex(){point=(MODEL_MATRIX*vec4(VERTEX,1.)).xz;}
+void fragment(){
+ vec2 p=point;
+ vec2 coast_uv=p/vec2(textureSize(land,0))+.5;
+ float depth=17.*(1.-texture(land,coast_uv).r);
+ vec3 bands;
+ vec3 up=ocean_normal(noise_map,p,TIME,chop,bands);
+ float swell=bands.x;
+ float eddy=bands.y;
+ float detail=bands.z;
+ NORMAL=mat3(VIEW_MATRIX)*up;
+ vec3 ray=mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL);
+ float mu=clamp(dot(NORMAL,VIEW),0.,1.);
+ float fresnel=.072+.85*pow(1.-mu,4.);
+ // A static submerged shelf under the moving wave field. The sand
+ // edge is broken by outcrops that stay still as the water passes.
+ float floor_noise=texture(noise_map,p*.013).r;
+ float d=depth+3.9*(floor_noise-.5)+1.37*(swell-.5)+.45*(eddy-.5);
+ float shoal=1.-smoothstep(1.,16.,d);
+ vec3 body=mix(vec3(.029,.132,.196),vec3(.094,.396,.393),shoal);
+ body=mix(body,vec3(.41,.51,.385),.76*(1.-smoothstep(.6,5.4,d)));
+ body*=.9+.61*(swell-.5)+.22*(eddy-.5)+.38*(floor_noise-.5);
+ // Arcs of white water break in shallow water and disperse seaward.
+ float breaker=.5+.5*sin(2.62*d+TIME*1.69+detail*2.2);
+ float lace=smoothstep(.33,.69,detail*.54+eddy*.46);
+ float foam=(.24+.76*lace)*(1.-smoothstep(1.09,2.93,d));
+ foam+=smoothstep(.77,1.,breaker)*lace*(1.-smoothstep(1.4,6.8,d));
+ if(chop){
+  float crests=abs(.5-swell);
+  foam+=.38*smoothstep(.206,.39,crests)*smoothstep(.5,.78,detail);
+  body+=vec3(.067,.098,.092)*smoothstep(.5,.81,eddy)*shoal;
+ }
+ foam=clamp(foam,0.,1.);
+ vec3 sun=normalize(vec3(-.67,.485,.562));
+ vec3 glint=vec3(1.,.86,.61)*pow(max(dot(ray,sun),0.),360.)*2.4;
+ ALBEDO=mix(body*(1.-fresnel),vec3(.79,.86,.82),foam);
+ EMISSION=(sky_light(ray,1.4)*fresnel+glint)*(1.-foam)+body*.08;
+ ROUGHNESS=mix(.21,.78,foam);
+ SPECULAR=.38;
+}

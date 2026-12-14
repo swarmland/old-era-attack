@@ -1,0 +1,21 @@
+Camera,Preset,Motion,Pair,Build,Mean ms,P95 ms,Median draws,Median primitives
+Wizard,Ultra,Stationary,1,original,12.126,22.062,775,1698406
+Army,Ultra,Stationary,1,original,19.010,25.499,1083,953017
+Wizard,Ultra,Stationary,1,updated,11.292,18.960,695,1698134
+Army,Ultra,Stationary,1,updated,11.178,16.632,867,952329
+Wizard,Ultra,Stationary,2,original,20.866,39.568,776,1698335
+Army,Ultra,Stationary,2,original,17.192,22.046,1084,953017
+Wizard,Ultra,Stationary,2,updated,13.440,19.489,695,1698134
+Army,Ultra,Stationary,2,updated,12.019,18.991,867,952329
+Wizard,Ultra,Pan,1,original,22.525,34.075,813,1823012
+Army,Ultra,Pan,1,original,14.985,17.650,1083,943608
+Wizard,Ultra,Pan,1,updated,10.942,16.681,732,1822811
+Army,Ultra,Pan,1,updated,12.208,15.652,867,942920
+Wizard,Potato,Stationary,1,original,11.656,21.169,482,224030
+Army,Potato,Stationary,1,original,19.825,25.501,879,342719
+Wizard,Potato,Stationary,1,updated,12.364,24.444,401,223829
+Army,Potato,Stationary,1,updated,8.604,11.514,663,342031
+Wizard,Potato,Stationary,2,original,9.306,17.121,482,224030
+Army,Potato,Stationary,2,original,16.440,24.147,879,342719
+Wizard,Potato,Stationary,2,updated,6.924,9.931,401,223829
+Army,Potato,Stationary,2,updated,8.839,13.626,663,342031

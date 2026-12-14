@@ -1,0 +1,282 @@
+extends SceneTree
+var g
+var errors=0
+
+func check(ok,label):
+ if ok: print("PASS ",label)
+ else:
+  errors+=1
+  push_error(label)
+
+func key(k,pressed=true):
+ var e=InputEventKey.new()
+ e.keycode=k
+ e.pressed=pressed
+ g._unhandled_input(e)
+
+func click(id):
+ for button in g.hud.buttons:
+  if button[1]!=id: continue
+  var e=InputEventMouseButton.new()
+  e.button_index=1
+  e.pressed=true
+  e.position=button[0].get_center()
+  g._unhandled_input(e)
+  return
+ check(false,"Missing menu button %d"%id)
+
+func refresh():
+ await process_frame
+ await process_frame
+
+func check_art():
+ var h=g.hud
+ var art=h.art
+ check(art.views.size()==4 and art.views.all(func(view):return view and view.get_size()==Vector2(640,400)),"Every role previews its gameplay camera")
+ for job in 4:
+  for race in h.Loadouts.count(job):
+   var actions=h.Welcome.steps(job,race)
+   var fits=actions.all(func(row):return h.body.get_string_size(row[1],HORIZONTAL_ALIGNMENT_LEFT,-1,16).x<=441)
+   check(actions.size()==3 and fits,"Opening steps fit role %d race %d"%[job,race])
+ check(art.symbols.texture!=null,"Skill silhouettes rasterize")
+ for j in 4: check(art.symbols.TILES.has(44+j),"Alternate spell has a symbol")
+ var ids={}
+ for texture in [art.portraits]+art.skills:
+  check(texture.get_width()==texture.get_height() and texture.get_width()>=512,"HUD sheet has four square rows")
+ for role in 3:
+  for race in h.Loadouts.count(role):
+   for slot in 4:
+    var id=art.skill_id(role,race,slot)
+    var shared=role==h.Roster.SHOOTER and slot<3
+    check(art.symbols.TILES.has(id),"Skill %d has a symbol"%id)
+    if shared and id!=art.skill_id(role,0,slot):
+     check(false,"Shared commands keep their icons across lineages")
+    if role==h.Roster.WARRIOR:
+     check(id==art.skill_id(role,0 if race in [0,3] else 1,slot),"Paired warrior icons agree")
+    ids[id]=true
+ check(ids.size()==30 and ids.keys().min()==0 and ids.keys().max()==43,"Each distinct ability has its own tile outside the item row")
+ for slot in 4:
+  var card=h.skill_box(slot)
+  check(h.action_bounds().encloses(card) and not card.intersects(h.layout_button()) and
+   (slot==0 or not card.intersects(h.skill_box(slot-1))),"Skill %d has its own inspect region"%slot)
+
+func _initialize(): run.call_deferred()
+func run():
+ g=load("res://main.tscn").instantiate()
+ root.add_child(g)
+ await refresh()
+ check_art()
+ check(not g.address.visible and g.hud.lobby_mode==0,"Solo hides connection settings")
+ var h=g.hud
+ check(not h.customizing and h.buttons.all(func(b):return b[1] not in [4,5,11,12,13,14]),"Opening screen skips team and race decisions")
+ check(h.buttons.any(func(b):return b[1]==36) and h.buttons.any(func(b):return b[1]==6),"Practice and a full bot match are both one click away")
+ click(h.Welcome.CUSTOMIZE)
+ await refresh()
+ click(12)
+ click(5)
+ click(h.Welcome.CUSTOMIZE)
+ await refresh()
+ check(not h.customizing and g.side==1 and g.selection()==1,"Done keeps chosen team and race")
+ key(KEY_LEFT)
+ await refresh()
+ check(h.customizing and g.selection()==0,"Arrow shortcut shows the change in Customize")
+ key(KEY_ESCAPE)
+ await refresh()
+ check(not h.customizing and g.mode=="menu","Escape returns to the role overview")
+ click(22)
+ await refresh()
+ check(g.address.visible,"Join reveals the host address")
+ g.address.text=""
+ click(6)
+ check(g.mode=="menu" and g.status!="","Empty address keeps the lobby open")
+ click(21)
+ await refresh()
+ check(not g.address.visible and g.hud.lobby_mode==1,"Host hides the address")
+ check(g.locked,"Host defaults to invite only")
+ click(41)
+ check(not g.locked,"Open hosting is optional")
+ click(40)
+ check(g.locked,"Host can restore invite-only admission")
+ click(20)
+ click(h.Welcome.CUSTOMIZE)
+ await refresh()
+ click(5)
+ key(KEY_UP)
+ check(g.pick==3 and g.side==1,"Arrow keys wrap role selection")
+ # One articulated character and three stacked pedestal discs per preview.
+ for r in 4:
+  click(r)
+  await refresh()
+  for lineage in (4 if r%2==0 else 3):
+   click(11+lineage)
+   await refresh()
+   var rigged=g.world.preview_actor.head!=null and g.world.preview_actor.feet.size()==2
+   check(g.selection()==lineage and g.world.champion.visible and g.world.champion.get_child_count()==4 and rigged,"Preview role %d lineage %d"%[r,lineage])
+  key(KEY_RIGHT)
+  check(g.selection()==0,"Lineage navigation wraps")
+ click(2)
+ await refresh()
+ key(KEY_ENTER)
+ await refresh()
+ check(g.mode=="solo" and g.me==6,"Enter starts chosen role and banner")
+ key(KEY_F1)
+ var angle=g.yaw
+ var motion=InputEventMouseMotion.new()
+ motion.relative=Vector2(50,50)
+ g._unhandled_input(motion)
+ var mana=g.sim.u[g.me].mana
+ key(KEY_Q)
+ check(g.comms.inspecting and g.yaw==angle and g.sim.u[g.me].mana==mana,"Inspect mode blocks aim and spells")
+ check(g.input_dir()==Vector2.ZERO and not g.wants_fire(),"Inspection suppresses held controls")
+ key(KEY_F1,false)
+ check(not g.comms.busy(),"Release F1 returns to cursor targeting")
+ key(KEY_F1)
+ key(KEY_ESCAPE)
+ check(not g.comms.busy() and not g.options,"Escape dismisses inspection before pause")
+ g.camera(.016)
+ check(g.world.cam.projection==Camera3D.PROJECTION_PERSPECTIVE and not g.Roster.mouse_look(g.player_role),"Wizard follows with a visible pointer")
+ check(g.hud.focused(),"Compact HUD is the gameplay default")
+ for j in 4:
+  check(g.hud.action_bounds().encloses(g.hud.skill_box(j)),"Compact skill fits the bar")
+ check(g.hud.atlas.panel.size.y<140,"Compact map omits the legend")
+ key(KEY_F7)
+ check(not g.hud.focused(),"F7 restores detailed controls")
+ key(KEY_F7)
+ await refresh()
+ check(g.hud.focused(),"F7 reduces HUD clutter")
+ key(KEY_TAB)
+ await refresh()
+ check(g.roster and not g.wants_fire() and g.input_dir()==Vector2.ZERO,"Roster blocks movement and attacks")
+ click(35)
+ check(not g.roster and not g.options,"Roster close button resumes control")
+ key(KEY_M)
+ key(KEY_TAB)
+ check(g.roster and not g.hud.atlas.expanded,"Roster replaces tactical map")
+ key(KEY_ESCAPE)
+ check(not g.roster and not g.options,"Escape dismisses roster before match menu")
+ key(KEY_ESCAPE)
+ var time=g.sim.clock
+ await refresh()
+ g._process(.1)
+ check(g.options and g.sim.clock==time,"Esc freezes solo simulation")
+ var index=g.sim.u[6].cd[0]
+ key(KEY_Q)
+ check(g.sim.u[6].cd[0]==index,"Menu blocks combat abilities")
+ click(37)
+ check(not g.hud.focused() and g.options,"Pause menu restores full HUD")
+ click(24)
+ click(9)
+ check(g.sound.muted and g.fast,"Audio and graphics controls")
+ click(31)
+ await refresh()
+ check(g.confirm_leave and g.options,"Leaving requires confirmation")
+ click(32)
+ await refresh()
+ check(not g.confirm_leave and g.options,"Stay returns to match menu")
+ click(6)
+ await refresh()
+ g._process(.1)
+ check(not g.options and g.sim.clock>time,"Resume restores live play")
+ g.mode="host"
+ key(KEY_ESCAPE)
+ time=g.sim.clock
+ g._process(.1)
+ check(g.options and g.sim.clock>time,"Online menu leaves simulation running")
+ g.mode="solo"
+ key(KEY_ESCAPE)
+ var prior=g.sim
+ g.sim.u[6].kills=3
+ g.sim.winner=1
+ await refresh()
+ click(6)
+ await refresh()
+ check(g.mode=="solo" and g.sim!=prior and g.sim.winner==-1 and g.me==6 and g.sim.u[6].kills==0,"Play again creates a fresh match")
+ key(KEY_ESCAPE)
+ await refresh()
+ click(31)
+ await refresh()
+ click(33)
+ await refresh()
+ check(g.mode=="menu" and g.me==-1 and not g.options,"Leave returns to the hall")
+ g.mode="connecting"
+ g.retry.ticket="temporary"
+ g.retry.schedule(g.elapsed)
+ key(KEY_ESCAPE)
+ check(g.mode=="menu" and g.retry.ticket.is_empty() and g.retry.until==0.,"Escape cancels reconnect and clears ticket")
+ g.mode="connecting"
+ g.retry.schedule(g.elapsed)
+ g.elapsed=g.retry.until+1.
+ g.check_connections()
+ check(g.mode=="menu" and g.status.contains("Reconnect timed out"),"Reconnect deadline returns to menu")
+ g.pick=0
+ g.start("solo")
+ var event=InputEventMouseButton.new()
+ event.button_index=MOUSE_BUTTON_LEFT
+ event.pressed=true
+ event.position=g.hud.layout_button().get_center()
+ var goal=g.sim.u[g.me].goal
+ g._unhandled_input(event)
+ check(g.hud.focused() and g.sim.u[g.me].goal==goal,"HUD toggle does not move Warrior")
+ check(not g.hud.sidebar_click(Vector2(60,139),0),"Hidden shop rows release the battlefield")
+ event.position=g.hud.Field.SHOP.get_center()
+ g._unhandled_input(event)
+ check(g.build_open and g.hud.focused(),"Compact bag opens upgrades without changing layout")
+ key(KEY_ESCAPE)
+ key(KEY_F7)
+ for i in 3:
+  var tile=g.hud.offer_box(i,0)
+  check(g.hud.sidebar_click(tile.get_center(),0),"Shop tile %d accepts clicks"%i)
+ check(g.sim.u[g.me].items==["Power"],"Shop respects gold and preserves slot order")
+ g.reset()
+ g.pick=3
+ g.start("solo")
+ for i in g.hud.Production.FARM:
+  var tile=g.hud.production_row(i)
+  var distinct=g.hud.city_bounds().encloses(tile) and not g.hud.production_row(11).intersects(tile)
+  for j in i:
+   if tile.intersects(g.hud.production_row(j)): distinct=false
+  check(distinct and g.hud.icons.strokes.has(g.hud.Production.CATALOG[i].kind),"Distinct tile and icon for production %d"%i)
+ key(KEY_F1)
+ var hover=InputEventMouseMotion.new()
+ hover.position=root.get_final_transform()*g.hud.production_row(g.hud.Production.ARCHER).get_center()
+ hover.global_position=hover.position
+ Input.parse_input_event(hover)
+ Input.flush_buffered_events()
+ await refresh()
+ check("35 gold" in g.hud.tip_body and "armory" in g.hud.tip_body,"Locked archer explains price and missing armory")
+ event.position=g.hud.production_row(6).get_center()
+ g._unhandled_input(event)
+ check(g.placement<0,"Inspecting a building never queues it")
+ key(KEY_F1,false)
+ g._unhandled_input(event)
+ check(g.placement==g.Cmd.production(6),"Armory tile starts placement after inspection")
+ key(KEY_ESCAPE)
+ key(KEY_F7)
+ var tools=g.hud.tools
+ check(tools.current(g.hud)==tools.CLOSED and not g.hud.city_bounds().has_area(),"King starts with trays folded")
+ g.hud.sidebar_click(tools.tab(g.hud,tools.ORDERS).get_center(),3)
+ check(g.hud.sidebar_click(g.hud.squad_box(2).get_center(),3) and g.army==2,"Compact King retains army buttons")
+ for i in 4:
+  check(g.hud.army_bounds().encloses(g.hud.squad_box(i)),"Squad button fits army strip %d"%i)
+ check(not g.hud.sidebar_click(Vector2(100,690),3),"Shorter command panel releases battlefield clicks")
+ check(not g.hud.sidebar_click(Vector2(g.hud.size.x-200,430),3),"Shorter population panel releases battlefield clicks")
+ for page in [tools.TRAIN,tools.BUILD]:
+  g.hud.sidebar_click(tools.tab(g.hud,page).get_center(),3)
+  for j in tools.items(g.hud):
+   var tile=tools.tile(g.hud,j)
+   check(tile.has_area() and g.hud.city_bounds().encloses(tile),"Compact production tile fits")
+   for other in tools.items(g.hud):
+    if other!=j: check(not tools.tile(g.hud,other).intersects(tile),"Each tool has its own target")
+ check(not g.hud.king_panel_at(Vector2(44,161)),"Hidden economy panel releases the field")
+ key(KEY_F7)
+ event.position=g.hud.CHAT_BUTTON.get_center()
+ g._unhandled_input(event)
+ check(g.comms.entry.visible and not g.roster and not g.options,"Chat opens from the shortcut strip")
+ key(KEY_ESCAPE)
+ event.shift_pressed=true
+ g._unhandled_input(event)
+ check(g.comms.entry.visible and g.comms.everyone,"Shift-click opens all chat")
+ key(KEY_ESCAPE)
+ g.queue_free()
+ await refresh()
+ quit(errors)

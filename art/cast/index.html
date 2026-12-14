@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Old Era Attack · Character gallery</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#09131b;color:#eee7d7;font:16px system-ui}
+main{margin:auto;max-width:min(1200px,130vh);padding:3vh 3vw}
+header,nav,footer{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+header{justify-content:space-between}
+h1{font:clamp(1.7rem,4vw,2.5rem) Georgia;margin:0}
+small{letter-spacing:.18em;color:#eab971;font-size:.73rem}
+nav{margin:1em 0}
+button{border:1px solid #3a4b57;background:#142633;color:#d6e1ea;cursor:pointer;border-radius:4px;font:inherit;font-size:.88rem;padding:.5em .85em}
+button[aria-pressed=true],button:hover{background:#f0ca88;color:#182129;border-color:#f0ca88}
+figure{position:relative;margin:0;aspect-ratio:16/9;overflow:hidden;background:#172831;border:1px solid #857051}
+figure img{position:absolute;width:100%;height:100%;object-fit:cover}
+#old{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#edge{position:absolute;left:var(--cut);height:100%;border-left:2px solid #ffecb6;filter:drop-shadow(0 0 3px black)}
+#edge:after{content:"↔";position:absolute;top:50%;transform:translate(-50%,-50%);background:#ffecb6;color:#12232d;padding:.35em .5em;border-radius:50%}
+input{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+figure:focus-within{outline:2px solid #ffecb6}
+footer{margin-top:.9em;justify-content:space-between}
+span{font-size:.85rem;color:#aec4ce}
+@media(max-width:520px){span{width:100%;order:3}}
+a{color:#efcb8d;text-underline-offset:.24em}
+#details{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px}
+#details img{width:100%;aspect-ratio:16/9;display:block;object-fit:cover;margin-bottom:.55em}
+#details a{font:1.08rem Georgia;text-decoration:none}
+#details a:hover{text-decoration:underline}
+section{margin:1.7rem 0;border-top:1px solid #33424e;padding-top:1.1rem}
+#sources a{margin-right:1em;white-space:nowrap}section p{color:#b6c4d0;line-height:1.65}
+</style>
+<main>
+<header><h1>Old Era Attack</h1><small>CHARACTER GALLERY</small></header>
+<nav aria-label="Character groups"></nav>
+<figure style="--cut:0%">
+<img id="current" alt="Updated models"><img id="old" alt="Original models">
+<div id="edge" hidden></div>
+<input type="range" value="0" min="0" max="100" aria-label="Percentage showing original models">
+</figure>
+<footer><button id="before">Before</button><span>Drag across the Godot render to compare</span><button id="after">After</button></footer>
+<section>
+<small>DESIGN STUDIES</small>
+<p><a id="study">Open original concept sheet</a> · <a href="veyra.webp">Veyra in Godot</a></p>
+<div id="details"></div><p id="sources"></p>
+</section>
+</main>
+<script>
+const $=selector=>document.querySelector(selector)
+const slider=$('input')
+function split(percent){
+ slider.value=percent
+ $('figure').style.setProperty('--cut',percent+'%')
+ $('#edge').hidden=percent==0||percent==100
+ $('#before').setAttribute('aria-pressed',percent==100)
+ $('#after').setAttribute('aria-pressed',percent==0)
+}
+const portraits={
+ warriors:[['warrior0','Vanguard'],['sun_knight0','Sun Knight'],['stonewarden0','Stonewarden'],['reaver0','Reaver']],
+ household:[['household-side','Profile'],['household-back','Rear view']],
+ wizards:[['wizard0','Arcanist'],['archon0','Wildkeeper'],['geomancer0','Geomancer'],['stormbinder0','Stormbinder']],
+ kings:[['king0','Human'],['king2','Elf'],['king4','Dwarf']],
+ shooters:[['shooter0','Human'],['shooter2','Elf'],['shooter4','Dwarf']]
+}
+for(const key of ['warriors','wizards','kings','shooters','army','riders','guardians','household']){
+ const button=document.createElement('button')
+ button.textContent=key[0].toUpperCase()+key.slice(1)
+ button.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',button===b))
+  $('#current').src=key+'-after.webp'
+  $('#old').src=key+'-before.webp'
+  const sheet=({kings:'royals',shooters:'royals',riders:'army'})[key] || key
+  const guards=key==='household'
+  $('#before').textContent=guards?'Potato':'Before'
+  $('#after').textContent=guards?'Ultra':'After'
+  $('#old').alt=guards?'Standard soldier fallback on Potato':'Original models'
+  $('#current').alt=guards?'Lionguard, Dawnwatch and Sunforge on Ultra':'Updated models'
+  $('#study').hidden=guards
+  $('#study').href='../court/'+sheet+'.png'
+  $('#details').replaceChildren()
+  const sources=$('#sources')
+  sources.replaceChildren('Sculpt references · ')
+  const names={
+   warriors:['vanguard','sun_knight','stonewarden','reaver'],
+   wizards:['wizard','archon','geomancer','stormbinder'],
+   kings:['king','king_elf','king_dwarf'],
+   shooters:['shooter','shooter_elf','shooter_dwarf'],
+   household:['king','vanguard','guard','sun_knight','stonewarden','warden'],
+   army:['villager','soldier','archer','guard'],
+   riders:['horse','soldier','archer'],
+   guardians:['warden','treant','golem','tidecaller']
+  }
+  for(const file of names[key]){
+   const link=document.createElement('a')
+   link.textContent=file.replaceAll('_',' ').replace(/\b\w/g, c=>c.toUpperCase())
+   link.href='../champions/'+file+'.png'
+   sources.append(link,'  ')
+  }
+  for(const [file,name] of portraits[key] || []){
+   const a=document.createElement('a')
+   const image=new Image()
+   a.href=image.src=file+'.webp'
+   image.alt=name+' in Godot'
+   a.append(image,name)
+   $('#details').append(a)
+  }
+ }
+ $('nav').append(button)
+}
+slider.oninput=()=>split(slider.value)
+$('#before').onclick=()=>split(100)
+$('#after').onclick=()=>split(0)
+const group=location.hash.slice(1)
+const options=Array.from(document.querySelectorAll('nav button'))
+;(options.find(b=>b.textContent.toLowerCase()===group)||options[0]).click()
+split(0)
+</script>
+</html>

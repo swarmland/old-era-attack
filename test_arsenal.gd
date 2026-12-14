@@ -1,0 +1,164 @@
+extends SceneTree
+const Snapshot=preload("res://snapshot.gd")
+const Match=preload("res://match.gd")
+const Cmd=preload("res://commands.gd")
+const Gear=preload("res://arsenal.gd")
+const View=preload("res://team_view.gd")
+const S=preload("res://shooter.gd")
+var failures=0
+
+func check(ok,label):
+ if ok: print("PASS ",label)
+ else:
+  failures+=1
+  push_error(label)
+
+func arena():
+ var m=Match.new()
+ for b in m.u.values(): b.p=Vector2(-50,20)
+ m.u[1].p=Vector2.ZERO
+ m.u[1].aim=Vector3.RIGHT
+ m.humans[1]=true
+ return m
+
+func impacts():
+ var m=arena()
+ var a=m.u[1]
+ for role in [0,1,2]:
+  var b=m.u[4+role]
+  b.p=Vector2(11,0)
+  for race in m.Loadouts.count(role):
+   b.lineage=race
+   var head=Gear.HEADS[role][race]
+   a.aim=Vector3(11,head+.1-S.eye(a),0).normalized()
+   m.shoot(a)
+   check(a.critical and a.hit_damage>40,"Head socket hit for role %d variant %d"%[role,race])
+   a.aim=Vector3(11,head-.55-S.eye(a),0).normalized()
+   m.shoot(a)
+   check(not a.critical and a.hit_damage<40,"Torso hit for role %d variant %d"%[role,race])
+  b.p=Vector2(-50,20)
+ var target=m.u[5]
+ target.p=Vector2(9,0)
+ target.lineage=0
+ target.duck=1.
+ a.aim=Vector3(9,.33,0).normalized()
+ m.shoot(a)
+ check(a.critical,"Crouching shifts critical zone")
+ target.duck=0.
+ target.lift=1.
+ a.aim=Vector3(9,2.,0).normalized()
+ m.shoot(a)
+ check(a.critical and a.ammo[0]==0,"Airborne critical zone follows jump")
+ Gear.fill(a,0)
+ target.lift=0.
+ target.prone=true
+ target.crawl=1.
+ target.face=-PI*.5
+ a.aim=Vector3.RIGHT
+ var hp=target.hp
+ m.shoot(a)
+ check(target.hp==hp,"Standing-height shot passes above prone model")
+ a.aim=Vector3(8,-.95,0).normalized()
+ m.shoot(a)
+ check(target.hp<hp and a.critical,"Prone weak spot is low and forward")
+
+func economy():
+ var m=arena()
+ var a=m.u[1]
+ a.home=Vector2(50,12)
+ m.command(1,Cmd.SELECT+5,a.p)
+ m.command(1,Cmd.BUY_GUN+5,a.p)
+ check(a.gold==80 and not Gear.owned(a,5) and a.weapon==0,"Locked slot cannot be selected or bought on credit")
+ a.gold=1500
+ for i in 2: m.command(1,Cmd.BUY_GUN+5,a.p)
+ check(a.gold==1320 and Gear.full(a,5),"Owned weapon cannot be bought twice")
+ for j in 4: m.command(1,Cmd.TUNE+5,a.p)
+ check(a.gold==840 and a.tuning[5]==3 and a.tuning[0]==0,"Three upgrades affect only the purchased weapon")
+ m.command(1,Cmd.SWIFT_ARMOR,a.p)
+ check(S.pace(a)>1. and a.boots==1 and a.cap==4050,"Swiftness applies on top of gear weight")
+ m.command(1,Cmd.SELECT+5,a.p)
+ var heavy=S.pace(a)
+ m.command(1,Cmd.SELECT+4,a.p)
+ check(S.pace(a)>heavy*1.4,"Pistol moves faster than machine gun")
+ S.trigger(m,a)
+ m.clock=.25
+ m.tick_unit(a,.25)
+ check(a.ammo[4]==15,"A short click during draw fires once at readiness")
+ a.ammo[4]=0
+ a.reserve[4]=3
+ S.reload_cell(a)
+ S.step(a,1.,m.clock)
+ check(a.ammo[4]==3 and a.reserve[4]==0,"Partial reload consumes only remaining reserve")
+ a.ammo[4]=0
+ S.reload_cell(a)
+ check(a.loading==0.,"Empty reserves cannot create bullets")
+ a.reserve[0]=0
+
+ check(Snapshot.valid_kit(a),"Upgraded inventory survives validation")
+ var invalid=a.duplicate(true)
+ invalid.reserve[4]=-1
+ check(not Snapshot.valid_kit(invalid),"Reject an invalid reserve count")
+ check(is_equal_approx(Gear.multiplier(a,5),2.02) and Gear.multiplier(a,4)==1.,"Damage upgrades stay bound to their slot")
+ var funds=a.gold
+ m.command(1,Cmd.SUPPLY,a.p)
+ check(a.gold==funds and a.reserve[0]==0,"Base refill rejected in field")
+ a.p=a.home
+ m.command(1,Cmd.SUPPLY+4,a.p)
+ check(a.gold==funds and Gear.full(a,4),"Free sidearm supply")
+ for j in 2: m.command(1,Cmd.SUPPLY,a.p)
+ check(a.gold==funds-Gear.COST[0] and Gear.full(a,0),"Paid supply never double charges")
+ a.p=Vector2.ZERO
+ var site=m.spawn("gold",2,Vector2(3,0))
+ site.rich=true
+ a.reserve[0]=0
+ Gear.restock(m,a)
+ Gear.restock(m,a)
+ check(a.reserve[0]==Gear.RESERVE[0]/2,"A neutral chest has a cooldown")
+ m.clock+=Gear.REFRESH
+ Gear.restock(m,a)
+ check(a.reserve[0]==Gear.RESERVE[0],"Chest is reusable after cooldown")
+ a.ammo[2]=0
+ m.hurt(m.u[5],a,99999)
+ check(a.tuning[5]==3 and a.ammo[2]==0 and a.boots==1,"Death preserves purchases without restocking bombs")
+
+func utility():
+ var m=arena()
+ var a=m.u[1]
+ var b=m.u[5]
+ var view=View.new()
+ b.p=Vector2(12,0)
+ m.command(5,Cmd.PRONE,b.p)
+ check(view.build(m,0,[]).u[5].get("hidden",false) and not m.visible_to(b,0),"Distant prone opponent is absent from enemy stream")
+ b.p=Vector2(7,0)
+ check(view.build(m,0,[]).u[5].prone and m.visible_to(b,0),"Proximity reveals prone opponent")
+ b.prone=false
+ var wall=m.spawn("wall",1,Vector2(4,0))
+ check(Gear.landing(m,a,false).x<4.,"Solid wall stops a low throw")
+ wall.hp=0.
+ var near=Gear.landing(m,a,true)
+ var far=Gear.landing(m,a,false)
+ check(near.length()<far.length() and far.length()<=24.,"Lob and overhand arc have different ranges")
+ b.p=far
+ a.gold=200
+ for slot in [3,2,6]:
+  m.command(1,Cmd.BUY_GUN+slot,a.p)
+  m.command(1,Cmd.SELECT+slot,a.p)
+  S.step(a,.3,m.clock)
+  var hp=b.hp
+  S.trigger(m,a)
+  check(a.ammo[slot]==1 and m.strikes.size()==1 and b.hp==hp,"Thrown orb %d spends one charge and waits for fuse"%slot)
+  m.clock=m.strikes[0].ends
+  m.resolve_strikes()
+  if slot==3: check(b.blind>0,"Stun lands after fuse")
+  if slot==2: check(b.hp<hp,"Explosive damage resolves after fuse")
+  if slot==6:
+   check(view.build(m,0,[]).u[5].get("hidden",false) and not m.visible_to(b,0),"Cloud masks opponents in network and local views")
+   m.clock+=10.
+   m.resolve_strikes()
+   check(m.visible_to(b,0) and not view.build(m,0,[]).u[5].get("hidden",false),"Smoke fades and restores sight")
+
+func _init():
+ impacts()
+ economy()
+ utility()
+ quit(failures)

@@ -1,0 +1,467 @@
+extends SceneTree
+var g
+var errors=0
+
+func check(ok,description):
+ if ok: print("PASS ",description)
+ else:
+  errors+=1
+  push_error(description)
+
+func key(k,shift=false):
+ var e=InputEventKey.new()
+ e.shift_pressed=shift
+ e.keycode=k
+ e.pressed=true
+ g._unhandled_input(e)
+
+func mouse(p,button,pressed=true):
+ var e=InputEventMouseButton.new()
+ e.button_index=button
+ e.pressed=pressed
+ e.position=p
+ g._unhandled_input(e)
+
+func _initialize():
+ run.call_deferred()
+
+func run():
+ g=load("res://main.tscn").instantiate()
+ root.add_child(g)
+ g.pick=3
+ g.start("solo")
+ await process_frame
+ await process_frame
+ var msaa=root.msaa_3d
+ key(KEY_F8)
+ check(g.fast and not g.world.sun.shadow_enabled and not g.world.leaves.visible
+  and not g.world.daylight.visible and not g.world.grasses.visible and root.msaa_3d==Viewport.MSAA_DISABLED,"Performance mode reduces render load")
+ key(KEY_F8)
+ check(g.graphics==1 and not g.world.grasses.visible and g.world.daylight.visible,"Balanced retains screen shading")
+ key(KEY_F8)
+ check(g.graphics==2 and not g.world.daylight.mesh.material.get_shader_parameter("terrain_rays"),"High uses screen rays")
+ key(KEY_F8)
+ check(not g.fast and g.world.sun.shadow_enabled and g.world.leaves.visible
+  and g.world.daylight.visible and g.world.grasses.visible and root.msaa_3d==msaa,"Quality restores original settings")
+ var parity=true
+ for unit in g.sim.u.values():
+  if g.world.in_sight(unit.p)!=g.sim.seen(unit.p,0): parity=false
+ check(parity,"Rendered sight matches simulation for every unit and deposit")
+ key(KEY_T)
+ check(g.army==1 and not g.roster,"T cycles King groups")
+ key(KEY_T)
+ key(KEY_T)
+ key(KEY_T)
+ key(KEY_TAB)
+ check(g.roster and g.sim.humans.size()==1,"Tab shows the live roster with seven AI")
+ key(KEY_V)
+ check(g.sim.u[3].call_ready>g.sim.clock,"King can request backup from the roster")
+ key(KEY_ESCAPE)
+ check(not g.roster and g.me==3,"Esc closes roster without leaving")
+ var atlas=g.hud.atlas
+ var target=Vector2(-15,11)
+ var king=g.sim.u[3]
+ var old=king.goal
+ var strip=g.hud.objective_rect
+ check(strip.has_area(),"Opening objective strip is visible")
+ mouse(strip.get_center(),1)
+ check(atlas.expanded and king.goal==old and g.placement<0,"Objective opens the checklist without issuing a command")
+ key(KEY_M)
+ check(not g.hud.FleetHUD.bounds(g.sim.crowns[0].fort).has_point(g.hud.FleetHUD.button(0).get_center()),"Locked fleet leaves the field clickable")
+ check(atlas.unproject(atlas.project(target)).is_equal_approx(target),"Compact coordinates")
+ mouse(atlas.project(target),1)
+ check(g.focus.is_equal_approx(target) and king.goal==old,"King pan without movement")
+ var e=InputEventMouseMotion.new()
+ e.position=atlas.project(Vector2(21,-7))
+ g._unhandled_input(e)
+ check(g.focus.is_equal_approx(Vector2(21,-7)),"Drag camera")
+ mouse(e.position,1,false)
+ key(KEY_M)
+ check(atlas.expanded and atlas.unproject(atlas.project(target)).is_equal_approx(target),"Expanded coordinates")
+ mouse(atlas.project(target),MOUSE_BUTTON_MIDDLE)
+ check(g.sim.rallies[0].is_empty(),"Backup cooldown blocks rally")
+ king.call_ready=0.
+ mouse(atlas.project(target),MOUSE_BUTTON_MIDDLE)
+ check(g.sim.rallies[0][3].p.is_equal_approx(target) and king.goal==old,"Middle click rallies without moving the King")
+ await process_frame
+ mouse(atlas.project(target),2)
+ check(g.sim.Fort.inside(0,king.goal),"King movement stays in courtyard")
+ var mine=g.sim.Vale.closest(g.sim,Vector2(-35,-15))
+ mouse(atlas.filter_row(0).get_center(),1)
+ check(atlas.expanded and atlas.filter_index==0,"Resource legend isolates gold")
+ var rich=g.sim.Vale.closest(g.sim,Vector2(-499,-324))
+ var pin=atlas.project(rich.p)
+ check(atlas.site_at(pin+Vector2(6,0))==rich,"Rich deposits snap beyond the world gather radius")
+ mouse(pin,1)
+ mouse(pin,1,false)
+ await process_frame
+ await process_frame
+ check(atlas.pinned_id==rich.id and atlas.preview_active,"Clicking a resource keeps the route visible")
+ atlas.supply_route(g.sim,0,rich)
+ check(atlas.distance_m>rich.p.distance_to(king.p) and atlas.route.size()>2,"Island trip follows bridges from the gate")
+ mouse(atlas.filter_row(3).get_center(),1)
+ check(atlas.pinned_id<0 and atlas.site_at(pin)==null,"Filtered gold cannot receive a water order")
+ mouse(atlas.filter_row(3).get_center(),1)
+ check(atlas.filter_index==-1,"Second click restores every resource")
+ mouse(atlas.project(mine.p),2)
+ check(g.sim.u[10].job==mine.id and g.sim.u[13].job!=mine.id,"Right click sends one villager to a deposit")
+ key(KEY_G)
+ var hover=InputEventMouseMotion.new()
+ hover.position=root.get_final_transform()*atlas.project(mine.p)
+ hover.global_position=hover.position
+ Input.parse_input_event(hover)
+ Input.flush_buffered_events()
+ var one=InputEventKey.new()
+ one.keycode=KEY_Q
+ one.shift_pressed=true
+ one.pressed=true
+ g._unhandled_input(one)
+ check(g.sim.u[10].job==mine.id and g.sim.u[13].job!=mine.id,"Shift Q on expanded map assigns one worker")
+ key(KEY_Q)
+ check(g.sim.u[13].job==mine.id and atlas.expanded,"Q sends all workers without closing map")
+ key(KEY_G)
+ check(not g.sim.u[10].manual and not g.sim.u[13].manual,"G restores auto gather on expanded map")
+ key(KEY_ESCAPE)
+ check(not atlas.expanded and g.me==3,"Escape closes only the map")
+ check(not atlas.revealed(g.sim.u[7],0),"Enemy concealed")
+ check(atlas.revealed(g.sim.u[7],1),"Teammate visible")
+ var crown=g.sim.crowns[0]
+ g.focus=king.p
+ g.camera(.05)
+ var front=g.sim.spawn("soldier",0,king.p+Vector2(3,0))
+ var pick=g.world.cam.unproject_position(g.world.pos(front.p))
+ for overlay in [KEY_TAB,KEY_F1,KEY_C]:
+  mouse(pick,1)
+  key(overlay)
+  mouse(pick+Vector2(80,40),1,false)
+  key(KEY_ESCAPE)
+  check(not g.squad_ui.drag and g.squad_ui.ids==PackedInt32Array([front.id]),"Overlay cancels box selection without changing the unit: "+OS.get_keycode_string(overlay))
+ mouse(pick,1)
+ mouse(pick,1,false)
+ check(g.squad_ui.ids==PackedInt32Array([front.id]) and king.goal==old,"Click selects one soldier and leaves the King in place")
+ var ground=g.hud.size*.5+Vector2(128,0)
+ var dest=g.world.point(ground)
+ var prior=crown.orders.duplicate()
+ mouse(ground,2)
+ check(front.get("directive",{}).get("p")==dest and crown.orders==prior,"Right-click moves only the selected soldier")
+ key(KEY_H)
+ check(front.get("directive",{}).get("verb")==g.RTS.HOLD,"Hold replaces the individual order")
+ var friend=g.sim.spawn("archer",0,front.p+Vector2(1,0))
+ mouse(pick-Vector2(35,51),1)
+ mouse(pick+Vector2(56,25),1,false)
+ check(g.squad_ui.ids.has(front.id) and g.squad_ui.ids.has(friend.id) and not g.squad_ui.ids.has(3),"Box selects mixed troops and excludes the King")
+ key(KEY_ESCAPE)
+ var tools=g.hud.tools
+ mouse(tools.tab(g.hud,tools.ORDERS).get_center(),1)
+ mouse(g.hud.squad_box(1).get_center(),1)
+ mouse(g.hud.order_box(3).get_center(),1)
+ mouse(ground,1)
+ check(crown.guard[1] and g.placement<0,"Guard can immediately replace a march")
+ mouse(tools.tab(g.hud,tools.TRAIN).get_center(),1)
+ mouse(g.hud.production_row(1).get_center(),2)
+ check(crown.guard[1] and crown.orders[1].is_equal_approx(dest),"Right-click on production never sends troops")
+ mouse(tools.tab(g.hud,tools.ORDERS).get_center(),1)
+ mouse(g.hud.order_box(0).get_center(),1)
+ check(g.placement==g.Cmd.GATHER,"Worker assignment starts from command panel")
+ mouse(ground,2)
+ check(g.placement<0 and crown.guard[1],"Cancel worker targeting without changing the guard order")
+ key(KEY_F)
+ check(crown.guard.count(true)==4 and king.cd.all(func(value):return value==0),"Castle defense is an immediate army order")
+ key(KEY_7)
+ check(g.placement==g.Cmd.BUILD,"Number keys and mouse both preview buildings")
+ key(KEY_ESCAPE)
+ mouse(tools.tab(g.hud,tools.BUILD).get_center(),1)
+ mouse(g.hud.production_row(g.hud.Production.ARMORY).get_center(),1)
+ check(g.placement==26,"Select armory")
+ key(KEY_ESCAPE)
+ check(g.placement==-1 and g.me==3,"Cancel placement")
+ key(KEY_Y)
+ check(g.placement==g.sim.Pop.BUILD,"King can preview a farm from the keyboard")
+ key(KEY_ESCAPE)
+ mouse(g.hud.village_action(0).get_center(),1)
+ check(g.placement==g.sim.Pop.BUILD,"King can preview a farm from the population panel")
+ key(KEY_ESCAPE)
+ mouse(g.hud.village_action(1).get_center(),1)
+ check(atlas.expanded and atlas.water_view,"Village water button opens the spring list")
+ await process_frame
+ var sites=atlas.springs()
+ check(sites.size()==16 and sites[0].p.y<sites[-1].p.y,"All rich springs in north to south order")
+ var linked=true
+ for i in sites.size():
+  if atlas.spring_at(atlas.spring_row(i).get_center())!=sites[i] or atlas.spring_at(atlas.project(sites[i].p))!=sites[i]: linked=false
+ check(linked and atlas.spring_row(sites.size()-1).end.y<atlas.bounds.position.y+550,"All spring pins and rows resolve separately above the footer")
+ var row=atlas.spring_row(1).get_center()
+ check(atlas.spring_at(row)==sites[1] and atlas.spring_at(atlas.project(sites[1].p))==sites[1],"Spring rows and pins share the target")
+ king.call_ready=0.
+ mouse(row,MOUSE_BUTTON_MIDDLE)
+ check(g.sim.rallies[0][3].p==sites[1].p and atlas.expanded,"Middle click rallies at the chosen spring")
+ var before_inspection=king.goal
+ mouse(row,1)
+ check(not atlas.expanded and not atlas.water_view and g.focus==sites[1].p and king.goal==before_inspection,"Inspecting a spring pans without issuing movement")
+ key(KEY_L)
+ check(atlas.expanded and atlas.water_view,"L opens water view")
+ mouse(atlas.switch_rect().get_center(),1)
+ check(atlas.expanded and not atlas.water_view and atlas.spring_at(row)==null,"Battlefield toggle disables spring targets")
+ key(KEY_L)
+ var selected=sites[3]
+ for guard in selected.guards: g.sim.u[guard].hp=0
+ hover.position=root.get_final_transform()*atlas.spring_row(3).get_center()
+ hover.global_position=hover.position
+ Input.parse_input_event(hover)
+ Input.flush_buffered_events()
+ g._unhandled_input(one)
+ check([g.sim.u[10].job,g.sim.u[13].job].count(selected.id)==1,"Shift Q sends one worker from the spring list")
+ key(KEY_ESCAPE)
+ key(KEY_U)
+ check(g.sim.Fort.guards(g.sim,0)==4,"King reserve hotkey adds two courtyard defenders")
+ var muted=g.comms.voice.muted
+ key(KEY_J)
+ check(g.comms.voice.muted==muted and g.sim.notices[king.id][0]=="Requires Steel age","King J reaches sailing without muting voice")
+ key(KEY_J,true)
+ check(g.comms.voice.muted!=muted,"Shift J changes King voice")
+ key(KEY_J,true)
+ var fleet_ui=g.hud.FleetHUD
+ check(not g.hud.king_panel_at(fleet_ui.LOCATE.get_center()),"Locked fleet has no invisible hit target")
+ mouse(fleet_ui.button(3,g.hud.focused()).get_center(),1)
+ check(g.placement<0,"An empty fleet cannot start targeting")
+ g.sim.banks[0]=[999,999,999,999]
+ g.sim.crowns[0].fort.age=2
+ check(g.hud.king_panel_at(fleet_ui.LOCATE.get_center()),"Steel unlocks the compact fleet strip")
+ check(not g.hud.king_panel_at(fleet_ui.HEADER.get_center()),"Detailed fleet header leaves no hidden hit target")
+ g.sim.spawn("academy",0,g.sim.Fort.point(0,86.,14.))
+ for i in 3: mouse(fleet_ui.button(i,g.hud.focused()).get_center(),1)
+ var ships=g.sim.navy.fleet(g.sim,0)
+ check(ships.size()==2,"Fleet panel researches and launches both hulls")
+ mouse(fleet_ui.LOCATE.get_center(),1)
+ check(g.focus==ships[0].p,"Fleet header finds first hull")
+ mouse(fleet_ui.LOCATE.get_center(),1)
+ check(g.focus==ships[1].p,"Header cycles to the transport")
+ mouse(fleet_ui.button(3,g.hud.focused()).get_center(),1)
+ key(KEY_M)
+ check(g.placement==g.Cmd.SAIL and atlas.expanded,"Sail selection carries into the atlas")
+ var inland=Vector2(-462,-306)
+ hover=InputEventMouseMotion.new()
+ hover.position=root.get_final_transform()*atlas.project(inland)
+ hover.global_position=hover.position
+ Input.parse_input_event(hover)
+ Input.flush_buffered_events()
+ g.hud.queue_redraw()
+ await process_frame
+ await process_frame
+ var landing=Vector2(g.sim.navy.destination(inland))*g.sim.navy.CELL
+ check(atlas.passage.size()>1 and atlas.passage[-1]==landing and atlas.sailing_metres>=ships[0].p.distance_to(landing),"Fleet preview follows the sea chart to the intended coast")
+ mouse(atlas.project(inland),1)
+ check(g.placement<0 and ships[0].goal==landing,"Map click sails to the previewed anchorage")
+ key(KEY_ESCAPE)
+ g.reset()
+ g.pick=0
+ g.start("solo")
+ await process_frame
+ await process_frame
+ key(KEY_J)
+ check(g.comms.voice.muted!=muted,"Warrior retains J for voice")
+ key(KEY_J)
+ var before=g.sim.u[0].goal
+ mouse(g.hud.objective_rect.get_center(),1)
+ check(atlas.expanded and g.sim.u[0].goal==before,"Warrior opens the checklist without moving")
+ key(KEY_M)
+ mouse(atlas.project(target),1)
+ g.camera(.05)
+ check(not g.following and g.focus.distance_to(target)<.01 and g.sim.u[0].goal==before,"Inspect without moving")
+ key(KEY_SPACE)
+ check(g.following,"Space recenters")
+ mouse(Vector2(650,430),MOUSE_BUTTON_MIDDLE)
+ e.position=Vector2(710,430)
+ e.relative=Vector2(60,0)
+ g._unhandled_input(e)
+ mouse(e.position,MOUSE_BUTTON_MIDDLE,false)
+ check(not g.following and g.focus.x<g.sim.u[0].p.x and g.sim.u[0].goal==before,"Drag the terrain without walking")
+ key(KEY_SPACE)
+ mouse(atlas.project(target),2)
+ check(g.sim.u[0].goal.is_equal_approx(target),"Warrior movement")
+ mouse(g.hud.Field.SHOP.get_center(),1)
+ var ui=g.hud.Build
+ var origin=ui.bounds(g.hud).position
+ mouse(origin+ui.tile(6).get_center(),1)
+ check(g.sim.u[0].items.size()==1,"Shop purchase")
+ g.sim.reward(g.sim.u[0],500,100)
+ check(g.build_open,"Shop remains open to train skills")
+ await process_frame
+ mouse(origin+ui.tile(0).get_center(),1)
+ mouse(origin+ui.tile(9).get_center(),1)
+ mouse(origin+ui.tile(16).get_center(),1)
+ var warrior=g.sim.u[0]
+ check(g.build_open and warrior.ranks[0]==1 and warrior.items.size()==2 and warrior.items[1]=="Striders" and warrior.forged==2,"Train, purchase and forge through the build panel")
+ key(KEY_ESCAPE)
+ check(not g.build_open and not g.options,"Close build without leaving play")
+ var cam=g.world.cam
+ g.camera(.1)
+ check(cam.near>=.4 and cam.far<=200.,"Warrior camera reserves depth precision for nearby ground")
+ var offset=cam.position-g.world.pos(g.sim.u[0].p)
+ var orientation=cam.basis
+ var fov=cam.fov
+ for role in [1,2]:
+  g.reset()
+  g.pick=role
+  g.start("solo")
+  g.camera(.1)
+  if role==g.Roster.SHOOTER:
+   check(cam.near<.1,"Leaving follow mode restores close first-person meshes")
+   key(KEY_F)
+   mouse(atlas.project(target),1)
+   mouse(atlas.project(target),1,false)
+   g.camera(.05)
+   check(g.eagle and not g.active_input() and g.focus.distance_to(target)<.1 and cam.near>.4,"Shooter can inspect remote terrain without moving or firing")
+   key(KEY_F)
+   g.camera(.05)
+   check(not g.eagle and cam.near<.1,"Eagle exits into the same first-person camera")
+   key(KEY_Z)
+   check(g.sim.u[1].prone,"Z toggles prone without a rally")
+   key(KEY_Z)
+   g.sim.u[1].gold=500
+   key(KEY_K)
+   await process_frame
+   var market=g.hud.ShooterHUD
+   var corner=market.panel(g.hud).position
+   mouse(corner+market.button(5,0).get_center(),1)
+   mouse(corner+market.button(5,2).get_center(),1)
+   mouse(corner+market.button(5,0).get_center(),1)
+   check(not g.build_open and g.sim.u[1].weapon==5 and g.sim.u[1].tuning[5]==1,"Armory buys, tunes and equips one weapon")
+   key(KEY_1)
+  if role==g.Roster.WIZARD:
+   var hero=g.sim.u[g.me]
+   var same_view=cam.projection==Camera3D.PROJECTION_PERSPECTIVE and cam.basis.is_equal_approx(orientation) and cam.fov==fov
+   check(same_view and (cam.position-g.world.pos(hero.p)).is_equal_approx(offset),"Wizard and Warrior use the same follow camera")
+   check(absf(cam.rotation.x)<atan2(39.,29.),"Hero angle is lower than the King camera")
+   var goal=hero.p+Vector2(2.,-2.)
+   var screen=cam.unproject_position(g.world.pos(goal))
+   mouse(screen,MOUSE_BUTTON_LEFT)
+   check(hero.goal.distance_to(goal)<.01,"Wizard ground click projects through the angled camera")
+   mouse(screen+Vector2(30,0),MOUSE_BUTTON_RIGHT)
+   check(hero.goal.distance_to(goal)<.01,"Wall preview does not redirect movement")
+   mouse(screen,MOUSE_BUTTON_WHEEL_UP)
+   g.camera(.1)
+   check(g.hero_distance<g.HERO_DISTANCE and g.world.point(cam.unproject_position(g.world.pos(goal))).distance_to(goal)<.01,"Zoom preserves ground targeting")
+  key(KEY_L)
+  check(atlas.expanded and atlas.water_view and not g.wants_fire(),"Water map suppresses combat for role %d"%role)
+  key(KEY_L)
+  check(atlas.expanded and not atlas.water_view,"L restores battlefield without returning to combat")
+  var goal_before=g.sim.u[role].goal
+  var press=InputEventMouseButton.new()
+  press.button_index=1
+  press.pressed=true
+  press.position=root.get_final_transform()*atlas.bounds.get_center()
+  press.global_position=press.position
+  Input.parse_input_event(press)
+  Input.flush_buffered_events()
+  if role==g.Roster.WIZARD:
+   check(not atlas.expanded and not g.following and g.sim.u[role].goal==goal_before,"Full map inspects a location and returns to the field")
+   key(KEY_M)
+  check(not g.wants_fire(),"Fire disabled on expanded map")
+  press=press.duplicate()
+  press.pressed=false
+  Input.parse_input_event(press)
+  Input.flush_buffered_events()
+  var pointer=InputEventMouseMotion.new()
+  pointer.position=root.get_final_transform()*atlas.project(target)
+  pointer.global_position=pointer.position
+  Input.parse_input_event(pointer)
+  Input.flush_buffered_events()
+  key(KEY_V)
+  check(g.sim.rallies[0].has(role) and g.sim.rallies[0][role].p.distance_to(target)<.1,"V rallies at cursor for role %d"%role)
+  var yaw=g.yaw
+  e.relative=Vector2(25,25)
+  g._unhandled_input(e)
+  key(KEY_Q)
+  check(atlas.expanded and g.yaw==yaw and g.sim.u[role].cd[0]==0,"Map suppresses aiming and abilities")
+  key(KEY_M)
+  check(not atlas.expanded,"Return to combat")
+  g.sim.u[role].call_ready=0.
+  var aim=g.sim.clamp_map(g.aim_point())
+  key(KEY_Z,role==g.Roster.SHOOTER)
+  check(g.sim.rallies[0][role].p.is_equal_approx(aim),"Z rallies at ground aim for role %d"%role)
+ var mage=g.sim.u[2]
+ var ally=g.sim.u[0]
+ mage.p=Vector2(-31,0)
+ ally.p=mage.p+Vector2.RIGHT
+ g.sim.hurt(g.sim.u[4],ally,ally.hp)
+ key(KEY_G)
+ check(ally.get("carrier")==2,"G picks up a nearby teammate for the Wizard")
+ key(KEY_G)
+ check(not ally.has("carrier") and ally.p==mage.p,"G drops the teammate at the current position")
+ g.sim.Rescue.revive(g.sim,ally)
+ mage.p=mage.home
+ mage.hp=80
+ var heal=InputEventKey.new()
+ heal.keycode=KEY_Q
+ heal.shift_pressed=true
+ heal.pressed=true
+ g._unhandled_input(heal)
+ g.sim.clock=mage.spell.ends
+ g.sim.resolve_strikes()
+ check(mage.hp==165 and mage.mana==80,"Shift Q heals the Wizard while aiming away")
+ var foe=g.sim.u[4]
+ var original=foe.p
+ foe.p=mage.p+Vector2.RIGHT*3
+ heal.keycode=KEY_E
+ g._unhandled_input(heal)
+ g.sim.clock=mage.spell.ends
+ g.sim.resolve_strikes()
+ check(foe.get("slow_until",0)>g.sim.clock and mage.mana==60,"Shift E triggers Frost pulse")
+ foe.p=original
+ var target_point=g.sim.Wizard.aim(g.sim,mage,g.aim_point())
+ ally.p=target_point
+ ally.blind=2.
+ heal.keycode=KEY_F
+ g._unhandled_input(heal)
+ g.sim.clock=mage.spell.ends
+ g.sim.resolve_strikes()
+ check(ally.blind==0 and mage.mana==40,"Shift F purifies the aimed ally")
+ var section=g.sim.spawn("wall",1,target_point)
+ section.summoner=6
+ heal.keycode=KEY_R
+ g._unhandled_input(heal)
+ g.sim.clock=mage.spell.ends
+ g.sim.resolve_strikes()
+ check(section.hp==0 and mage.mana==20,"Shift R shatters the aimed wall")
+ var modifier=InputEventKey.new()
+ modifier.keycode=KEY_SHIFT
+ modifier.pressed=true
+ Input.parse_input_event(modifier)
+ Input.flush_buffered_events()
+ await process_frame
+ await process_frame
+ check(g.world.spell_preview.get("shift",false),"Holding Shift previews alternate spell radii")
+ modifier=modifier.duplicate()
+ modifier.pressed=false
+ Input.parse_input_event(modifier)
+ Input.flush_buffered_events()
+ var preview=InputEventMouseButton.new()
+ preview.button_index=MOUSE_BUTTON_RIGHT
+ preview.pressed=true
+ Input.parse_input_event(preview)
+ Input.flush_buffered_events()
+ await process_frame
+ await process_frame
+ check(g.world.spell_preview.raising and g.world.spell_preview.arcana,"Right button previews mountain")
+ key(KEY_M)
+ await process_frame
+ await process_frame
+ check(g.world.spell_preview.is_empty(),"Expanded map hides mountain preview")
+ preview.pressed=false
+ Input.parse_input_event(preview)
+ Input.flush_buffered_events()
+ key(KEY_M)
+ g.reset()
+ g.pick=2
+ g.side=1
+ g.choose_lineage(2)
+ g.start("solo")
+ g.issue(3,Vector2(24,0))
+ g.sim.clock=g.sim.u[g.me].spell.ends
+ g.sim.resolve_strikes()
+ await process_frame
+ await process_frame
+ var wall=g.sim.u[g.sim.serial-1]
+ check(wall.k=="wall" and g.world.models.has(wall.id) and g.world.models[wall.id].mesh!=null,"Ember Wizard walls have a mesh")
+ quit(errors)
