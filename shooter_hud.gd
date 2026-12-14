@@ -63,7 +63,7 @@ static func belt(h,sim,a):
  h.glyph("heart",46,y+22,life)
  h.label(68,y+32,str(ceili(a.hp)),27,h.IVORY,h.bold)
  h.bar(35,y+42,271,6,a.hp/a.cap,life)
- if a.barrier>0: h.bar(35,y+50,271,3,a.barrier/30.,h.GOLD)
+ if a.barrier>0: h.bar(35,y+50,271,3,a.barrier/S.STONEGUARD,h.GOLD)
  h.explain(Rect2(18,y,306,48),"%d / %d HP"%[ceili(a.hp),a.cap],S.TRAITS[a.lineage]+"   ·   "+S.PASSIVE_TEXT[a.lineage])
  h.art.aura_badge(h,sim,a,Vector2(194,y-9))
  h.label(35,y+71,"B   "+("Home" if a.return_cd<=0 else "%ds"%ceili(a.return_cd)),14,h.FAINT,h.bold)

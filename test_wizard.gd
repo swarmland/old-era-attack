@@ -64,7 +64,7 @@ func check_kit(race):
  check(a.mana==60 and m.strikes.is_empty(),label+"single impact cost")
  check(enemy.hp==hp-Z.DAMAGE[race],label+"damage on impact")
  if race==2: check(enemy.slow_until==m.clock+3,"Rift slows on impact")
- if race==3: check(a.hp==125,"Tempest drains once per enemy")
+ if race==3: check(a.hp==145,"Chain Storm can drain 45 from a single target")
  var at=Vector2(0,-8)
  var tree=m.spawn("tree",2,at+Vector2.LEFT*3)
  var near=m.spawn("tree",2,at)

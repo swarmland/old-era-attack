@@ -84,7 +84,7 @@ func run():
  check(art.relics.size()==4 and art.spells.size()==4 and regions.size()==8,"Relic and spell artwork uses eight distinct cells")
  check(g.hud.offer_bonus(0,[])=="+20%" and g.hud.offer_bonus(0,["Power"])=="+10%","Power preview reflects preceding slots")
  check(g.hud.offer_bonus(1,["Power"])=="+550" and g.hud.offer_bonus(1,["Vitality"])=="+320","Vitality preview reflects preceding slots")
- check(g.hud.offer_effect(3,[],1).contains("+100 gear HP"),"Prism includes shooter gear health")
+ check(g.hud.offer_effect(3,[],1).contains("+200 gear HP"),"Prism includes shooter gear health")
  var icons=g.hud.icons
  var sheet=icons.sheet
  var valid=sheet!=null and sheet.get_size()==Vector2(512,512)

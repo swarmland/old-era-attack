@@ -40,12 +40,20 @@ func _initialize():
  check(a.charge==0,"Charge expires")
  volley(m)
  check(b.mark_end==m.clock+4 and a.charge==0,"Three hits mark the enemy")
+ m.hurt(b,a,100)
+ check(a.hp==a.cap-80,"Sunmark softens return damage against the marking Shooter")
+ m.hurt(b,m.u[0],100)
+ check(m.u[0].hp==m.u[0].cap-100,"Sunmark does not protect the whole team")
+ m.hurt(m.u[5],a,100)
+ check(a.hp==a.cap-180,"Unmarked enemies still deal full damage")
  var hp=b.hp
  m.hurt(m.u[0],b,10)
  check(b.hp==hp-11.2,"Ally benefits from mark")
  m.hurt(m.spawn("guard",2,Vector2.UP),b,10)
  check(is_equal_approx(b.hp,hp-91.2),"Neutral pressure gets no Sunmark bonus")
  m.clock+=4.
+ m.hurt(b,a,100)
+ check(a.hp==a.cap-280,"Sunmark protection ends when the mark expires")
  m.hurt(a,b,10)
  check(is_equal_approx(b.hp,hp-101.2),"Mark expires")
  m.u[0].p=Vector2.UP*9
@@ -53,11 +61,11 @@ func _initialize():
  m.command(1,3,a.p)
  check(a.boost==4 and m.u[0].boost==4 and b.boost==0 and m.u[2].boost==0,"Rally only hastens nearby allies")
  m.command(1,8,a.p)
- check(a.items.is_empty() and a.cap==3550,"Prism requires funds")
+ check(a.items.is_empty() and a.cap==3200,"Prism requires funds")
  var before_prism=a.hp
  a.gold=200
  for i in 2: m.command(1,8,a.p)
- check(a.cap==3650 and a.hp==before_prism+100,"Prism grants gear health exactly once")
+ check(a.cap==3400 and a.hp==before_prism+200,"Prism grants gear health exactly once")
  check(a.items==["Prism"] and a.gold==100,"Prism is unique and costs 100")
  volley(m,2)
  check(b.mark_end>m.clock,"Prism charges in two hits")
@@ -111,9 +119,9 @@ func _initialize():
  check(a.charge==0,"Structures do not build charge")
  wall.hp=0
  volley(m,6)
- check(a.barrier==30,"Stoneguard refreshes without stacking")
+ check(a.barrier==16,"Stoneguard refreshes without stacking")
  m.hurt(m.u[4],a,35)
- check(a.barrier==0 and a.hp==a.cap-5,"Excess damage reaches health")
+ check(a.barrier==0 and a.hp==a.cap-19,"Excess damage reaches health")
  m.u[0].p=Vector2.UP
  m.u[5].p=Vector2.DOWN
  m.spawn("tower",0,a.p)

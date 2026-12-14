@@ -5,10 +5,11 @@ const TITLES=["Sunwatch","Windrunner","Runekeeper"]
 const TRAITS=["Sunmark","Renewal","Stoneguard"]
 const POWERS=["Rally","Slipstep","Haven"]
 const COOLDOWNS=[13.,8.,16.]
+const STONEGUARD=16.
 const PASSIVE_TEXT=[
- "Mark the target for 4s. Your team deals 12% more damage.",
+ "4s mark. Team deals +12%. Target deals 20% less to you.",
  "Gain haste and 25 HP. Heal one ally within 15 m for 35 HP every 3s.",
- "Gain a 30 HP barrier for 5s. It refreshes without stacking."]
+ "Gain a %d HP barrier for 5s. Refreshes without stacking."%int(STONEGUARD)]
 const ACTIVE_TEXT=[
  "Hasten yourself and allies within 9 m for 4s.",
  "Dash up to 7 m in your movement direction, or forward.",
@@ -115,7 +116,7 @@ static func impact(sim,a,b,before,critical):
      sim.fx(ally.p,ally.p,Roster.COLORS[1],1.4)
      a.renew_at=sim.clock+RENEW_DELAY
   Roster.Race.DWARF:
-   a.barrier=30.
+   a.barrier=STONEGUARD
    a.barrier_until=sim.clock+5.
  sim.fx(point,point,Roster.COLORS[a.lineage],1.7)
 

@@ -16,18 +16,18 @@ const SHADE_CD=[16,10,11,60]
 const TIMES=[FRONT_CD,SHADE_CD,SHADE_CD,FRONT_CD]
 const SHORT_FRONT=["Draw foes into melee for 2–3.5s within 6–9 m.","Stun for 1.5s within 5 m. Deal 55 damage.",
  "Block shots and resist 65% frontal damage for 4s.","Spin for 4s. Eight hits ramp up to 420 total."]
-const SHORT_SHADE=["Move 55% and attack 80% faster for 4s.","Hold E to draw a 20 m slash. Release to deal 100.",
- "Blink up to 8 m toward the cursor.","6s invulnerability. Echo up to 450 damage ahead."]
+const SHORT_SHADE=["Move and attack 55% faster for 4s.","Hold E to draw a 20 m slash. Release to deal 100.",
+ "Blink up to 8 m toward the cursor.","5s invulnerability. Echo up to 450 damage ahead."]
 const FRONT_HELP=[
  "Force nearby foes to close and fight in melee. Range and duration grow with rank.",
  "Stun enemies within 5 m for 1.5s and deal 55 damage.",
  "Face the cursor for a 4s barrier. Stop incoming shots and reduce frontal damage by 65%.",
  "Spin for 4s at 30% movement speed. Eight escalating hits deal 420 total within 5 m. Control interrupts."]
 const SHADE_HELP=[
- "Gain 55% movement and 80% attack speed for 4s.",
+ "Gain 55% movement and attack speed for 4s.",
  "Hold E and trace up to 20 m from your feet. Release to slash for 100 per foe, once each. Tap for a straight cut.",
  "Blink up to 8 m toward the cursor. Walls and water stop you.",
- "Invulnerable for 6s. Echo actual unit damage (max 450) in a 9 m forward cone when it ends. Face your targets."]
+ "Invulnerable for 5s. Echo actual unit damage (max 450) in a 9 m forward cone when it ends. Face your targets."]
 const DETAILS=[FRONT_HELP,SHADE_HELP,SHADE_HELP,FRONT_HELP]
 const GUARD_TIME=4.
 const GUARD_HALF_ANGLE=PI/3.
@@ -40,7 +40,8 @@ const AURA_TEXT=[DEFENSE,GRACE,GRACE,DEFENSE]
 const MAX_PATH=20.
 const SAMPLES=32
 const DANCE=4.
-const SHADOW=6.
+const SHADOW=5.
+const SWIFT=1.55
 const ECHO_LIMIT=450.
 
 static func front(a):
@@ -244,7 +245,7 @@ static func cast(sim,a,i,q,rad,path=PackedVector2Array()):
   match i:
    0:
     a.swift_until=sim.clock+4.
-    a.wait=minf(a.wait,.36)
+    a.wait=minf(a.wait,sim.STATS.warrior[4]/SWIFT)
    1: slash(sim,a,path if path.size() else [q],rad)
    2: blink(sim,a,q)
    3:

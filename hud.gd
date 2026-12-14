@@ -1045,8 +1045,8 @@ func draw_objective(sim,a,show_boss):
   label(mid+72,y+26,goal_text,14,IVORY,bold,true)
   bar(mid-244,y+38,488,3,progress,colour)
  if a.get("mark_end",0.)>sim.clock:
-  box(mid-161,148,322,32,INK)
-  label(mid,170,"SUNMARK   +12%% incoming   ·   %.1fs"%(a.mark_end-sim.clock),16,Color("ff967a"),bold,true)
+  box(mid-222,148,444,32,INK)
+  label(mid,170,"MARKED   +12%% taken   −20%% vs Sunwatch   %.1fs"%(a.mark_end-sim.clock),16,Color("ff967a"),bold,true)
  return goal_text
 
 func skill_box(index:int) -> Rect2:

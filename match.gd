@@ -69,7 +69,7 @@ const FORT_PRESSURE=10.
 const ARMY_PRESSURE=3.
 const TOWER_SIGHT=60
 const STATS = { # hp, speed, reach, power, attack delay, radius
- "warrior":[3950,6,2.6,33,.64,.6],"shooter":[3550,6,Gear.RANGE[Gear.CARBINE],21,.24,.48],
+ "warrior":[3950,6,2.6,33,.64,.6],"shooter":[3200,6,Gear.RANGE[Gear.CARBINE],21,.24,.48],
  "wizard":[3400,5.6,15,28,.73,.5],"king":[3600,0,5,85,1,.66],
  "palace":[3600,0,14,14,1,3.7],"tower":[380,0,Gear.RANGE[Gear.CARBINE],23,1,1.2],
  "warship":[620,9,18,38,1.5,1.6],"transport":[440,10,0,0,1,1.5],
@@ -470,6 +470,8 @@ func hurt(a,b,d,area_risk=false,reflected=false):
  if b.k in BASES and a.k=="shooter":
   d*=.3 if a.p.distance_to(b.p)>18.+b.r else .65
  if b.get("mark_end",0.)>clock and b.mark_team==a.t: d*=1.12
+ if b.k=="shooter" and b.lineage==Roster.Race.HUMAN and a.get("mark_end",0.)>clock and a.mark_team==b.t:
+  d*=.8
  d*=.32 if b.shield>0 else 1.
  if b.k=="shooter" and b.barrier_until>clock:
   var absorbed=minf(d,b.barrier)
@@ -1092,7 +1094,7 @@ func tick_unit(a,dt):
  if speed>0 and a.t<2:
   var leader=u[Roster.slot(a.t,Roster.WARRIOR)]
   if not Warrior.front(leader) and Warrior.covers(leader,a): speed*=1.08
- if a.get("swift_until",0.)>clock: speed=maxf(speed,stats[1]*1.55)
+ if a.get("swift_until",0.)>clock: speed=maxf(speed,stats[1]*Warrior.SWIFT)
  if a.get("slow_until",0.)>clock: speed*=.6
  if hero and Roster.click_hero(a.role):
   speed*=1.12 if "Striders" in a.items else 1.
@@ -1306,6 +1308,9 @@ func use_bot_skills(a,enemy,gap,plan:TurnPlan):
  if a.role==0:
   if not solid(enemy):
    if Warrior.front(a):
+    if enemy.get("shadow_until",0.)>clock:
+     if gap<15: command(a.id,2,enemy.p)
+     return gap
     if gap<Warrior.CRY_RANGE[Warrior.rank(a)] and gap>3: command(a.id,0,enemy.p)
     if gap<4.5 and not Warrior.locked(self,enemy): command(a.id,1,enemy.p)
     if gap<4 and a.guard_until<=clock: command(a.id,3,enemy.p)
@@ -1351,14 +1356,17 @@ func basic_attack(a,enemy,stats,hero:bool):
   a.refund_until=clock+.45
  var previous_hp=enemy.hp
  var multiplier=a.power if hero else (Cmd.Invest.attack(crowns[a.t].fort,a) if a.t in [0,1] else 1.)
- hurt(a,enemy,stats[3]*multiplier*(4 if a.k=="siege" and enemy.k in BASES else 1))
+ var base=stats[3]
+ if a.k=="wizard" and not solid(enemy): base+=Wizard.bolt_bonus(a)
+ if a.k=="warrior" and Warrior.front(a) and not solid(enemy): base+=2
+ hurt(a,enemy,base*multiplier*(4 if a.k=="siege" and enemy.k in BASES else 1))
  a.wait=stats[4]
  if hero and "Quicksilver" in a.items: a.wait/=1.18
  if hero and "Fang" in a.items and a.hp>0 and not solid(enemy):
   a.hp=minf(a.cap,a.hp+maxf(0.,previous_hp-enemy.hp)*.1)
  if a.k=="warrior":
   a.swing_until=clock+.27
-  if a.swift_until>clock: a.wait/=1.8
+  if a.swift_until>clock: a.wait/=Warrior.SWIFT
  fx(a.p,enemy.p,Color("ffc560") if a.t!=1 else Color("ff7465"))
 
 func avoid_strikes(a,dest:Vector2) -> Vector2:

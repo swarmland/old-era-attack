@@ -445,7 +445,7 @@ Wizard spells [take time to cast](#wizard-cast-times) and usually cost 20 mana. 
 
 ## Surviving a fight
 
-The Warrior starts with 3,950 HP, the Shooter with 3,550 and the Wizard with 3,400. Plan for multiple rounds of abilities. The [fight timing report](BALANCE.md) measures close-range fights from engagement to defeat. Focus fire can drop one hero much earlier.
+The Warrior starts with 3,950 HP, the Shooter with 3,200 and the Wizard with 3,400. Plan for multiple rounds of abilities. The [fight timing report](BALANCE.md) measures close-range fights from engagement to defeat. Focus fire can drop one hero much earlier.
 
 - **Disengage to recover.** After seven seconds without dealing or taking damage, you recover 1.8% of maximum HP per second in the field and 6% near home. A pale segment previews the next second of healing. Inspect the health bar for the countdown. Recall and active heals still work during the delay.
 - **Protect teammates.** Wizard Q restores twice the listed healing to other friendly heroes, including the King. Self-healing and healing for troops and buildings use the listed value.
@@ -479,7 +479,7 @@ Each level through 10 automatically grants Warriors 200 HP and 2% base power. Wi
 | Quicksilver | 120 | +18% basic attack speed |
 | Bloom | 110 | Recover an extra 1% of maximum HP per second during recovery |
 
-**Shooters** earn gold without leveling. Each item, including Prism, adds 100 current and maximum HP on top of its listed effect. Filling all four slots adds 400 HP before Vitality bonuses.
+**Shooters** earn gold without leveling. Each item, including Prism, adds 200 current and maximum HP on top of its listed effect. Filling all four slots adds 800 HP before Vitality bonuses.
 
 **Temporary troops** from shrines and Wizard summons grant half the usual reward when killed. That's 11 gold and 10 XP for a Warrior or Wizard, plus 4 city gold. Shooters get the gold only. A King sends all 15 gold to the city. Expiring troops and destroyed walls yield nothing.
 
@@ -505,6 +505,8 @@ Choose one of four races. Humans and Orcs share Vanguard skills. Elves and Dwarv
 
 ### Vanguard · Human and Orc
 
+Basic attacks deal 35 base damage against units and 33 against structures. Time Shield to catch the end of Dark Side, then use Stomp once the Shade becomes vulnerable.
+
 | Key | Skill | Effect | Cooldown |
 | --- | --- | --- | --- |
 | Q | Battle Cry | Enemies close to melee range and attack you. Levels 1/4/7/10 give 6/7/8/9 m reach and 2/2.5/3/3.5 seconds of control. | 18/17/16/15 s |
@@ -520,10 +522,10 @@ Save Stomp for the end of Battle Cry. An enemy Wizard outside the pull can free 
 
 | Key | Skill | Effect | Cooldown |
 | --- | --- | --- | --- |
-| Q | Swift of Grace | Gain 55% movement speed and 80% attack speed for 4 seconds. | 16 s |
+| Q | Swift of Grace | Gain 55% movement speed and 55% attack speed for 4 seconds. | 16 s |
 | E | [Knife Motion](art/warrior-kits/path.webp) | Hold E, trace with the cursor and release. Tap for a straight cut. The path starts at your feet and runs up to 20 m. Each enemy takes 100 damage once, even if the line doubles back. | 10 s |
 | F | Poof | Blink up to 8 m. Walls, coastlines and sealed castle entrances stop the blink. | 11 s |
-| R | [Dark Side](art/warrior-kits/shade.webp) | Become invulnerable for 6 seconds. Store actual HP removed from enemy units, up to 450. On expiry each foe in the 90° cone up to 9 m ahead takes the stored amount before its own defenses. | 60 s |
+| R | [Dark Side](art/warrior-kits/shade.webp) | Become invulnerable for 5 seconds. Store actual HP removed from enemy units, up to 450. On expiry each foe in the 90° cone up to 9 m ahead takes the stored amount before its own defenses. | 60 s |
 
 **Light Step** grants other allied field heroes and land troops within 8 m an 8% movement bonus. Use Poof to line up the cone. Opponents can split up and leave the projected area before the echo.
 
@@ -563,9 +565,9 @@ Land three direct hits on enemy units or guardians to trigger your trait. Each h
 
 | Race | Trait | E power |
 | --- | --- | --- |
-| Human Sunwatch | **Sunmark** makes the target take 12% extra damage from your team for 4 seconds. A finishing hit leaves you one hit from marking the next enemy. | **Rally** speeds up you and allies within 9 m for 4 seconds. Recharges in 13 seconds. |
+| Human Sunwatch | **Sunmark** makes the target take 12% extra damage from your team for 4 seconds. The marked target also deals 20% less damage to you during that time. A finishing hit leaves you one hit from marking the next enemy. | **Rally** speeds up you and allies within 9 m for 4 seconds. Recharges in 13 seconds. |
 | [Elf Windrunner](art/windrunner.png) | **Renewal** restores 25 HP and grants a short burst of speed. Once every 3 seconds it also restores 35 HP to the allied hero with the lowest health percentage within 15 m. | **Slipstep** dashes up to 7 m in your movement direction or forward if stationary. Solid terrain stops you. Recharges in 8 seconds. |
-| [Dwarf Runekeeper](art/haven.png) | **Stoneguard** refreshes a 30 HP barrier lasting up to 5 seconds. | **Haven** protects allies inside a stationary 6 m radius for 5 seconds. Recharges in 16 seconds. |
+| [Dwarf Runekeeper](art/haven.png) | **Stoneguard** refreshes a 16 HP barrier lasting up to 5 seconds. | **Haven** protects allies inside a stationary 6 m radius for 5 seconds. Recharges in 16 seconds. |
 
 When Rally or Haven is ready, the [number beside E](art/skills/rally.webp) counts other allies in range. For example, **+4** means the cast can cover you and four others. Haven stays where you cast it.
 
@@ -595,6 +597,8 @@ The first player in each Wizard slot picks a race independently of the other rol
 
 ### Elf Wildkeeper
 
+Basic attacks start at 28 damage. Against units they gain 1 base damage every two levels, reaching 33 at level 10. Structure damage stays at 28.
+
 | Key | Spell | Duration | Cooldown | Effect |
 | --- | --- | --- | --- | --- |
 | Q | [Healing Cloud](art/elf-wizard/cloud.webp) | 4 s channel | 13 s | Rain within 7 m heals 48 HP/s, doubled for other allied heroes. Allies can enter and leave the rain. |
@@ -608,23 +612,27 @@ Both channels pulse twice per second. The first pulse starts the cooldown and ch
 
 ### Dwarf Geomancer
 
+Basic attacks deal 36 base damage against units and 28 against structures.
+
 Place a golem on the front line or raise Citadel just behind an enemy. Aim a spell so the initial circle touches your runes. [Gold rings show the active runes](art/wizard/runes.webp). Each checks its position again when the spell lands. Break the walls or kill the golem during the cast to deny the combo.
 
 | Key | Spell | Cooldown | Effect |
 | --- | --- | --- | --- |
 | Q | Runic Ward | 8 s | Heal 45 HP in 4 m, doubled on other allied heroes. Shield units for 1.5 s. Each rune in reach spreads the ward to units within 5 m of itself. Overlapping wards apply once. |
-| E | Fault Line | 8 s | Deal 75 base damage in 5 m and slow for 3 s. Enemies in the blast within 5 m of an activated rune also suffer a 1.5 s stun. |
+| E | Fault Line | 7 s | Deal 75 base damage in 5 m and slow for 3 s. Enemies in the blast within 5 m of an activated rune also suffer a 1.5 s stun. |
 | F | Rune Golem | 22 s | Summon a mobile rune with 300 HP on open ground for 16 s. |
 | R | Citadel | 36 s | Raise up to five 450 HP rune walls in a V for 12 s. |
 
 ### Orc Stormbinder
+
+Basic attacks deal 38 base damage against units and 28 against structures.
 
 Stay close to your Stormheart and aim at groups. After the initial hit, the first jump reaches beyond the edge of the spell circle. Each jump reaches 6 m and skips previous targets. Spread out to break the chain.
 
 | Key | Spell | Cooldown | Effect |
 | --- | --- | --- | --- |
 | Q | Surge | 7 s | Heal 50 HP in 5 m, doubled on other allied heroes. Jump to two injured allies for 40 HP each. Hasten recipients for 3 s. |
-| E | Chain Storm | 6 s | Deal 85 base damage in 4 m. Drain up to 25 HP per unit, capped at 45 total. Jump to two visible enemy units for 45 base damage each. Jumps grant no drain and skip neutrals. |
+| E | Chain Storm | 5 s | Deal 85 base damage in 4 m. Restore up to 45 HP from damage dealt to units in the initial blast. Jump to two visible enemy units for 45 base damage each. Jumps grant no drain and skip neutrals. |
 | F | Stormheart | 23 s | Turn an unguarded tree into a fast 230 HP fighter for 18 s. Cast Q or E within 6 m of it to double the number of jumps. |
 | R | [Thunder Cage](art/wizard/cage.webp) | 40 s | Raise a curved wall for 6 s. Lightning hits enemy units inside 4 m for 55 base damage at 1.5, 3 and 4.5 s. Escape through the opening or destroy every section to end the storm. |
 

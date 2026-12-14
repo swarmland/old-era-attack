@@ -26,7 +26,7 @@ const ITEM_LIMIT=4
 const BLAST_RADIUS=.85
 const FORTITUDE_HP=260
 const LEVEL_HP=200
-const SHOOTER_GEAR_HP=100
+const SHOOTER_GEAR_HP=200
 
 const ITEMS=["Power","Vitality","Blast"]
 const BOT_BUILDS=[

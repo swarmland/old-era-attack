@@ -12,7 +12,7 @@ const SKILLS=[
  ["Healing Cloud","Trapping Roots","Clearing Restoration","Raise of the Forest"],
  ["Runic Ward","Fault Line","Rune Golem","Citadel"],
  ["Surge","Chain Storm","Stormheart","Thunder Cage"]]
-const TIMES=[Arcana.TIMES,Forest.TIMES,[8,8,22,36],[7,6,23,40]]
+const TIMES=[Arcana.TIMES,Forest.TIMES,[8,7,22,36],[7,5,23,40]]
 const DETAILS=[
  ["Drain both teams. Q again to heal at the cursor.","Deal 110 damage in a 5 m blast.",
   "Reflect 40% of incoming damage for 30s.","Raise a peak for 30s. R collapses it on both teams."],
@@ -57,6 +57,13 @@ static func progress(spell,clock):
 
 static func cost(a,action):
  return 0 if action==Cmd.THIRD and Forest.elf(a) else COST
+
+static func bolt_bonus(a):
+ match a.lineage:
+  Roster.Race.DWARF: return 8
+  Roster.Race.ORC: return 10
+  Roster.Race.ELF: return mini(5,a.level/2)
+ return 0
 
 static func begin(sim,a,action,p,path=PackedVector2Array()):
  if a.hp<=0 or a.blind>0: return
@@ -277,7 +284,7 @@ static func resolve(sim,a,strike):
   sim.hurt(a,b,strike.damage)
   if mobile and race==Roster.Race.ORC and before>b.hp:
    hits[b.id]=true
-   drain+=minf(25.,before-b.hp)
+   drain+=before-b.hp
  if hits: Resonance.arc(sim,a,strike.p,strike.r,hits,false,strike.damage/DAMAGE[race])
  if drain>0 and a.hp>0:
   a.hp=minf(a.cap,a.hp+minf(45.,drain))

@@ -75,7 +75,7 @@ func economy():
  for j in 4: m.command(1,Cmd.TUNE+5,a.p)
  check(a.gold==840 and a.tuning[5]==3 and a.tuning[0]==0,"Three upgrades affect only the purchased weapon")
  m.command(1,Cmd.SWIFT_ARMOR,a.p)
- check(S.pace(a)>1. and a.boots==1 and a.cap==4050,"Swiftness applies on top of gear weight")
+ check(S.pace(a)>1. and a.boots==1 and a.cap==3700,"Swiftness applies on top of gear weight")
  m.command(1,Cmd.SELECT+5,a.p)
  var heavy=S.pace(a)
  m.command(1,Cmd.SELECT+4,a.p)

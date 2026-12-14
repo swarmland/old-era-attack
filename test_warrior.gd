@@ -35,6 +35,17 @@ func _initialize():
    blade(race)
    ghost(race)
  pursuit()
+ var world=arena(0)
+ var guard=world.u[0]
+ var shade=world.u[4]
+ world.basic_attack(guard,shade,world.troop_stats(guard),true)
+ check(shade.hp==shade.cap-35,"Vanguard deals 35 base damage to units")
+ shade.shadow_until=W.SHADOW
+ world.use_bot_skills(guard,shade,1.,world.TurnPlan.new())
+ check(guard.guard_until>0 and guard.cd[1]==0 and guard.cd[3]==0,"Vanguard saves Stomp and Axe Dance against invulnerability")
+ world.clock=W.SHADOW
+ world.use_bot_skills(guard,shade,1.,world.TurnPlan.new())
+ check(guard.cd[1]>0 and guard.cd[3]>0,"Vanguard retaliates as Dark Side expires")
  quit(failures)
 
 func frontline(race):
@@ -130,7 +141,7 @@ func blade(race):
  check(b.hp==b.cap-100 and far.hp==far.cap,"Bent slash caps total length and hits once")
  m.command(0,0,a.p)
  m.basic_attack(a,b,m.troop_stats(a),true)
- check(is_equal_approx(a.wait,.64/1.8),"Swift attacks")
+ check(is_equal_approx(a.wait,.64/1.55),"Swift attacks")
  m.command(0,2,Vector2.RIGHT*20)
  check(a.p==Vector2.RIGHT*8 and a.goal==a.p,"Poof caps displacement")
  a.cd[2]=0

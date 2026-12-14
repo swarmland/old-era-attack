@@ -2,6 +2,32 @@
 
 Siege now requires a paid training order for every engine. Earlier match results and launch timings below describe the builds tested at the time.
 
+## Hero balance after the rename
+
+Run `godot --headless --script fight_times.gd -- matrix` to reproduce the current columns of [the 220-duel comparison](lineage-balance.csv). The baseline is commit 4ffe58c. Each lineage faces ten other lineages twice per side, once at the opening and once with a 400-gold budget and level 10 for leveling heroes. The fighters start 2.8 m apart. This isolates sustained pressure and leaves out terrain, rotations and support. The sample measures scripted matchups, not live win rates.
+
+| Wins in 40 duels per lineage | Before | After |
+| --- | ---: | ---: |
+| Vanguard, each lineage | 18 | 24 |
+| Shade, each lineage | 30 | 24 |
+| Sunwatch | 4 | 20 |
+| Windrunner | 23 | 17 |
+| Runekeeper | 34 | 20 |
+| Arcanist | 26 | 24 |
+| Wildkeeper | 20 | 15 |
+| Geomancer | 8 | 12 |
+| Stormbinder | 8 | 15 |
+
+Median time rose from 59.85 to 60.40 seconds. The 30–90 second window covered 217 duels, up from 215. Two geared Vanguard mirrors ran to 95.4 seconds and one geared Windrunner vs Wildkeeper duel hit the 120-second cutoff. Seven of eight scripted 3v3 fights ended inside the window. One took 105.2 seconds.
+
+Vanguard bots now hold Stomp and Axe Dance during Dark Side. Shade keeps its movement speed with a shorter invulnerability window and less attack speed. Geomancer and Stormbinder have faster offensive spell cycles. All three nonhuman Wizards gain basic damage against units while structure damage stays unchanged. Wildkeeper gains that bonus gradually.
+
+Sunmark protects its owner against the marked target. Stoneguard refreshes a smaller barrier. Shooters start with 350 less HP and gain 100 more HP per passive item, finishing 50 HP ahead at four slots. Opening Shooter wins against Warriors fell from 16 to 12 of 24. Opening Wizards won only 2 of 24 against Shooters, down from 6. Geared Warriors beat stationary Shooters in all 24 duels, while geared Warriors and Wizards split their 32 duels evenly.
+
+Run `godot --headless --script fight_times.gd -- shooter` for the separate 2,400-gold test against level 30 heroes. Starting 28 m away and retreating for up to 20 seconds, Shooters won 4 of 24 against Warriors with body aim and 16 with periodic critical aim. Against Wizards those counts were 11 and 20. Stationary Shooters won zero against Warriors at both distances. The value of mobility is substantial.
+
+The 14 m King army regression still passes all 132 cases. The other distances and mastery comparisons below are historical. Full match length remains unmeasured for this pass.
+
 ## A 40-unit army against one hero
 
 The [King army test](test_king_army.gd) gives the King one focus order in open terrain. The heavy formation has 16 cavalry, 8 archers and 16 trained siege. The cheaper formation has 16 soldiers and 24 archers. Both deploy in five rows of eight. The hero targets the closest troop and uses abilities. The trial runs at 20 Hz with no reinforcements, structures, retreat or resupply.
@@ -17,7 +43,7 @@ Each column counts army wins across 66 matchups. These cover three King races, b
 
 Run `godot --headless --script test_king_army.gd` for the 14 m regression. Append `-- 10`, `-- 17` or `-- 14 watch` for the comparison runs. At 17 m, the Arcanist won five of six fights against the heavy formation. The one cheaper army win came from Human troops with Field drills against a Wildkeeper.
 
-## Current balance pass
+## Earlier balance pass
 
 The Wizard starts with 3,400 HP and gains 150 HP per level through level 10. This moves 450 HP into the opening while keeping 4,750 base HP at level 10. Basic damage rises from 24 to 28. The Warrior gains 7.5% base power per level after 10, down from 8.5%. Level 30 Warriors still won all 64 tests against level 5 Warriors and Wizards.
 
@@ -66,7 +92,7 @@ Repeat the mirrored games with `godot --headless --script balance.gd -- pace 2 0
 
 The duel harness now follows the same backup equipment selection as live bots. In `godot --headless --script fight_times.gd -- matrix`, the two late Windrunner vs Runekeeper duels resolved in 59.95 and 58.90 seconds. Of 220 trials, 213 ended within 30–90 seconds. One late Windrunner vs Wildkeeper trial reached the 120-second ceiling after all carried ammunition ran out. This arena has no resupply or recall. The timeout counts as an unresolved duel.
 
-## Shooter armory and supply
+## Earlier Shooter armory and supply tests
 
 The equal-gear Shooter duel exhausted the original 120 carbine rounds before either player won. With 24 loaded and 168 in reserve, the opening and geared tests finished in 38.55 and 37.80 seconds. A full refill costs 12 gold, covered by a single 20-gold assist. The free pistol refill gives a player with no gold a way back into play.
 
