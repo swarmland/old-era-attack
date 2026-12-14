@@ -38,7 +38,7 @@ static func impact(sim,g,strike):
  for b in sim.u.values():
   if b.t==g.t or not sim.active(b) or b.p.distance_to(strike.p)>strike.r+b.r: continue
   sim.hurt(g,b,strike.damage)
-  if g.kind==1 and b.hp>0 and not sim.solid(b):
+  if g.kind==1 and b.hp>0 and not sim.solid(b) and b.get("shadow_until",0.)<=sim.clock:
    b.slow_until=maxf(b.get("slow_until",0.),sim.clock+1.8)
 
 static func tick(sim,g,dt,speed):
@@ -49,6 +49,7 @@ static func tick(sim,g,dt,speed):
  var target=null
  var best=INF
  for b in sim.opponents_of(2,site.p,LEASH):
+  if sim.Gear.concealed(b,b.p.distance_to(g.p)) or sim.Gear.obscured(sim.strikes,g.p,b.p): continue
   if b.p.distance_squared_to(site.p)>LEASH*LEASH: continue
   if b.t==2 or not sim.active(b) or b.k in sim.BASES or b.k=="wall": continue
   var locked=g.target==b.id

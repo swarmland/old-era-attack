@@ -104,7 +104,9 @@ func update(m,tick):
    if a.gold>=60 and a.items.size()<mini(4,o.items.size()): issue(m,id,int(o.items[a.items.size()]))
    if o.has("tonic") and m.Tonics.unlocked(a) and m.clock>=a.tonic_ready and a.gold>=m.Tonics.PRICE:
     issue(m,id,C.EMBER_TONIC+int(o.tonic))
-  if id==2 and a.spell: continue
+  if id==2 and a.spell:
+   if a.spell.has("charge") and a.spell.ticks>=10: issue(m,2,0,a.p)
+   continue
   var goal=objective(m,a,o)
   if (a.hp<a.cap*o.recall or goal=="home") and a.p.distance_to(a.home)>40 and a.return_cd<=0:
    if id==1: input(m,a,Vector2.ZERO,null)
@@ -114,9 +116,20 @@ func update(m,tick):
   var enemy=pick(m,a,o,visible,goal)
   var gap=a.p.distance_to(enemy.p)-enemy.r if enemy else INF
   if id==1:
-   if a.weapon!=int(o.weapon): issue(m,id,C.EQUIP+int(o.weapon))
+   var slot=int(o.weapon)
+   if not m.Gear.owned(a,slot) and a.gold>=m.Gear.PRICE[slot]: issue(m,id,C.BUY_GUN+slot)
+   if m.Gear.home(a):
+    for i in [4,0,1]:
+     var cost=m.Gear.price(a,C.SUPPLY+i)
+     if cost>=0 and a.gold>=cost and m.Gear.stock(a,i)<=m.Gear.CAPACITY[i]: issue(m,id,C.SUPPLY+i)
+   if m.Gear.stock(a,slot)==0: slot=0 if m.Gear.stock(a,0)>0 else 4
+   if m.Gear.stock(a,slot)==0 and not m.Gear.home(a):
+    input(m,a,Vector2.ZERO,null)
+    if a.return_cd<=0: issue(m,id,C.RECALL)
+    continue
+   if a.weapon!=slot: issue(m,id,C.SELECT+slot)
    var walk=p
-   if enemy: walk=a.p if gap<(33 if a.weapon==0 else 49) and not m.blocked(a,enemy) else enemy.p
+   if enemy: walk=a.p if gap<m.Gear.RANGE[a.weapon]-3 and not m.blocked(a,enemy) else enemy.p
    input(m,a,walk-a.p,enemy)
   else:
    var aim=enemy.p if enemy else p
@@ -161,11 +174,21 @@ func pick(m,a,o,visible,goal):
 
 func skill(m,a,slot,o,enemy,gap):
  var index=slot-16 if slot>=17 else slot
+ if a.id==2 and m.Arcana.human(a) and slot in [0,2,3]:
+  if slot==0 and m.Arcana.orb_ready(a,m.clock): issue(m,2,0,a.p)
+  elif enemy and gap<=18. and a.cd[slot]<=0 and (slot!=0 or gap>6.): issue(m,2,slot,enemy.p)
+  return not a.spell.is_empty()
  if index<0 or index>3 or a.cd[index]>0: return false
  if a.id==0:
-  if gap>(10. if slot==1 else 3.) or (slot==1 and gap<4.): return false
+  if m.solid(enemy) or a.dance_until>m.clock: return false
+  if m.Warrior.front(a):
+   if gap>[m.Warrior.CRY_RANGE[m.Warrior.rank(a)],5.,15.,4.][slot]: return false
+  elif gap>[9.,20.,10.,6.][slot] or (slot==2 and gap<4.): return false
   issue(m,0,slot,enemy.p)
   return true
+ if slot==2 and m.Wizard.Forest.elf(a):
+  if m.Wizard.Forest.sanctuary(m,a.p): issue(m,2,2,a.p)
+  return not a.spell.is_empty()
  if a.mana<20: return false
  if slot==0:
   var low=o.get("heal",.7)
@@ -177,14 +200,17 @@ func skill(m,a,slot,o,enemy,gap):
     ally=b
   if ally: issue(m,2,0,ally.p)
  elif slot==18:
-  if m.Wizard.afflicted(a): issue(m,2,slot,a.p)
+  if m.Wizard.afflicted(m,a): issue(m,2,slot,a.p)
  elif gap<=(6 if slot==17 else 17):
   if slot==2:
    var site=m.Wizard.bot_site(m,a,enemy)
    if site: issue(m,2,2,site.p)
   elif slot==3:
    var point=m.Wizard.aim(m,a,enemy.p)
-   if m.Wizard.layout(m,a,point,true).any(func(piece):return piece.free): issue(m,2,slot,point)
+   if a.lineage==m.Roster.Race.DWARF: point=m.Wizard.aim(m,a,point+a.p.direction_to(point)*3.)
+   if m.Wizard.Forest.elf(a):
+    if m.Wizard.Forest.forest(m,point): issue(m,2,slot,point)
+   elif m.Wizard.layout(m,a,point,true).any(func(piece):return piece.free): issue(m,2,slot,point)
   else: issue(m,2,slot,enemy.p)
  return not a.spell.is_empty()
 
@@ -205,7 +231,8 @@ func input(m,a,delta,enemy):
  if enemy:
   var d=enemy.p-a.p
   var y=m.Dragon.height(enemy,m.clock) if enemy.k=="whelp" else (1.28 if enemy.id<8 else 1.)
-  a.aim=Vector3(d.x,y-m.Shooter.eye(a),d.y).normalized()
+  if enemy.k not in ["siege","warship","transport","whelp"]: y+=m.Arcana.elevation(m.crowns,enemy.p)
+  a.aim=Vector3(d.x,y-m.Shooter.eye(a)-m.Arcana.elevation(m.crowns,a.p),d.y).normalized()
  elif a.move!=Vector2.ZERO: a.aim=Vector3(a.move.x,0,a.move.y)
 
 func govern(m,tick):
@@ -224,7 +251,7 @@ func govern(m,tick):
    issue(m,3,order[0],Vector2(order[1],order[2]))
  if o.reinforce and not f.reinforced and m.banks[0][2]>=140 and m.banks[0][0]>=120: issue(m,3,C.REINFORCE)
  var workers=count.get("villager",0)
- if workers<o.workers and town.idle>0 and m.banks[0][0]>=20: issue(m,3,20)
+ if workers<o.workers and town.food>=m.Production.FOOD and m.Pop.census(m,0)<m.Pop.capacity(m,0) and m.banks[0][0]>=20: issue(m,3,20)
  if count.get("farm",0)<o.farms: m.Pop.govern(m,0)
  if workers>=4 and jobs.size()<workers:
   for key in o.sites:

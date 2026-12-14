@@ -145,7 +145,7 @@ func play(pair,swap):
  finishes[method]+=1
  print("RESULT ",JSON.stringify({
   pair=pair,swap=swap,siege_policy=siege_policy,keep_hp=[roundi(m.u[m.crowns[0].fort.keep].hp),roundi(m.u[m.crowns[1].fort.keep].hp)],
-  population=peak_population,famine=[m.crowns[0].town.losses,m.crowns[1].town.losses],
+  population=peak_population,
   food=[m.crowns[0].town.delivered,m.crowns[1].town.delivered],
   winner=m.winner,method=method,
   assault=[m.crowns[0].fort.opened,m.crowns[1].fort.opened],

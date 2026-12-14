@@ -1,4 +1,4 @@
-# Contributing to Crownfall
+# Contributing to Old Era Attack
 
 ## First checkout
 
@@ -31,8 +31,8 @@ Use the shared modules instead of adding a second role switch to the menus or ne
 
 ## Changing city production
 
-- Edit the relevant entry in `Production.CATALOG` for prices, stone surcharges, required buildings and staffing. The first ten entries follow the numbered shortcuts. Keep existing command IDs stable in `commands.gd`.
-- Use `Production.affordable` for a budget check and `Production.prerequisite_error` for costs, development and technology checks. Neither reserves resources. Use `Production.order` to validate staffing and location and commit the purchase. A rejected order may notify the King but must leave the treasury, population and units intact.
+- Edit the relevant entry in `Production.CATALOG` for prices, stone surcharges, required buildings and unit types. `Production.FOOD` sets the food cost per recruit. The first ten entries follow the numbered shortcuts. Keep existing command IDs stable in `commands.gd`.
+- Use `Production.affordable` for a budget check and `Production.prerequisite_error` for costs, development and technology checks. Neither reserves resources. Use `Production.order` to validate food, population and location and commit the purchase. A rejected order may notify the King but must leave the treasury, population and units intact.
 - Keep strategic priorities and extra treasury reserves in the bot policy. Keep drawing and input hit testing together through `hud.gd`’s `production_row`. Hover text comes from `Production.hint`.
 - For an intentional balance change, update the independent expected prices in `test_production.gd` and the player guide. Run the population, King, map and protocol suites as well as the production tests.
 

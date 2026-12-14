@@ -50,8 +50,29 @@ def ridges(x, z, size, octaves):
     return detail
 
 
+def soften(h, step):
+    """Round the smallest rock fragments without blunting the main crests."""
+    return (4*h + np.roll(h, step, 0) + np.roll(h, -step, 0)
+            + np.roll(h, step, 1) + np.roll(h, -step, 1)) * .125
+
+
+def shelter(h, step):
+    """Bake sun visibility and concavity for the local range, including deep gullies."""
+    shadow = np.zeros_like(h)
+    for i in range(1, 436, 3):
+        dz = round(i*.84)
+        shifted = np.roll(h, (-dz, i), (0, 1))
+        shifted[:, :i] = 0
+        shifted[-dz:] = 0
+        shadow = np.maximum(shadow, shifted-h-i*step*.72)
+    exposure = np.zeros_like(h)
+    for i in [3, 8, 17, 39, 90]:
+        exposure += np.clip((soften(h, i)-h)/(step*i), 0, .55)
+    return (1-smooth(shadow/.68)) * (.98-.32*smooth(exposure/1.3))
+
+
 def cirque():
-    # Match clamp_map's two spurs. Keep the walkable den free of displacement.
+    # Match the two spurs. The 44 x 22 m footprint is shared with reflected rays.
     step = 44/1024
     z, x = np.mgrid[:512, :1024].astype('f')
     x = (x+.5)*step-22
@@ -59,23 +80,39 @@ def cirque():
     toe = -56+8*np.maximum(0, 1-abs(abs(x)-15)/5)
     distance = np.minimum(np.minimum(toe-z, z+68), 22-abs(x))
     distance = np.minimum(distance, (x+17)+(z+68)*.36)
-    folds = ridges(x*.92, z*1.02, 5.1, 7)
-    u = x+noise(x, z, 4.7)*1.24
-    v = z+noise(z, x, 3.2)*.86
+    # Vary relief along the escarpment. Diagonal folds split each face
+    # into descending ribs instead of extruding noise up a vertical wall.
+    depth = -z-56
+    folds = ridges(x*.95-depth*.29, z*1.27+x*.22, 4.3, 7)
+    u = x+noise(x, z, 4.7)*.83
+    v = z+noise(z, x, 3.2)*.55
     h = np.zeros_like(x)
-    for px, pz, alt in [(-14,-58,12),(-10,-62,18),(-4,-63,14),(2,-61,22),(8,-63,17),(14,-61,14),(16,-55,12),(19,-64,10)]:
-        h = np.maximum(h, alt-np.hypot((u-px)*1.32, (v-pz)*2.14))
-    h = (h+folds*1.01+1.17)*smooth(distance/5.2)**1.37
+    # Each summit has a distinct aspect, shoulder and fall line. The
+    # lower side spurs enclose the den without narrowing its approaches.
+    crests = [(-15,-55,8,.44), (-12,-62,15,-.45), (-8,-63,17,.38),
+              (-3,-62,11,.21), (3,-64,22.4,-.69), (7,-62,14,.49),
+              (13,-63,15.8,.19), (16,-56,8.8,-.48), (18,-60,7,.34)]
+    for px, pz, alt, lean in crests:
+        dx = u-px+(v-pz)*lean
+        slope = np.hypot(dx*1.43, (v-pz)*2.44) + .37*abs(dx)
+        h = np.maximum(h, alt-slope)
+    # Eroded cross-beds run through adjoining faces. Break up the straight
+    # snowline and expose small ledges along diagonal fault planes.
+    bed = (h+.53*u+.33*folds)*2.45
+    bedding = .14*np.sin(bed) + .068*np.sin(2.04*bed+.3*folds)
+    h = h + folds*1.38 + bedding + 1.48
+    h *= smooth(distance/3.9)**1.28
+    h *= .7+.3*smooth((depth+1.)/7.)
     h = np.clip(h, 0, 30)
-    shadow = np.zeros_like(h)
-    for i in range(1, 380, 3):
-        shifted = np.roll(h, (-round(i*.84), i), (0, 1))
-        shifted[:, :i] = 0
-        shifted[-round(i*.84):] = 0
-        shadow = np.maximum(shadow, shifted-h-i*step*.72)
-    dz, dx = np.gradient(h, step)
-    norm = np.sqrt(1+dz*dz+dx*dx)
-    write_png('vale_range.png', np.stack([h/30, .5-.5*dx/norm, .5-.5*dz/norm, 1-smooth(shadow/.9)], axis=-1))
+    for _ in range(3):
+        h = soften(h, 1)
+    h[distance<=0] = 0
+    # Store octahedral normals. Keeping both horizontal axes at full
+    # precision avoids a square-root singularity on near-vertical cliffs.
+    dz, dx = np.gradient(soften(h, 2), step)
+    norm = 1+abs(dz)+abs(dx)
+    data = np.stack([h/30, .5-.5*dx/norm, .5-.5*dz/norm, shelter(h, step)], axis=-1)
+    write_png('vale_range.png', data)
 
 
 def horizon():

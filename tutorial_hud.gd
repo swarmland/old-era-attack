@@ -26,7 +26,7 @@ static func map_guide(h,sim,a):
   for spring in atlas.springs():
    if not closest or a.p.distance_squared_to(spring.p)<a.p.distance_squared_to(closest.p): closest=spring
   if closest: ring(h,atlas.project(closest.p),23.)
-  text="Water limits population and irrigates farms. Close the map to inspect your controls."
+  text="Two villagers per captured spring raise the cap. Close the map to continue."
  else:
   for unit in sim.u.values():
    if unit.k=="palace" and unit.t!=a.t:

@@ -48,7 +48,12 @@ func run():
   if g.world.in_sight(unit.p)!=g.sim.seen(unit.p,0): parity=false
  check(parity,"Rendered sight matches simulation for every unit and deposit")
  key(KEY_T)
- check(g.roster and g.sim.humans.size()==1,"T shows the live roster with seven AI")
+ check(g.army==1 and not g.roster,"T cycles King groups")
+ key(KEY_T)
+ key(KEY_T)
+ key(KEY_T)
+ key(KEY_TAB)
+ check(g.roster and g.sim.humans.size()==1,"Tab shows the live roster with seven AI")
  key(KEY_V)
  check(g.sim.u[3].call_ready>g.sim.clock,"King can request backup from the roster")
  key(KEY_ESCAPE)
@@ -125,17 +130,37 @@ func run():
  g.camera(.05)
  var front=g.sim.spawn("soldier",0,king.p+Vector2(3,0))
  var pick=g.world.cam.unproject_position(g.world.pos(front.p))
+ for overlay in [KEY_TAB,KEY_F1,KEY_C]:
+  mouse(pick,1)
+  key(overlay)
+  mouse(pick+Vector2(80,40),1,false)
+  key(KEY_ESCAPE)
+  check(not g.squad_ui.drag and g.squad_ui.ids==PackedInt32Array([front.id]),"Overlay cancels box selection without changing the unit: "+OS.get_keycode_string(overlay))
  mouse(pick,1)
- check(g.army==1 and king.goal==old,"Clicking infantry selects Line without moving the King")
+ mouse(pick,1,false)
+ check(g.squad_ui.ids==PackedInt32Array([front.id]) and king.goal==old,"Click selects one soldier and leaves the King in place")
  var ground=g.hud.size*.5+Vector2(128,0)
  var dest=g.world.point(ground)
+ var prior=crown.orders.duplicate()
  mouse(ground,2)
- check(crown.orders[1].is_equal_approx(dest) and not crown.guard[1] and crown.orders[2]!=dest,"Right-click advances just the selected group")
+ check(front.get("directive",{}).get("p")==dest and crown.orders==prior,"Right-click moves only the selected soldier")
+ key(KEY_H)
+ check(front.get("directive",{}).get("verb")==g.RTS.HOLD,"Hold replaces the individual order")
+ var friend=g.sim.spawn("archer",0,front.p+Vector2(1,0))
+ mouse(pick-Vector2(35,51),1)
+ mouse(pick+Vector2(56,25),1,false)
+ check(g.squad_ui.ids.has(front.id) and g.squad_ui.ids.has(friend.id) and not g.squad_ui.ids.has(3),"Box selects mixed troops and excludes the King")
+ key(KEY_ESCAPE)
+ var tools=g.hud.tools
+ mouse(tools.tab(g.hud,tools.ORDERS).get_center(),1)
+ mouse(g.hud.squad_box(1).get_center(),1)
  mouse(g.hud.order_box(3).get_center(),1)
  mouse(ground,1)
  check(crown.guard[1] and g.placement<0,"Guard can immediately replace a march")
+ mouse(tools.tab(g.hud,tools.TRAIN).get_center(),1)
  mouse(g.hud.production_row(1).get_center(),2)
  check(crown.guard[1] and crown.orders[1].is_equal_approx(dest),"Right-click on production never sends troops")
+ mouse(tools.tab(g.hud,tools.ORDERS).get_center(),1)
  mouse(g.hud.order_box(0).get_center(),1)
  check(g.placement==g.Cmd.GATHER,"Worker assignment starts from command panel")
  mouse(ground,2)
@@ -145,6 +170,7 @@ func run():
  key(KEY_7)
  check(g.placement==g.Cmd.BUILD,"Number keys and mouse both preview buildings")
  key(KEY_ESCAPE)
+ mouse(tools.tab(g.hud,tools.BUILD).get_center(),1)
  mouse(g.hud.production_row(g.hud.Production.ARMORY).get_center(),1)
  check(g.placement==26,"Select armory")
  key(KEY_ESCAPE)
@@ -159,7 +185,11 @@ func run():
  check(atlas.expanded and atlas.water_view,"Village water button opens the spring list")
  await process_frame
  var sites=atlas.springs()
- check(sites.size()==10 and sites[0].p.y<sites[-1].p.y,"All rich springs in north to south order")
+ check(sites.size()==16 and sites[0].p.y<sites[-1].p.y,"All rich springs in north to south order")
+ var linked=true
+ for i in sites.size():
+  if atlas.spring_at(atlas.spring_row(i).get_center())!=sites[i] or atlas.spring_at(atlas.project(sites[i].p))!=sites[i]: linked=false
+ check(linked and atlas.spring_row(sites.size()-1).end.y<atlas.bounds.position.y+550,"All spring pins and rows resolve separately above the footer")
  var row=atlas.spring_row(1).get_center()
  check(atlas.spring_at(row)==sites[1] and atlas.spring_at(atlas.project(sites[1].p))==sites[1],"Spring rows and pins share the target")
  king.call_ready=0.
@@ -191,22 +221,26 @@ func run():
  check(g.comms.voice.muted!=muted,"Shift J changes King voice")
  key(KEY_J,true)
  var fleet_ui=g.hud.FleetHUD
- mouse(fleet_ui.button(3).get_center(),1)
+ check(not g.hud.king_panel_at(fleet_ui.LOCATE.get_center()),"Locked fleet has no invisible hit target")
+ mouse(fleet_ui.button(3,g.hud.focused()).get_center(),1)
  check(g.placement<0,"An empty fleet cannot start targeting")
  g.sim.banks[0]=[999,999,999,999]
  g.sim.crowns[0].fort.age=2
+ check(g.hud.king_panel_at(fleet_ui.LOCATE.get_center()),"Steel unlocks the compact fleet strip")
+ check(not g.hud.king_panel_at(fleet_ui.HEADER.get_center()),"Detailed fleet header leaves no hidden hit target")
  g.sim.spawn("academy",0,g.sim.Fort.point(0,86.,14.))
- for i in 3: mouse(fleet_ui.button(i).get_center(),1)
+ for i in 3: mouse(fleet_ui.button(i,g.hud.focused()).get_center(),1)
  var ships=g.sim.navy.fleet(g.sim,0)
  check(ships.size()==2,"Fleet panel researches and launches both hulls")
- mouse(fleet_ui.HEADER.get_center(),1)
+ mouse(fleet_ui.LOCATE.get_center(),1)
  check(g.focus==ships[0].p,"Fleet header finds first hull")
- mouse(fleet_ui.HEADER.get_center(),1)
+ mouse(fleet_ui.LOCATE.get_center(),1)
  check(g.focus==ships[1].p,"Header cycles to the transport")
- mouse(fleet_ui.button(3).get_center(),1)
+ mouse(fleet_ui.button(3,g.hud.focused()).get_center(),1)
  key(KEY_M)
  check(g.placement==g.Cmd.SAIL and atlas.expanded,"Sail selection carries into the atlas")
  var inland=Vector2(-462,-306)
+ hover=InputEventMouseMotion.new()
  hover.position=root.get_final_transform()*atlas.project(inland)
  hover.global_position=hover.position
  Input.parse_input_event(hover)
@@ -232,11 +266,37 @@ func run():
  check(atlas.expanded and g.sim.u[0].goal==before,"Warrior opens the checklist without moving")
  key(KEY_M)
  mouse(atlas.project(target),1)
+ g.camera(.05)
+ check(not g.following and g.focus.distance_to(target)<.01 and g.sim.u[0].goal==before,"Inspect without moving")
+ key(KEY_SPACE)
+ check(g.following,"Space recenters")
+ mouse(Vector2(650,430),MOUSE_BUTTON_MIDDLE)
+ e.position=Vector2(710,430)
+ e.relative=Vector2(60,0)
+ g._unhandled_input(e)
+ mouse(e.position,MOUSE_BUTTON_MIDDLE,false)
+ check(not g.following and g.focus.x<g.sim.u[0].p.x and g.sim.u[0].goal==before,"Drag the terrain without walking")
+ key(KEY_SPACE)
+ mouse(atlas.project(target),2)
  check(g.sim.u[0].goal.is_equal_approx(target),"Warrior movement")
- mouse(Vector2(60,131),1)
+ mouse(g.hud.Field.SHOP.get_center(),1)
+ var ui=g.hud.Build
+ var origin=ui.bounds(g.hud).position
+ mouse(origin+ui.tile(6).get_center(),1)
  check(g.sim.u[0].items.size()==1,"Shop purchase")
+ g.sim.reward(g.sim.u[0],500,100)
+ check(g.build_open,"Shop remains open to train skills")
+ await process_frame
+ mouse(origin+ui.tile(0).get_center(),1)
+ mouse(origin+ui.tile(9).get_center(),1)
+ mouse(origin+ui.tile(16).get_center(),1)
+ var warrior=g.sim.u[0]
+ check(g.build_open and warrior.ranks[0]==1 and warrior.items.size()==2 and warrior.items[1]=="Striders" and warrior.forged==2,"Train, purchase and forge through the build panel")
+ key(KEY_ESCAPE)
+ check(not g.build_open and not g.options,"Close build without leaving play")
  var cam=g.world.cam
  g.camera(.1)
+ check(cam.near>=.4 and cam.far<=200.,"Warrior camera reserves depth precision for nearby ground")
  var offset=cam.position-g.world.pos(g.sim.u[0].p)
  var orientation=cam.basis
  var fov=cam.fov
@@ -244,8 +304,31 @@ func run():
   g.reset()
   g.pick=role
   g.start("solo")
+  g.camera(.1)
+  if role==g.Roster.SHOOTER:
+   check(cam.near<.1,"Leaving follow mode restores close first-person meshes")
+   key(KEY_F)
+   mouse(atlas.project(target),1)
+   mouse(atlas.project(target),1,false)
+   g.camera(.05)
+   check(g.eagle and not g.active_input() and g.focus.distance_to(target)<.1 and cam.near>.4,"Shooter can inspect remote terrain without moving or firing")
+   key(KEY_F)
+   g.camera(.05)
+   check(not g.eagle and cam.near<.1,"Eagle exits into the same first-person camera")
+   key(KEY_Z)
+   check(g.sim.u[1].prone,"Z toggles prone without a rally")
+   key(KEY_Z)
+   g.sim.u[1].gold=500
+   key(KEY_K)
+   await process_frame
+   var market=g.hud.ShooterHUD
+   var corner=market.panel(g.hud).position
+   mouse(corner+market.button(5,0).get_center(),1)
+   mouse(corner+market.button(5,2).get_center(),1)
+   mouse(corner+market.button(5,0).get_center(),1)
+   check(not g.build_open and g.sim.u[1].weapon==5 and g.sim.u[1].tuning[5]==1,"Armory buys, tunes and equips one weapon")
+   key(KEY_1)
   if role==g.Roster.WIZARD:
-   g.camera(.1)
    var hero=g.sim.u[g.me]
    var same_view=cam.projection==Camera3D.PROJECTION_PERSPECTIVE and cam.basis.is_equal_approx(orientation) and cam.fov==fov
    check(same_view and (cam.position-g.world.pos(hero.p)).is_equal_approx(offset),"Wizard and Warrior use the same follow camera")
@@ -263,6 +346,7 @@ func run():
   check(atlas.expanded and atlas.water_view and not g.wants_fire(),"Water map suppresses combat for role %d"%role)
   key(KEY_L)
   check(atlas.expanded and not atlas.water_view,"L restores battlefield without returning to combat")
+  var goal_before=g.sim.u[role].goal
   var press=InputEventMouseButton.new()
   press.button_index=1
   press.pressed=true
@@ -270,6 +354,9 @@ func run():
   press.global_position=press.position
   Input.parse_input_event(press)
   Input.flush_buffered_events()
+  if role==g.Roster.WIZARD:
+   check(not atlas.expanded and not g.following and g.sim.u[role].goal==goal_before,"Full map inspects a location and returns to the field")
+   key(KEY_M)
   check(not g.wants_fire(),"Fire disabled on expanded map")
   press=press.duplicate()
   press.pressed=false
@@ -291,7 +378,7 @@ func run():
   check(not atlas.expanded,"Return to combat")
   g.sim.u[role].call_ready=0.
   var aim=g.sim.clamp_map(g.aim_point())
-  key(KEY_Z)
+  key(KEY_Z,role==g.Roster.SHOOTER)
   check(g.sim.rallies[0][role].p.is_equal_approx(aim),"Z rallies at ground aim for role %d"%role)
  var mage=g.sim.u[2]
  var ally=g.sim.u[0]
@@ -356,11 +443,11 @@ func run():
  Input.flush_buffered_events()
  await process_frame
  await process_frame
- check(g.world.spell_preview.walls.size()==3 and g.world.wall_ghosts[0].visible,"Right button previews wall sections")
+ check(g.world.spell_preview.raising and g.world.spell_preview.arcana,"Right button previews mountain")
  key(KEY_M)
  await process_frame
  await process_frame
- check(g.world.spell_preview.is_empty() and not g.world.wall_ghosts[0].visible,"Expanded map hides wall preview")
+ check(g.world.spell_preview.is_empty(),"Expanded map hides mountain preview")
  preview.pressed=false
  Input.parse_input_event(preview)
  Input.flush_buffered_events()

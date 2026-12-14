@@ -7,6 +7,7 @@ const GROUPS={
  "shooters":["shooter0","shooter2","shooter4"],
  "army":["villager1","soldier1","archer1","guard2"],
  "riders":["cavalry1","scout1"],
+ "household":["lionguard0","dawnwatch1","sunforge0"],
  "guardians":["warden2","treant2","golem2","tidecaller2"]
 }
 
@@ -21,6 +22,7 @@ func capture():
  cam.projection=Camera3D.PROJECTION_PERSPECTIVE
  cam.fov=30
  var args=OS.get_cmdline_user_args()
+ if "potato" in args: world.quality(0)
  var path="res://.tmp/cast/"+("latest" if args.is_empty() else args[0])
  DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path))
  if "portraits" in args:
@@ -73,21 +75,26 @@ func capture():
   var mounted=group=="riders"
   for i in keys.size():
    var unit
-   if world.kit.has(keys[i]+"-1") or group=="guardians":
+   if world.kit.has(keys[i]+"-1") or group in ["guardians","household"]:
     unit=world.Gait.new()
     row.add_child(unit)
-    unit.assemble(world,keys[i],0)
+    var key=keys[i]
+    if group=="household" and world.requested==0: key="soldier"+key.right(1)
+    unit.assemble(world,key,0)
    else:
     unit=world.mesh_node(world.kit[keys[i]],Vector3.ZERO,row)
    if group in ["warriors","wizards"]: unit.scale=world.fighter_size(i)
    if group in ["kings","shooters"]: unit.scale=world.fighter_size(i)
+   if group=="household": unit.scale=[Vector3.ONE,Vector3(.95,1.1,.95),Vector3(1.09,.87,1.09)][i]
    if group=="guardians": unit.scale=Vector3.ONE*[1.,.37,.51,1.][i]
    unit.position.x=(i-(keys.size()-1)*.5)*(2.44 if mounted else 1.53)
+   if group=="household": unit.position.x*=1.28
    if group=="guardians": unit.position.x*=1.26
    unit.rotation.y=.93 if mounted else (-.06 if i==0 else -.26)
    if i==0 and group in ["guardians","warriors","wizards","army"]: unit.position.x+=.19
   var center=row.position+Vector3.UP*(1.24 if mounted else 1.14)
   cam.position=center+Vector3(0,.32,6.38 if mounted else (8.18 if group=="guardians" else (7.16 if keys.size()==4 else 5.33)))
+  if group=="household": cam.position=center+Vector3(.13,.27,7.55)
   cam.look_at(center)
   if "reel" in args:
    await film(row,keys,cam,center,path,shot)

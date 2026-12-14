@@ -18,10 +18,14 @@ void vertex(){
  tint=COLOR.rgb*(.93+.07*gust)*mix(vec3(.83,.88,.83),vec3(1.17,1.08,.91),bend);
  tint*=mix(vec3(.71,.78,.64),vec3(1.13,1.04,.94),.5+.5*variation);
  tint+=vec3(.115,.074,.023)*back*back*bend;
+ // Vertex colours arrive in linear or display space depending on the
+ // renderer. Preserve the bounced light on dark stems in both cases.
+ float green=smoothstep(.0,.07,COLOR.g-COLOR.b)*smoothstep(-.08,.035,COLOR.g-COLOR.r);
+ tint+=green*vec3(.046,.066,.023)*(1.-bend*.52);
 }
 void fragment(){
  NORMAL=mat3(VIEW_MATRIX)*vec3(0.,1.,0.);
  ALBEDO=tint;
- EMISSION=tint*.074;
+ EMISSION=tint*.135+vec3(.027,.034,.014)*(1.-smoothstep(.04,.34,tint.g));
  ROUGHNESS=1.;
 }

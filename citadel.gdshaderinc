@@ -1,6 +1,7 @@
 // Ground inlays follow the mirrored curtain walls in landscape.gd.
 uniform vec2 city_offset;
-vec3 courtyard(vec2 p,vec3 land,vec3 stone){
+vec3 courtyard(vec2 p,vec3 land,vec3 stone,out float paving){
+ paving=0.;
  p+=city_offset*sign(p.x);
  vec2 q=vec2(abs(p.x),p.y);
  vec2 room=vec2(12.,9.)-abs(q-vec2(86.,0.));
@@ -8,13 +9,34 @@ vec3 courtyard(vec2 p,vec3 land,vec3 stone){
  float aa=clamp(length(fwidth(p))*.42,.018,.19);
  if(edge < -15.) return land;
  // Worn paths from the gatehouse to the two flanking tower foundations.
- float tower=length(vec2(q.x-65.,abs(q.y)-9.));
- float lane=max(abs(q.x-65.),abs(q.y)-9.);
+ vec2 base=vec2(q.x-65.,abs(q.y)-9.);
+ float tower=length(base);
+ float lane=max(abs(base.x),base.y);
  float parade=max(abs(q.y)-1.,abs(q.x-69.)-5.);
- float path=min(min(lane,parade),tower-1.55)+.87*(stone.g-.5);
+ float path=min(min(lane,parade),tower-1.55);
  float verge=min(path,-edge-1.);
- land=mix(land,stone*vec3(.81,.765,.68),1.-smoothstep(.52,1.73,verge));
- land*=.71+.29*smoothstep(1.25,2.69,tower);
+ // Broken margins and grass joints give way to paired wheel tracks on the apron.
+ float fleck=stone.g-.46;
+ float damage=smoothstep(.45,1.85,verge)*fleck;
+ paving=1.-smoothstep(.66,1.76,verge+damage*2.6);
+ float rut=min(max(abs(abs(base.x)-.68),base.y+1.),max(abs(abs(q.y)-.92),abs(q.x-69.)-4.));
+ float worn=1.-smoothstep(.025,.24+aa,abs(rut+fleck*.25));
+ vec3 cobble=stone*vec3(.88,.827,.73)*(1.-.21*worn);
+ float seam=abs(verge-.93+damage*.26);
+ cobble*=1.-.26*(1.-smoothstep(.034,.11+aa,seam));
+ cobble=mix(cobble,stone*vec3(.47,.56,.42),smoothstep(.67,1.57,verge+fleck)*.53);
+ // Radial footing courses, with slate joints under each watchtower.
+ if(tower<2.3){
+  float arc=atan(base.y,base.x)*3.8197186;
+  float joint=abs(fract(arc+.5)-.5)*.46;
+  float border=abs(tower-1.81);
+  float grout=min(joint,abs(border-.245));
+  float bevel=smoothstep(.008,.046+aa,grout);
+  vec3 footing=stone*vec3(.97,.92,.84)*(.54+.56*bevel);
+  cobble=mix(cobble,footing,1.-smoothstep(.24,.29+aa,border));
+ }
+ land=mix(land,cobble,paving);
+ land*=.52+.48*smoothstep(1.19,2.36,tower);
  if(edge < -2.) return land;
  float wall=max(abs(edge),min(3.-abs(p.y),84.-q.x));
  float wear=.54+.74*stone.g;

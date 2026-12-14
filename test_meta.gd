@@ -20,12 +20,13 @@ func scenario(t):
  var read=m.siege_reads[t]
  m.crowns[t].fort.ready=true
  a.p=Vector2.ZERO
- var rear=m.spawn("siege",t,m.Fort.point(t,65.))
- rear.job=-2
+ m.spawn("siege",t,m.Fort.point(t,65.))
  var lead=m.spawn("siege",t,m.Fort.point(1-t,4.))
- lead.job=-2
  var threat=m.spawn("siege",1-t,m.Fort.point(t,77.,39.*(1-2*t)))
- threat.job=-2
+ read.observe(m,t)
+ check(read.threatened,"Standing towers reveal the incoming wave before a scout arrives")
+ for b in m.u.values():
+  if b.t==t and b.k=="tower" and b.p.distance_to(threat.p)<m.sight_radius(b): b.hp=0
  read.observe(m,t)
  var plan=decide(m,a)
  check(not read.threatened and plan.screening and plan.destination.distance_to(lead.p)<5.,"Unseen push leaves Shooter covering lead wave")
@@ -35,13 +36,9 @@ func scenario(t):
  read.observe(m,t)
  check(decide(m,a).raiding,"Fresh wave behind front does not pull Shooter back")
  var scout=m.spawn("scout",t,threat.p)
- threat.job=-1
- read.observe(m,t)
- check(not read.threatened,"Ordinary siege cannot bait the royal response")
- threat.job=-2
  read.observe(m,t)
  plan=decide(m,a)
- check(plan.intercepting and a.recall>0 and a.task==Bots.Task.DEFEND,"Scout buys a recall against a royal wave")
+ check(plan.intercepting and a.recall>0 and a.task==Bots.Task.DEFEND,"Scout buys a recall against trained siege")
  check(decide(m,m.u[Roster.slot(t,Roster.WARRIOR)]).raiding,"Warrior maintains pressure")
  a.recall=0
  a.return_cd=10

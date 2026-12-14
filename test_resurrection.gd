@@ -20,7 +20,7 @@ func party():
  m.u[2].p=m.Fort.point(0,44.)
  m.u[2].level=7
  m.u[2].mana=5
- m.hurt(m.u[4],m.u[2],m.u[2].cap)
+ m.hurt(m.u[4],m.u[2],3*m.u[2].cap)
  return m
 
 func test_timer():

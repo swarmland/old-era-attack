@@ -6,6 +6,16 @@ import sys
 from pathlib import Path
 
 
+def transition_filter(cuts):
+    if not cuts:
+        return "null"
+    # Preserve timestamps so fps repeats the preceding frame across each gap.
+    terms = [f"eq(n,{frame})" for frame in sorted(cuts)]
+    # Bound the depth of FFmpeg's expression parser for long matches.
+    skip = "+".join("(" + "+".join(terms[i:i + 16]) + ")" for i in range(0, len(terms), 16))
+    return f"select='not({skip})',fps=10"
+
+
 def finish(source, folder, target):
     cuts = set()
     for log in folder.glob("*.log"):
@@ -18,11 +28,8 @@ def finish(source, folder, target):
     stream = json.loads(sp.check_output([
         "ffprobe", "-v", "error", "-show_entries", "stream=nb_frames,duration", "-of", "json", source
     ]))["streams"][0]
-    # Leave all original timestamps in place. The fps filter repeats the prior
-    # good frame across each gap, keeping the local archive and audio in sync.
-    skip = "+".join(f"eq(n,{frame})" for frame in sorted(cuts))
     sp.run(["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-i", source,
-            "-vf", f"select='not({skip})',fps=10", "-c:v", "libx264", "-threads", "8",
+            "-vf", transition_filter(cuts), "-c:v", "libx264", "-threads", "8",
             "-preset", "veryfast", "-crf", "17", "-g", "30", "-pix_fmt", "yuv420p",
             "-c:a", "copy", "-movflags", "+faststart", target], check=True)
     video, audio = json.loads(sp.check_output([

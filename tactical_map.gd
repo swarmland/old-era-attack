@@ -55,6 +55,12 @@ func make_terrain():
 
 func layout():
  var s=hud.size
+ if hud.focused() and not expanded:
+  # Binary fraction keeps projected metre coordinates reversible at the screen edge.
+  scale=9./64.
+  bounds=Rect2(Vector2(s.x-18-EXTENT.x*scale,18),EXTENT*scale)
+  panel=bounds.grow(3)
+  return
  scale=186./EXTENT.y
  if expanded:
   scale=minf((s.x-390.)/EXTENT.x,(s.y-234.)/EXTENT.y)
@@ -121,7 +127,7 @@ func champion(p,c,role,s):
 
 func view(a):
  var world=game.world
- if Roster.click_hero(a.role):
+ if game.eagle or Roster.click_hero(a.role):
   var footprint=PackedVector2Array()
   for pixel in [Vector2.ZERO,Vector2(hud.size.x,0),hud.size,Vector2(0,hud.size.y)]:
    footprint.append(project(world.point(pixel)))
@@ -158,7 +164,7 @@ func view(a):
   line(p,fan[-1],Color("fff9d67a"))
 
 func revealed(b,team):
- return b.t==team or b.k=="palace" or b.k in game.sim.SITES or (game.world.in_sight(b.p) if team==game.world.sight_team else game.sim.seen(b.p,team))
+ return b.t==team or b.k=="palace" or b.k in game.sim.SITES or (game.world.sight.detects(b) if team==game.world.sight_team else game.sim.visible_to(b,team))
 
 var filter_index=-1
 var preview_grid
@@ -283,7 +289,7 @@ func fleet_target(a):
 func draw_units(a):
  var sim=game.sim
  var sailing=expanded and game.placement==game.Cmd.SAIL
- var s=.85 if expanded else .43
+ var s=.85 if expanded else (.29 if hud.focused() else .43)
  var sites=[]
  var actors=[]
  var forts=[]
@@ -319,6 +325,12 @@ func draw_units(a):
     hud.draw_dashed_line(project(unit.p),project(unit.drop),GOLD,2.,5.)
    elif expanded and unit.p.distance_to(sim.u[unit.job].p)>Vale.GATHER_RANGE:
     hud.draw_dashed_line(project(unit.p),project(sim.u[unit.job].p),Color("90f2dfca"),1.5,5.)
+ if expanded and a.role==Roster.SHOOTER:
+  for site in sites:
+   if sim.Gear.cache(site) and a.get("caches",{}).get(site.id,0.)<=sim.clock:
+    var point=project(site.p)+Vector2(12,-11)
+    hud.draw_circle(point,8,hud.BASE)
+    hud.glyph("bag",point.x,point.y,hud.TEAMS[0],.57)
  var picked=site_at(hud.pointer) if game.placement<0 else null
  preview_active=picked!=null
  if not picked and expanded and game.placement<0 and pinned_id>=0:
@@ -329,27 +341,40 @@ func draw_units(a):
  # Keep the compact map focused on objectives. Reveal ordinary timber
  # around the cursor on the full map and retain every assigned site.
  for b in sites:
+  var filtered=expanded and filter_index>=0
+  if filtered and b.k!=sim.SITES[filter_index]: continue
+  var ordinary=not filtered and not b.rich and not assigned.has(b.id) and b.k!="water"
+  if ordinary and not expanded: continue
   var p=project(b.p)
-  if expanded and filter_index>=0:
-   if b.k!=sim.SITES[filter_index]: continue
-  elif not b.rich and not assigned.has(b.id) and b.k!="water":
-   if not expanded: continue
-   if b.k=="tree" and p.distance_to(hud.pointer)>48.: continue
+  if ordinary and b.k=="tree" and p.distance_to(hud.pointer)>48.: continue
   var i=sim.SITES.find(b.k)
   var known=assigned.has(b.id) or game.world.in_sight(b.p)
   var empty=known and b.stock==0
-  if b.rich:
-   disc(p,12*s,INK)
-   ring(p,10.5*s,GOLD,1.9)
-   if b.claim_end>sim.clock: ring(p,13*s,hud.TEAMS[b.owner],2.)
-   if known and Vale.guarded(sim,b): hud.diamond(p.x+8*s,p.y-8*s,4*s,GUARD)
-  elif expanded and i!=1:
-   disc(p,6,Color("041c2566"))
-   ring(p,7,Color(RESOURCE_COLORS[i],.53))
-  if empty:
-   ring(p,6*s,MUTED,1.5)
-   hud.draw_arc(p,6*s,-PI/2,TAU*clampf(1.-(b.ready_at-sim.clock)/Vale.REST,0.,1.)-PI/2,24,WATER,2.)
-  else: resource(p,i,s*(.85 if i==1 else 1.))
+  if not expanded and hud.focused():
+   disc(p,3.,INK)
+   if empty:
+    ring(p,3.,hud.TEAMS[1],1.5)
+    line(p-Vector2(2,0),p+Vector2(2,0),hud.TEAMS[1],1.)
+   elif b.rich: hud.diamond(p.x,p.y,2.5,RESOURCE_COLORS[i])
+   else: disc(p,1.6,RESOURCE_COLORS[i])
+   if b.rich and b.claim_end>sim.clock: ring(p,3.6,hud.TEAMS[b.owner],1.4)
+  else:
+   if b.rich:
+    disc(p,12*s,INK)
+    ring(p,10.5*s,GOLD,1.9)
+    if b.claim_end>sim.clock: ring(p,13*s,hud.TEAMS[b.owner],2.)
+    if known and Vale.guarded(sim,b): hud.diamond(p.x+8*s,p.y-8*s,4*s,GUARD)
+   elif expanded and i!=1:
+    disc(p,6,Color("041c2566"))
+    ring(p,7,Color(RESOURCE_COLORS[i],.53))
+   if empty:
+    ring(p,6*s,hud.TEAMS[1],1.5)
+    if expanded and a.role==3:
+     var seconds=ceili(maxf(0.,b.ready_at-sim.clock))
+     hud.box(p.x-14,p.y+11,28,16,INK)
+     hud.label(p.x,p.y+23,"%ds"%seconds,11,hud.TEAMS[1],hud.bold,true)
+    hud.draw_arc(p,6*s,-PI/2,TAU*clampf(1.-(b.ready_at-sim.clock)/Vale.REST,0.,1.)-PI/2,24,WATER,2.)
+   else: resource(p,i,s*(.85 if i==1 else 1.))
   if assigned.has(b.id): ring(p,13*s if b.rich else 9*s,Color("70ffed"),2.)
   if b==picked:
    var caption=Vale.description(sim,b,a.t,assigned.get(b.id,0),known)
@@ -417,13 +442,20 @@ func draw_units(a):
   line(center,Vector2(caption_x-72,y),Color(color,.46),1.)
   hud.box(caption_x-72,y-13,144,27,INK)
   hud.label(caption_x,y+5,"Shrine   ·   "+("Open" if sim.shrine_open() else ("Held" if shrine.owner>=0 else "%ds"%ceili(shrine.opens-sim.clock))),15,color,hud.bold,true)
+ # Compact-map troop dots are only a few pixels wide. Coalesce dots
+ # that cover the same pixel, preserving team and selection indicators.
+ var dots={}
  for b in actors:
   if b.k=="dragon" or (sailing and b.t==2): continue
   if not expanded and a.role!=Roster.KING and hud.focused() and b.t==a.t and b.k in ["villager","farm","wall"]: continue
   var p=project(b.p)
   var c=hud.TEAMS[b.t]
-  if a.role==3 and b.t==a.t and game.army>0 and b.job!=-2 and sim.Kingdoms.group(b.k)==game.army:
-   ring(p,6*s,GOLD,1.4)
+  var selected=a.role==3 and game.squad_ui.ids.has(b.id)
+  if not expanded and b.k in ["soldier","archer","scout","cavalry","villager"]:
+   var pixel=Vector3i(roundi(p.x),roundi(p.y),b.t+3*int(selected))
+   if dots.has(pixel): continue
+   dots[pixel]=true
+  if selected: ring(p,6*s,GOLD,1.4)
   if b.k in ["transport","warship"]:
    if b.t==a.t and a.role==Roster.KING and b.goal.distance_to(b.p)>3. and expanded and not sailing:
     var end=project(b.goal)
@@ -445,13 +477,16 @@ func draw_units(a):
     line(p+Vector2(dx,3)*s,p+Vector2(dx,-3)*s,GOLD,1.6)
    if expanded: tag(p,"Farm   ·   %d grain   ·   %d assigned"%[b.crop,assigned.get(b.id,0)])
    continue
-  if b.k=="siege" and (b.job==-2 or sim.Fort.bonus_percent(b,sim.clock)>0):
+  if b.k=="siege":
    hud.diamond(p.x,p.y,10*s,INK)
    hud.diamond(p.x,p.y,8*s,GOLD)
    hud.diamond(p.x,p.y,6*s,c)
    var bonus=sim.Fort.bonus_percent(b,sim.clock)
-   var name="Royal siege" if b.job==-2 else "Siege"
-   tag(p,name+"   ·   %d / %d HP"%[ceili(b.hp),b.cap]+("   ·   Next keep hit +%d%%"%bonus if bonus else ""))
+   tag(p,"Siege"+"   ·   %d / %d HP"%[ceili(b.hp),b.cap]+("   ·   Next keep hit +%d%%"%bonus if bonus else ""))
+   continue
+  if b.k=="rampart":
+   var end=Vector2.from_angle(-b.face)*maxf(1.,scale*1.8)
+   line(p-end,p+end,c,2.)
    continue
   if b.k in sim.BASES:
    hud.box(p.x-5*s,p.y-5*s,10*s,10*s,INK)
@@ -470,7 +505,7 @@ func draw_units(a):
   if b.has("camp"):
    tag(p,sim.Guardians.NAMES[b.kind]+"   ·   %d/%d HP"%[ceili(b.hp),b.cap])
    continue
-  tag(p,sim.Kingdoms.name_of(b.k,sim.crowns[b.t].race) if b.t<2 and b.job!=-2 else b.k.capitalize())
+  tag(p,sim.Kingdoms.name_of(b.k,sim.crowns[b.t].race) if b.t<2 else b.k.capitalize())
  for b in forts:
   var p=project(b.p)
   if expanded:
@@ -478,7 +513,7 @@ func draw_units(a):
    hud.box(name_pos.x-48,name_pos.y-12,96,24,Color("07151ccd"))
    hud.label(name_pos.x,name_pos.y+5,["T I D E","E M B E R"][b.t],14,hud.TEAMS[b.t],hud.bold,true)
   if b.hp>0:
-   castle(p,hud.TEAMS[b.t],s if expanded else .88)
+   castle(p,hud.TEAMS[b.t],s if expanded else (.6 if hud.focused() else .88))
    if b.hit>0: ring(p,14*s,Color.WHITE,2)
   else:
    for j in [-1,1]: line(p+Vector2(-6,j*6),p+Vector2(6,-j*6),Color("ffc6a1"),3.)
@@ -611,7 +646,7 @@ func switch_rect():
  return Rect2(panel.end.x-274,panel.position.y+18,136,37)
 
 func spring_row(i):
- return Rect2(bounds.end.x+15,bounds.position.y+207+31*i,238,29)
+ return Rect2(bounds.end.x+15,bounds.position.y+137+25*i,238,24)
 
 func springs():
  var out=[]
@@ -623,10 +658,15 @@ func springs():
 func spring_at(cursor):
  if not expanded or not water_view: return null
  var sites=springs()
+ var best=20.*20.
+ var nearest=null
  for i in sites.size():
-  var p=project(sites[i].p)
-  if spring_row(i).has_point(cursor) or p.distance_to(cursor)<=20: return sites[i]
- return null
+  if spring_row(i).has_point(cursor): return sites[i]
+  var distance=project(sites[i].p).distance_squared_to(cursor)
+  if distance<best:
+   best=distance
+   nearest=sites[i]
+ return nearest
 
 func water_layer(a):
  var sim=game.sim
@@ -669,16 +709,14 @@ func water_layer(a):
   champion(project(hero.p),hud.TEAMS[hero.t],hero.role,1.18)
   if hero.id==a.id: ring(project(hero.p),12,PAPER,1.5)
 
- hud.gradient(Rect2(x,y,238,148),Color("183849"),INK)
- hud.label(x+15,y+27,"WATER SUPPLY",14,WATER,hud.bold)
- hud.label(x+15,y+62,"%d"%sim.banks[a.t][3],28,PAPER,hud.bold)
- hud.label(x+118,y+60,"%d / %d held"%[town.claims,springs().size()],16,WATER,hud.bold)
- hud.label(x+15,y+88,"Residents   %d / %d"%[n,sim.Pop.capacity(sim,a.t)],16,PAPER,hud.bold)
- hud.label(x+15,y+112,"Irrigation   %d plots"%sim.Pop.plots(town),15,MUTED)
- hud.label(x+15,y+135,"3 water per resident",15,MUTED)
- hud.label(x+4,y+181,"RICH SPRINGS",14,GOLD,hud.bold)
- hud.glyph("unseen",x+145,y+176,MUTED,.66)
- hud.label(x+160,y+181,"Unseen",13,MUTED,hud.bold)
+ hud.gradient(Rect2(x,y,238,96),Color("183849"),INK)
+ hud.label(x+12,y+23,"WATER SUPPLY",14,WATER,hud.bold)
+ hud.label(x+145,y+23,"%d stored"%sim.banks[a.t][3],14,PAPER,hud.bold)
+ hud.label(x+12,y+49,"Population   %d / %d"%[n,sim.Pop.capacity(sim,a.t)],16,PAPER,hud.bold)
+ hud.label(x+12,y+76,"%d staffed   ·   %d held"%[town.supplied,town.claims],14,WATER,hud.bold)
+ hud.label(x+4,y+121,"RICH SPRINGS",14,GOLD,hud.bold)
+ hud.glyph("villager",x+151,y+116,MUTED,.65)
+ hud.label(x+164,y+121,"2 per site",13,MUTED,hud.bold)
  var sites=springs()
  var active=spring_at(cursor)
  for i in sites.size():
@@ -700,21 +738,21 @@ func water_layer(a):
     status="%ds"%ceili(maxf(0.,b.ready_at-sim.clock))
   if held:
    icon="flag"
-   status="%ds"%ceili(b.claim_end-sim.clock)
+   status="%d/2"%mini(2,town.staffing.get(b.id,0)) if b.owner==a.t else "%ds"%ceili(b.claim_end-sim.clock)
   var zone=Vale.Isles.NAMES[Vale.Isles.region(b.p)]
   if zone=="Crownlands":
    zone=("North" if b.p.y<0 else "South")+("west" if b.p.x<0 else "east")
-  hud.box(x,r.position.y,238,29,Color("23455a") if selected else hud.PANEL)
-  hud.label(x+14,r.position.y+20,letter,15,tone,hud.bold,true)
-  hud.label(x+32,r.position.y+20,zone,14,PAPER,hud.bold)
-  hud.glyph(icon,x+138,r.position.y+14,tone if known or held else MUTED,.64)
-  hud.label(x+151,r.position.y+19,status,13,tone if known or held else MUTED,hud.bold)
-  if workers.has(b.id): hud.label(x+210,r.position.y+20,"×%d"%workers[b.id],14,GOLD,hud.bold,true)
+  hud.box(x,r.position.y,238,r.size.y,Color("23455a") if selected else hud.PANEL)
+  hud.label(x+14,r.position.y+17,letter,14,tone,hud.bold,true)
+  hud.label(x+32,r.position.y+17,zone,14,PAPER,hud.bold)
+  hud.glyph(icon,x+138,r.position.y+12,tone if known or held else MUTED,.64)
+  hud.label(x+151,r.position.y+17,status,13,tone if known or held else MUTED,hud.bold)
+  if workers.has(b.id): hud.label(x+210,r.position.y+17,"×%d"%workers[b.id],14,GOLD,hud.bold,true)
   if held: hud.bar(x+4,r.end.y-3,234,3,(b.claim_end-sim.clock)/sim.Fort.LEASE,tone)
-  disc(p,22,Color(tone,.16))
-  disc(p,16,INK)
-  ring(p,16,tone,2.2)
-  hud.label(p.x,p.y+6,letter,17,PAPER,hud.bold,true)
+  disc(p,16,Color(tone,.16))
+  disc(p,12,INK)
+  ring(p,12,tone,2.)
+  hud.label(p.x,p.y+5,letter,14,PAPER,hud.bold,true)
   if held or known:
    disc(p+Vector2(13,-12),9,INK)
    hud.glyph(icon,p.x+13,p.y-12,tone,.58)
@@ -722,9 +760,8 @@ func water_layer(a):
    ring(p,21,GOLD,2.)
    hud.draw_rect(r,GOLD,false,1.5)
    hover_text=Vale.description(sim,b,a.t,workers.get(b.id,0),known)
- hud.label(x+4,y+536,"+45 capacity and +3 plots",15,WATER,hud.bold)
- hud.label(x+4,y+559,"per captured spring",15,MUTED)
- var action="Shift+Q   Clear and gather" if a.role==3 else "Hover and press Z to rally"
+ hud.label(x+4,y+560,"Up to +45 population per pair",15,WATER,hud.bold)
+ var action="Shift+Q   Send one worker" if a.role==3 else "Hover and press Z to rally"
  hud.label(x+4,y+586,"Hover a spring for details" if game.tutorial_paused() else action,15,GOLD,hud.bold)
 
 
@@ -738,17 +775,18 @@ func draw():
  var y=panel.position.y
  if expanded: hud.box(0,0,hud.size.x,hud.size.y,Color("03101ebd"))
  hud.frame(x,y,panel.size.x,panel.size.y)
- if expanded: hud.label(x+24,y+44,"The Sundered Vale",31,PAPER,hud.title)
- else:
-  hud.glyph("map",x+24,y+21,GOLD,.91)
-  for i in 4: resource(Vector2(x+86+34*i,y+21),i,1.22)
-  hud.explain(Rect2(x,y,338,42),"Tactical map   ·   M","Gold, timber, stone and water. Open the map for its full legend. L shows water supply.")
- var key=panel.end.x-(118 if expanded else 93)
- var top=y+(22 if expanded else 9)
- hud.box(key,top,25,23,Color("35434a"))
- hud.label(key+12,top+17,"M",15,GOLD,hud.bold,true)
- if expanded: hud.label(key+32,top+17,"Close",14,MUTED,hud.bold)
- else: hud.glyph("expand",key+60,top+11,MUTED,.85)
+ if expanded or not hud.focused():
+  if expanded: hud.label(x+24,y+44,"The Sundered Vale",31,PAPER,hud.title)
+  else:
+   hud.glyph("map",x+24,y+21,GOLD,.91)
+   for i in 4: resource(Vector2(x+86+34*i,y+21),i,1.22)
+   hud.explain(Rect2(x,y,338,42),"Tactical map   ·   M","Gold, timber, stone and water. Open the map for its full legend. L shows water supply.")
+  var key=panel.end.x-(118 if expanded else 93)
+  var top=y+(22 if expanded else 9)
+  hud.box(key,top,25,23,Color("35434a"))
+  hud.label(key+12,top+17,"M",15,GOLD,hud.bold,true)
+  if expanded: hud.label(key+32,top+17,"Close",14,MUTED,hud.bold)
+  else: hud.glyph("expand",key+60,top+11,MUTED,.85)
  hud.draw_texture_rect(terrain,bounds,false)
  if expanded:
   for i in range(1,6):
@@ -763,9 +801,10 @@ func draw():
  fleet_target(a)
  if not expanded or not water_view: hud.RescueHUD.map_icons(self,a)
  hud.draw_rect(bounds,Color("ffdf9975"),false,1.)
- var north=bounds.position+Vector2(16,16)
- hud.label(north.x,north.y+2,"N",12,PAPER,hud.bold,true)
- poly(north,[-4,15,0,5,4,15,0,13],PAPER)
+ if expanded or not hud.focused():
+  var north=bounds.position+Vector2(16,16)
+  hud.label(north.x,north.y+2,"N",12,PAPER,hud.bold,true)
+  poly(north,[-4,15,0,5,4,15,0,13],PAPER)
  if expanded:
   var f=game.sim.crowns[a.t].fort
   var plan=hud.Guide.plan(game.sim,a) if not water_view and not f.ready else null
@@ -790,8 +829,9 @@ func draw():
    hud.draw_multiline_string(hud.bold,Vector2(x+368,y+29),summary,HORIZONTAL_ALIGNMENT_LEFT,panel.size.x-660,13,2,GOLD)
   else: hud.label(x+368,y+44,summary,font_size,GOLD if hover_text!="" else MUTED,hud.bold)
   if game.tutorial_paused(): return
-  var hint=["Click to move",
-   "Mouse look resumes when you close the map","Click to move","Q gather   ·   Shift+Q one / raid   ·   G auto   ·   E march"][a.role]
+  var hint=["Click   Inspect    ·    Right-click   Move",
+   "Mouse look resumes when you close the map","Click   Inspect    ·    Right-click   Move","Q gather   ·   Shift+Q one / raid   ·   G auto   ·   E march"][a.role]
+  if a.role==Roster.SHOOTER: hint="Click   Inspect" if game.eagle else "F   Eagle view     ·     Teal bags   Supply chests"
   if a.role==3 and not water_view:
    hint="Q   Gather all     E   March     RMB   Assign" if site_at(hud.pointer) else "Q   Gather     E   March     Shift+E   Defend"
    if filter_index<0 and not preview_active: hint+="     RMB   March"

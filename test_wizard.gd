@@ -1,5 +1,6 @@
 extends SceneTree
 const Match=preload("res://match.gd")
+const Roster=preload("res://roster.gd")
 const Cmd=preload("res://commands.gd")
 const Z=preload("res://wizard.gd")
 var failures=0
@@ -113,6 +114,11 @@ func check_shift(race):
  ally.blind=2.
  ally.slow_until=3.
  ally.mark_end=4.
+ var captive=m.spawn("soldier",0,q)
+ captive.taunt_until=m.clock+3.
+ captive.taunter=4
+ var stunned=m.spawn("archer",0,q)
+ stunned.stun_until=m.clock+3.
  enemy.p=q
  enemy.blind=2.
  var healthy=m.spawn("soldier",0,q)
@@ -124,6 +130,8 @@ func check_shift(race):
  check(Z.cleanse_target(m,a,protected,q) and not Z.cleanse_target(m,a,enemy,q) and not Z.cleanse_target(m,a,outside,q),label+"Purify preview checks range and side")
  m.command(2,Cmd.PURIFY,q)
  finish(m)
+ check(captive.shield==1. and not m.Warrior.locked(m,captive) and not captive.has("taunter"),label+"Purify breaks forced melee")
+ check(stunned.shield==1. and not m.Warrior.locked(m,stunned),label+"Purify breaks Stomp")
  check(ally.shield==1. and healthy.shield==0 and enemy.shield==0,label+"Only cleansed allies gain a shield")
  check(protected.shield==3. and protected.slow_until==0. and outside.blind>0 and outside.shield==0,label+"Purify preserves longer shields and respects the edge")
  check(ally.blind==0 and ally.slow_until==0 and ally.mark_end==0 and m.support[ally.id].has(2),label+"Purify cleanses and earns support")
@@ -189,13 +197,13 @@ func check_vanguard():
  leader.p=Vector2.UP
  m.command(2,Cmd.FROST,Vector2.ZERO)
  finish(m)
- check(is_equal_approx(enemy.hp,enemy.cap-45*1.06),"Frost pulse gains Vanguard's Call in formation")
+ check(is_equal_approx(enemy.hp,enemy.cap-45),"Defensive aura does not amplify Frost pulse")
  m.u[2].cd[1]=0
  var hp=enemy.hp
  m.command(2,Cmd.SECONDARY,enemy.p)
  leader.p=Vector2.LEFT*10
  finish(m)
- check(is_equal_approx(enemy.hp,hp-Z.DAMAGE[0]),"Leaving Vanguard's aura before impact removes the spell bonus")
+ check(is_equal_approx(enemy.hp,hp-Z.DAMAGE[0]),"Moving the Vanguard does not change spell damage")
 
 func check_channel():
  var m=arena(0)
@@ -215,7 +223,7 @@ func check_channel():
  m.command(2,1,b.p)
  m.hurt(b,a,a.cap*2.)
  check(not a.spell and m.strikes.is_empty(),"Death removes the telegraph and impact")
- m=arena(0)
+ m=arena(3)
  a=m.u[2]
  var tree=m.spawn("tree",2,Vector2.RIGHT*7)
  var spare=m.spawn("tree",2,Vector2.RIGHT*9)
@@ -248,7 +256,7 @@ func _initialize():
  check_vanguard()
  check_limits()
  for race in 4:
-  check_kit(race)
+  if race in [2,3]: check_kit(race)
   check_shift(race)
  var m=arena(3)
  var a=m.u[2]
@@ -269,14 +277,14 @@ func _initialize():
  m.u[4].p=Vector2(6,0)
  m.tick(.05)
  check(is_equal_approx(a.mana,23.2) and a.refund_until>0,"Automatic basic hit restores mana")
- m=arena(0)
+ m=arena(2)
  a=m.u[2]
  var q=Vector2(12,0)
  m.spawn("tree",2,q)
  var plan=Z.layout(m,a,q,true)
  m.command(2,3,q)
  finish(m)
- check(not plan[1].free and m.u[m.serial-1].p==plan[2].p and m.u[m.serial-2].p==plan[0].p,"Partial wall skips occupied sections")
+ check(not plan[2].free and m.u[m.serial-1].p==plan[4].p and m.u[m.serial-4].p==plan[0].p,"Partial wall skips occupied sections")
  a.cd[3]=0
  m.command(2,3,q)
  check(a.mana==80 and a.cd[3]==0,"Fully blocked wall is free")

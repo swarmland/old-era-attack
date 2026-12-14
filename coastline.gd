@@ -38,6 +38,15 @@ func shoreline(poly,surface):
   var row=[v-along*inset-Vector3.UP*.054,v+along*rng.randf_range(-.12,.15)+Vector3.UP*lip,
    v+along*width*.56-Vector3.UP*rng.randf_range(.18,.57),v+along*width-Vector3.UP*.84,v+along*2.86-Vector3.UP*1.31]
   rows.append(row)
+  # Break up the straight polygon edges with outcrops inside the
+  # existing navigation setback. Keep bridge mouths and lanes clear.
+  if band>.18 and i%2==0 and not Isles.bridge(p+normal*2.):
+   var point=v+along*(1.64+.61*band)-Vector3.UP*.94
+   var radius=.43+.61*band
+   var rise=.44+band*(1.07+.48*cos(i*.37))
+   var saved=rng.state
+   batch(rocks,point,Vector3(radius,rise,radius*.74))
+   rng.state=saved
   if band>-.14 or rng.randf()<.18:
    var size=rng.randf_range(.24,.84)
    batch(rocks,v+along*width*.67-Vector3.UP*.84,Vector3(size,rng.randf_range(.36,.94),size*.74))

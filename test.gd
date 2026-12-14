@@ -55,9 +55,10 @@ func mechanics():
  m.command(2,1,victim.p)
  m.clock=2.
  m.resolve_strikes()
- check(victim.hp==victim.cap-95,"Nova hits once after windup")
+ check(victim.hp==victim.cap-110,"Fireball hits once after windup")
  m=Match.new()
  m.u[0].hp-=50
+ m.u[2].lineage=3
  m.command(2,0,m.u[0].p)
  m.clock=m.u[2].spell.ends
  m.resolve_strikes()
@@ -86,8 +87,19 @@ func mechanics():
  for b in m.u.values():
   if b.k=="villager" and b.job>=0 and m.u[b.job].p==site: assigned+=1
  check(assigned==2,"Gather all still works")
+ m.u[2].lineage=2
  m.command(2,3,m.u[2].p)
  check(m.u[2].mana==100 and m.u[2].cd[3]==0,"Invalid rampart costs no mana or cooldown")
+
+func complete(m,action,p):
+ var serial=m.serial
+ if not m.command(3,action,p): return false
+ for tick in 600:
+  m.navigation.begin_turn()
+  for b in m.u.values():
+   if b.k=="villager" and b.has("directive"): m.tick_unit(b,.05)
+  if m.u[serial].hp<=0: return true
+ return false
 
 func _init():
  mechanics()
@@ -95,18 +107,19 @@ func _init():
  var city = m.Fort.point(0,82,-18)
  m.command(3,21,city)
  check(not m.has(0,"armory") and m.banks[0][0]==140,"Missing armory blocks conversion")
- m.command(3,26,city)
+ check(complete(m,26,city),"Armory construction finishes")
  check(m.has(0,"armory") and m.banks[0][1]==35,"Build armory")
  var serial = m.serial
  m.command(3,21,city)
- check(m.serial==serial+1 and m.u[serial].k=="soldier" and m.banks[0][0]==110,"Convert worker")
+ check(m.serial==serial+1 and m.u[serial].k=="soldier" and m.banks[0][0]==110,"Recruit soldier")
  m.banks[0]=[500,500,500,500]
- m.command(3,27,m.Fort.point(0,86,14))
+ check(complete(m,27,m.Fort.point(0,86,14)),"Stable construction finishes")
  m.command(3,24,city)
  check(not m.has(0,"cavalry"),"University gates cavalry")
- m.command(3,28,m.Fort.point(0,86,-14))
+ check(complete(m,28,m.Fort.point(0,86,-14)),"University construction finishes")
  m.command(3,24,city)
  check(m.has(0,"cavalry"),"University unlocks cavalry")
+ m.u[2].lineage=3
  m.u[2].p=Vector2(-36,4)
  m.command(2,2,Vector2(-39,16))
  m.clock=m.u[2].spell.ends
@@ -120,9 +133,9 @@ func _init():
  m.command(2,0,m.u[2].p)
  m.clock=m.u[2].spell.ends
  m.resolve_strikes()
- check(m.u[2].hp==185,"Heal")
+ check(m.u[2].hp==150,"Surge heal")
  m.command(0,1,Vector2.ZERO)
- check(m.u[0].p.x>m.u[0].home.x+4. and m.u[0].mana==100,"Warrior charge")
+ check(m.u[0].cd[1]==14 and m.u[0].mana==100,"Stomp spends no mana")
  m=Match.new()
  m.u[1].p=Vector2(-34,0)
  m.u[1].aim=Vector3.RIGHT

@@ -24,8 +24,7 @@ func shot(k,role,p,pitch,yaw=-PI/2,zoom=33.):
   hero.xp=61
   hero.items=["Power","Vitality"]
  if k=="play-warrior" and "hud" in OS.get_cmdline_user_args():
-  g.sim.u[role].momentum=3
-  g.sim.u[role].expires=4.
+  g.sim.u[role].level=10
  g.world.showcase(-1,0,0.,0)
  if k=="grove":
   var elder=g.sim.spawn("treant",0,Vector2(-15.,-1.3))

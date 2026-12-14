@@ -1,4 +1,5 @@
 extends RefCounted
+const RTS=preload("res://rts.gd")
 const Tonics=preload("res://tonics.gd")
 const Rescue=preload("res://resurrection.gd")
 const Production=preload("res://production.gd")
@@ -13,8 +14,11 @@ const Fort=preload("res://stronghold.gd")
 const Guardians=preload("res://guardians.gd")
 const Bots=preload("res://bots.gd")
 const Vale=preload("res://vale.gd")
+const Arcana=preload("res://arcana.gd")
 const Wizard=preload("res://wizard.gd")
 const Warrior=preload("res://warrior.gd")
+const Garrison=preload("res://garrison.gd")
+const Gear=preload("res://arsenal.gd")
 const Shooter=preload("res://shooter.gd")
 const Kingdoms=preload("res://kingdoms.gd")
 var crowns=[Kingdoms.create(0),Kingdoms.create(1)]
@@ -32,7 +36,7 @@ func troop_stats(a):
 # Royal carts render at 140% scale. Keep cameras outside the front overhang
 # without widening the navigation grid for the whole army.
 static func body_clearance(b):
- if b.k=="siege": return 2.75 if b.job==-2 else 1.97
+ if b.k=="siege": return 1.97
  return b.r
 
 func arrival_position(a,origin):
@@ -53,25 +57,30 @@ func open_space(p,radius,exclude=-1):
 
 func give_order(t,index,p,defend):
  Kingdoms.set_order(crowns[t],index,p,defend)
+ for b in u.values():
+  if b.t==t and b.k in Production.TROOPS and index in [0,Kingdoms.group(b.k)]: b.erase("directive")
 
 const ROLES=Roster.ROLES
 const SITES = ["gold","tree","mountain","water"]
-const BASES = ["palace","tower","armory","stable","academy","farm"]
+const BASES = ["rampart","palace","tower","armory","stable","academy","farm","settlement","foundation"]
 const RECOVERY_DELAY=7.
 const NEUTRAL_PRESSURE=8.
 const FORT_PRESSURE=10.
 const ARMY_PRESSURE=3.
+const TOWER_SIGHT=60
 const STATS = { # hp, speed, reach, power, attack delay, radius
- "warrior":[3950,6,2.6,33,.64,.6],"shooter":[3550,6,36,21,.24,.48],
- "wizard":[2950,5.6,15,24,.73,.5],"king":[3600,4,5,85,1,.66],
- "palace":[3600,0,14,14,1,3.7],"tower":[380,0,13,23,1,1.2],
+ "warrior":[3950,6,2.6,33,.64,.6],"shooter":[3550,6,Gear.RANGE[Gear.CARBINE],21,.24,.48],
+ "wizard":[3400,5.6,15,28,.73,.5],"king":[3600,0,5,85,1,.66],
+ "palace":[3600,0,14,14,1,3.7],"tower":[380,0,Gear.RANGE[Gear.CARBINE],23,1,1.2],
  "warship":[620,9,18,38,1.5,1.6],"transport":[440,10,0,0,1,1.5],
+ "rampart":[RTS.Wall.HEALTH,0,0,0,1,RTS.Wall.RADIUS],
+ "settlement":[720,0,0,0,1,3.],"foundation":[210,0,0,0,1,2.5],
  "farm":[300,0,0,0,1,2.45],"armory":[380,0,0,0,1,2.3],"stable":[380,0,0,0,1,2.3],"academy":[380,0,0,0,1,2.3],
  "villager":[70,4,1,5,1,.4],"archer":[80,4,11,14,1,.4],"scout":[85,7,2,11,.7,.5],
  "cavalry":[170,6,2,23,.85,.52],"siege":[180,2,16,37,1.9,.86],
  "soldier":[135,4,1.8,17,.86,.45],"treant":[260,4,3,32,1,.8],
  "dragon":[5400,0,16,25,1.25,2.6],"whelp":[85,0,15,12,1.6,.69],
- "guard":[120,3,2,14,.9,.6],"wall":[270,0,0,0,1,1.84]}
+ "vine":[240,0,0,0,1,.85],"guard":[120,3,2,14,.9,.6],"wall":[270,0,0,0,1,1.84]}
 var u = {}
 
 # Per-turn lookup lists preserve spawn order, including ties for closest
@@ -81,6 +90,11 @@ var navy=preload("res://navy.gd").new()
 var navigation=preload("res://navigation.gd").new()
 var indexing=false
 var obstacles=[]
+# Static blockers cannot change cells during a turn. Build on first query,
+# then include new foundations and walls created later in the same turn.
+const BLOCK_CELL=20.
+var blocker_cells={}
+var indexed_blockers=0
 var bodies=[]
 var hero_contacts=[]
 # Compact broad phase. Keep exact radii and positions in spawn order so each
@@ -88,6 +102,10 @@ var hero_contacts=[]
 var positions:Array[Vector2]=[]
 var radii:Array[float]=[]
 var body_index={}
+# Consecutive bodies usually belong to the same camp. Skip distant runs
+# without reordering contact resolution or losing a push into the next run.
+const RUN_SIZE=10
+var runs:Array[Rect2]=[]
 var enemy_indices:Array[Array]=[[],[],[]]
 var max_radius:float=0.
 var palaces=[null,null]
@@ -96,6 +114,8 @@ func index_unit(b):
  if b.k=="water": return
  var index=bodies.size()
  body_index[b.id]=index
+ if index%RUN_SIZE==0: runs.append(Rect2(b.p,Vector2.ZERO))
+ else: runs[-1]=runs[-1].expand(b.p)
  positions.append(b.p)
  radii.append(b.r)
  max_radius=maxf(max_radius,b.r)
@@ -120,17 +140,21 @@ func reset_index():
  indexing=false
  for group in enemy_indices: group.clear()
  body_index.clear()
+ runs.clear()
  positions.clear()
  radii.clear()
  max_radius=0.
  bodies.clear()
  hero_contacts.clear()
  obstacles.clear()
+ blocker_cells.clear()
+ indexed_blockers=0
  palaces.fill(null)
 
 var banks = [[140,100,85,55],[140,100,85,55]]
 var clock = 0.0
-const MAX_LEVEL=10
+const Progress=preload("res://progression.gd")
+const MAX_LEVEL=Progress.MAX_LEVEL
 const STREAK_GOLD=15
 var reverse_turn=false
 var winner = -1
@@ -212,18 +236,7 @@ func update_shrine(dt):
  announce("Shrine secured   ·   Two treants join the march",team)
 
 func reward(a,gold,xp):
- a.gold+=gold
- if a.role not in [0,2] or a.level>=MAX_LEVEL: return
- a.xp+=xp
- if a.xp<100: return
- a.xp-=100
- a.level+=1
- if a.level==MAX_LEVEL: a.xp=0
- a.cap+=Cmd.LEVEL_HP
- if a.hp>0: a.hp=minf(a.cap,a.hp+Cmd.LEVEL_HP)
- a.power+=Cmd.level_percent(a.role)*.01
- a.points+=1
- fx(a.p,a.p,Color.GOLD,3)
+ return Progress.award(self,a,gold,xp)
 
 func helped(a,b):
  if a.id>=Roster.SIZE or a.id==b.id or b.id>=Roster.SIZE: return
@@ -234,7 +247,14 @@ func bounty(a):
  return clampi(a.streak-2,0,3)*STREAK_GOLD
 
 func credit(a,b):
- if b.k=="wall": return
+ if a.t==b.t:
+  if b.id<Roster.SIZE:
+   b.streak=0
+   b.deaths+=1
+   contributors.erase(b.id)
+   support.erase(b.id)
+  return
+ if b.k in ["wall","vine"]: return
  var hero=b.id<Roster.SIZE
  var bonus=bounty(b) if hero else 0
  if hero:
@@ -247,8 +267,11 @@ func credit(a,b):
  if a.t in [0,1]: banks[a.t][0]+=4 if temporary else 8
  if a.id<Roster.SIZE and a.role!=3:
   if hero: a.streak+=1
-  reward(a,gold,50 if hero else (10 if temporary else 20))
- elif a.k=="king": banks[a.t][0]+=gold
+  var xp=reward(a,gold,Progress.kill_xp(a,b))
+  Progress.receipt(self,a,b,gold,xp)
+ elif a.k=="king":
+  banks[a.t][0]+=gold
+  Progress.receipt(self,a,b,gold+(4 if temporary else 8),0)
  if not hero: return
  if bonus>0 and a.id<Roster.SIZE: note(a,"Shutdown   +%d bonus gold"%bonus)
  var team=1-b.t
@@ -264,10 +287,10 @@ func credit(a,b):
   u[id].assists+=1
   if u[id].role==3:
    banks[team][0]+=20
-   note(u[id],"Assist   +20 city gold")
+   Progress.receipt(self,u[id],b,20,0,true)
   else:
-   reward(u[id],20,25)
-   note(u[id],"Assist   +20 gold")
+   var xp=reward(u[id],20,Progress.kill_xp(u[id],b)/2)
+   Progress.receipt(self,u[id],b,20,xp,true)
  contributors.erase(b.id)
  support.erase(b.id)
 
@@ -286,15 +309,25 @@ func resolve_strikes():
  # removes its warning before it can deal damage, even on the final tick.
  for t in 2:
   var mage=u[Roster.slot(t,Roster.WIZARD)]
+  Arcana.update(self,mage)
   if mage.spell: Wizard.advance(self,mage)
  if strikes.is_empty(): return
  # A resolving spell can kill a guardian and cancel another pending strike.
  var pending=strikes.duplicate()
  pending.reverse()
  for strike in pending:
+  if strike.has("anchors") and Wizard.Resonance.grounded(self,strike):
+   strikes.erase(strike)
+   continue
   if clock+.00001<strike.ends or not strikes.has(strike): continue
   strikes.erase(strike)
   var caster=u[strike.source]
+  if strike.has("orb") or strike.has("cloud"):
+   Gear.resolve(self,caster,strike)
+   continue
+  if strike.has("anchors"):
+   Wizard.Resonance.thunder(self,caster,strike)
+   continue
   if strike.has("dragon"):
    Dragon.impact(self,caster,strike)
    continue
@@ -303,9 +336,6 @@ func resolve_strikes():
    continue
   if strike.has("school"):
    Wizard.resolve(self,caster,strike)
-   continue
-  if strike.has("slow"):
-   Warrior.pulse(self,caster,strike.p,strike.r,strike.damage,strike.slow,strike.bonus)
    continue
   burst(caster,strike.p,strike.r,strike.damage,false,false,true)
 
@@ -345,12 +375,13 @@ func spawn(k,t,p):
    escort=-1,escort_end=0.,call_ready=0.,role=Roster.role(serial),kills=0,deaths=0,assists=0,captures=0,
    streak=0,cd=[0.,0.,0.,0.],gold=80,xp=0,level=1,mana=100.,power=1.,items=[],scope=false,move=Vector2.ZERO,aim=Vector3.RIGHT,fire=false,stamp=0.,respawn=0.,
    points=0,recall=0.,return_cd=0.})
- if t in [0,1] and k in Production.TROOPS and crowns[t].fort.age>=2:
+ if serial<Roster.SIZE and Roster.click_hero(a.role): a.merge({ranks=[0,0,0,0],forged=0})
+ if t in [0,1] and k in Production.TROOPS and Cmd.Invest.PLATE in crowns[t].fort.picks:
   a.cap*=1.2
   a.hp=a.cap
  if k in SITES: Vale.setup(a)
  if k=="villager": a.merge({manual=false,cargo=0,drop=p})
- if k=="farm": a.merge({crop=0,wet=false})
+ if k=="farm": a.merge({crop=0,staffed=false})
  if k=="wizard": Wizard.setup(a)
  if k=="warrior": Warrior.setup(a)
  if k=="shooter": Shooter.setup(a)
@@ -367,13 +398,26 @@ func _init():
    spawn(ROLES[i],t,Fort.point(t,Fort.MUSTER if i!=3 else 81.,(i-1)*3*sign_x if i!=3 else 0))
  Vale.populate(self)
  for t in 2: Pop.install(self,t)
+ for t in 2: RTS.Wall.install(self,t)
+ Garrison.install(self)
 
 func active(a):
  return a.hp>0 and not a.k in SITES
 
 func sight_radius(b):
+ if b.k=="tower": return TOWER_SIGHT if Garrison.staffed(b) else 4
+ if b.k=="rampart": return 2
+ if b.k=="vine": return 4
  if b.k=="shooter": return 55 if b.scope else 38
  return 25 if b.k=="scout" else 18
+
+func visible_to(b,t):
+ if b.t==t: return true
+ for viewer in u.values():
+  if viewer.t!=t or viewer.hp<=0: continue
+  var d=viewer.p.distance_to(b.p)
+  if d<sight_radius(viewer) and not Gear.concealed(b,d) and not Gear.obscured(strikes,viewer.p,b.p): return true
+ return false
 
 func seen(p,t):
  for b in u.values():
@@ -383,8 +427,19 @@ func seen(p,t):
 func fx(p,q,c,r=0.):
  effects.append([p,q,c,r])
 
-func hurt(a,b,d):
- if winner>=0 or not active(b) or a.t==b.t: return
+func heavy_armor(unit):
+ if unit.k not in ["cavalry","siege"] or unit.t not in [0,1]: return false
+ return unit.life<0 and not unit.has("summoner") and Cmd.Invest.ENGINES in crowns[unit.t].fort.picks
+
+# Ordinary troops lose their bonus against experienced heroes gradually.
+# Trained heavy units retain full pressure after Siege works.
+func army_pressure(unit,hero):
+ if unit.k not in Production.TROOPS or heavy_armor(unit): return ARMY_PRESSURE
+ var experience=clampf(inverse_lerp(15.,float(MAX_LEVEL),float(hero.level)),0.,1.)
+ return lerpf(ARMY_PRESSURE,1.,experience)
+
+func hurt(a,b,d,area_risk=false,reflected=false):
+ if winner>=0 or not active(b) or (a.t==b.t and not area_risk) or b.get("shadow_until",0.)>clock: return
  if not Fort.permitted(self,a,b):
   if humans.has(a.id): note(a,"Castle sealed" if not crowns[a.t].fort.ready else ("Siege required" if b.k=="palace" else "Enter the gate and clear the guard"))
   return
@@ -399,11 +454,15 @@ func hurt(a,b,d):
  if b.id<Roster.SIZE and a.id>=Roster.SIZE and not a.has("summoner"):
   if a.t==2: d*=NEUTRAL_PRESSURE
   elif a.k in BASES or a.has("royal"): d*=FORT_PRESSURE
-  else: d*=ARMY_PRESSURE
+  else: d*=army_pressure(a,b)
+ elif a.id<Roster.SIZE and a.role!=Roster.KING and heavy_armor(b):
+  d*=1.-Cmd.Invest.HERO_RESISTANCE*.01
  d*=Tonics.damage(self,a,b)
+ if b.id<Roster.SIZE and "Bastion" in b.items: d*=.92
  d=Warrior.damage(self,a,b,d)
  if Dragon.protected_unit(self,b): d*=1.-Dragon.ARMOR
  if b.k=="warrior": d=Warrior.guard(self,b,a,d)
+ var attacker=a
  if a.has("summoner"): a=u[a.summoner]
  if b.has("camp"):
   b.rest=clock+5.
@@ -416,6 +475,12 @@ func hurt(a,b,d):
   var absorbed=minf(d,b.barrier)
   b.barrier-=absorbed
   d-=absorbed
+ var reflection=0.
+ if b.get("arcane_end",0.)>clock:
+  if not reflected and attacker.t!=b.t and not solid(attacker): reflection=d*.4
+  d*=.6
+ if a.get("shadow_until",0.)>clock and not solid(b):
+  a.echo=minf(Warrior.ECHO_LIMIT,a.echo+minf(b.hp,d))
  b.hp=maxf(0,b.hp-d)
  b.hit=.13
  if a.id<Roster.SIZE:
@@ -425,13 +490,17 @@ func hurt(a,b,d):
   b.erase("return_until")
   b.recover_at=clock+RECOVERY_DELAY
   interrupt(b)
-  if a.id<Roster.SIZE:
+  if b.k=="wizard" and b.spell.get("pulses",-1)>=0 and b.spell.slot==Cmd.THIRD: Wizard.cancel(self,b)
+  if a.id<Roster.SIZE and a.t!=b.t:
    if not contributors.has(b.id): contributors[b.id]={}
    contributors[b.id][a.id]=clock+6.
+ if reflection>0: hurt(b,attacker,reflection,false,true)
  if b.hp>0: return
  fx(b.p,b.p,Color("ff754a"),2.)
  if b.id<Roster.SIZE:
-  if b.role==Roster.WIZARD: Wizard.cancel(self,b)
+  if b.role==Roster.WIZARD:
+   Wizard.cancel(self,b)
+   for key in ["arcane_end","orb","orb_end"]: b.erase(key)
   Rescue.die(self,b)
   b.fire=false
   b.move=Vector2.ZERO
@@ -444,6 +513,8 @@ func hurt(a,b,d):
    Shooter.clear_streak(b)
    Shooter.reset_kit(b)
   b.boost=0.
+  b.erase("taunt_until")
+  b.erase("stun_until")
   b.blind=0.
  if b.has("camp"):
   Guardians.cancel(self,b)
@@ -467,6 +538,7 @@ func burst(a,p,r,d,heal=false,flash=false,scaled=false):
    b.hp=minf(b.cap,b.hp+d)
   elif not heal and b.t!=a.t:
    if flash:
+    if b.get("shadow_until",0.)>clock: continue
     b.blind=3
     if b.k=="wizard": Wizard.cancel(self,b)
    else: hurt(a,b,d if scaled else d*a.power)
@@ -483,10 +555,10 @@ func clamp_map(p):
  return q
 
 func walk(a,p,dt,speed):
- if a.p==p or speed<=0:
+ if a.k=="king" or a.p==p or speed<=0:
   navigation.routes.erase(a.id)
   return
- if a.k=="king" or a.has("royal"):
+ if a.has("royal"):
   direct_step(a,p,dt,speed)
   return
  var waypoint=navigation.waypoint(self,a,p)
@@ -504,6 +576,7 @@ func walk(a,p,dt,speed):
   navigation.plan(self,a,p)
 
 func direct_step(a,p,dt,speed):
+ if a.k=="king": return false
  contact=null
  var dir = a.p.direction_to(p)
  if dir==Vector2.ZERO: return false
@@ -516,10 +589,14 @@ func direct_step(a,p,dt,speed):
   q=clamp_map(a.p+(q-a.p).limit_length(step))
  var own_radius:float=a.r
  if indexing:
-  for i in positions.size():
-   var radius:float=own_radius+radii[i]
-   if q.distance_squared_to(positions[i])<radius*radius:
-    q=resolve_contact(a,bodies[i],q,dir,step,radius)
+  var pad=own_radius+max_radius+.001
+  for run in runs.size():
+   if not runs[run].grow(pad).has_point(q): continue
+   var start=run*RUN_SIZE
+   for i in range(start,mini(start+RUN_SIZE,positions.size())):
+    var radius:float=own_radius+radii[i]
+    if q.distance_squared_to(positions[i])<radius*radius:
+     q=resolve_contact(a,bodies[i],q,dir,step,radius)
  else:
   for b in u.values():
    var radius:float=own_radius+b.r
@@ -536,18 +613,36 @@ func direct_step(a,p,dt,speed):
  a.face=atan2(dir.x,dir.y)
  return clipped or (contact!=null and contact.p.distance_to(p)>own_radius+contact.r)
 
+func blockers_in(start:Vector2,end:Vector2,padding:float):
+ if not indexing: return u.values()
+ while indexed_blockers<obstacles.size():
+  var body=obstacles[indexed_blockers]
+  var cell=Vector2i((body.p/BLOCK_CELL).floor())
+  if not blocker_cells.has(cell): blocker_cells[cell]=[]
+  blocker_cells[cell].append(body)
+  indexed_blockers+=1
+ var margin=Vector2.ONE*(max_radius+padding+.001)
+ var lo=Vector2i(((start.min(end)-margin)/BLOCK_CELL).floor())
+ var hi=Vector2i(((start.max(end)+margin)/BLOCK_CELL).floor())
+ var nearby=[]
+ for y in range(lo.y,hi.y+1):
+  for x in range(lo.x,hi.x+1):
+   var group=blocker_cells.get(Vector2i(x,y))
+   if group: nearby.append_array(group)
+ return nearby
+
 func overlaps_solid(a,q):
- for b in (obstacles if indexing else u.values()):
+ for b in blockers_in(q,q,a.r):
   if b.hp<=0 or (not indexing and not solid(b)) or b.id==a.id: continue
-  if b.has("gate") and a.t==b.t and a.id<Roster.SIZE: continue
+  if b.has("gate") and a.t==b.t and (a.id<Roster.SIZE or a.k=="villager"): continue
   var radius=a.r+b.r
   var distance=q.distance_squared_to(b.p)
   if distance+.0001<radius*radius and distance<a.p.distance_squared_to(b.p): return true
  return false
 
 func resolve_contact(a,b,q:Vector2,dir:Vector2,step:float,radius:float) -> Vector2:
- if b.id==a.id or b.hp<=0 or b.k in ["water","whelp"]: return q
- if b.has("gate") and a.t==b.t and a.id<Roster.SIZE: return q
+ if b.id==a.id or b.hp<=0 or b.k in ["water","whelp","vine"]: return q
+ if b.has("gate") and a.t==b.t and (a.id<Roster.SIZE or a.k=="villager"): return q
  var n = b.p.direction_to(q)
  if n==Vector2.ZERO: n=Vector2.RIGHT
  if solid(b):
@@ -556,7 +651,15 @@ func resolve_contact(a,b,q:Vector2,dir:Vector2,step:float,radius:float) -> Vecto
    var side = n.orthogonal()
    q+=side*step*(1 if dir.dot(side)>=0 else -1)
   q=b.p+b.p.direction_to(q)*radius
- else: q+=n*(radius-q.distance_to(b.p))*.33
+ else:
+  # A second worker can otherwise queue forever just outside harvest range.
+  var coworker=a.k=="villager" and b.k=="villager" and a.t==b.t and a.job>=0 and a.job==b.job
+  var hero_contact=a.id in humans and Roster.click_hero(a.role) and (b.id<Roster.SIZE or b.k=="siege")
+  if (coworker or hero_contact) and dir.dot(n)<-.55:
+   var tangent=n.orthogonal()
+   q+=tangent*step*(1 if dir.dot(tangent)>=0 else -1)
+   q=a.p+(q-a.p).limit_length(step)
+  q+=n*maxf(0.,radius-q.distance_to(b.p))*.33
  return q
 
 func has(t,k):
@@ -571,7 +674,6 @@ func note(a,msg):
 func gather(a,p,single):
  var field=Pop.field_at(self,a.t,p)
  var site=field if field else Vale.closest(self,p)
- if field: single=true
  var workers=[]
  for b in u.values():
   if b.hp>0 and b.k=="villager" and b.t==a.t: workers.append(b)
@@ -589,12 +691,14 @@ func gather(a,p,single):
  if workers.is_empty():
   note(a,"Train a villager first")
   return false
+ if field: return Pop.assign_farmer(self,a,field,workers)
  var assigned=0
  var nearest=null
  var best_cost=INF
  for worker in workers:
   if not single:
    Bots.cancel_worker(self,a,worker.id)
+   worker.erase("directive")
    worker.job=site.id
    worker.manual=true
   if worker.job==site.id: assigned+=1
@@ -610,19 +714,30 @@ func gather(a,p,single):
    note(a,"All workers already assigned here")
    return false
   Bots.cancel_worker(self,a,nearest.id)
+  nearest.erase("directive")
   nearest.job=site.id
   nearest.manual=true
   assigned+=1
- note(a,"%s   ·   %d of %d workers"%["Farm" if field else Vale.RESOURCES[SITES.find(site.k)],assigned,workers.size()])
+ note(a,"%s   ·   %d of %d workers"%[Vale.RESOURCES[SITES.find(site.k)],assigned,workers.size()])
  return true
 
 # All input paths, including remote players and bots, use the same dispatch.
-func command(id:int,action:int,p:Vector2):
+func command(id:int,action:int,p:Vector2,path=PackedVector2Array()):
  if not Roster.valid(id) or not p.is_finite() or winner>=0: return
  var a=u[id]
  if a.hp<=0 or (a.role==Roster.KING and not Cmd.allowed(a.role,action)): return
+ if Warrior.locked(self,a): return
+ if a.get("dance_until",0.)>clock and action!=Cmd.MOVE: return
+ if path.size():
+  if action!=Cmd.SECONDARY or path.size()>Warrior.SAMPLES: return
+  if not ((a.role==Roster.WARRIOR and not Warrior.front(a)) or (a.role==Roster.WIZARD and Wizard.Forest.elf(a))): return
+  for point in path:
+   if not point.is_finite() or point!=clamp_map(point): return
  p=clamp_map(p)
- if action>=Cmd.EQUIP and action<=Cmd.JUMP:
+ if action>=Cmd.INVEST:
+  if a.role==Roster.KING: return Cmd.Invest.buy(self,a,action)
+  return
+ if (action>=Cmd.EQUIP and action<=Cmd.JUMP) or action>=Cmd.SELECT:
   if a.role==Roster.SHOOTER: Shooter.order(self,a,action)
   return
  match action:
@@ -633,7 +748,7 @@ func command(id:int,action:int,p:Vector2):
   Cmd.CANCEL_CAST:
    if a.role==Roster.WIZARD: Wizard.cancel(self,a)
    return
-  Cmd.FROST,Cmd.PURIFY,Cmd.SHATTER:
+  Cmd.FROST,Cmd.PURIFY,Cmd.SHATTER,Cmd.MEND:
    if a.role==Roster.WIZARD: Wizard.begin(self,a,action,p)
    return
   Cmd.MOVE: return move_order(a,p)
@@ -653,24 +768,28 @@ func command(id:int,action:int,p:Vector2):
   if action==Cmd.HOME_GUARD:
    give_order(a.t,0,Fort.point(a.t,Fort.MUSTER),true)
    Fort.call_home(self,a.t)
-   move_order(a,a.home)
    note(a,"All groups   ·   Defend the castle")
   return
  if action>=Cmd.EMBER_TONIC and action<=Cmd.GALE_TONIC:
   return Tonics.buy(self,a,action)
- if action>=Cmd.POWER and action<=Cmd.FORTITUDE:
-  purchase(a,action)
+ if action>=Cmd.TRAIN_SKILL and not Cmd.allowed(a.role,action): return
+ if action>=Cmd.TRAIN_SKILL and action<Cmd.RELIC: return Progress.train(self,a,action-Cmd.TRAIN_SKILL)
+ if action>=Cmd.FORGE: return Progress.improve(self,a,action-Cmd.FORGE)
+ if action>=Cmd.RELIC or (action>=Cmd.POWER and action<=Cmd.FORTITUDE):
+  if action>=Cmd.RELIC: Progress.acquire(self,a,action-Cmd.RELIC)
+  else: purchase(a,action)
   # Swapping the shop must never turn a double click into another purchase.
   if a.items.size()==Cmd.ITEM_LIMIT and not a.has("tonic_ready"):
    a.tonic_ready=clock+1.
   return
- if action>=Cmd.PRIMARY and action<=Cmd.ULTIMATE: return cast(a,action,p)
+ if action>=Cmd.PRIMARY and action<=Cmd.ULTIMATE: return cast(a,action,p,path)
 
 func auto_gather(a):
  Bots.cancel_worker(self,a)
  var count=0
  for worker in u.values():
   if worker.k=="villager" and worker.t==a.t and worker.hp>0:
+   worker.erase("directive")
    Vale.auto_assign(self,worker)
    count+=1
  note(a,"Auto gather   ·   %d workers"%count)
@@ -690,9 +809,11 @@ func recall(a):
  return
 
 func move_order(a,p):
- navigation.routes.erase(a.id)
+ if a.k=="king": return
+ var route=navigation.routes.get(a.id)
+ if route and route.goal.distance_squared_to(p)>1.: navigation.routes.erase(a.id)
  interrupt(a)
- a.goal=Fort.constrain(self,a,p) if a.k=="king" else p
+ a.goal=p
  a.target=-1
  if Roster.click_hero(a.role): a.target=Warrior.pick(self,a,p)
  return
@@ -717,72 +838,110 @@ func purchase(a,i):
    a.hp+=Cmd.FORTITUDE_HP
   return
 
-func cast(a,i,p):
+func cast(a,i,p,path=PackedVector2Array()):
  if a.role==Roster.KING or i<0 or i>3: return
  if a.role!=Roster.SHOOTER or i!=2: a.erase("return_until")
- if a.role==Roster.WIZARD: return Wizard.begin(self,a,i,p)
+ if a.role==Roster.WIZARD: return Wizard.begin(self,a,i,p,path)
  if a.cd[i]>0 or a.blind>0: return
  interrupt(a)
  var rad = a.items.count("Blast")*Cmd.BLAST_RADIUS
  var q = a.p+(p-a.p).limit_length(18)
  match a.role:
-  0: return Warrior.cast(self,a,i,q,rad)
+  0: return Warrior.cast(self,a,i,p if i==1 else q,rad,path)
   1:
    match i:
-    0: windup(a,q,5+rad,120,.95)
-    1: burst(a,q,6+rad,0,false,true)
+    0,1:
+     # Local bot orders pay from the same finite belt.
+     if a.ammo[i+2]<=0: return
+     a.ammo[i+2]-=1
+     strikes.append({source=a.id,p=q,origin=a.p,r=5+i+rad,orb=i+2,ends=clock+.95,duration=.95,damage=Gear.DAMAGE[i+2]*a.power*Gear.multiplier(a,i+2)})
     2:
-     if a.weapon>=2 or a.loading>0 or a.drawing>0: return
+     if a.weapon in Gear.BOMBS: return Shooter.throw_orb(self,a,true)
+     if a.loading>0 or a.drawing>0: return
      a.scope=not a.scope
     3: return Shooter.activate(self,a,p)
  a.cd[i]=Loadouts.cooldown(a.role,Loadouts.lineage(self,a),i)
 
 func blocked(a,b):
- for o in (obstacles if indexing else u.values()):
+ for o in blockers_in(a.p,b.p,0.):
   if o.id==a.id or o.id==b.id or o.hp<=0 or (not indexing and not solid(o)): continue
   var q = Geometry2D.get_closest_point_to_segment(o.p,a.p,b.p)
-  if q.distance_to(o.p)<o.r*.9: return true
+  if q.distance_to(o.p)<(RTS.Wall.STEP*.5+.01 if o.k=="rampart" else o.r*.9): return true
  return false
 
 func shoot(a):
- if a.weapon>=2 or a.ammo[a.weapon]<=0 or a.loading>0 or a.drawing>0: return
+ if a.weapon in Gear.BOMBS or a.ammo[a.weapon]<=0 or a.loading>0 or a.drawing>0: return
  a.erase("return_until")
  a.ammo[a.weapon]-=1
  a.shot_at=clock
- var rifle=a.weapon==1
- var start = Vector3(a.p.x,Shooter.eye(a),a.p.y)
- var dist = 55. if rifle else 36.
+ var weapon=a.weapon
+ var start = Vector3(a.p.x,Shooter.eye(a)+Arcana.elevation(crowns,a.p),a.p.y)
+ var dist=Gear.RANGE[weapon]
+ dist=Arcana.ground_hit(crowns,start,a.aim,dist)
+ var barrier=Warrior.barrier(self,a,start,dist)
+ var intercepted=barrier<dist
+ dist=barrier
  var target = null
+ var post=null
  var head = false
  for b in u.values():
   if b.id==a.id or b.hp<=0 or b.k=="water": continue
-  var h = 7 if b.k=="palace" else (4 if solid(b) or b.k=="treant" else (2.65 if b.id<Roster.SIZE else 1.8))
-  var ray = Vector2(a.aim.x,a.aim.z)
-  var along = (b.p-a.p).dot(ray)/maxf(.0001,ray.length_squared())
-  var closest = start+a.aim*along
-  var lateral = Vector2(closest.x,closest.z).distance_to(b.p)
-  var floor_y=0.
-  if b.k=="shooter":
-   floor_y=b.lift
-   h-=.53*b.duck
-  if b.k=="dragon": h=4.9
-  if b.k=="whelp":
-   var height=Dragon.height(b,clock)
-   if absf(closest.y-height)>.72: continue
-   h=height+.72
-  if lateral>b.r: continue
-  var entry = along-sqrt(maxf(0,b.r*b.r-lateral*lateral))/maxf(.01,ray.length())
-  if entry<0 or entry>=dist or closest.y<floor_y or closest.y>floor_y+h: continue
-  dist=entry
+  var floor_y=0. if b.k in ["siege","warship","transport","whelp"] else Arcana.elevation(crowns,b.p)
+  var critical=INF
+  var entry=INF
+  if b.id<Roster.SIZE:
+   floor_y+=b.get("lift",0.)
+   var neck=floor_y+Gear.head_height(b)-.11
+   var forward=Vector2(sin(b.face),cos(b.face))*b.get("crawl",0.)
+   critical=Gear.contact(start,a.aim,b.p+forward*.79,.34,neck,neck+.55)
+   entry=Gear.contact(start,a.aim,b.p,b.r,floor_y,neck)
+   if forward.length_squared()>.01:
+    for side in [-1.,1.]:
+     entry=minf(entry,Gear.contact(start,a.aim,b.p+forward*side*.53,b.r,floor_y,neck))
+  else:
+   var height=7. if b.k=="palace" else (4. if solid(b) or b.k=="treant" else 1.8)
+   if b.k=="tower": height=Garrison.deck(b)
+   if b.k=="dragon": height=4.9
+   if b.k=="whelp":
+    floor_y=Dragon.height(b,clock)-.72
+    height=1.44
+   var extent=RTS.Wall.STEP*.5+.01 if b.k=="rampart" else b.r
+   entry=Gear.contact(start,a.aim,b.p,extent,floor_y,floor_y+height)
+   if b.k!="whelp" and not solid(b) and start.y+a.aim.y*entry>floor_y+height*.69: critical=entry
+  if weapon==Gear.SNIPER and b.k=="tower" and Garrison.staffed(b):
+   var deck=floor_y+Garrison.deck(b)
+   var hit=Gear.contact(start,a.aim,b.p,Garrison.RADIUS,deck,deck+Garrison.HEIGHT)
+   if hit<minf(entry,dist):
+    dist=hit
+    target=b.crew
+    post=b
+    head=start.y+a.aim.y*hit>=deck+1.55
+    continue
+  if minf(entry,critical)>=dist: continue
+  post=null
+  dist=minf(entry,critical)
   target=b
-  head=b.k!="whelp" and not solid(b) and closest.y>floor_y+h*.69
+  head=critical<=entry
  var end = start+a.aim*dist
  fx(a.p,Vector2(end.x,end.z),Color.CYAN if "Power" in a.items else Color.YELLOW)
- if target and active(target) and target.t!=a.t:
-  var before=target.hp
-  hurt(a,target,(81 if rifle else 24)*a.power*(2.25 if head else 1.))
-  if target.hp<before or target.k not in ["dragon","whelp"]: Shooter.impact(self,a,target,before,head)
- a.wait=1.1 if rifle else STATS.shooter[4]
+ if intercepted and not target:
+  var defender=u[Roster.slot(1-a.t,Roster.WARRIOR)]
+  defender.counter_until=clock+.25
+  fx(Vector2(end.x,end.z),Vector2(end.x,end.z),Color("83e5ff"),.6)
+ if target and active(target) and target.t!=a.t and target.get("shadow_until",0.)<=clock:
+  # Resolve immunity on the actual shot. An earlier orb can land while
+  # the player has the Star rifle equipped and must still deal damage.
+  if target.k=="tower" and weapon==Gear.SNIPER:
+   note(a,"Aim at the archer" if Garrison.staffed(target) else "Empty tower")
+  else:
+   var before=target.hp
+   hurt(a,target,Gear.DAMAGE[weapon]*Gear.multiplier(a,weapon)*a.power*(2.25 if head else 1.))
+   if target.hp<before: Shooter.impact(self,a,target,before,head)
+   if post and target.hp<=0:
+    post.erase("crew")
+    note(u[Roster.king(post.t)],"Tower empty   ·   Send an archer")
+    note(a,"Archer down   ·   Tower silenced")
+ a.wait=Gear.RATE[weapon]
 
 func govern(t):
  Bots.govern(self,t)
@@ -794,12 +953,18 @@ func equip_bot(a):
  if a.items.size()<Cmd.ITEM_LIMIT:
   var item=build[a.items.size()]
   if a.gold>=(Shooter.PRISM_COST if item==Cmd.PRISM else Cmd.ITEM_COST): command(a.id,item,a.p)
- if a.points>0: command(a.id,Cmd.STRENGTH if a.level%2==0 else Cmd.FORTITUDE,a.p)
+ if Roster.click_hero(a.role): Progress.bot(self,a)
+ elif a.role==Roster.SHOOTER and a.items.size()==Cmd.ITEM_LIMIT:
+  var action=Cmd.TUNE if a.tuning[0]<3 else Cmd.SWIFT_ARMOR
+  var cost=Gear.price(a,action)
+  # Hold enough gold for one standard refill when upgrading.
+  if cost>=0 and a.gold>=cost+Gear.COST[0]: command(a.id,action,a.p)
 
 func tick(dt):
  if winner>=0: return
  clock+=dt
  for slot in [1,5]: Shooter.tick(self,u[slot])
+ for team in 2: Warrior.advance(self,u[Roster.slot(team,Roster.WARRIOR)])
  Dragon.update(self)
  resolve_strikes()
  update_shrine(dt)
@@ -821,7 +986,11 @@ func tick(dt):
   if winner>=0: break
   tick_unit(a,dt)
   # Includes recalls, respawns, dashes and ordinary movement.
-  if body_index.has(a.id): positions[body_index[a.id]]=a.p
+  if body_index.has(a.id):
+   var i:int=body_index[a.id]
+   if positions[i]!=a.p:
+    positions[i]=a.p
+    runs[i/RUN_SIZE]=runs[i/RUN_SIZE].expand(a.p)
  for hero in hero_contacts:
   if hero.id<Roster.SIZE and hero.role!=Roster.KING and hero.hp>0: separate_hero(hero)
  reset_index()
@@ -829,6 +998,7 @@ func tick(dt):
 
 # Also resolve contact when both actors have stopped to attack.
 func separate_hero(a):
+ if a.k=="king": return
  for b in hero_contacts:
   if b.id==a.id or b.hp<=0: continue
   var radius:float=a.r+body_clearance(b)
@@ -843,7 +1013,6 @@ func update_economy():
   income+=2
   for bank in banks:
    for j in 3: bank[j]+= [3,2,1][j]
-   if bank[3]<Pop.WATER_PER_PERSON: bank[3]+=1
  if clock>=development:
   development+=1.
   for t in 2:
@@ -859,11 +1028,10 @@ func update_economy():
     if not humans.has(slot): equip_bot(u[slot])
 
 static func recovery_rate(a):
- return .06 if a.p.distance_to(a.home)<9 else .018
+ return (.06 if a.p.distance_to(a.home)<9 else .018)+(.01 if "Bloom" in a.items else 0.)
 
 func update_hero(a,dt):
- if a.target>=0 and (not u.has(a.target) or not active(u[a.target]) or not seen(u[a.target].p,a.t)): a.target=-1
- if a.role==0 and a.expires<=clock: a.momentum=0
+ if a.target>=0 and (not u.has(a.target) or not active(u[a.target]) or not visible_to(u[a.target],a.t)): a.target=-1
  a.return_cd=maxf(0,a.return_cd-dt)
  for j in 4: a.cd[j]=maxf(0,a.cd[j]-dt)
  a.mana=minf(100,a.mana+dt*4)
@@ -888,13 +1056,24 @@ func tick_unit(a,dt):
    navy.passengers.erase(a.id)
    u.erase(a.id)
   return
+ if a.k=="vine":
+  a.wait=maxf(0.,a.wait-dt)
+  return Wizard.Forest.tick(self,a)
  if a.k in SITES:
   Vale.refresh(self,a)
   return
  for key in ["wait","shield","blind","boost","hit"]: a[key]=maxf(0,a[key]-dt)
+ if a.k=="tower":
+  if not Garrison.staffed(a): return
+  a.crew.hit=maxf(0.,a.crew.hit-dt)
  var hero = a.id<Roster.SIZE
  var player = humans.has(a.id)
- if a.k=="shooter": Shooter.step(a,dt,clock)
+ if a.k=="shooter":
+  Shooter.step(a,dt,clock)
+  if clock>=a.get("supply_at",0.):
+   a.supply_at=clock+.35
+   Gear.restock(self,a)
+   if not player: Shooter.bot_supply(self,a)
  if hero and a.has("return_until"):
   if clock>=a.return_until or a.p.distance_squared_to(a.home)>=Rescue.RETURN_RADIUS*Rescue.RETURN_RADIUS:
    a.erase("return_until")
@@ -902,16 +1081,31 @@ func tick_unit(a,dt):
  if a.k in ["dragon","whelp"]:
   Dragon.tick(self,a,dt)
   return
- if a.blind>0:
+ if a.blind>0 or a.get("stun_until",0.)>clock:
   if a.has("camp"): Guardians.cancel(self,a)
   return
  if a.k in ["warship","transport"]: return navy.tick(self,a,dt)
  var stats = troop_stats(a)
  if stats[3]==0: return
- var speed = (5 if a.job==-2 else stats[1])*(1.65 if a.boost>0 or a.has("return_until") else 1.)
+ var speed = stats[1]*(1.65 if a.boost>0 or a.has("return_until") else 1.)
  if hero and Tonics.active(a,clock)==2: speed=maxf(speed,stats[1]*1.15)
- if a.get("slow_until",0.)>clock: speed*=Warrior.slow_factor(self,a)
+ if speed>0 and a.t<2:
+  var leader=u[Roster.slot(a.t,Roster.WARRIOR)]
+  if not Warrior.front(leader) and Warrior.covers(leader,a): speed*=1.08
+ if a.get("swift_until",0.)>clock: speed=maxf(speed,stats[1]*1.55)
+ if a.get("slow_until",0.)>clock: speed*=.6
+ if hero and Roster.click_hero(a.role):
+  speed*=1.12 if "Striders" in a.items else 1.
+  if clock>=a.get("recover_at",0.) and not a.has("return_until"): speed*=1.4
  if speed>0: speed*=Vale.speed(a.p)
+ if a.k=="siege" and Arcana.elevation(crowns,a.p)>0: speed*=.4
+ if Warrior.forced(self,a): return Warrior.obey(self,a,stats,speed,dt)
+ if a.get("dance_until",0.)>clock:
+  var focus=u.get(a.target)
+  var destination=a.goal if player else plan_turn(a,hero,player).destination
+  if focus and active(focus): destination=focus.p
+  walk(a,destination,dt,speed*.3)
+  return
  if a.has("camp"):
   Guardians.tick(self,a,dt,speed)
   return
@@ -925,11 +1119,16 @@ func tick_unit(a,dt):
   speed*=Shooter.pace(a)
   direct_step(a,a.p+a.move,dt,speed)
   a.face=atan2(a.aim.x,a.aim.z)
-  if a.fire: Shooter.trigger(self,a)
+  if not a.fire: a.release_fire=false
+  if not a.release_fire and (a.fire or a.buffer_until>=clock): Shooter.trigger(self,a)
   return
+ if a.has("directive"): return RTS.step(self,a,dt,speed,stats)
  if a.k=="villager":
   Vale.work(self,a,dt,speed)
   return
+ if hero and not player and a.role==2 and Wizard.Forest.elf(a) and a.cd[2]<=0 and a.mana<20 and clock>=a.get("recover_at",0.) and Wizard.Forest.sanctuary(self,a.p):
+  command(a.id,2,a.p)
+  if a.spell: return
  if hero and not player and a.role==2 and a.cd[0]<=0 and a.mana>=Wizard.COST:
   heal_lowest_ally(a)
   if a.spell: return
@@ -940,7 +1139,7 @@ func tick_unit(a,dt):
   var gap=a.p.distance_to(enemy.p)-enemy.r
   if hero and not player:
    gap=use_bot_skills(a,enemy,gap,plan)
-   if enemy.hp<=0 or (a.role==Roster.WIZARD and a.spell): return
+   if enemy.hp<=0 or a.get("dance_until",0.)>clock or (a.role==Roster.WIZARD and a.spell): return
   if gap<=stats[2] and a.wait<=0: basic_attack(a,enemy,stats,hero)
   if (not player and (not plan.runner or gap>stats[2] or a.p.distance_to(shrine.p)<SHRINE_RADIUS)) or (Roster.click_hero(a.role) and a.target==enemy.id):
    if not plan.crossing and not plan.screening and not plan.intercepting and ((not plan.escort and not plan.rallying) or a.p.distance_to(plan.destination)<4.):
@@ -957,7 +1156,9 @@ func heal_lowest_ally(a):
   if friend.hp>0 and friend.hp/friend.cap<lowest and friend.p.distance_to(a.p)<=18:
    lowest=friend.hp/friend.cap
    injured=friend
- if injured: command(a.id,0,injured.p)
+ if injured:
+  if not Arcana.human(a) or Arcana.orb_ready(a,clock): command(a.id,0,injured.p)
+  elif a.hp<a.cap*.6: command(a.id,Cmd.MEND,a.p)
 
 # Tactical decisions last one turn. They never enter the replicated unit state.
 class TurnPlan:
@@ -979,14 +1180,13 @@ class TurnPlan:
 func plan_turn(a,hero:bool,player:bool) -> TurnPlan:
  var plan=TurnPlan.new()
  plan.destination = a.home if a.t==2 else crowns[a.t].orders[0]
- if a.job==-2: plan.destination=Fort.point(1-a.t,Fort.KEEP)
  if a.k=="siege" and a.t<2 and expeditions[a.t].get("engine",-1)==a.id and not humans.has(Roster.king(a.t)):
   plan.directed=true
   plan.crossing=true
   plan.destination=expeditions[a.t].dock
   return plan
  var group_index=Kingdoms.group(a.k)
- if group_index>0 and a.t<2 and a.job!=-2:
+ if group_index>0 and a.t<2:
   plan.destination=crowns[a.t].orders[group_index]
   plan.guarding=crowns[a.t].guard[group_index]
   if plan.guarding:
@@ -1003,7 +1203,7 @@ func plan_turn(a,hero:bool,player:bool) -> TurnPlan:
  plan.rallying=hero and not player and a.task==Bots.Task.RALLY
  plan.mission=Bots.rally_order(self,a) if plan.rallying else null
  if plan.mission: plan.destination=plan.mission.p
- plan.directed=group_index>0 and a.t<2 and humans.has(Roster.king(a.t)) and a.job!=-2 and plan.destination!=Fort.point(1-a.t,Fort.KEEP)
+ plan.directed=group_index>0 and a.t<2 and humans.has(Roster.king(a.t)) and plan.destination!=Fort.point(1-a.t,Fort.KEEP)
  plan.hunting=plan.mission!=null and plan.mission.dragon
  plan.clearing=plan.mission!=null and plan.mission.camp>=0
  if a.has("royal"):
@@ -1054,6 +1254,7 @@ func select_target(a,stats,plan:TurnPlan,hero:bool,player:bool):
   if b.hp<=0: continue
   var d = a.p.distance_to(b.p)-b.r
   if d>aggro and (not player or a.target!=b.id): continue
+  if Gear.concealed(b,d+b.r): continue
   if not Fort.permitted(self,a,b): continue
   if plan.clearing and b.p.distance_to(plan.destination)>10 and d>4: continue
   if a.has("royal") and not Fort.inside(a.t,b.p): continue
@@ -1069,15 +1270,19 @@ func select_target(a,stats,plan:TurnPlan,hero:bool,player:bool):
   if plan.clearing and plan.mission and b.get("camp",-1)==plan.mission.camp: score-=16.
   # A close decoy outside the door should not draw the defender off a raider.
   if plan.defending_keep and b.id<Roster.SIZE and Fort.inside(a.t,b.p): score-=18.
-  if plan.intercepting and b.job==-2: score-=24.
+  if plan.intercepting and b.k=="siege": score-=24.
   if plan.raiding and b.has("royal"): score-=20.
   if plan.hunting and a.k=="shooter" and b.k=="whelp": score-=30.
-  if score<best and stats[2]>6 and d<stats[2] and blocked(a,b): continue
+  if score<best and not strikes.is_empty() and Gear.obscured(strikes,a.p,b.p): continue
+  if score<best and stats[2]>6 and d<=stats[2] and blocked(a,b): continue
   if score<best:
    best=score
    enemy=b
  if a.k=="siege" and crowns[a.t].fort.ready and not plan.guarding and (not plan.directed or plan.destination.distance_to(Fort.point(1-a.t,Fort.KEEP))<5):
   enemy=palaces[1-a.t]
+  if enemy and a.p.distance_to(enemy.p)<stats[2]+enemy.r+30.:
+   var obstruction=RTS.Wall.obstruction(self,a,enemy)
+   if obstruction: return obstruction
  return enemy
 
 func approach_gate(a,plan:TurnPlan,enemy):
@@ -1099,21 +1304,29 @@ func approach_gate(a,plan:TurnPlan,enemy):
 
 func use_bot_skills(a,enemy,gap,plan:TurnPlan):
  if a.role==0:
-  if gap<3 and (a.momentum==3 or a.hp<a.cap*.5 or solid(enemy)): command(a.id,0,enemy.p)
-  if gap<4 and (a.hp<a.cap*.65 or a.lineage==Roster.Race.ORC): command(a.id,2,enemy.p)
-  if gap<3 and enemy.id<Roster.SIZE: command(a.id,3,enemy.p)
-  if not plan.runner and not plan.rallying and gap>5 and gap<Warrior.RUSH[a.lineage] and enemy.id<Roster.SIZE:
-   command(a.id,1,enemy.p)
-   gap=a.p.distance_to(enemy.p)-enemy.r
+  if not solid(enemy):
+   if Warrior.front(a):
+    if gap<Warrior.CRY_RANGE[Warrior.rank(a)] and gap>3: command(a.id,0,enemy.p)
+    if gap<4.5 and not Warrior.locked(self,enemy): command(a.id,1,enemy.p)
+    if gap<4 and a.guard_until<=clock: command(a.id,3,enemy.p)
+    if gap<15 and a.dance_until<=clock: command(a.id,2,enemy.p)
+   else:
+    if gap<8: command(a.id,0,enemy.p)
+    if gap<6 and enemy.id<Roster.SIZE: command(a.id,3,enemy.p)
+    if gap<19: command(a.id,1,enemy.p)
+    if enemy.hp>0 and not plan.runner and not plan.rallying and gap>5 and gap<10:
+     command(a.id,2,enemy.p)
+     gap=a.p.distance_to(enemy.p)-enemy.r
  if enemy.hp<=0: return gap
  if a.role==2:
   Wizard.bot_response(self,a,enemy,gap)
-  if enemy.hp<=0: return gap
-  if a.cd[2]<=0 and a.mana>=3*Wizard.COST and enemy.id<Roster.SIZE:
-   var site=Wizard.bot_site(self,a,enemy)
-   if not site.is_empty(): command(a.id,2,site.p)
-  if a.hp<a.cap*.55 and a.cd[0]<=0: command(a.id,0,a.p)
-  else: command(a.id,1,enemy.p)
+  if Arcana.human(a):
+   Arcana.bot(self,a,enemy,gap)
+   return gap
+  if Wizard.Forest.elf(a):
+   Wizard.Forest.bot(self,a,enemy,gap)
+   return gap
+  Wizard.Resonance.bot(self,a,enemy,gap)
  if a.role==1:
   if gap<16: command(a.id,0,enemy.p)
   if a.cd[3]<=0 and gap<12 and a.hp<a.cap*.65:
@@ -1127,23 +1340,25 @@ func basic_attack(a,enemy,stats,hero:bool):
   var height=1.3 if enemy.id<Roster.SIZE else .95
   if enemy.k=="whelp": height=Dragon.height(enemy,clock)
   elif enemy.k=="dragon": height=2.45
-  elif enemy.k=="shooter": height+=enemy.lift-.53*enemy.duck
-  a.aim=Vector3(dir.x,height-Shooter.eye(a),dir.y).normalized()
+  elif enemy.k=="tower" and a.weapon==Gear.SNIPER and Garrison.staffed(enemy): height=Garrison.deck(enemy)+1.15
+  elif enemy.k=="shooter": height=lerpf(height-.53*enemy.duck,.4,enemy.crawl)+enemy.lift
+  if enemy.k not in ["siege","warship","transport","whelp"]: height+=Arcana.elevation(crowns,enemy.p)
+  a.aim=Vector3(dir.x,height-Shooter.eye(a)-Arcana.elevation(crowns,a.p),dir.y).normalized()
   Shooter.trigger(self,a)
   return
- var before=enemy.hp
  if a.k=="wizard" and not solid(enemy) and a.mana<100:
   a.mana=minf(100,a.mana+Wizard.REFUND)
   a.refund_until=clock+.45
- hurt(a,enemy,stats[3]*(a.power if hero else 1.)*(4 if a.k=="siege" and enemy.k in BASES else 1))
+ var previous_hp=enemy.hp
+ var multiplier=a.power if hero else (Cmd.Invest.attack(crowns[a.t].fort,a) if a.t in [0,1] else 1.)
+ hurt(a,enemy,stats[3]*multiplier*(4 if a.k=="siege" and enemy.k in BASES else 1))
  a.wait=stats[4]
+ if hero and "Quicksilver" in a.items: a.wait/=1.18
+ if hero and "Fang" in a.items and a.hp>0 and not solid(enemy):
+  a.hp=minf(a.cap,a.hp+maxf(0.,previous_hp-enemy.hp)*.1)
  if a.k=="warrior":
-  Warrior.hit(self,a,enemy)
-  if a.lineage==Roster.Race.ELF and before>enemy.hp and enemy.k not in BASES and enemy.k!="wall": Warrior.sunlight(self,a)
-  if a.frenzy>clock:
-   a.wait*=.5
-   if enemy.k not in BASES and enemy.k!="wall":
-    a.hp=minf(a.cap,a.hp+(before-enemy.hp)*.15)
+  a.swing_until=clock+.27
+  if a.swift_until>clock: a.wait/=1.8
  fx(a.p,enemy.p,Color("ffc560") if a.t!=1 else Color("ff7465"))
 
 func avoid_strikes(a,dest:Vector2) -> Vector2:

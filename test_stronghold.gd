@@ -33,7 +33,7 @@ func economy():
  check(f.held==0 and f.sites.size()==2,"Expired sites lose their rate bonus but retain exploration credit")
  f.study=F.RESEARCH
  F.develop(m,0)
- check(not f.ready and f.age==2,"Research alone cannot open the castle")
+ check(not f.ready and f.age==0,"Research alone cannot open the castle")
  f.supply=F.LOADS
  F.develop(m,0)
  check(not f.ready,"Low-level teams cannot start the assault")
@@ -44,13 +44,13 @@ func economy():
  check(not f.ready,"A single camp cannot qualify")
  F.harvest(m,worker,rich[1],14)
  F.develop(m,0)
- check(f.ready and f.next_engine==0,"Qualified teams can raid without siege buildings")
+ check(f.ready,"Qualified teams can raid without siege buildings")
  m.spawn("armory",0,F.point(0,82,-18))
  m.spawn("academy",0,F.point(0,86,14))
  F.develop(m,0)
  var count=m.serial
  F.develop(m,0)
- check(m.serial==count and m.u[count-1].job==-2,"A supplied city fields one royal engine per wave")
+ check(m.serial==count and not m.has(0,"siege"),"Finishing both buildings never recruits siege")
  var state=bytes_to_var(var_to_bytes([m.u,m.crowns]))
  check(state[1][0].fort.ready and state[0][rich[1].id].owner==0,"Host snapshot includes control and assault status")
 
@@ -180,34 +180,30 @@ func siege_supply():
  m=Match.new()
  f=m.crowns[0].fort
  f.ready=true
- f.opened=0.
+ m.humans[3]=true
  m.spawn("armory",0,F.point(0,82,-18))
  m.spawn("academy",0,F.point(0,86,14))
+ var site=m.u.values().filter(func(b):return b.get("rich",false))[0]
  var start=m.serial
- F.develop(m,0)
- check(m.serial==start and f.next_engine==0.,"Waves wait for a supply claim")
- var sites=[]
- for site in m.u.values():
-  if site.get("rich",false): sites.append(site)
- for i in 4:
-  F.harvest(m,{t=0},sites[i],12)
+ var expiry=90.+F.LEASE
+ for time in [0.,90.,180.,expiry,270.,4000.]:
+  m.clock=time
+  if time not in [180.,expiry]: F.harvest(m,{t=0},site,12)
   F.develop(m,0)
-  check(F.engine_health(f,0.)==[2240.,2720.,3200.,3200.][i],"Deployment health at %d claims"%(i+1))
- var first=m.u[start]
- check(first.cap==2240. and first.hp==first.cap,"Later captures do not buff a deployed engine")
- m.clock=89.
+  check(f.held==int(time!=expiry) and m.serial==start,"No siege from claims or elapsed time at %ds"%time)
+ m.clock+=F.LEASE+1.
  F.develop(m,0)
- check(m.serial==start+1 and f.next_engine==90.,"Royal reinforcements leave 90 seconds between launches")
- m.clock=F.WAVE
+ m.banks[0]=[80,0,20,0]
+ m.crowns[0].town.food=10
+ var residents=m.Pop.census(m,0)
+ var order=m.Cmd.production(m.Production.SIEGE)
+ check(f.held==0 and m.command(3,order,Vector2.ZERO),"Manual siege remains available without a live claim")
+ check(m.serial==start+1 and m.RTS.controls(m.u[start],0) and m.Pop.census(m,0)==residents+1,"One order adds one controllable siege unit")
+ check(m.banks[0]==[0,0,0,0] and m.crowns[0].town.food==0 and not m.command(3,order,Vector2.ZERO),"Each siege order requires full payment")
+ F.harvest(m,{t=0},site,12)
+ m.clock+=90.
  F.develop(m,0)
- check(m.u[start+1].cap==4100.,"Next wave uses current supply and elapsed time")
- m.clock=2.*F.WAVE
- F.develop(m,0)
- check(m.serial==start+2,"Expired supply stops the next deployment")
- F.harvest(m,{t=0},sites[0],12)
- F.develop(m,0)
- check(m.serial==start+3 and f.next_engine==m.clock+F.WAVE,"Recapture resumes one wave without banking missed waves")
- check(F.engine_health(f,4000.)==6720.,"Late royal engine health has a supply-adjusted ceiling")
+ check(m.serial==start+1,"Training once never starts recurring deployment")
  for level in [1,2,5,9,10]:
   m=Match.new()
   m.clock=1500.
@@ -223,7 +219,6 @@ func assault_window(t):
  var f=m.crowns[1-t].fort
  var keep=m.u[f.keep]
  var engine=m.spawn("siege",t,F.point(1-t,69.))
- engine.job=-2
  var breach=0
  var hits=0
  while keep.hp>0 and hits<45:
@@ -247,10 +242,9 @@ func breach_orders(t):
  a.p=F.point(enemy,49.)
  var before=a.p
  var engine=m.spawn("siege",t,F.point(t,61.))
- engine.job=-2
  m.give_order(t,0,F.point(t,F.MUSTER),true)
  m.tick(.05)
- check(engine.p.distance_to(F.point(enemy,F.KEEP))<engine.home.distance_to(F.point(enemy,F.KEEP)),"Royal siege keeps marching during army recall on side "+str(t))
+ check(m.plan_turn(engine,false,false).guarding,"Recruited siege obeys army recall on side "+str(t))
  check(a.wait>0. and a.p.distance_to(m.u[4*enemy+3].p)<before.distance_to(m.u[4*enemy+3].p),"Ranged raider advances while attacking on side "+str(t))
 
 func sustained_siege(t):
@@ -260,11 +254,10 @@ func sustained_siege(t):
  m.u[target.gate].hp=0.
  var keep=m.u[target.keep]
  var engine=m.spawn("siege",t,F.point(1-t,69.))
- engine.job=-2
  engine.hp=9600.
  engine.cap=9600.
  for j in 84: m.tick(.05)
- check(F.bonus_percent(engine,m.clock)==75 and keep.hp==keep.cap-555.,"Royal engine builds up over three ordinary attacks on side "+str(t))
+ check(F.bonus_percent(engine,m.clock)==75 and keep.hp==keep.cap-555.,"Siege builds up over three ordinary attacks on side "+str(t))
  var before=keep.hp
  engine.blind=3.
  for j in 65: m.tick(.05)
@@ -332,12 +325,12 @@ func development_pace():
   m.clock=second
   for site in claims: site.claim_end=m.clock+F.LEASE
   F.develop(m,0)
-  if f.age>ages.size(): ages.append(second)
+  if m.Cmd.Invest.unlocked(m,f)>ages.size() and ages.size()<2: ages.append(second)
   if second==1: check(F.research_eta(f)==2265,"Projected completion at full control")
   if f.ready: break
  check(ages==[756,1511],"Three claims unlock Craft and Steel after 12:36 and 25:11")
  check(f.ready and f.held==3 and f.opened==2266,"Three maintained claims unlock assault after 37:46 of research")
- check(f.age==2 and f.study==F.RESEARCH and F.research_eta(f)==0,"Full Steel development completes the research timer")
+ check(f.age==0 and f.picks.is_empty() and f.study==F.RESEARCH and F.research_eta(f)==0,"Research alone never spends or grants an age")
  var sample={supply=1,study=0.,held=0}
  var durations=[]
  for n in 5:
@@ -372,7 +365,27 @@ func guidance():
   check(p.focus==Guide.RESEARCH and p.counts[Guide.RESEARCH]=="50%" and p.fractions.count(1.)==3,"Research remains after all three other goals")
   check("18:53" in Guide.detail(m,hero,p.focus),"Research details use current claims")
 
+func nearby_camps(t):
+ var m=Match.new()
+ var origin=F.point(t,F.MUSTER)
+ var toward=Vector2.RIGHT*(1-2*t)
+ var distant=m.spawn("tree",2,origin+toward*100.)
+ var spring=m.spawn("water",2,origin+toward*60.)
+ var close=m.spawn("gold",2,origin+toward*32.)
+ for site in [distant,spring,close]: site.rich=true
+ F.plan(m,t)
+ var jobs=[]
+ for b in m.u.values():
+  if b.k=="villager" and b.t==t: jobs.append(b.job)
+ check(jobs.has(spring.id) and jobs.has(close.id) and not jobs.has(distant.id),"Bot secures water and the nearer clear camp on side %d"%t)
+
+ for i in 2: m.spawn("villager",t,origin)
+ F.plan(m,t)
+ var at_spring=m.u.values().filter(func(b):return b.k=="villager" and b.t==t and b.job==spring.id)
+ check(at_spring.size()==2,"A bot pairs workers at its captured spring")
+
 func _initialize():
+ for t in 2: nearby_camps(t)
  guidance()
  development_pace()
  for t in 2: assault_window(t)

@@ -76,6 +76,7 @@ func tonics():
    check(is_equal_approx(hp-enemy.hp,110.),"Ember boosts damage to units")
    check(m.Tonics.damage(m,a,m.u[m.crowns[1].fort.keep])==1.,"No bonus against palace")
   if role==1:
+   a.p+=Vector2.RIGHT*20 # Outside Shield Wall
    var hp=a.hp
    m.hurt(enemy,a,100)
    check(is_equal_approx(hp-a.hp,88.),"Oak reduces incoming damage")

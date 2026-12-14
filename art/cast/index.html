@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Crownfall · Character gallery</title>
+<title>Old Era Attack · Character gallery</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#09131b;color:#eee7d7;font:16px system-ui}
@@ -33,7 +33,7 @@ section{margin:1.7rem 0;border-top:1px solid #33424e;padding-top:1.1rem}
 #sources a{margin-right:1em;white-space:nowrap}section p{color:#b6c4d0;line-height:1.65}
 </style>
 <main>
-<header><h1>Crownfall</h1><small>CHARACTER GALLERY</small></header>
+<header><h1>Old Era Attack</h1><small>CHARACTER GALLERY</small></header>
 <nav aria-label="Character groups"></nav>
 <figure style="--cut:0%">
 <img id="current" alt="Updated models"><img id="old" alt="Original models">
@@ -59,11 +59,12 @@ function split(percent){
 }
 const portraits={
  warriors:[['warrior0','Vanguard'],['sun_knight0','Sun Knight'],['stonewarden0','Stonewarden'],['reaver0','Reaver']],
- wizards:[['wizard0','Grove Sage'],['archon0','Archon'],['geomancer0','Geomancer'],['stormbinder0','Stormbinder']],
+ household:[['household-side','Profile'],['household-back','Rear view']],
+ wizards:[['wizard0','Arcanist'],['archon0','Wildkeeper'],['geomancer0','Geomancer'],['stormbinder0','Stormbinder']],
  kings:[['king0','Human'],['king2','Elf'],['king4','Dwarf']],
  shooters:[['shooter0','Human'],['shooter2','Elf'],['shooter4','Dwarf']]
 }
-for(const key of ['warriors','wizards','kings','shooters','army','riders','guardians']){
+for(const key of ['warriors','wizards','kings','shooters','army','riders','guardians','household']){
  const button=document.createElement('button')
  button.textContent=key[0].toUpperCase()+key.slice(1)
  button.onclick=()=>{
@@ -71,6 +72,12 @@ for(const key of ['warriors','wizards','kings','shooters','army','riders','guard
   $('#current').src=key+'-after.webp'
   $('#old').src=key+'-before.webp'
   const sheet=({kings:'royals',shooters:'royals',riders:'army'})[key] || key
+  const guards=key==='household'
+  $('#before').textContent=guards?'Potato':'Before'
+  $('#after').textContent=guards?'Ultra':'After'
+  $('#old').alt=guards?'Standard soldier fallback on Potato':'Original models'
+  $('#current').alt=guards?'Lionguard, Dawnwatch and Sunforge on Ultra':'Updated models'
+  $('#study').hidden=guards
   $('#study').href='../court/'+sheet+'.png'
   $('#details').replaceChildren()
   const sources=$('#sources')
@@ -80,6 +87,7 @@ for(const key of ['warriors','wizards','kings','shooters','army','riders','guard
    wizards:['wizard','archon','geomancer','stormbinder'],
    kings:['king','king_elf','king_dwarf'],
    shooters:['shooter','shooter_elf','shooter_dwarf'],
+   household:['king','vanguard','guard','sun_knight','stonewarden','warden'],
    army:['villager','soldier','archer','guard'],
    riders:['horse','soldier','archer'],
    guardians:['warden','treant','golem','tidecaller']
@@ -104,7 +112,9 @@ for(const key of ['warriors','wizards','kings','shooters','army','riders','guard
 slider.oninput=()=>split(slider.value)
 $('#before').onclick=()=>split(100)
 $('#after').onclick=()=>split(0)
-$('nav button').click()
+const group=location.hash.slice(1)
+const options=Array.from(document.querySelectorAll('nav button'))
+;(options.find(b=>b.textContent.toLowerCase()===group)||options[0]).click()
 split(0)
 </script>
 </html>

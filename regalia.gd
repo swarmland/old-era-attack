@@ -19,21 +19,14 @@ func lathe(center,profile,uv):
    var b=center+Vector3.UP*profile[j].x
    band(a+u*profile[j-1].y,a+v*profile[j-1].y,b+v*profile[j].y,b+u*profile[j].y,uv)
 
-func build(world,team,crest,role):
+func build(world,team,crest,role,lineage=0):
  if role=="shooter":
-  var arc=preload("res://arc.gd").new()
-  arc.surf=surface
-  surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-  arc.gun(false,true)
-  surface.index()
-  mesh=surface.commit()
-  arc.halo.free()
-  arc.free()
+  mesh=world.view_model.carried[0]
   surface=null
-  var finish=StandardMaterial3D.new()
-  finish.vertex_color_use_as_albedo=true
-  finish.metallic=.43
-  finish.roughness=.42
+  var finish=ShaderMaterial.new()
+  finish.shader=preload("res://arc_carried.gdshader")
+  finish.set_shader_parameter("lineage",lineage)
+  finish.set_shader_parameter("rune",world.view_model.COLORS[lineage])
   material_override=finish
   return
  surface.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -100,7 +93,7 @@ func build(world,team,crest,role):
     ring.append(p)
     if previous and i>0:
      var depth=Vector3.BACK*.027
-     band(previous[i-1]-depth,ring[i-1]-depth,p-depth,previous[i]-depth,leather)
+     band(previous[i-1]-depth,ring[i-1]-depth,p-depth,previous[i]-depth,Vector2(7,0))
      for q in [previous[i-1],previous[i],p,previous[i-1],p,ring[i-1]]:
       vertex(q,Vector2(.5+q.x/.62,(.31-q.y)/.618))
    previous=ring
@@ -115,6 +108,9 @@ func build(world,team,crest,role):
     band(ra,rb,inner_b,inner_a,gold)
     band(inner_a,inner_b,inner_b-Vector3.BACK*.038,inner_a-Vector3.BACK*.038,iron)
     band(ra,rb,rb-Vector3.BACK*.037,ra-Vector3.BACK*.037,iron)
+    var lining_a=ra-Vector3.BACK*.037
+    var lining_b=rb-Vector3.BACK*.037
+    band(lining_a,lining_b,inner_b-Vector3.BACK*.053,inner_a-Vector3.BACK*.053,iron)
     var center=ra.lerp(inner_a,.61)
     lathe(center,[Vector2(-.01,0),Vector2(0,.011),Vector2(.01,0)],gold)
  else:

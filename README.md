@@ -1,4 +1,4 @@
-# Crownfall
+# Old Era Attack
 
 [Strategy and counterplay](STRATEGY.md) · [Contributing](CONTRIBUTING.md) · [DevOps and playtest releases](DEVOPS.md) · [Testing](#testing)
 
@@ -14,57 +14,59 @@ An original 4v4 fantasy strategy and action prototype for Godot 4.7.2. The Sunde
 
 [Watch the 15-second animation comparison](Crownfall-Animations.mp4) for the Warrior, Wizard, Shooter, King and cavalry. The reel drives each rig with scripted movement and combat events. Run `godot --fixed-fps 30 --script render_motion.gd` to capture the current 450 frames in `.tmp/motion-reel/`. A new run replaces those numbered frames.
 
-[Compare the playable lineages, troops and guardians](art/cast/index.html) in Godot renders of the previous and current builds. Choose a group and drag across the image. Open the concept sheet or a Godot portrait below the slider. Run `godot --script render_cast.gd -- latest` to reproduce all seven lineups in `.tmp/cast/latest/`. Append group names such as `warriors riders` to render a subset. See the [character pipeline](art/champions/README.md) for source art, rigging, LODs and the motion review.
+[Compare the playable lineages, troops and guardians](art/cast/index.html) in Godot renders of the previous and current builds. Choose a group and drag across the image. Open the concept sheet or a Godot portrait below the slider. Run `godot --script render_cast.gd -- latest` to reproduce all eight lineups in `.tmp/cast/latest/`. Append group names such as `warriors riders` to render a subset. See the [character pipeline](art/champions/README.md) for source art, rigging, LODs and the motion review.
 
 The current build pairs the Blender kit with [bundled surfaces and an HDR sky](art/surfaces/README.md), wind-driven spruces and a mountain range shared by rendering and water reflections. Run `godot --script render_review.gd -- alpine` to capture the staged gameplay views in `.tmp/review/`. Add `potato` after `alpine` to capture the low-end preset. The [walled towns](art/wards/compare.html) and [first visual pass](art/realism/compare.html) comparisons are archived separately.
 
 Earlier builds · [Watch the autumn gameplay demo](Crownfall-autumn.mp4) · [Original prototype](Crownfall-demo.mp4)
 
+[Compare the three royal guards on Potato and Ultra](art/cast/index.html#household). The Human Lionguard wears a plumed helm, the Elf Dawnwatch a winged crown and the Dwarf Sunforge a bronze sun mask.
+
 ## Play
 
-On this Mac double-click **Play Crownfall.command**, or import **project.godot** in Godot 4.7.2 and press F5. The Blender assets are already generated. Choose a banner and role, then **Play with bots**.
+On this Mac double-click **Play Old Era Attack.command**, or import **project.godot** in Godot 4.7.2 and press F5. The Blender assets are already generated. Pick a role and select **Play with 7 bots** to start a solo match.
 
-**First game?** Choose **Solo**, pick a role and lineage, then click **Tutorial** above **Play with bots**. The guide runs inside a solo match. **N** skips the current exercise and **H** ends the guide while keeping your match.
+**First game?** Select a role to see its in-game camera and first three tasks. In **Solo**, click the tutorial button for that role. The guide runs inside a solo match. **N** skips the current exercise and **H** ends the guide while keeping your match.
 
-1. Press **M** to find the enemy keep. Press **L** to see the [nearest rich spring](art/tutorial-water.png). Capturing water lets your population grow and supports irrigation.
+1. Press **M** to find the enemy keep. Press **L** to see the [nearest rich spring](art/tutorial-water.png). Staff captured springs to raise the population cap.
 2. Close the map with **M**. Hold **F1** and move the pointer over any highlighted ability. Release **F1** to start the clock. If F1 is unavailable, press **N** to continue.
-3. Follow the gold highlights to move and practice three actions. The Warrior rushes, attacks and uses a lineage skill. The Shooter zooms, takes a practice shot and reloads. The Wizard attacks, heals and creates a wall. The King starts gathering, sends the army and [assigns a farmer](art/tutorial-farm.png). During that lesson, **Space** returns the camera to the farm.
+3. Follow the gold highlights to move and practice three actions. The Warrior practices E, Q and F. The Shooter zooms, takes a practice shot and reloads. The Wizard practices E, Q and R. Elves plant a grove and awaken it. The King starts gathering, sends the army and [checks the farm](art/tutorial-farm.png). During that lesson, **Space** returns the camera to the farm.
 4. Press **V** to call an AI escort. If you recently rallied, wait for the shared cooldown. Press **Enter** to dismiss the final card and continue playing.
 
-![Character selection](art/ui-mage.png)
+![King role with gameplay preview and first steps](art/royal/first-match.webp)
 
-Use **Up / Down** to change role and **Left / Right** to change lineage. Click a banner to choose a side. Each combination has a live 3D preview. **Enter** starts the selected mode.
+Use **Up / Down** to change role. **Team & character** lets you change your starting side and race, inspect bonuses and preview the character in 3D. **Left / Right** opens that view and cycles races. **Done** or **Esc** returns to the overview with your choices intact. **Enter** starts the selected mode.
 
 - **Solo** fills the other seven seats with bots.
-- **Host** opens a waiting room. Keep **Invite only** selected for a private game or choose **Open by IP** for direct admission.
-- **Join** accepts a private invite or an open host’s address.
+- **Host game** opens a waiting room. Keep **Invite only** selected for a private game or choose **Open by IP** for direct admission.
+- **Join game** accepts a private invite or an open host’s address.
 
 ### Play with friends
 
-1. Pick your team, role and lineage. Select **Host → Create lobby**. Check the [lobby address](art/private-lobby.png). Use **Next IP** to switch network interfaces or type the address your friends can reach.
+1. Pick a role and select **Host game → Create lobby**. Check the [lobby address](art/private-lobby.png). Use **Next IP** to switch network interfaces or type the address your friends can reach.
 2. Select **Copy invite** and send it privately. The invite contains the address and an automatically generated session password. Anyone with that string can join an available seat until the host ends the session.
-3. Friends pick a preferred banner, role and lineage, then **Join → Paste → Find a seat**. Review the [live seat picker](art/seat-picker.png), choose an open role and press **Join Tide** or **Join Ember**.
+3. Friends pick a preferred role, then **Join game → Paste → Join lobby**. Review the [live seat picker](art/seat-picker.png), choose an open role and press **Join Tide** or **Join Ember**.
 4. Check both teams and select **Start match**. The clock stays at zero until then. Bots cover empty seats. To invite someone mid-match, the host can use **Esc → Copy invite**.
 
 **Best fit** recommends a seat within the chosen server. It favors the smaller human team, then your preferred hero role, lineage and banner. King is a separate preference. If you picked a hero, the game only suggests King when all hero seats are taken. You can choose another open seat to play alongside friends. Nobody changes teams automatically.
 
 **Held** means a disconnected player has up to 30 seconds to return. **Inherited** means the character keeps a previous player’s lineage. You can wait up to a minute for an opening. If someone takes your seat first, select another one in the same window.
 
-Use the same build on a trusted network. Crownfall connects directly over UDP 28470. A local address works on the same network, and 127.0.0.1 works only on the host device. For remote friends, use a reachable address or a shared private network. Invites do not create a relay or configure your router.
+Use the same build on a trusted network. Old Era Attack connects directly over UDP 28470. A local address works on the same network, and 127.0.0.1 works only on the host device. For remote friends, use a reachable address or a shared private network. Invites do not create a relay or configure your router.
 
 ### In the match
 
-[Compare the HUD across all four roles](art/royal/index.html). The gold portrait ring tracks Warrior and Wizard experience. A gold edge on Warrior Q signals full momentum. Each blue Wizard segment buys one spell. Darkened abilities show a cooldown or the missing resource cost. Teammate portraits carry the same role marks as the minimap.
+[Compare the HUD across all four roles](art/royal/index.html). The gold portrait ring tracks Warrior and Wizard experience. The Warrior bar shows aura rank or movement support. Each blue Wizard segment buys one spell. Darkened abilities show a cooldown or the missing resource cost. Teammate portraits carry the same role marks as the minimap.
 
 Hover over a HUD icon for its name, shortcut and effect. **Hold F1** to [inspect icons](art/ui-inspect.png) with the mouse in any role, including Shooter and Wizard. Release F1 or press Esc to regain control. Inspection blocks new gameplay inputs while the match continues. With the Warrior, Wizard and King you can also hover directly during play.
 
 The [King's command grid](art/royal/king-city.webp) groups units on **1–6** and buildings on **7–0**. Hover an icon for its cost and requirements. A padlock marks a missing building or assault requirement. The gold figure beside your race counts idle residents. Smaller figures beside resources count assigned workers. Press **M** for the assault checklist.
 
-Press **F7** to switch between [Full](art/royal/play-wizard.webp) and [Compact](art/royal/play-compact.webp) HUDs during play. Compact keeps the minimap, team messages, health, role meters and active threats visible. It filters minor gathering sites and allied workers, farms and walls from the hero minimap, collapses the shop and team cards, and keeps the King's production and population controls available. The Warrior and Wizard can click the gold strip to reopen the shop or click the HUD switch on the bottom bar. The layout lasts until you quit.
+Matches start with the **Compact HUD**. Press **F7** for the full panels or **M** for objectives and the map legend. Hover a skill or command to see its effect and shortcut. Hold **Shift** as Wizard to preview alternate spells. Heroes can press **K** for the shop and upgrades. Warriors and Wizards can also click the gold bag. The King has four tools along the bottom. Select units to see their orders automatically. Click food to build a farm or population to inspect water. The tutorial uses the full layout.
 
 Press **Esc** to open the [match menu](art/ui-pause.png) for role controls, sound and graphics. Solo play pauses. Online matches continue. If the map, roster or building placement is active, Esc closes that first. Leaving requires [confirmation](art/ui-confirm.png). Ending a hosted game disconnects everyone. After a solo game, **Play again** starts a fresh match with your selected character.
 
-**All players need the same build.** Protocol 14 sends separate, visibility-filtered updates to each team. Earlier clients and hosts are incompatible. The host runs combat at 20 ticks per second and sends up to ten snapshots per second to each player. **Syncing match** stays visible until your first valid update arrives.
+**All players need the same build.** Protocol 24 sends separate, visibility-filtered updates to each team. Earlier clients and hosts are incompatible. The host runs combat at 20 ticks per second and sends up to ten snapshots per second to each player. **Syncing match** stays visible until your first valid update arrives.
 
 If updates stop for a second, the game shows **Waiting for host** and pauses gameplay input. A brief interruption recovers automatically when updates resume. After nine seconds without progress or a dropped connection, the client tries to reconnect for up to 20 seconds. Play resumes once a fresh update arrives. The host holds your seat for 30 seconds from when it detects the disconnect. A bot plays for you while the match runs, so your character can move, earn gold or die.
 
@@ -94,10 +96,10 @@ Every match has one Warrior, Shooter, Wizard and King on each side. Start solo f
 
 ![Field roster showing one player and seven AI heroes](art/field-roster.png)
 
-- **T** opens the live scoreboard. Compare palace health, King status, shrine captures and hero kills. Check ally health, AI tasks and respawn timers. Enemy hero health and assignments stay hidden. The [scouting report](art/scouting.png) remembers enemy hero sectors and siege sightings for 15 seconds, and farms, stables, armories and universities for 90 seconds. Times show how long ago your team saw each clue. A dash means no recent sighting. Hover over the icons for names. The match continues. Press **T**, **Esc** or **Close** to return.
-- Watch **T** for **Cover siege**. A bot Shooter can screen the leading royal engine or fall back when a teammate spots an incoming one. Scout the approach early to give them time to return. [See how to play around the rotation](STRATEGY.md#force-a-split-at-the-gate).
+- **Tab** opens the live scoreboard. Compare palace health, King status, shrine captures and hero kills. Check ally health, AI tasks and respawn timers. Enemy hero health and assignments stay hidden. The [scouting report](art/scouting.png) remembers enemy hero sectors and siege sightings for 15 seconds, and farms, stables, armories and universities for 90 seconds. Times show how long ago your team saw each clue. A dash means no recent sighting. Hover over the icons for names. The match continues. Press **Tab**, **Esc** or **Close** to return.
+- Watch **Tab** for **Cover siege**. A bot Shooter can screen the leading siege engine or fall back when a teammate spots an incoming one. Scout the approach early to give them time to return. [See how to play around the rotation](STRATEGY.md#force-a-split-at-the-gate).
 - The [match summary](art/match-summary.png) shows kills, deaths and assists for each role. Stats stay with the role when control changes. Army and guardian kills can add a death without giving a hero a kill. A Wizard gets credit for kills by their summons.
-- Press **Z** to [rally teammates](art/rallies/king.png) at the cursor or where you aim on the ground (up to 18 m for Shooter). On the expanded map use **Z**, **V** or middle-click. The flag lasts at least 14 seconds and extends with the responding bot’s travel distance. A dotted line on the map tracks the responding bot. Follow the [direction marker](art/rallies/turn.png) during play. The squad strip shows each ally’s health, distance from your character and recall or respawn status.
+- Press **Z** (**Shift+Z** in first person) to [rally teammates](art/rallies/king.png) at the cursor or where you aim on the ground (up to 18 m for Shooter). On the expanded map use **Z**, **V** or middle-click. The flag lasts at least 14 seconds and extends with the responding bot’s travel distance. A dotted line on the map tracks the responding bot. Follow the [direction marker](art/rallies/turn.png) during play. The squad strip shows each ally’s health, distance from your character and recall or respawn status.
 - As King, use **Shift+Q** on a guarded gold-ringed camp to request a clear and reserve a worker for at least 30 seconds. A free bot heads there, and human teammates can help. The worker continues their old job until the last guardian falls. The [worker tracker](art/rallies/sent.png) then shows the trip to camp. The first harvest claims the resource. Farms and food carriers are excluded from the reservation. Use **G** to cancel the reservation and restore automatic gathering. Replacing the flag cancels a pending reservation too.
 - One free combat bot heads to the flag and fights nearby enemies. Bots already escorting or rallying stay on their current assignments. With no free bot, the team still gets the marker. Placing a flag starts the same 15-second cooldown as calling an escort.
 - **V** outside the expanded map calls one available AI combat hero to cover you for 10 seconds. The 15-second cooldown starts only if a teammate answers. A Wizard is preferred when you are hurt. Kings stay on city duty.
@@ -108,7 +110,7 @@ The bots use rule-based decisions on the host. No external AI service is require
 
 ## Performance
 
-Use **F8** or the Graphics button in the hall or pause menu to cycle through the four presets. Ultra is the default. For a low-end machine, double-click **Play Crownfall - Potato.command** or start Godot with `-- potato`. You can also use `-- balanced`, `-- high` or `-- ultra`. Switching to or from Potato reloads textures and can cause a short pause. Settings last until quit.
+Use **F8** or the Graphics button in the hall or pause menu to cycle through the four presets. Ultra is the default. For a low-end machine, double-click **Play Old Era Attack - Potato.command** or start Godot with `-- potato`. You can also use `-- balanced`, `-- high` or `-- ultra`. Switching to or from Potato reloads textures and can cause a short pause. Settings last until quit.
 
 | Preset | Requested 3D scale | Water reflections | Scenery and shadows | Burst / trail / wake cap |
 | --- | ---: | --- | --- | ---: |
@@ -238,20 +240,20 @@ godot --headless --script benchmark.gd -- network
 Press **M** to open the map, then **M** or **Esc** to return. Combat continues. Hover markers in the expanded view to identify them. The white arrow is you. The King sees a rectangle, the Warrior and Wizard see their angled camera footprint, and the Shooter sees a wedge showing the direction of aim. Dark areas are outside team sight. Resources and palaces remain marked there.
 
 - **King** can click or drag either map to pan, then press **Space** after closing to recenter. Right-click land on the compact map to advance your selected group. On the expanded map, right-click a deposit to send one villager or request a raid. Right-click open ground to advance the selected army group, or hold **Shift** while right-clicking to defend. Resource filters disable ground orders by right-click so a missed pin does not send the army away. On either map, hover a resource and press **Q** for all villagers or **Shift+Q** for one. **G** returns everyone to automatic gathering. Aim **E** at a rally point on either map.
-- **Warrior and Wizard** can click either map to move. The dashed line marks a movement order.
-- **Shooter** gets a free cursor while the map is expanded. Mouse look, firing and ability hotkeys resume after closing.
+- **Warrior and Wizard** can left-click either map to inspect a location, or drag across the minimap to pan. Right-click either map to send your hero. The dashed line marks a movement order.
+- **Shooter** uses **F** for [eagle view](art/armory/eagle.webp). Pan with WASD, middle drag, or the minimap. Scroll to zoom, Space to recenter, and F to resume first person. Your character stays on the ground and remains vulnerable. Team fog still applies. Open **M** to see caches at rich sites.
 
-The King can also click training orders or select a building and click the ground to place it. Esc cancels placement. The Warrior can click shop tiles and talent upgrades. All existing number shortcuts still work.
+The King can also click training orders or select a building and click the ground to place it. Esc cancels placement. Warriors and Wizards open skills and equipment with **K** or the bag above the shop. Shooters use **K** for their armory.
 
 [King HUD](art/royal/king-city.webp) · [Expanded map](art/archipelago/headlands-atlas.webp) · [Respawn view](art/interface/wizard.png)
 
 ### Water map
 
-Press **L** from the battlefield to see the [ten rich springs](art/archipelago/water.webp). Press **L** again to switch between the two map views. **M** or **Esc** returns to play. Match each lettered pin to its row. Unseen springs show straight-line distance from your hero. Visible springs show guard or refill status. A flag shows the controlling team and remaining claim time. An unclaimed spring outside team sight hides its guards and stock. Gold dashed lines trace loaded carriers heading to the castle.
+Press **L** from the battlefield to see the [16 rich springs](art/archipelago/water.webp). The Crownlands have 11, Westwatch and Northreach have two each, and Eldergold has one. Press **L** again to switch between the two map views. **M** or **Esc** returns to play. Match each lettered pin to its row. Unseen springs show straight-line distance from your hero. Visible springs show guard or refill status. A flag shows the controlling team. Your springs show how many of the two required villagers have arrived. The bar tracks the remaining claim time. An unclaimed spring outside team sight hides its guards and stock. Gold dashed lines trace loaded carriers heading to the castle.
 
 - **All roles** can hover a spring pin or its row and press **V** to rally there. Middle-click works too. The usual rally cooldown applies.
 - **King** can click a spring row to close the map and pan there without moving the King. Hover a [spring row](art/rallies/water.png) and press **Shift+Q** to call a raid or send one villager immediately if clear. **Q** sends all villagers, including farmers.
-- **While respawning**, use **L**, **M** or **T** to check water, the full battlefield or the roster. The respawn timer remains visible on either map.
+- **While respawning**, use **L**, **M** or **Tab** to check water, the full battlefield or the roster. The respawn timer remains visible on either map.
 
 ## The Sundered Vale
 
@@ -268,7 +270,7 @@ Each capital has two [tower-defended crossings](art/archipelago/headlands-bridge
 | Westwatch and Northreach | 2,800 each |
 | Tide and Ember | 1,350 each |
 
-Each city has unguarded gold, wood, stone and water nearby. Gold rings mark the 45 rich sites. Defeat all guardians to open a site for **either team**. Guardians stay dead, so protect the route after the fight. Ordinary deposits yield 6 per villager every two seconds, rich deposits yield 12. Regional budgets cover deposits only. Farm output, passive income and dragon loot are separate.
+Each city has unguarded gold, wood, stone and water nearby. Gold rings mark the 51 rich sites. Defeat all guardians to open a site for **either team**. Guardians stay dead, so protect the route after the fight. Ordinary deposits yield 6 per villager every two seconds, rich deposits yield 12. Regional budgets cover deposits only. Farm output, passive income and dragon loot are separate.
 
 The trails on the islands and mainland grant **12% extra speed**. Wading across the river away from the three crossings costs **38% speed**. Land units need a bridge or transport to cross open sea.
 
@@ -287,8 +289,8 @@ The Fleet panel expands at Steel age (level 3). Build a University if you do not
 | Key | Action |
 | --- | --- |
 | **I** | Research shipbuilding once for 120 gold and 160 wood. |
-| **O** | Launch a warship for 100 gold and 120 wood. It attacks nearby visible enemies automatically. |
-| **P** | Launch a transport for 50 gold and 90 wood. |
+| **O** | Launch a warship for 100 gold, 120 wood and 10 food. It attacks nearby visible enemies automatically. |
+| **P** | Launch a transport for 50 gold, 90 wood and 10 food. |
 | **J** | Send the fleet to the cursor in the world or on the map. A land target selects the nearest coast. |
 | **K** | Within 12 m, each empty transport takes one trained siege engine first, or up to six soldiers, archers, scouts or cavalry. Loaded transports disembark on open shore within 12 m. |
 
@@ -300,11 +302,11 @@ Click the sail icon to preview the lead ship’s anchorage, then click the desti
 
 For a siege landing, select **Ranged** and use **E** to march a trained engine to the coast near your transport. Press **K** to board, sail to an unguarded shore and press **K** again to unload. Give the group a new march order inland. The usual assault requirements still apply.
 
-Embarked troops still count toward population and consume food. A sunken transport loses everyone aboard. Heroes and automatic royal siege waves must use bridges.
+Each vessel and each embarked troop counts toward population. A sunken transport loses everyone aboard. Heroes must use bridges.
 
 ### Harvesting
 
-Kingdom specialties add 3 per harvest. Craft age adds 2 to every harvest. Both teams draw from the same stock. Empty sites refill after **24 seconds**. Hover a visible site to check yield and reserves. As King, look for dashed worker routes and aqua rings around assigned sites.
+Kingdom specialties add 3 per harvest. Choosing Harvest tools in Craft age adds 2 to every resource harvest. Both teams draw from the same stock. Empty sites refill after **24 seconds**. Hover a visible site to check yield and reserves. As King, look for dashed worker routes and aqua rings around assigned sites.
 
 ## Neutral guardians
 
@@ -353,23 +355,47 @@ The strip beside the shrine timer shows one action for your role. Press **M** to
 
 ### Develop the kingdom
 
+Open **City** with **F2** as King. Click a unit type to select your deployed troops of that type and center on the first one. Click again to cycle through their locations. Ship icons locate vessels. Use fleet controls to give them orders.
+
+Open **City → Siege** or press **6** while siege is locked to see missing requirements and start the next building. Build an **Armory (7)** and a **University (9)**. One University also unlocks cavalry with a Stable and shipbuilding research at Steel age. Additional Universities give no research bonus. Once your team meets all four assault goals, **6** recruits a siege unit for **80 gold, 20 stone and 10 food**. Villagers keep working.
+
+Friendly troops and workers can step aside for construction when there is safe ground nearby. The preview shows how many will move. Recruits can emerge beyond a crowded exit. If a building is completely surrounded by obstacles, choose a different training location.
+
+The City panel shows population and staffed springs. Click the population row to open the water map. Hover for available slots and check the wheat counter for castle food. Low deposits show the amount remaining at 20% stock or less. An empty deposit shows seconds until refill. Open **M** to check visible sites across the map.
+
 1. **Clear a gold-ringed camp.** Use **M** to locate one. Kill its neutral guardians, then send a villager with **Shift+Q** as King. Use **Q** for all workers. A successful harvest claims the site for 100 seconds. Each harvest renews the claim or flips it to the other team. The colored outer ring on the map shows control.
-2. **Spread out and defend supply lines.** The first rich harvest starts development at 0.68 points per second. Each active claim adds 0.25, up to three. Craft age at one third adds 2 per harvest. Steel age at two thirds adds 20% health to newly raised military units. Each capital starts with two city towers, four bridge towers, a fortified gate and two royal guards.
+2. **Spread out and defend supply lines.** The first rich harvest starts development at 0.68 points per second. Each active claim adds 0.25, up to three. Each third of the research bar unlocks another choice at the University. Each capital starts with two city towers, four bridge towers, a fortified gate and two royal guards.
 3. **Prepare the assault.** Earn 3,240 development points, gather at least 4,200 total resources from at least two distinct rich sites, and reach 12 combined Warrior and Wizard levels. Spending resources never removes progress. Both leveling heroes earn 60 XP per new rich site and 40 XP per 900 rich resources. The Shooter still progresses through equipment. The HUD tracks these goals.
 
-At three continuously held claims, Craft takes **12:36**, Steel takes **25:11** and full research takes **37:46**, all measured from the first rich harvest. Steel unlocks shipbuilding research at the University. Two claims stretch full research to **45:46**. Hover Research on the map to see the remaining time at your current rate. Losing a claim slows future progress. It never removes an age or resets the research bar.
+At three continuously held claims, the Craft choice opens at **12:36**, Steel at **25:11** and Mastery at **37:46**, all measured from the first rich harvest. Steel unlocks shipbuilding research at the University. Two claims stretch full research to **45:46**. Hover Research on the map to see the remaining time at your current rate. Losing a claim slows future progress. It never removes an age or resets the research bar.
+
+### Invest at the University
+
+As King, build a **University (9)** and open **City (F2) → University · Upgrades**. Select a card to compare the cost with your treasury. Confirm with **Buy** to advance. Each choice permanently closes its alternative for the team. You can defer spending and save for a fleet or siege units. The assault checklist requires research progress independently of purchases.
+
+| Research | First option | Second option |
+|---|---|---|
+| One third · Craft | Harvest tools give +2 per resource harvest for 400 gold and 240 wood | Granaries add 25% food on delivery for 300 gold and 120 stone |
+| Two thirds · Steel | Plate armor gives new troops +20% HP for 900 gold and 360 stone | Field drills give infantry, archers, scouts and cavalry +15% attack damage for 1,050 gold and 540 wood |
+| Full · Mastery | Siege works grant heavy armor and +25% trained siege damage for 1,800 gold and 960 wood | Citadel watch gives towers and royal guards +25% attack damage for 1,450 gold and 650 stone |
+
+Each live rich claim cuts **10% off the gold cost**, up to 30%. Holding three claims brings Siege works down to 1,260 gold. Wood and stone costs stay fixed. Losing a claim affects future prices. Purchased upgrades remain active even if your University falls. Rebuild it to invest again. Either Steel choice opens shipbuilding research.
+
+### Fighting an isolated hero
+
+Choose **Siege works** at the University. Lead with **16 cavalry**, put **8 archers** behind them and keep **16 trained siege engines** in the rear. Select the formation and right-click the hero to focus attacks. This uses 40 of your 120 residents. The training orders cost 2,520 gold, 320 stone and 400 food. Close the distance before committing against a Wizard who can hit the whole formation.
+
+Siege works gives cavalry and trained siege **55% protection against hero damage**. These units retain their full damage bonus against high-level heroes. Other trained troops deal triple base damage against Warriors and Wizards through level 15. That multiplier falls gradually to normal damage at level 30. Shooters have no levels, so their equipment provides their defense.
 
 ### Choose a victory route
 
-- **Siege.** Escort siege units to the enemy keep. Only siege can damage its 3,600 HP. Train them with **6** after building an armory and university. With those buildings and an active claim, a royal engine also departs on readiness and then every 90 seconds while supplied. Royal engines follow the central road automatically, even when you recall your army. An intact gate absorbs 55% of incoming keep damage up to its remaining HP. Once the gate breaks, heroes can enter. Each engine builds a [damage bonus against the exposed keep](art/stronghold/siege-pressure.png). The first hit deals normal damage. Land the next hit within three seconds to gain 25%, then 50%, then 75% on the fourth and later hits. A longer gap resets that engine. The label above it shows the next bonus and time remaining. Defenders can interrupt a streak or destroy the engine. A replacement starts at normal damage.
+- **Siege.** Escort siege units to the enemy keep. Only siege can damage its 3,600 HP. Once assault is unlocked, build an Armory and University and choose **Train → Siege** or press **6**. Each order costs **80 gold, 20 stone, 10 food and one population slot**. An intact gate absorbs 55% of incoming keep damage up to its remaining HP. Once the gate breaks, heroes can enter. Each engine builds a [damage bonus against the exposed keep](art/stronghold/siege-pressure.png). The first hit deals normal damage. Land the next hit within three seconds to gain 25%, then 50%, then 75% on the fourth and later hits. A longer gap resets that engine. The label above it shows the next bonus and time remaining. Defenders can interrupt a streak or destroy the engine. A replacement starts at normal damage.
 - **Regicide.** Break the gate tower, walk through the opening with a combat hero, defeat every royal guard (340 HP each) from inside the courtyard, then kill the 3,600 HP King. Army troops and summons cannot land the killing blow. This route needs no siege buildings.
-- **Defense.** The King stays within the castle. Press **U** or click the gold shield in the Build row once to station two more guards for 60 gold and 80 stone. Build additional towers outside the walls. Damaging a castle objective raises an 18-second alarm, refreshed by subsequent hits. A fresh alarm refreshes allied hero recalls. Losing the gate refreshes them once more, even during an ongoing alarm. Further hits during that alarm give no extra refresh. Combat heroes can press **B** during the alarm to channel directly into the courtyard. **F** as King brings the army back, calls AI heroes home during the alarm and prompts human allies to recall. Human allies choose whether to answer.
+- **Defense.** The King stays within the castle. Press **U** or click the gold shield in the Build row once to station two more guards for 60 gold, 80 stone and 20 food. City, bridge and gate towers start with an archer. New towers start empty. Build an Armory, train an archer with **3**, select the archer and **right-click a friendly tower** to staff it permanently. A staffed tower scouts 60 m and attacks at the Arc carbine’s 36 m range. The Shooter can pick off the exposed archer with the Star rifle. The stonework takes no sniper damage. An empty tower stops firing and sees only 4 m until a replacement arrives. Damaging a castle objective raises an 18-second alarm, refreshed by subsequent hits. A fresh alarm refreshes allied hero recalls. Losing the gate refreshes them once more, even during an ongoing alarm. Further hits during that alarm give no extra refresh. Combat heroes can press **B** during the alarm to channel directly into the courtyard. **F** as King brings the army back, calls AI heroes home during the alarm and prompts human allies to recall. Human allies choose whether to answer.
 
-### Supply the royal engines
+### Command siege
 
-Hold **three rich sites** for full strength. One active claim gives the next engine 70% health, two give 85%, and three or more give 100%. Full strength starts at 3,200 HP and increases by 10 HP per second after assault readiness, capped at 9,600 HP. Supply is checked at deployment. Capturing or losing a site leaves engines already in play unchanged. With no claims, deployment pauses. Taking a new site after a missed wave sends one engine and restarts the 90-second interval.
-
-The [King’s deployment panel](art/stronghold/play-siege-king.png) forecasts health and time to launch. Look for gold-edged diamonds on the map. On the [castle approach](art/stronghold/play-siege.png), heroes see the enemy gate’s remaining health and how many guards are left after the breach. During a home alarm, the defense countdown takes priority.
+Every engine requires a separate training order. You can keep training after losing a rich site if you still have the resources and population space. Use **City → Siege** to check missing requirements or place an order. Select engines individually or command the **Ranged** group. Gold-edged diamonds mark siege on the map.
 
 [Gate approach](art/stronghold/citadel.png) · [Inside the courtyard](art/stronghold/court.png) · [Timing tests](BALANCE.md)
 
@@ -399,25 +425,27 @@ While down, press **M** to follow the route. The [respawn panel](art/rescue/dead
 
 - **B** starts a three-second recall for combat heroes to your home position while your palace stands. It restores 30% of maximum health and refills mana. Move, take damage, use a combat ability, fire, or press B again to cancel. A successful return has a 24-second cooldown.
 - **Red striped circles** warn of enemy attacks. Blue circles belong to your team. Quake and Sunfall land after 0.8 seconds, Grenade after 0.95 seconds and Wizard E spells after 0.65 seconds. A Wizard’s warning lasts for the cast. Interrupting it prevents the hit. The damage check uses each target's collision radius.
-- Damage an enemy hero in the last six seconds before defeat to earn an assist. Healing a wounded contributor or rallying them with War cry in the same window also counts. Each helper earns 20 gold once. The King sends that gold to the city. Warriors and Wizards also get 25 XP. Last hits keep their usual rewards.
+- Damage an enemy hero in the last six seconds before defeat to earn an assist. Healing a wounded contributor or protecting them with Shield Wall in the same window also counts. Each helper earns 20 gold once. The King sends that gold to the city. Warriors and Wizards also get half their personal kill XP, rounded down. Last hits keep their usual rewards.
 
 ## Roles
 
 | Role | Movement and attack | Q | E | F | R |
 | --- | --- | --- | --- | --- | --- |
-| Warrior | Click ground to move or an enemy's feet to chase. Basic attacks are automatic. | Sweeping attack | Rush toward cursor | Defense or Frenzy | Delayed area attack |
+| Warrior | Click ground to move or an enemy's feet to chase. Basic attacks are automatic. | Battle Cry / Swift of Grace | Stomp / Knife Motion | Shield / Poof | Axe Dance / Dark Side |
 | Shooter | WASD and mouse. Left click fires or throws. Right click toggles zoom. | Previous equipment | Lineage power | — | Reload |
-| Wizard | Left-click to move or chase. Basic attacks are automatic. Aim spells with the cursor. | Heal an area | Damage an area | Summon an ally | Raise a temporary wall |
+| Wizard | Left-click to move or chase. Basic attacks are automatic. Aim spells with the cursor. | Heal or drain | Damage or roots | Shield, summon or meditate | Mountain, wall or forest |
 
-Warrior and Wizard share a lower, north-up perspective camera. Scroll to zoom, left-click terrain to move, or click an enemy to follow and attack in range.
+Warrior and Wizard share a lower, north-up camera. Scroll to zoom between 9 and 36 metres. Use **WASD** or drag with the middle button to scout independently. **Space** follows your hero again. During a Wizard cast, Space cancels the spell first. Fog of war still applies.
+
+Click terrain to walk or an enemy to chase. After seven seconds out of combat you travel 40% faster. Returning from the shrine uses the stronger return boost instead. Repeated orders to the same spot keep the current detour around obstacles.
 
 The **King** manages a city and issues [army orders](#command-the-army). The role has no active skills, hero recall or spell cooldowns.
 
-Wizard spells [take time to cast](#wizard-cast-times) and cost 20 mana on release. Hold the right mouse button to preview your wall. Hold **Shift** for self-healing and three alternate spells. Warriors use cooldowns without mana.
+Wizard spells [take time to cast](#wizard-cast-times) and usually cost 20 mana. Elf meditation is free. Hold the right mouse button to preview your ultimate. Hold **Shift** for self-healing and three alternate spells. Warriors use cooldowns without mana.
 
 ## Surviving a fight
 
-The Warrior starts with 3,950 HP, the Shooter with 3,550 and the Wizard with 2,950. Plan for multiple rounds of abilities. The [fight timing report](BALANCE.md) measures close-range fights from engagement to defeat. Focus fire can drop one hero much earlier.
+The Warrior starts with 3,950 HP, the Shooter with 3,550 and the Wizard with 3,400. Plan for multiple rounds of abilities. The [fight timing report](BALANCE.md) measures close-range fights from engagement to defeat. Focus fire can drop one hero much earlier.
 
 - **Disengage to recover.** After seven seconds without dealing or taking damage, you recover 1.8% of maximum HP per second in the field and 6% near home. A pale segment previews the next second of healing. Inspect the health bar for the countdown. Recall and active heals still work during the delay.
 - **Protect teammates.** Wizard Q restores twice the listed healing to other friendly heroes, including the King. Self-healing and healing for troops and buildings use the listed value.
@@ -425,9 +453,31 @@ The Warrior starts with 3,950 HP, the Shooter with 3,550 and the Wizard with 2,9
 
 ## Progression and comebacks
 
-![Shop prices, a talent point and a 30 gold bounty on an enemy](art/balance.png)
+[Open the skill and item panel](art/progression/build.webp) or [see a two-level kill reward](art/progression/rewards.webp). These are staged in-game examples. A level 12 Wizard with 90 XP defeats a level 15 Warrior, earns 119 XP and reaches level 14 with 9 XP left over.
 
-**Warriors and Wizards** gain a level every 100 XP up to level 10. A hero kill grants 50 XP and a hero assist grants 25 XP. Most other kills grant 20 XP. Each level adds 200 maximum HP, one talent point and a share of base power (2% for Warriors, 7% for Wizards). Press **4** for Strength (+5% of base power for Warriors, +7% for Wizards) or **5** for 260 more HP.
+**Warriors and Wizards** earn a point every 100 XP through level 30. Spend it in **K** or save it for later. All four abilities start usable.
+
+| Choice | Shortcut | Effect |
+| --- | --- | --- |
+| Basic ability rank | Ctrl + Q, E or F | Each rank removes 6% of base cooldown. Available at levels 2, 4, 7 and 10. |
+| Ultimate rank | Ctrl + R | Each rank removes 8% of base cooldown. Available at levels 6, 12 and 18. |
+| Strength | 4 | +5% base power for Warriors or +7% for Wizards |
+| Fortitude | 5 | +260 maximum and current HP |
+
+Each level through 10 automatically grants Warriors 200 HP and 2% base power. Wizards gain 150 HP and 7% base power. Levels 11–30 each grant 135 HP and 7.5% base power for Warriors or 6.5% for Wizards.
+
+**Comebacks.** A level 5 hero earns 62 XP against another level 5, or 122 XP against a level 10. Hero kills pay between 20 and 240 XP. Each opponent level above 1 adds 3 XP to the base 50. Each level you trail adds 9 more, and each level you lead subtracts 3. Enemy Shooters and Kings use a rating of 1 plus twice their equipped item count. A Shooter also counts two levels per armor rank and two per rank on their most upgraded weapon. Only the strongest weapon counts, even when another is equipped. This rating affects the XP payout only. Camp guards pay 35 XP and ordinary troops pay 20. Gold keeps accumulating at level 30.
+
+**Equipment.** Open **K** to compare nine permanent items. The six specialist items below are limited to one copy each. Click an equipped item in the bottom row to forge it once for 180 gold, adding 8% base power and 180 HP without consuming another slot.
+
+| Specialist item | Gold | Effect |
+| --- | ---: | --- |
+| Striders | 90 | +12% movement speed |
+| Bastion | 130 | −8% incoming damage |
+| Fang | 140 | Heal for 10% of basic attack damage against mobile units |
+| Hourglass | 150 | Reduce remaining cooldown durations after rank bonuses by 10% on future casts |
+| Quicksilver | 120 | +18% basic attack speed |
+| Bloom | 110 | Recover an extra 1% of maximum HP per second during recovery |
 
 **Shooters** earn gold without leveling. Each item, including Prism, adds 100 current and maximum HP on top of its listed effect. Filling all four slots adds 400 HP before Vitality bonuses.
 
@@ -435,7 +485,7 @@ The Warrior starts with 3,950 HP, the Shooter with 3,550 and the Wizard with 2,9
 
 **Bounties** appear above heroes who have defeated at least three enemy heroes without dying. End the streak to earn up to 45 extra gold on top of the usual 45. Three kills are worth 15 extra, four are worth 30 and five or more are worth 45. A King who claims the bounty sends it to the city. Death clears the streak.
 
-Each combat role has four inventory slots. Use **1–3** as Warrior or Wizard and **5–7** as Shooter, in the order below. Each of these items costs 60 gold. Power bonuses add together and the shop shows the bonus from the next purchase.
+Each combat role has four inventory slots. Use **1–3** as Warrior or Wizard, or the bottom row of **K** as Shooter. Each of these items costs 60 gold. Power bonuses add together and the shop shows the bonus from the next purchase.
 
 | Key | Item | First copy | Each additional copy |
 | --- | --- | --- | --- |
@@ -451,40 +501,31 @@ See the [balance report](BALANCE.md) for the bot match comparison and its limita
 
 ## Choose a Warrior
 
-The first player to take each Warrior slot picks a race independently of the King and Shooter. Replacements inherit that choice. Hover over the ability bar to see each skill and cooldown. Click an enemy to chase it. Rush away with **E** to break pursuit.
+Choose one of four races. Humans and Orcs share Vanguard skills. Elves and Dwarves share Shade skills. Click ground to move or an enemy to pursue. Hover over a skill for the full effect. Hold F1 to inspect your 8 m aura. Both kits use cooldowns without mana.
 
-### Warrior passives
+### Vanguard · Human and Orc
 
-Each living Warrior projects an **8 m aura** from the start. It reaches allied Shooters, Wizards, soldiers, archers, scouts, cavalry and summoned treants or golems. Warriors receive no bonus from their own aura. Kings, villagers, siege engines and buildings are excluded. Moving out of range or losing the Warrior ends coverage immediately.
+| Key | Skill | Effect | Cooldown |
+| --- | --- | --- | --- |
+| Q | Battle Cry | Enemies close to melee range and attack you. Levels 1/4/7/10 give 6/7/8/9 m reach and 2/2.5/3/3.5 seconds of control. | 18/17/16/15 s |
+| E | Stomp | 55 damage within 5 m. Stun for 1.5 seconds and interrupt casts. | 14 s |
+| F | [Shield](art/warrior-kits/barrier.webp) | Aim toward the threat. For 4 seconds the barrier intercepts incoming shots, including shots passing beside you. Other hits from the front 120° deal 65% less damage. | 15 s |
+| R | [Axe Dance](art/warrior-kits/spin.webp) | Channel for 4 seconds at 30% speed. Eight half-second strikes within 5 m grow from 21 to 84 damage, 420 total. Replaces attacks and lowers Shield. | 42 s |
 
-Hold **F1** to [see the aura boundary](art/warrior-aura.png) and hover over the badge on your portrait. The Warrior sees how many allies are in range. Shooters and Wizards see the badge while covered.
+**Shield Wall** protects other allied field heroes and land troops within 8 m, including workers and siege. At levels 1/4/7/10 it prevents 10/15/25/35% plus 8 per hit. This aura alone can prevent at most 55% of any hit.
 
-| Lineage | Passive | How to use it |
-| --- | --- | --- |
-| Vanguard | Vanguard's Call | Allies deal 6% more damage to units above half HP when both attacker and target are in the aura. Lead the initial push. |
-| Sun Knight | Sunlight | Each damaging basic hit against a unit heals the ally with the lowest percentage of HP if below half health. Heroes recover 8 HP and troops recover 4. |
-| Stonewarden | Stone Veil | Allies take 8% less damage when the source is more than 8 m from them. Stay near ranged allies under fire. |
-| Stonewarden | Sure Footing | Slows reduce allied movement speed by 20% instead of 40%. Escort troops through hostile magic. |
-| Reaver | Blood Hunt | Allies deal 8% more damage to units below 25% HP. Stay close to allied attackers as fleeing enemies leave the aura. |
+Save Stomp for the end of Battle Cry. An enemy Wizard outside the pull can free allies with Shift+F. Kings, dragons and boats resist the forced movement and stun. Flank a raised Shield or interrupt Axe Dance before its most damaging beats.
 
-### Active skills
+### Shade · Elf and Dwarf
 
-**Guard** by aiming **F** toward an attacking hero. Each lineage keeps its usual F effect. For the first half second, a 120° arc stays pointed where you aimed. The first hero hit from that direction grants one Momentum and blocks half its damage, up to 100 before shields. The [gold arc](art/skills/guard.webp) signals that the block also refreshed **Q**. Try Q, guard the return hit with F, then Q again. You still need three Momentum for the bonus. Opponents can flank, bait the guard with a light hit or wait for it to expire. Troops and summons do not trigger it.
+| Key | Skill | Effect | Cooldown |
+| --- | --- | --- | --- |
+| Q | Swift of Grace | Gain 55% movement speed and 80% attack speed for 4 seconds. | 16 s |
+| E | [Knife Motion](art/warrior-kits/path.webp) | Hold E, trace with the cursor and release. Tap for a straight cut. The path starts at your feet and runs up to 20 m. Each enemy takes 100 damage once, even if the line doubles back. | 10 s |
+| F | Poof | Blink up to 8 m. Walls, coastlines and sealed castle entrances stop the blink. | 11 s |
+| R | [Dark Side](art/warrior-kits/shade.webp) | Become invulnerable for 6 seconds. Store actual HP removed from enemy units, up to 450. On expiry each foe in the 90° cone up to 9 m ahead takes the stored amount before its own defenses. | 60 s |
 
-**Rush** with **E** onto a visible enemy to start chasing them if they survive contact. Aim at open ground to reposition. Rushing away from your target cancels pursuit. When enemies overlap, movement orders favor the center closest to your cursor.
-
-**Momentum** builds on timed guards and basic hits against enemy units and guardians. You can change targets. Reach three stacks to empower **Q**, refreshing the six-second timer with each hit or guard. A miss costs the cooldown but preserves your charge. Death clears it.
-
-| Warrior | Q and its Momentum bonus | E | F | R |
-| --- | --- | --- | --- | --- |
-| [Human Vanguard](art/warrior-races.png) | Cleave gains 45 damage and 2 m of reach | Charge 9 m | Iron skin reduces damage by 68% for 3 seconds | Quake deals 135 within 6 m around you |
-| [Elf Sun Knight](art/sun-knight.png) | Siphon heals you for 36 on hit. Empower it to also heal allies and yourself for 45 | Vault 13 m | War cry shields and hastens the group | Aim Sunfall at a distant cluster |
-| [Dwarf Stonewarden](art/stonewarden.png) | Crush slows by 40%. Empower it to double the slow duration to 4 seconds and shield yourself | Tremor rushes 6 m and slows | Bulwark shields nearby allies for 3 seconds | Aim Fault line to slow enemies for 4 seconds |
-| [Orc Reaver](art/reaver.png) | Rend hits wounded units harder. Empower it to recover 25 HP per unit, up to 75 | Pounce 10 m and gain haste | Frenzy shields you for 0.5 seconds. For 2.5 seconds it doubles attack speed and heals 15% of basic damage to units | Ruin deals 210 instead of 130 to units below half health |
-
-All four ultimates land after 0.8 seconds. Sunfall and Fault line can target ground up to 18 m away. Quake and Ruin strike where you stood when you cast them.
-
-![Reaver at full Momentum during Frenzy](art/warrior-combat.png)
+**Light Step** grants other allied field heroes and land troops within 8 m an 8% movement bonus. Use Poof to line up the cone. Opponents can split up and leave the projected area before the echo.
 
 ## Choose a Shooter
 
@@ -492,16 +533,33 @@ All four ultimates land after 0.8 seconds. Sunfall and Fault line can target gro
 
 The first player to take each Shooter slot picks a race independently of the King. Replacements inherit that choice for the rest of the match.
 
-![Shooter equipment and ammo](art/shooter-kit.png)
+![Shooter armory with purchases and upgrades](art/armory/armory.webp)
 
-- **1** draws the rapid-fire Arc carbine. **2** draws the slower, longer-range Star rifle. Right click toggles focus on the carbine or the magnified rifle scope.
-- Select **3** for the Ember orb or **4** for the Flash prism. Left click throws it and returns you to your gun. Scroll to cycle equipment or use **Q** to swap back.
-- Each gun keeps its own ammo count. **R** recharges the active gun. Holding fire on an empty cell also recharges it. Switching cancels the recharge.
-- Hold **Ctrl** to crouch or **Shift** to walk. Tap **Space** to jump. Your height affects sightlines and incoming shots. Walls and other solid obstacles still block movement.
+**K** opens the armory. Start with 80 gold, a carbine, a pistol and two explosive orbs. Number keys only equip owned gear. Scroll to cycle or press **Q** to swap back. Right-click a gun to focus. **R** transfers rounds from reserve into the current magazine. Switching cancels reload without spending rounds.
 
- Shooter attacks and abilities deal 65% damage to buildings within 18 m of the building edge and 30% beyond that distance.
+| Key | Equipment | Purchase | Loaded + reserve | Full refill |
+| --- | --- | ---: | ---: | ---: |
+| 1 | Arc carbine | Starter | 24 + 168 | 12 |
+| 2 | Star rifle, scoped sniper | 60 | 6 + 24 | 15 |
+| 3 | Ember orb, explosion | Starter | 2 | 18 |
+| 4 | Stun prism | 30 | 2 | 14 |
+| 5 | Swift pistol | Starter | 16 + 80 | Free |
+| 6 | Storm cannon, machine gun | 180 | 72 + 216 | 24 |
+| 7 | Smoke orb | 50 | 2 | 12 |
+| 8 | Sun repeater, rapid rifle | 120 | 32 + 128 | 15 |
+| 9 | Frost lance, marksman rifle | 155 | 10 + 40 | 18 |
 
-Land three direct hits on enemy units or guardians to trigger your trait. Each hit renews the four-second timer under the reticle. You can switch targets. Misses and hits on buildings give no charge. Death clears it. Press **8** to spend 100 gold and one slot on a unique **Prism** that reduces the requirement to two hits.
+**Supply.** Recall with **B**. Use **K** in your castle or within 15 m of spawn to refill any owned slot. The pistol refill is always free. Death preserves your purchases and remaining ammunition. On **M**, teal bags mark ready chests at rich resource sites. Come within 5 m of a chest to restore half of each owned gun’s reserve capacity, up to its limit. Each chest takes 75 seconds to refresh for you. Bombs refill only at base.
+
+**Upgrades.** Shooters earn gold without leveling. Each gun and the explosive orb have independent damage ranks. Pay 100, 160 and 220 gold to reach +18%, +52% and +102% total damage on the chosen slot. Swiftness armor uses the same prices. Each rank adds 6% movement speed and grants 500, 1,000 or 1,500 additional HP respectively. Weapon unlocks and armor upgrades leave the four passive gear slots free.
+
+**Movement.** Hold **Shift** to sprint, **Ctrl** to crouch and tap **Space** to jump. Press **Z** to go prone. Enemies need an observer within 8 m to see you. You can crawl and fire, and stray shots can still hit you. Press **Z** or **Space** to stand. The pistol is the lightest choice. **Shift+Z** rallies your team.
+
+**Bombs.** [Gold and teal markers](art/armory/throw.webp) preview the long throw (left click) and short lob (right click). After release you switch back to a gun. Explosions and stuns weaken toward the edge and solid cover blocks them. [Smoke](art/armory/smoke.webp) interferes with sight for nine seconds. Opponents within 3 m can still see one another.
+
+Shooter attacks and abilities deal 65% damage to buildings within 18 m of the building edge and 30% beyond that distance.
+
+Land three direct hits on enemy units or guardians to trigger your trait. Each hit renews the four-second timer under the reticle. You can switch targets. Misses and hits on buildings give no charge. Death clears it. Use the bottom row of **K** to spend 100 gold and one slot on a unique **Prism** that reduces the requirement to two hits.
 
 | Race | Trait | E power |
 | --- | --- | --- |
@@ -515,16 +573,64 @@ When Rally or Haven is ready, the [number beside E](art/skills/rally.webp) count
 
 The first player in each Wizard slot picks a race independently of the other roles. Replacements inherit the choice. Aim at the ground up to 18 m away. Each of the five blue bars in the spell panel pays for one spell. Mana regenerates at 4 per second and each basic hit on an enemy unit or guardian restores another 4.
 
-| Wizard | Q healing | E damage | F summon | R terrain |
+| Wizard | Q sustain | E area control | F support | R terrain |
 | --- | --- | --- | --- | --- |
-| [Human Grove Sage](art/grove-sage.png) | Mend restores 85 HP within 5 m | Nova deals 95 within 5 m | Awaken turns a tree into a 260 HP treant for 38s | Rampart raises a straight wall for 10s |
-| [Elf Archon](art/archon.png) | Bloom restores 60 HP within 8 m | Spark deals 132 within 2.5 m | Elder oak turns a tree into a 360 HP treant for 22s | Bastion spans five sections for 7s |
-| [Dwarf Geomancer](art/geomancer.png) | Ward restores 45 HP and shields units for 1.5s | Rift deals 75 and slows units for 3s | Golem summons a 300 HP stone guardian on open ground for 16s | Citadel forms a reinforced V for 12s |
-| [Orc Stormbinder](art/stormbinder.png) | Surge restores 50 HP and hastens units for 3s | Tempest deals 85 and drains up to 25 HP per unit, capped at 45 | Wildling turns a tree into a fast 230 HP treant for 18s | [Snare](art/snare.png) curves around the far side of the target for 6s |
+| [Human Arcanist](#human-arcanist) | Destruction | Fireball | Arcane Shield | Mountains |
+| [Elf Wildkeeper](#elf-wildkeeper) | Healing Cloud | Trapping Roots | Clearing Restoration | Raise of the Forest |
+| [Dwarf Geomancer](#dwarf-geomancer) | Runic Ward | Fault Line | Rune Golem | Citadel |
+| [Orc Stormbinder](#orc-stormbinder) | Surge | Chain Storm | Stormheart | Thunder Cage |
+
+### Human Arcanist
+
+| Key | Spell | Cast | Cooldown | Effect |
+| --- | --- | --- | --- | --- |
+| Q | [Destruction](art/human-wizard/drain.webp) | Up to 20 s | 26 s | Drain 32 base HP per second from both teams, including yourself. The radius grows from 2.5 to 12.5 m. Aim and press Q again to restore health and mana to allies within 6 m of the cursor. |
+| E | [Fireball](art/human-wizard/fireball.webp) | 0.65 s | 5 s | Hit enemies within 5 m for 110 base damage. The warning marks where the fireball will land. |
+| F | [Arcane Shield](art/human-wizard/shield.webp) | 0.8 s | 65 s | For 30 seconds absorb 40% of incoming damage and return that amount to attacking enemy units. Reflections cannot bounce between shields. |
+| R | [Mountains](art/human-wizard/peak.webp) | 1.75 s | 65 s | Raise a peak 11 m in radius and 5.5 m high. Press R again to [collapse it](art/human-wizard/collapse.webp) early. Otherwise it falls after 30 seconds. |
+
+**Banking the orb.** The first half-second pulse spends 20 mana and starts the cooldown. Only health actually removed charges the orb. Space stops the drain and stores the orb for 12 seconds. Completing the full channel also stores it. Q releases the orb once, even while the spell is cooling down. Each ally in the circle receives up to 600 HP. Wizards also recover one mana per ten HP stored, up to 60. Death loses the orb. Shift+Q casts a short 85 HP self-heal instead of starting a drain and shares the Q cooldown.
+
+**Playing around the peak.** Hold right click to preview the footprint. Siege engines cross at ground level at 40% speed. Other ground troops climb the slope and take up to 330 base damage when it falls, depending on their height. Leave the summit before calling the collapse. Neither friendly spell kills nor self-kills grant gold, XP or kill credit. Kings, boats, flying whelps and structures are exempt from the drain and fall. Castle assault restrictions still apply.
+
+### Elf Wildkeeper
+
+| Key | Spell | Duration | Cooldown | Effect |
+| --- | --- | --- | --- | --- |
+| Q | [Healing Cloud](art/elf-wizard/cloud.webp) | 4 s channel | 13 s | Rain within 7 m heals 48 HP/s, doubled for other allied heroes. Allies can enter and leave the rain. |
+| E | [Trapping Roots](art/elf-wizard/roots.webp) | 5 s cast | 24 s | Hold E and trace a boundary, then release. The game connects the outer points and limits the radius to 10 m. Tap E for a 6.5 m circle. |
+| F | [Clearing Restoration](art/elf-wizard/restoration.webp) | 5 s channel | 28 s | Sit within 6 m of a tree or water source, or in river shallows. Restore 170 HP/s and 18 mana/s in addition to normal recovery. Allies within 6 m heal 32 HP/s. Taking damage or losing the last natural source ends meditation. |
+| R | [Raise of the Forest](art/elf-wizard/forest.webp) | 2 s cast | 60 s | Hold right click to count and highlight eligible trees. R converts every live, unguarded tree within 10 m of the target into a 220 HP treant for 30 seconds. |
+
+Roots persist until enemies destroy the 240 HP heart. Passing through slows enemies by 40% and deals 20 base damage per second. Overlapping patches do not stack. Vines grow up to three trees where there is space. Either team can harvest each for 45 wood, or the Elf can turn them into fighters. Attacks cannot destroy the trees. Removing the heart leaves the wood available.
+
+Both channels pulse twice per second. The first pulse starts the cooldown and charges 20 mana for rain or zero for meditation. Space cancels future pulses. Shift+Q centers the same rain on the Elf. The remaining Shift spells use the standard alternate timings below.
+
+### Dwarf Geomancer
+
+Place a golem on the front line or raise Citadel just behind an enemy. Aim a spell so the initial circle touches your runes. [Gold rings show the active runes](art/wizard/runes.webp). Each checks its position again when the spell lands. Break the walls or kill the golem during the cast to deny the combo.
+
+| Key | Spell | Cooldown | Effect |
+| --- | --- | --- | --- |
+| Q | Runic Ward | 8 s | Heal 45 HP in 4 m, doubled on other allied heroes. Shield units for 1.5 s. Each rune in reach spreads the ward to units within 5 m of itself. Overlapping wards apply once. |
+| E | Fault Line | 8 s | Deal 75 base damage in 5 m and slow for 3 s. Enemies in the blast within 5 m of an activated rune also suffer a 1.5 s stun. |
+| F | Rune Golem | 22 s | Summon a mobile rune with 300 HP on open ground for 16 s. |
+| R | Citadel | 36 s | Raise up to five 450 HP rune walls in a V for 12 s. |
+
+### Orc Stormbinder
+
+Stay close to your Stormheart and aim at groups. After the initial hit, the first jump reaches beyond the edge of the spell circle. Each jump reaches 6 m and skips previous targets. Spread out to break the chain.
+
+| Key | Spell | Cooldown | Effect |
+| --- | --- | --- | --- |
+| Q | Surge | 7 s | Heal 50 HP in 5 m, doubled on other allied heroes. Jump to two injured allies for 40 HP each. Hasten recipients for 3 s. |
+| E | Chain Storm | 6 s | Deal 85 base damage in 4 m. Drain up to 25 HP per unit, capped at 45 total. Jump to two visible enemy units for 45 base damage each. Jumps grant no drain and skip neutrals. |
+| F | Stormheart | 23 s | Turn an unguarded tree into a fast 230 HP fighter for 18 s. Cast Q or E within 6 m of it to double the number of jumps. |
+| R | [Thunder Cage](art/wizard/cage.webp) | 40 s | Raise a curved wall for 6 s. Lightning hits enemy units inside 4 m for 55 base damage at 1.5, 3 and 4.5 s. Escape through the opening or destroy every section to end the storm. |
 
 ### Wizard cast times
 
-Tap a spell key to lock the target. The Wizard stays in place and pauses basic attacks while the [cast bar](art/skills/cast.webp) fills. **Space** cancels. Blindness, death and starting a recall interrupt the cast. Ordinary damage does not. You can cast again as soon as the current spell finishes if its key is ready.
+Tap a spell key to lock the target. The Wizard stays in place and pauses basic attacks while the [cast bar](art/skills/cast.webp) fills. **Space** cancels. Blindness, death and starting a recall interrupt the cast. Ordinary damage interrupts meditation only. You can cast again as soon as the current spell finishes if its key is ready.
 
 | Key | Standard spell | Cast time | With Shift | Cast time |
 | --- | --- | ---: | --- | ---: |
@@ -533,24 +639,24 @@ Tap a spell key to lock the target. The Wizard stays in place and pauses basic a
 | F | Summon | 1.15 s | Purify | 0.40 s |
 | R | Wall | 0.90 s | Shatter | 0.60 s |
 
-All four lineages and bots use these timings. The E warning starts immediately and damage lands when the bar fills. A small bar under a visible Wizard’s health shows cast progress. Only a successful release spends mana and starts the cooldown. A lost tree cancels its summon even if another tree is nearby.
+These standard timings apply to Dwarves and Orcs. Humans and Elves have separate timings above. The E warning starts immediately and damage lands when the bar fills. A small bar under a visible Wizard’s health shows cast progress. Only a successful release spends mana and starts the cooldown. A lost tree cancels its summon even if another tree is nearby.
 
 ### Hold Shift for alternate spells
 
 [View the alternate spell bar and targeting rings](art/wizard-shift.png)
 
-Every Wizard can use these from the start. Each costs 20 mana and shares the cooldown of its matching key. Casting Purify means waiting before you can summon. Release Shift to return to your lineage spells.
+Every Wizard can use these from the start. Each costs 20 mana and shares the cooldown of its matching key. Casting Purify means waiting before you can shield, summon or meditate. Release Shift to return to your lineage spells.
 
 | Key | Spell | Effect |
 | --- | --- | --- |
-| Shift + Q | Self heal | Center your lineage heal on yourself. |
+| Shift + Q | Self heal | Humans restore 85 HP. Other lineages center their heal on themselves. |
 | Shift + E | Frost pulse | Hit enemy troops and heroes within 6 m of you for 45 damage and slow movement by 40% for 2 seconds. Neutral creatures are unaffected. |
-| Shift + F | Purify | Remove blindness, slows and Sunmark within 5 m of your aim point. Each cleansed ally gains a one-second shield. Longer shields are preserved. A blinded caster needs an ally to help. |
+| Shift + F | Purify | Remove taunts, stuns, blindness, slows and Sunmark within 5 m of your aim point. Each cleansed ally gains a one-second shield. Longer shields are preserved. A blinded caster needs an ally to help. |
 | Shift + R | Shatter | Break visible summoned wall sections within 5 m of your aim point, including your own. Permanent defenses stay intact. |
 
 Hold Shift to see [green F markers](art/skills/purify.webp) over allies you can cleanse, the blue Frost pulse circle around you and the green Purify and Shatter target area. Frost pulse, Purify and Shatter spend no mana or cooldown when they have no valid target.
 
-### Summoning and walls
+### Summoning and walls for Dwarves and Orcs
 
 **F** picks the nearest eligible tree within 4 m of your aim point, except for Golem. A green ring shows the selected tree. Transforming it removes that wood source for the rest of the match. Summons earn gold and XP for their Wizard on kills.
 
@@ -570,46 +676,79 @@ Choose King, then choose one of the three races. The first human King on each si
 | Elves | Wood | Ranger archers move 15% faster and gain 2 m of range |
 | Dwarves | Stone | Towers and trained Breaker siege units deal 30% more damage |
 
+## King controls
+
+![Compact King controls with the Build menu open](art/royal/king-tools.webp)
+
+| Tool | What it does |
+| --- | --- |
+| **Orders** | Choose an army group, or select units on the field to get their own commands. Click the active Orders tab to locate the selection. |
+| **Train** | Recruit villagers and troops or deploy the royal guard. The menu stays open for repeated purchases. Hover a lock to see what’s missing. |
+| **Build** | Place a farm, settlement, military building, tower or wall. Select villagers first to choose the builders. |
+| **City** · **F2** | Locate units by type, choose University upgrades, check siege requirements or open the water map. |
+
+**Esc** closes the open menu or cancels placement before clearing your selection. The keyboard shortcuts work with the menus closed. **F7** switches to the full layout.
+
+## Build stone walls
+
+Both castles start with a permanent inner curtain, a gate tower and four destructible stone sections protecting the flanks. The King can extend defenses within 27 m of a keep or settlement.
+
+1. Select villagers or let the city assign a free builder. Press **R** or choose **Build → Wall**. On the full HUD, Wall is beside City.
+2. Click the start. Move the pointer to preview up to eight sections, snapped in 45° directions. The preview shows the total cost. A new line can snap to the end of an existing one.
+3. Click again to confirm. Click the same spot twice for a single section. **Esc** or right-click cancels before placement.
+
+Each section costs **15 wood and 35 stone** and takes one villager eight seconds to build after arrival. Builders work along the line. Finished walls have **1,800 HP** each. Siege deals four times its usual damage against them. Destroy a section to open a gap. Breaching an outer wall still leaves the inner gate to overcome.
+
+Leave openings for friendly traffic. The castle road, shrine and bridges are reserved. A blocked section prevents the whole order from spending resources.
+
 ## Command the army
 
 ![King commanding the Line group at Steel age](art/royal/king-defense.webp)
 
-Pan with **WASD** and zoom with the wheel. Click the portrait or press **Space** to locate the King. Left-click open ground in the courtyard to reposition him. The two marks on the research bar show when Craft and Steel unlock.
+The King stays in the castle and can still be assassinated. Pan with **WASD** or drag with the middle mouse button. The wheel zooms toward the pointer. **Space** returns to the castle. The starting army guards the approach.
 
-Click a friendly troop to select its entire group. Click a selected group again to locate a unit. **Right-click** to advance, **Shift + right-click** to guard. You can also click **March** or **Guard** and then click the destination. Right-click cancels a pending field order.
+- Click a unit, drag a box around several, **Shift-click** to add or remove one, or double-click to select the same type on screen. **Esc** clears the selection. **N** finds the next villager. **Shift + N** cycles idle villagers.
+- In the compact HUD, click a resource counter to select its workers. Click again to locate them. The clock selects idle villagers and the wheat with a worker selects farmers. Right-click a floating resource pin to assign selected villagers, or send one worker with no selection.
+- The number beside the drag box previews your selection. The cards above the commands show each unit type’s count and combined health. Click a card to isolate that type or **Shift-click** to drop it. Click the selection summary to center the camera on the first unit.
+- **Ctrl + 1–9** saves a selection. **Alt + 1–9** recalls it and centers the camera. Plain numbers still train or build. In the compact HUD, click **+** to save a group and click its number to recall it. **Ctrl-click** overwrites the group or removes it when nothing is selected.
+- **Right-click** ground to move in formation, or an enemy to focus attacks. **Shift + right-click** or **E** advances while fighting. **H** holds position. **G** releases selected units to automatic work or standing army orders.
+- Send selected villagers to a deposit or farm with **right-click**. Press **Y** for a farm, **7–0** for military buildings or **B** for a settlement, then click the site. The projected footprint turns red when the site, labor or resources are unsuitable. Right-click cancels placement. Construction is paid once. Villagers walk to the site and work together. A single builder needs 6 seconds for a farm, 10 for other city buildings or 22 for a settlement. Reassigning every builder pauses work. Right-click an unfinished project with villagers to resume. Enemies can destroy the site. A finished building keeps the foundation’s remaining health percentage.
+- A settlement costs **125 wood and 40 stone**. Scout a clear spot at least 42 m from either keep and 32 m from your other settlements. Build within 27 m of the new town. Farm deliveries still travel to the castle. To ferry a builder, have an empty-handed villager hold at the shore beside your transport before boarding.
+- Select a palace, settlement, armory, stable or university to muster recruits there. Right-click land to set its rally point. Training uses the city's shared unlocks and population. Selecting a villager leaves their job unchanged when training.
 
-Click an Army group or press **Tab** to cycle. **Line** controls infantry and treants, **Ranged** controls archers and trained siege, and **Riders** controls scouts and cavalry. **All** issues one order to all three groups. New units inherit the current orders. Heavy royal siege reinforcements pursue the palace independently.
+![Two selected villagers building a farm by a settlement in a staged match](art/royal/king-settlement.webp)
+
+### Army shortcuts
+
+With no individual selection, right-click advances the current army group and Shift + right-click guards a position. Click an Army group or press **T** to cycle. **Line** controls infantry and treants, **Ranged** controls archers and trained siege, and **Riders** controls scouts and cavalry. **All** issues one order to all three groups. New units inherit the current orders.
 
 - **E** advances the selected group to the cursor. Aim at the battlefield or either map.
 - **Shift+E** guards a position. Troops stay near the flag and return after a fight. Try guarding a mine with Line while Ranged pushes down the road.
-- **F** recalls every group to defend the palace approach and sends the King home.
+- **F** recalls every group to defend the palace approach and asks allied heroes for help during an alarm.
 
-## Feed the village
+## Population and recruitment
 
-[Opening population and food controls](art/royal/king-city.webp)
+Start with **6 residents**, 60 castle food and one farm. Every unit you recruit uses **one population slot and 10 food** in addition to its gold, wood or stone cost. The two reserve guards require two slots and 20 food together. Training adds units directly. Villagers stay on their jobs. Heroes and temporary summons use no slots.
 
-The population panel shows food left over or missing after the next meal. Hover the food row for deliveries in transit, farmers and idle residents. The ring around the resident icon tracks the next birth. **Y** shows your farm count and **L** shows springs held. Hover either for details.
+Press **L** and clear a rich spring. Hover its row and press **Shift+Q** twice to send two different villagers, or select two workers and right-click the spring. The first harvest claims it for 100 seconds. Further harvests renew the claim. When both workers arrive, the population limit rises. Losing a worker or a claim can put the city over capacity. Existing units survive and recruitment resumes when there is room.
 
-Start with **10 residents**, 60 castle food and one farm. Let automatic workers cover the farm and local water. Deploy more villagers with **1** before sending workers to distant sites. To expand, clear a gold-ringed water source and use **Shift+Q** to assign one villager there. Harvest renews control for 100 seconds. Opponents can take the claim by harvesting there themselves.
+| Staffed springs | Population cap |
+| ---: | ---: |
+| 0 | 15 |
+| 1 | 60 |
+| 2 | 105 |
+| 3 or more | 120 |
 
-| Controlled rich water sites | Maximum residents | Farms irrigated per cycle |
-| ---: | ---: | ---: |
-| 0 | 15 | 1 |
-| 1 | 60 | 4 |
-| 2 | 105 | 7 |
-| 3 or more | 150 | 10 |
-
-- **Water supply.** Each population slot also requires three stored water. Reaching 150 takes three claims and 450 water. Falling below the current population pauses births. The castle well refills only up to three water.
-- **Farming.** Press **Y** or click **Build farm** and place a field for 45 wood on either side of the castle. The dashed line previews the route to the granary. Every 12 seconds residents drink one water per ten people, rounded up. Each irrigated plot then spends three water to grow 20 grain. A field holds two harvests.
-- **Deliveries.** Point at a friendly farm and press **Q** to assign one farmer. Villagers carry up to 20 food to the nearest side of the castle wall. Grain in a field or in transit cannot feed residents. Losing the carrier costs the load. Reassigned carriers finish their delivery first. **G** restores automatic jobs, including farming. On the expanded map gold dotted lines show loaded workers heading home.
-- **Growth.** Each resident needs one food at each 12-second meal. Food above the next meal’s requirement fills the population bar. A larger surplus shortens the wait. New residents live at the castle until assigned. Villagers, scouts and cavalry use one idle resident each. Reserve guards require two. Converting a villager into a soldier, archer or siege crew leaves the population unchanged.
-- **[Famine](art/interface/risk.png).** Each missed meal kills one random resident per ten missing rations, rounded up. Idle citizens, permanent workers, trained troops and royal guards are at risk. Player characters, temporary units and free royal engines are exempt. Deaths award no gold or XP. If no workers or idle residents remain, **1** reassigns an ordinary troop or brings in a single emergency worker if there is water capacity.
+- **Farms.** Press **Y** to build a farm for 45 wood. One farmer carries each load back to the castle. Only delivered food can be spent. A load supplies 20 food, or 25 with Granaries. Food stays stored until you recruit. There are no automatic births, meals or starvation deaths.
+- **Harvest.** Every 12 seconds, each empty field grows one load. Farms use no water and need no spring claims. Uncollected grain stays in the field until pickup.
+- **Workers.** If a field says **Need farmer**, recruit a villager with **1** or point at the field and press **Q**. **G** restores automatic gathering. Gold dashed lines on the water map show loaded carriers heading home.
+- **Recovery.** If you lose every worker and have less than 10 food, the castle tops up to 10 at the next harvest so you can hire a villager. Gold and the population limit still apply.
 
 ## Running a city
 
-Start by hovering open ground near your palace and pressing **7** to build an armory. **1** trains villagers. New units alternate sides of the road in a mirrored formation. Each city advances its own formation when training succeeds. **2** and **3** convert an existing villager into a soldier or archer. **8** builds a stable for scouts (**4**). A university (**9**) unlocks cavalry (**5**, stable required) and siege (**6**, assault readiness, armory and villager required). **0** builds a defensive tower. Build within 27 m of the keep, leaving the courtyard and gate approach clear. Orders resolve immediately. Hover over a row to see its requirements. The resource icons show costs and the small bars beneath each resource count assigned workers.
+Press **7** and click open ground near your palace to start an armory. **1** trains villagers. New units alternate sides of the road in a mirrored formation. Each city advances its own formation when training succeeds. **2** and **3** recruit a soldier or archer directly. **8** builds a stable for scouts (**4**). A university (**9**) unlocks cavalry (**5**, stable required) and siege (**6**, assault readiness and armory required). **0** builds a defensive tower. Build within 27 m of the keep or a settlement, leaving the courtyard and gate approach clear. With no selection, the game dispatches an available worker. Hover over a row to see its requirements. The resource icons show costs and the small bars beneath each resource count assigned workers.
 
-After essential farm and water jobs are covered, automatic workers seek the nearest stocked, unlocked site when their source runs dry. Manually assigned workers wait for the refill. If a Wizard transforms their tree, they seek a new site. At a clear site, **Shift+Q** assigns the nearest available villager not already working at the targeted site, leaving other assignments intact. Point Q at gold, trees, mountains or water to reassign them as a group. The city also earns a small passive income. Guard exposed workers against raids. Every eight seconds a bot King checks the treasury, builds, trains and looks for allies to protect using the same prices as a player. A blocked movement order can route around connected walls, forests, mines and buildings. Villagers approach the edge of a resource or farm. A hero ordered into a sealed enemy castle waits outside until the team qualifies and the gate falls. New orders cancel the current detour.
+After farm jobs are covered, automatic workers seek the nearest stocked, unlocked site when their source runs dry. Manually assigned workers wait for the refill. If a Wizard transforms their tree, they seek a new site. At a clear site, **Shift+Q** assigns the nearest available villager not already working at the targeted site, leaving other assignments intact. Point Q at gold, trees, mountains or water to reassign them as a group. The city also earns a small passive income. Guard exposed workers against raids. Every eight seconds a bot King checks the treasury, builds, trains and looks for allies to protect using the same prices and construction times as a player. If a builder dies, the bot can send a replacement to resume work without paying twice. A blocked movement order can route around connected walls, forests, mines and buildings. Villagers approach the edge of a resource or farm. A hero ordered into a sealed enemy castle waits outside until the team qualifies and the gate falls. New orders cancel the current detour.
 
 WASD movement and dashes stay directional. A narrow entrance can still slow a crowd, especially when siege engines need more room. Moving units use local separation, so a stationary group can temporarily block a passage.
 
@@ -617,7 +756,7 @@ WASD movement and dashes stay directional. A narrow entrance can still slow a cr
 
 - **warrior.gd**, **shooter.gd** and **wizard.gd** define hero races, skills and combat bonuses.
 - **[production.gd](production.gd)** defines city prices, prerequisites, staffing and placement. The King’s production grid and bot rulers read the same catalog. **[test_production.gd](test_production.gd)** verifies the cost and population effects of all eleven orders on both teams.
-- **population.gd** manages water capacity, irrigation, grain delivery, births, meals and famine.
+- **population.gd** manages spring staffing, population capacity and grain delivery.
 - **stronghold.gd** handles site claims, development, courtyard movement, alarms and assault eligibility.
 - **kingdoms.gd** defines the three city races, troop groups and standing orders.
 - **veyra.gd** poses the boss and hatchlings. **wyrm.gdshader** projects the scale texture in model space and lights each creature independently. The texture ships with the game. Rebuild it with `python3 art/scales.py` in an environment with NumPy.

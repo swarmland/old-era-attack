@@ -7,7 +7,7 @@ const Roster=preload("res://roster.gd")
 const DT=.05
 const LIMIT=120.
 
-static func fight(roles,opposition,seed_index,late,lineups=[]):
+static func fight(roles,opposition,seed_index,late,lineups=[],levels=[10,10],budget=400,spacing=2.8,critical_every=0,retreat=0.):
  var m=Match.new()
  for id in m.u.keys():
   if id>=Roster.SIZE: m.u.erase(id)
@@ -19,12 +19,15 @@ static func fight(roles,opposition,seed_index,late,lineups=[]):
   fighters.append(a)
   a.lineage=(seed_index+a.t)%m.Loadouts.count(a.role)
   if lineups: a.lineage=lineups[a.t]
-  a.p=Vector2(-1.4 if a.t==0 else 1.4,2.6*a.role if roles.size()>1 else 0.)
+  a.p=Vector2(spacing*(a.t-.5),2.6*a.role if roles.size()>1 else 0.)
   a.goal=a.p
   if late:
-   a.gold=400
-   for j in 18: m.reward(a,0,50)
-   for j in 10: m.equip_bot(a)
+   a.gold=budget
+   var level=levels[a.t]
+   for j in level-1:
+    m.reward(a,0,100)
+    m.equip_bot(a)
+   for j in (10 if budget>400 else maxi(0,11-level)): m.equip_bot(a)
  m.next_wave=INF
  m.development=INF
  m.shrine.opens=INF
@@ -40,8 +43,15 @@ static func fight(roles,opposition,seed_index,late,lineups=[]):
     if not target or b.hp/b.cap<target.hp/target.cap: target=b
    if not target: break
    a.target=target.id
+   # Start the defender moving even outside ordinary visual range.
+   if spacing>18. and a.role!=1: a.goal=target.p
    var dir=a.p.direction_to(target.p)
+   if a.role==1 and retreat>0.: a.move=-dir if m.clock<retreat and a.p.distance_to(target.p)<25. else Vector2.ZERO
    a.aim=Vector3(dir.x,0,dir.y)
+   if a.role==Roster.SHOOTER: m.Shooter.ensure_stock(a)
+   if critical_every and a.role==Roster.SHOOTER and a.ammo[a.weapon]%critical_every==0:
+    a.aim.y=(m.Gear.head_height(target)+.1-m.Shooter.eye(a))/maxf(.1,a.p.distance_to(target.p))
+    a.aim=a.aim.normalized()
    a.stamp=m.clock
    a.fire=true
    if a.role==Roster.WIZARD and a.cd[0]<=0: m.heal_lowest_ally(a)
@@ -74,7 +84,30 @@ func matrix():
        print("DUEL %d,%d,%d,%d,%d,%d,%.2f,%d"%[r,other,i,j,int(late),side,result[1],winner])
 
 
+func shooter_curve():
+ for role in [0,2]:
+  for setup in [[2.8,0.],[28.,0.],[28.,20.]]:
+   var spacing=setup[0]
+   for critical in [0,4]:
+    var wins=0
+    var total=0.
+    var rounds=0
+    for side in 2:
+     for race in 3:
+      for other in 4:
+       var pair=[1,role] if side==0 else [role,1]
+       var lineup=[race,other] if side==0 else [other,race]
+       var result=fight([pair[0]],[pair[1]],0,true,lineup,[30,30],2400,spacing,critical,setup[1])
+       if result[2]==side: wins+=1
+       rounds+=1
+       total+=result[1]
+    print("SHOOTER vs %s at %.1fm retreat %.0fs critical interval %d wins %d/%d mean %.2fs"%[Match.ROLES[role],spacing,setup[1],critical,wins,rounds,total/rounds])
+
 func _initialize():
+ if "shooter" in OS.get_cmdline_user_args():
+  shooter_curve()
+  quit()
+  return
  if "matrix" in OS.get_cmdline_user_args():
   matrix()
   quit()

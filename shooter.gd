@@ -21,6 +21,7 @@ const RENEW_HEAL=35
 const RENEW_DELAY=3.
 
 static func setup(a):
+ Gear.setup(a)
  reset_kit(a)
  a.merge({lineage=a.t,claimed=false,renew_at=0.,charge=0,charge_until=0.,proc_until=0.,
   barrier=0.,barrier_until=0.,haven=Vector2.ZERO,haven_until=0.,
@@ -158,46 +159,58 @@ static func activate(sim,a,point):
 
 # The host owns equipment, recharge and vertical movement. Horizontal travel
 # still uses the same collision sweep as every other hero.
-const NAMES=["Arc carbine","Star rifle","Ember orb","Flash prism"]
-const INFO=["Rapid arc bolts. Right click to focus.","Slow, long-range bolts. Right click to zoom.",
- "Left click to throw a delayed blast.","Left click to throw a blinding prism."]
-const CAPACITY=[24,6]
-const RELOAD_TIME=[1.,1.55]
-const DRAW_TIME=.25
+const Gear=preload("res://arsenal.gd")
+const NAMES=Gear.NAMES
+const INFO=Gear.INFO
+const CAPACITY=Gear.CAPACITY
+const RELOAD_TIME=Gear.RELOAD
+const DRAW_TIME=.21
 const AIR_TIME=.65
-const WALK=1
+const RUN=1
 const CROUCH=2
 
 static func reset_kit(a):
- a.weapon=0
- a.previous=1
- a.ammo=CAPACITY.duplicate()
+ a.weapon=0 if Gear.stock(a,0)>0 else 4
+ a.previous=4 if a.weapon==0 else 0
  a.loading=0.
  a.drawing=0.
  a.stance=0
  a.duck=0.
+ a.prone=false
+ a.crawl=0.
  a.lift=0.
  a.air=0.
  a.jump_lock=0.
  a.shot_at=-10.
+ a.throw_at=-10.
+ a.buffer_until=-1.
+ a.release_fire=false
  a.scope=false
 
 static func equip(a,index):
- if index<0 or index>=NAMES.size() or a.weapon==index: return
+ if not Gear.owned(a,index) or a.weapon==index: return
  a.previous=a.weapon
  a.weapon=index
  a.scope=false
  a.loading=0.
+ a.buffer_until=-1.
  a.drawing=DRAW_TIME
 
 static func reload_cell(a):
- if a.weapon>=2 or a.drawing>0 or a.loading>0 or a.ammo[a.weapon]>=CAPACITY[a.weapon]: return
- a.loading=RELOAD_TIME[a.weapon]
+ var i=a.weapon
+ if i in Gear.BOMBS or a.drawing>0 or a.loading>0 or a.ammo[i]>=CAPACITY[i] or a.reserve[i]<=0: return
+ a.loading=RELOAD_TIME[i]
  a.scope=false
 
 static func order(sim,a,action):
+ if action>=Cmd.BUY_GUN and action<=Cmd.SWIFT_ARMOR: return Gear.purchase(sim,a,action)
  if a.blind>0: return
- if action==Cmd.JUMP:
+ if action==Cmd.PRONE:
+  if a.air<=0: a.prone=not a.prone
+ elif action==Cmd.JUMP:
+  if a.prone:
+   a.prone=false
+   return
   if a.air>0 or a.jump_lock>0: return
   sim.interrupt(a)
   a.air=AIR_TIME
@@ -207,47 +220,74 @@ static func order(sim,a,action):
  elif action==Cmd.LAST_WEAPON:
   equip(a,a.previous)
  elif action in [Cmd.NEXT_WEAPON,Cmd.PREV_WEAPON]:
-  equip(a,posmod(a.weapon+(1 if action==Cmd.NEXT_WEAPON else -1),NAMES.size()))
- else:
-  equip(a,action-Cmd.EQUIP)
+  for offset in range(1,NAMES.size()+1):
+   var i=posmod(a.weapon+(offset if action==Cmd.NEXT_WEAPON else -offset),NAMES.size())
+   if Gear.owned(a,i) and (not i in Gear.BOMBS or a.ammo[i]>0):
+    equip(a,i)
+    break
+ elif action>=Cmd.SELECT: equip(a,action-Cmd.SELECT)
+ else: equip(a,action-Cmd.EQUIP)
 
 static func step(a,dt,clock):
  a.drawing=maxf(0.,a.drawing-dt-.000001)
  if a.loading>0:
   a.loading=maxf(0.,a.loading-dt-.000001)
-  if a.loading==0: a.ammo[a.weapon]=CAPACITY[a.weapon]
+  if a.loading==0:
+   var i=a.weapon
+   var count=mini(a.reserve[i],CAPACITY[i]-a.ammo[i])
+   a.reserve[i]-=count
+   a.ammo[i]+=count
  a.air=maxf(0.,a.air-dt-.000001)
  a.jump_lock=maxf(0.,a.jump_lock-dt-.000001)
  var t=a.air/AIR_TIME
  a.lift=4.*1.04*t*(1.-t)
  if clock-a.stamp>.45: a.stance=0
- a.duck=move_toward(a.duck,1. if a.stance==CROUCH and a.air==0 else 0.,dt*6.)
+ a.crawl=move_toward(a.crawl,float(a.prone),dt*4.)
+ a.duck=move_toward(a.duck,1. if not a.prone and a.stance==CROUCH and a.air==0 else 0.,dt*6.)
 
 static func eye(a):
- return 1.62+a.lift-.53*a.duck
+ return Gear.eye(a)
 
 static func pace(a):
- var walk=.56 if a.stance==WALK else 1.
- return minf(walk,1.-.61*a.duck)*(.72 if a.scope else 1.)
+ var run=1.42 if a.stance==RUN and not a.scope and not a.prone else 1.
+ return run*(1.-.61*a.duck)*(1.-.78*a.crawl)*(.72 if a.scope else 1.)*Gear.SPEED[a.weapon]*(1.+.06*a.boots)
+
+static func throw_orb(sim,a,short_throw):
+ if Gear.toss(sim,a,short_throw):
+  a.release_fire=not short_throw
+  equip(a,a.previous if not a.previous in Gear.BOMBS else 0)
 
 static func trigger(sim,a):
- if a.loading>0 or a.drawing>0 or a.wait>0: return
- if a.weapon<2:
-  if a.ammo[a.weapon]<=0:
-   reload_cell(a)
-   return
-  sim.shoot(a)
+ if a.loading>0: return
+ if a.drawing>0:
+  a.buffer_until=sim.clock+a.drawing+.06
   return
- var utility=a.weapon-2
- if a.cd[utility]>0: return
- var dir=Vector2(a.aim.x,a.aim.z)
- var reach=clampf(eye(a)*dir.length()/maxf(.01,-a.aim.y),0.,18.)
- sim.cast(a,utility,sim.clamp_map(a.p+dir.normalized()*reach))
- if a.cd[utility]>0:
-  equip(a,a.previous if a.previous<2 else 0)
+ if a.wait>0: return
+ a.buffer_until=-1.
+ if a.weapon in Gear.BOMBS: return throw_orb(sim,a,false)
+ if a.ammo[a.weapon]<=0:
+  reload_cell(a)
+  return
+ sim.shoot(a)
 
 static func binding(key):
- var slot=[KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8].find(key)
- if slot>=0: return Cmd.EQUIP+slot if slot<4 else Cmd.POWER+slot-4
+ var slot=[KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,KEY_9].find(key)
+ if slot>=0: return Cmd.EQUIP+slot if slot<4 else Cmd.SELECT+slot
  return {KEY_Q:Cmd.LAST_WEAPON,KEY_R:Cmd.RELOAD,KEY_SPACE:Cmd.JUMP,KEY_E:Cmd.ULTIMATE,
-  KEY_B:Cmd.RECALL,KEY_G:Cmd.RESCUE}.get(key,-1)
+  KEY_B:Cmd.RECALL,KEY_G:Cmd.RESCUE,KEY_Z:Cmd.PRONE}.get(key,-1)
+
+static func bot_supply(sim,a):
+ if Gear.home(a) and Gear.stock(a,4)==0: Gear.purchase(sim,a,Cmd.SUPPLY+4)
+ if Gear.home(a) and not a.claimed:
+  for i in [0,2,1]:
+   if Gear.owned(a,i) and Gear.stock(a,i)<=CAPACITY[i]: Gear.purchase(sim,a,Cmd.SUPPLY+i)
+ if not ensure_stock(a) and not Gear.home(a) and a.recall<=0 and a.return_cd<=0: sim.recall(a)
+
+# The duel arena shares equipment decisions but has no base or supply route.
+static func ensure_stock(a):
+ if Gear.stock(a,a.weapon)>0: return true
+ for i in [0,1,4,7,8,5]:
+  if Gear.owned(a,i) and Gear.stock(a,i)>0:
+   equip(a,i)
+   return true
+ return false

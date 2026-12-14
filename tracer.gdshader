@@ -11,13 +11,21 @@ void vertex(){
  vec3 along=-MODEL_MATRIX[2].xyz;
  vec3 crosswise=cross(normalize(along),INV_VIEW_MATRIX[2].xyz);
  if(dot(crosswise,crosswise)<.0001) crosswise=INV_VIEW_MATRIX[0].xyz;
- float width=flame>.5?.38+UV.y*min(3.42,length(along)*.47):.19;
+ float width=flame>1.5?1.1:flame>.5?.38+UV.y*min(3.42,length(along)*.47):.19;
  vec3 pos=MODEL_MATRIX[3].xyz+along*(UV.y-.5)+normalize(crosswise)*(UV.x-.5)*width;
  POSITION=PROJECTION_MATRIX*VIEW_MATRIX*vec4(pos,1.);
 }
 void fragment(){
  float d=abs(UV.x*2.-1.);
- if(flame>.5){
+ if(flame>1.5){
+  float u=UV.y*14.;
+  float key=seed*53.+floor(age*5.);
+  vec2 knots=fract(sin(vec2(floor(u),floor(u)+1.)+key)*4375.1)-.5;
+  float delta=mix(knots.x,knots.y,fract(u))*sin(UV.y*3.14159);
+  d=abs(UV.x*2.-1.+delta);
+  ALBEDO=mix(COLOR.rgb,vec3(.87,.96,1.),exp(-d*18.));
+  ALPHA=(exp(-d*26.)+.42*exp(-d*6.))*(1.-age*age);
+ }else if(flame>.5){
   // Advect two scales of turbulence from the mouth towards the hit.
   vec2 uv=vec2(UV.x*.086+seed,UV.y*.28-age*.79);
   float eddy=texture(noise_map,uv).r;

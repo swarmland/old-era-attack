@@ -109,6 +109,12 @@ func _ready():
 func box(x,y,w,h,c):
  draw_rect(Rect2(x,y,w,h),c)
 
+func game_title(x,y,width,points,center=false):
+ var caption=ProjectSettings.get_setting("application/config/name")
+ while points>12 and title.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x>width:
+  points-=1
+ label(x,y,caption,points,IVORY,title,center)
+
 func label(x,y,s,n=18,c=IVORY,f=body,center=false):
  var align = f.get_string_size(str(s),HORIZONTAL_ALIGNMENT_LEFT,-1,n).x*.5 if center else 0.
  draw_string(f,Vector2(x-align,y),str(s),HORIZONTAL_ALIGNMENT_LEFT,-1,n,c)
@@ -203,7 +209,7 @@ func frame(x,y,w,h):
 func keycap(x,y,key,c=GOLD):
  box(x,y,24,22,Color("273845"))
  draw_rect(Rect2(x,y,24,22),Color("4b5c66"),false,1)
- label(x+12,y+16,key,15,c,bold,true)
+ label(x+12,y+16,key,11 if key=="Tab" else 15,c,bold,true)
 
 func wheat(p,c,s=1.):
  draw_set_transform(p,0,Vector2.ONE*s)

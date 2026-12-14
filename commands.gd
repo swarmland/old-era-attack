@@ -1,4 +1,5 @@
 extends RefCounted
+const Invest=preload("res://investments.gd")
 const Roster=preload("res://roster.gd")
 const Production=preload("res://production.gd")
 
@@ -13,7 +14,9 @@ enum {
  EQUIP=40, LAST_WEAPON=44, NEXT_WEAPON=45, PREV_WEAPON=46, RELOAD=47, JUMP=48,
  SHIPBUILDING=49, WARSHIP=50, TRANSPORT=51, SAIL=52, BOARD=53,
  GATHER=54, HOME_GUARD=55, CANCEL_CAST=56,
- EMBER_TONIC=57, OAK_TONIC=58, GALE_TONIC=59,
+ EMBER_TONIC=57, OAK_TONIC=58, GALE_TONIC=59, MEND=60,
+ TRAIN_SKILL=61, RELIC=65, FORGE=71,
+ SELECT=75, BUY_GUN=84, SUPPLY=93, TUNE=102, SWIFT_ARMOR=111, PRONE=112, SQUAD=113, INVEST=114,
 }
 # The Shooter uses the first talent key for a fourth shop item.
 const PRISM=STRENGTH
@@ -77,16 +80,19 @@ static func shows_target(action:int,king:bool) -> bool:
 # character can afford, reach or cast the requested action on this tick.
 static func allowed(role:int,action:int) -> bool:
  if role<0 or role>=Roster.TEAM_SIZE: return false
+ if action>=SELECT and action<=PRONE: return role==Roster.SHOOTER
  if action>=EQUIP and action<=JUMP: return role==Roster.SHOOTER
  if role==Roster.SHOOTER and action in [PRIMARY,SECONDARY]: return false
  if action>=PRIMARY and action<=ULTIMATE: return role!=Roster.KING
  if action==RECALL: return role!=Roster.KING
  if action in [BACKUP,RALLY]: return true
- if action==CANCEL_CAST or (action>=FROST and action<=SHATTER): return role==Roster.WIZARD
+ if action in [CANCEL_CAST,MEND] or (action>=FROST and action<=SHATTER): return role==Roster.WIZARD
  if action==RESCUE: return role!=Roster.KING
- if action==MOVE: return not Roster.mouse_look(role)
+ if action==MOVE: return Roster.click_hero(role)
+ if action>=TRAIN_SKILL and action<FORGE+ITEM_LIMIT: return Roster.click_hero(role)
  if role==Roster.KING:
-  if action>=SHIPBUILDING and action<=BOARD: return true
+  if action>=INVEST and action<INVEST+Invest.OFFERS.size()*Invest.DISCOUNTS: return true
+  if action==SQUAD or (action>=SHIPBUILDING and action<=BOARD): return true
   return action in [GATHER,GATHER_ONE,AUTO_GATHER,REINFORCE,HOME_GUARD] or production_index(action)>=0 or is_march(action)
  if action>=EMBER_TONIC and action<=GALE_TONIC: return true
  if action>=POWER and action<=BLAST: return true

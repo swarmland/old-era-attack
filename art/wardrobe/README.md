@@ -1,4 +1,4 @@
-# Crownfall character materials
+# Old Era Attack character materials
 
 ImageGen created the [concept sheets](../court/) and four runtime atlases. The concept art stays outside the rendering pipeline. The editable geometry comes from `art/forge.py` and the game loads the exported `kit.json`. Material projection and blinking run in Godot's `enamel.gdshader`. Blender shows base pigments.
 

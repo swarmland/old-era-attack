@@ -58,12 +58,12 @@ func terrain_grid(sim,radius,mask):
     grid.set_point_solid(Vector2i(x*(2*team-1),y)+cell(Isles.offset(team)))
  return grid
 
-func make_grid(sim,radius,mask,hero):
+func make_grid(sim,radius,mask,uses_gate):
  var grid=terrain_grid(sim,radius,mask)
  var limit=-grid.region.position
  for b in (sim.obstacles if sim.indexing else sim.u.values()):
   if not sim.solid(b): continue
-  if b.has("gate") and hero and (mask & (1<<b.t)): continue
+  if b.has("gate") and uses_gate and (mask & (1<<b.t)): continue
   var reach=radius+b.r+PAD
   var low=cell(b.p-Vector2.ONE*reach).max(-limit)
   var high=cell(b.p+Vector2.ONE*reach).min(limit)
@@ -78,6 +78,11 @@ func make_grid(sim,radius,mask,hero):
 func nearest(grid,p,other):
  var center=cell(p).clamp(grid.region.position,grid.region.end-Vector2i.ONE)
  if not grid.is_point_solid(center): return center
+ # A grid cell just inside the curtain can be closer than the first
+ # exterior cell. Never snap an exterior approach through the wall.
+ var side=int(p.x>0)
+ var near_keep=p.distance_squared_to(Fort.point(side,Fort.KEEP))<32.*32.
+ var inside=near_keep and Fort.inside(side,p)
  var best=null
  var score=INF
  for x in range(center.x-7,center.x+8):
@@ -85,6 +90,7 @@ func nearest(grid,p,other):
    var at=Vector2i(x,y)
    if not grid.is_in_boundsv(at) or grid.is_point_solid(at): continue
    var q=Vector2(at)*CELL
+   if near_keep and Fort.inside(side,q)!=inside: continue
    var cost=q.distance_squared_to(p)+.3*q.distance_to(other)
    if cost<score:
     score=cost
@@ -132,10 +138,10 @@ func plan(sim,a,goal):
  remaining-=1
  searches+=1
  var mask=access(sim,a)
- var hero=a.id<Roster.SIZE
+ var uses_gate=a.id<Roster.SIZE or a.k=="villager"
  var large=a.r>.6
- var key=mask+(4 if hero else 0)+(8 if large else 0)
- if not grids.has(key): grids[key]=make_grid(sim,.9 if large else .6,mask,hero)
+ var key=mask+(4 if uses_gate else 0)+(8 if large else 0)
+ if not grids.has(key): grids[key]=make_grid(sim,.9 if large else .6,mask,uses_gate)
  var grid=grids[key]
  var target=goal
  for team in 2:
@@ -146,7 +152,7 @@ func plan(sim,a,goal):
  var points=PackedVector2Array()
  if start!=null and finish!=null and (start!=finish or target!=goal):
   points=corners(grid,grid.get_id_path(start,finish))
- routes[a.id]={goal=goal,points=points,next=0,hold=target!=goal,last=a.p,mask=mask,until=sim.clock+.75}
+ routes[a.id]={goal=goal,points=points,next=0,hold=target!=goal,last=a.p,best=INF,mask=mask,until=sim.clock+.75}
 
 func waypoint(sim,a,goal):
  var route=routes.get(a.id)
@@ -170,16 +176,21 @@ func waypoint(sim,a,goal):
  # Don't oscillate between the staging point and an inaccessible keep.
  # A breach, new order or geometry change releases the waiting unit.
  if route.hold and route.next==route.points.size(): return a.p
- if route.last.distance_squared_to(a.p)>.16:
-  route.last=a.p
-  route.until=sim.clock+.75
- elif sim.clock>=route.until:
-  routes.erase(a.id)
-  return goal
+ route.last=a.p
  while route.next<route.points.size():
   var point=route.points[route.next]
-  if a.p.distance_squared_to(point)>.09: return point
+  var gap=a.p.distance_to(point)
+  if gap>.3:
+   # Circling a corner counts as stalled even if the unit keeps moving.
+   if gap<route.best-.18:
+    route.best=gap
+    route.until=sim.clock+.75
+   elif sim.clock>=route.until:
+    routes.erase(a.id)
+    return goal
+   return point
   route.next+=1
+  route.best=INF
  if route.hold: return a.p
  routes.erase(a.id)
  return goal

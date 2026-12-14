@@ -1,4 +1,105 @@
-# Crownfall balance report
+# Old Era Attack balance report
+
+Siege now requires a paid training order for every engine. Earlier match results and launch timings below describe the builds tested at the time.
+
+## A 40-unit army against one hero
+
+The [King army test](test_king_army.gd) gives the King one focus order in open terrain. The heavy formation has 16 cavalry, 8 archers and 16 trained siege. The cheaper formation has 16 soldiers and 24 archers. Both deploy in five rows of eight. The hero targets the closest troop and uses abilities. The trial runs at 20 Hz with no reinforcements, structures, retreat or resupply.
+
+Each column counts army wins across 66 matchups. These cover three King races, both Steel upgrades, four Warrior lineages, four Wizard lineages and three Shooter lineages. Warriors and Wizards have level 30, maximum skill ranks, seven Strength and seven Fortitude purchases, and four forged items. Shooters have four items, maximum armor and maximum upgrades on the carbine and Ember orb. These are deterministic matchups. Human play, alternative builds and terrain can change the outcome.
+
+| Front rank distance | Mastery | Heavy wins | Cheaper army wins |
+| --- | --- | ---: | ---: |
+| 10 m | Siege works | 66 | 0 |
+| 14 m | Siege works | 66 | 0 |
+| 17 m | Siege works | 61 | 1 |
+| 14 m | Citadel watch | 0 | 0 |
+
+Run `godot --headless --script test_king_army.gd` for the 14 m regression. Append `-- 10`, `-- 17` or `-- 14 watch` for the comparison runs. At 17 m, the Arcanist won five of six fights against the heavy formation. The one cheaper army win came from Human troops with Field drills against a Wildkeeper.
+
+## Current balance pass
+
+The Wizard starts with 3,400 HP and gains 150 HP per level through level 10. This moves 450 HP into the opening while keeping 4,750 base HP at level 10. Basic damage rises from 24 to 28. The Warrior gains 7.5% base power per level after 10, down from 8.5%. Level 30 Warriors still won all 64 tests against level 5 Warriors and Wizards.
+
+The Shooter bot now saves the 12 gold needed for one standard refill when buying upgrades. The old 30-gold reserve prevented the first upgrade on a 400-gold budget. Hero XP payouts now count armor and the strongest weapon upgrade. Players get no extra XP for defeating an opponent who owns several equally upgraded weapons.
+
+### Controlled duels
+
+Run `godot --headless --script fight_times.gd -- matrix` for all [220 before-and-after duels](hero-balance.csv). Role IDs 0, 1 and 2 mean Warrior, Shooter and Wizard. Lineages 0–3 mean Human, Elf, Dwarf and Orc. Winners 0 and 1 mean A and B regardless of side. A value of −1 means the duel timed out. Each pairing plays both sides. Opening heroes start at level 1. Geared heroes have 400 gold and leveling classes reach level 10. All begin 2.8 m apart, with no resupply, retreat or terrain.
+
+| Outcome | Previous | Current |
+| --- | ---: | ---: |
+| Wizard wins against Shooter, opening | 0/24 | 6/24 |
+| Shooter wins against Warrior, geared | 0/24 | 4/24 |
+| Warrior wins against Wizard, both stages | 48/64 | 44/64 |
+| Duels lasting 30–90 seconds | 213/220 | 215/220 |
+
+The five exceptions were two 98-second Vanguard mirrors, two 25.30-second Sunwatch vs Arcanist duels and one unresolved Windrunner vs Wildkeeper duel at the 120-second cutoff. Seven of eight scripted 3v3 fights ended within the target window. The longest took 107.05 seconds. These are deterministic encounter tests. They do not estimate human win rates.
+
+### Map and workers
+
+Six additional guarded springs bring the total to 16. Four are on the mainland and the other two are on Westwatch and Northreach. The [route tests](test_vale.gd) compare shortest paths from the muster points. After clearing the nearest mainland camps, two starting villagers reach and staff them in about 48 seconds for Tide and 49 seconds for Ember without combat.
+
+| Spring | Tide | Ember |
+| --- | ---: | ---: |
+| Resource island | 243 m | 238 m |
+| Mainland | 196 m | 199 m |
+
+In the seven-minute opening probe before the six new springs, draft 3101 vs 0212 reached 420 and 401 study points respectively. The previous gap was 34 points. Both sides had staffed two springs and one other rich site. Workers with the same gathering job can now step past a stationary coworker at the edge of collection range. Regional stock budgets are unchanged.
+
+### Final match sample
+
+Run `godot --headless --script balance.gd -- 2` for the two side swaps and `godot --headless --script test.gd -- full` for the standard simulation.
+
+| Tide vs Ember | Duration | Assault unlock, Tide / Ember | Peak population | Finish |
+| --- | ---: | --- | --- | --- |
+| 3101 vs 0212 | 42:51 | 39:52 / 40:06 | 105 / 105 | Tide by regicide |
+| 0212 vs 3101 | 43:09 | 39:54 / 40:01 | 105 / 105 | Tide by siege |
+
+Neither city suffered starvation in these runs. Before the western swap the same pairings peaked at 60 / 105. The standard match took 43:14. Across the three games the mean was 43:05, about two minutes short of the 45-minute target. Tide opened the assault first in both mirrored games, including the game where Ember won 25 of 37 shrines. More lineup pairs are needed to measure the advantage.
+
+## Previous QA baseline · 14 December 2026
+
+Bot Kings now secure a spring first and rank cleared camps by distance from the muster point. Previously, the order in which sites spawned could send a worker into midfield while a closer camp was available. In the opening of draft 3101 vs 0212, the study gap at seven minutes fell from 72 to 34. Both teams had three active claims by then.
+
+Repeat the mirrored games with `godot --headless --script balance.gd -- pace 2 0` and `godot --headless --script balance.gd -- pace 2 1`. Lineup 3101 won by regicide on both sides in 42:21 and 45:52. The standard bot test finished in 43:18. This small sample still leaves a 20–24 second Tide advantage in unlocking the assault in the mirrored games.
+
+The duel harness now follows the same backup equipment selection as live bots. In `godot --headless --script fight_times.gd -- matrix`, the two late Windrunner vs Runekeeper duels resolved in 59.95 and 58.90 seconds. Of 220 trials, 213 ended within 30–90 seconds. One late Windrunner vs Wildkeeper trial reached the 120-second ceiling after all carried ammunition ran out. This arena has no resupply or recall. The timeout counts as an unresolved duel.
+
+## Shooter armory and supply
+
+The equal-gear Shooter duel exhausted the original 120 carbine rounds before either player won. With 24 loaded and 168 in reserve, the opening and geared tests finished in 38.55 and 37.80 seconds. A full refill costs 12 gold, covered by a single 20-gold assist. The free pistol refill gives a player with no gold a way back into play.
+
+Run `godot --headless --script fight_times.gd -- shooter` to repeat the late-game sample. Both sides get 2,400 gold and automated purchases. The leveling opponent reaches 30. Each cell counts Shooter wins in 24 duels covering every opposing lineage on both sides. The accurate variant aims at the head on every fourth carbine round. Movement, defenses and missed shots can change the actual critical rate. The opponent always closes distance.
+
+| Starting separation and Shooter movement | Warrior, body aim | Warrior, mixed aim | Wizard, body aim | Wizard, mixed aim |
+| --- | ---: | ---: | ---: | ---: |
+| 2.8 m, stationary | 0 | 0 | 7 | 16 |
+| 28 m, stationary | 0 | 0 | 3 | 15 |
+| 28 m, retreat for up to 20 s | 0 | 11 | 11 | 18 |
+
+Warriors remain a strong counter in these isolated duels. The test uses a carbine, a fixed movement rule and automated abilities. It does not measure player skill, weapon preference or outcomes in a full match.
+
+## Level 30 progression · previous build
+
+In one unmodified eight-bot simulation at 20 ticks per second, Tide won in 43:01. The table shows the [leveling heroes](README.md#progression-and-comebacks). One game cannot establish an average duration or a faction advantage. The large Wizard kill gap warrants testing more lineups.
+
+| Hero | 10 min | 20 min | 30 min | Final level | Kills / deaths |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Tide Warrior | 7 | 14 | 18 | 29 | 7 / 13 |
+| Tide Wizard | 8 | 16 | 24 | 30 | 19 / 2 |
+| Ember Warrior | 6 | 11 | 17 | 25 | 6 / 12 |
+| Ember Wizard | 6 | 9 | 13 | 21 | 1 / 19 |
+
+The close-range test in `test_fights.gd` gives each side 400 gold and spends points as each level is awarded. A level 30 Warrior won 32 of 32 duels against level 5 Warriors and 32 of 32 against level 5 Wizards. Median durations were 31.7 and 20.9 seconds respectively. Both sides played each lineage combination. This setup excludes kiting, terrain and outside support. The standard late-gear comparison below still uses level 10 for continuity.
+
+## Two Warrior kits · previous build
+
+[Controls, damage and counters](README.md#choose-a-warrior) describe the current build. Earlier match reports below use previous Warrior kits.
+
+The close-range arena runs at 20 ticks per second. It starts heroes within melee reach and excludes retreats, terrain, external troops and respawns. All 24 late Warrior versus Shooter pairings across lineages and team sides finished in the 30–90 second window after reducing Knife Motion from 125 every eight seconds to 100 every ten, shortening Swift of Grace to four seconds and limiting the echo to 450. One late Shade versus Shooter sample moved from 26.30 to 30.40 seconds.
+
+In the standard fight sample, eight Warrior duels ran 57.90–87.00 seconds. Seven of eight team fights ended within target. The remaining starting-gear team fight lasted 105.35 seconds. This measures time to wipe the opposing team. First deaths occurred earlier, from 11.75 to 23.05 seconds. Run `godot --headless --script test_fights.gd` for the duration checks and `godot --headless --script fight_times.gd` for individual times.
 
 ## Tide Council playtest
 
@@ -112,7 +213,7 @@ The first change opened more opportunities for regicide, but West won 10 of 12 t
 
 [Match results](assault-balance.csv) use 0 for West and 1 for East. Breach and entry columns name the attacking team, and −1 means the event did not happen. Times are rounded seconds. Reproduce the final rules with `godot --headless --script balance.gd -- 0` through index 11. Run `test_stronghold.gd` for isolated castle checks and `fight_times.gd` for the arena.
 
-## Warrior auras
+## Earlier four-kit Warrior auras
 
 The eight team fights in `godot --headless --script fight_times.gd` lasted 30.05–89.80 seconds with a median of 57.18 seconds, previously 56.95. All 46 standard duel times were unchanged. The Warrior cannot benefit from their own aura.
 
@@ -126,7 +227,7 @@ The same eight team fixtures as the progression pass now last 31.05–89.05 seco
 
 ## Hero progression and melee pressure (previous build)
 
-Warriors were ending late fights too quickly. Each level now adds 2% of base power and Strength adds 5%, down from 7% each. Wizard scaling stays at 7% for each, with 2,950 starting HP (+100). Shooters get 100 HP per paid slot, including Prism, for up to 400 extra HP. This gives them a durability curve without adding levels. The resurrection rules are unchanged.
+Warriors were ending late fights too quickly. In that build, each level added 2% of base power and Strength added 5%, down from 7% each. Wizard scaling stayed at 7% for each, with 2,950 starting HP (+100). Shooters get 100 HP per paid slot, including Prism, for up to 400 extra HP. This gives them a durability curve without adding levels. The resurrection rules are unchanged.
 
 Reaver's Frenzy now doubles attack speed for 2.5 seconds, with half a second of protection and 15% healing from eligible basic damage. Reaver won 5 of 12 duels against other Warriors, down from 12 of 12, counting both builds and both starting sides.
 
@@ -255,13 +356,15 @@ In the matched games, assault unlock times and dragon captures were unchanged. P
 
 Run `godot --headless --script balance.gd -- 0` with indices 0 through 11 for both sides of each pair. Run `godot --headless --script test_stronghold.gd` for guard clearance, damage progression, interruption and gate spillover. In the CSV, west is Tide (0), east is Ember (1). Breach and entry times refer to attacks by that side. A value of -1 means the event was never observed. Keep HP is the defending side’s remaining health at victory, rounded to an integer and unavailable for archived matches.
 
-## Village growth and irrigation
+## Earlier village economy
+
+These results predate wood-only farms and the removal of irrigation.
 
 [Population runs](population-results.csv) use the normal 20 Hz simulation. Lineup pairs 0, 2 and 3 with sides swapped had a median of **26:48.5** with the new economy and 1,850 research. At 2,000 research the median for those same games was **29:31**. Tide won all six, so the second round added pairs 1, 4 and 5 from both sides.
 
 Across all **12 games at 2,000 research**, the median was **29:03.5**. Matches lasted 24:54 to 31:50. Tide won 8 and Ember won 4. There were 11 regicide wins and one siege win. This sample favors the courtyard route. Human play and more lineups are needed to measure side and victory route balance. Run `godot --headless --script balance.gd -- 0` and repeat with 1 through 5 for the current build.
 
-Peak resident counts sampled every ten seconds ranged from 24 to 105. Famine affected 4 of 24 cities and claimed 55 residents in total. Food columns count cumulative deliveries, excluding starting stock. A separate controlled test supplies a 150-person city with water and eight working farms for seven meals. It tests delivery capacity without combat or supply disruption. Reproduce it with `godot --headless --script test_population.gd`.
+Peak resident counts sampled every ten seconds ranged from 24 to 105. Famine affected 4 of 24 cities and claimed 55 residents in total. Food columns count cumulative deliveries, excluding starting stock. A separate controlled test runs seven farms with no stored water for seven harvests in a 120-person city. It tests delivery capacity without combat or supply disruption. Reproduce it with `godot --headless --script test_population.gd`.
 
 ## Castle breaches and supply after the dragon update
 
@@ -416,7 +519,7 @@ Godot 4.7.2 simulated 24 fixed matchups on the Sundered Vale, playing each twice
 
 ### What changed in the earlier pass
 
-- Progression now stops at level 10. Ordinary kills grant less XP and temporary walls grant no rewards. Repeat purchases of Power or Vitality are less efficient. A visible bounty rewards ending streaks of three or more hero kills.
+- That build capped progression at level 10. Ordinary kills grant less XP and temporary walls grant no rewards. Repeat purchases of Power or Vitality are less efficient. A visible bounty rewards ending streaks of three or more hero kills.
 - Hero bots use the shop and talents. Unit processing order reverses each tick and neutral guards start at mirrored offsets. Royal siege health caps at 2,400.
 - Vanguard has a shorter defensive window and a smaller Quake. Reaver gains brief protection and can regain health during Frenzy.
 - Shooters deal less damage to buildings, especially at long range. Sunmark gives 15% bonus damage. Windrunner can heal a nearby teammate once every four seconds when Renewal triggers.

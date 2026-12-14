@@ -1,5 +1,6 @@
 shader_type spatial;
 #include "res://sky_light.gdshaderinc"
+#include "res://swell.gdshaderinc"
 uniform sampler2D noise_map : repeat_enable,filter_linear_mipmap;
 uniform sampler2D land : filter_linear,repeat_disable;
 uniform bool chop=true;
@@ -9,30 +10,33 @@ void fragment(){
  vec2 p=point;
  vec2 coast_uv=p/vec2(textureSize(land,0))+.5;
  float depth=17.*(1.-texture(land,coast_uv).r);
- float swell=texture(noise_map,p*vec2(.027,.059)+vec2(.004,-.019)*TIME).r;
- float eddy=texture(noise_map,p*vec2(.09,.14)+vec2(.006,.031)*TIME).r;
- float detail=eddy;
- vec2 slope=vec2(swell-.5,eddy-.5)*.21;
- if(chop){
-  vec2 drift=vec2(p.x+p.y*.51,p.y-p.x*.46);
-  detail=texture(noise_map,drift*vec2(.24,.56)+vec2(-.07,.053)*TIME).r;
-  float chop2=texture(noise_map,p*vec2(.49,1.18)+vec2(.037,-.115)*TIME).r;
-  slope+=vec2(detail-eddy,chop2-swell)*vec2(.147,.192);
- }
- vec3 up=normalize(vec3(slope.x,1.,slope.y));
+ vec3 bands;
+ vec3 up=ocean_normal(noise_map,p,TIME,chop,bands);
+ float swell=bands.x;
+ float eddy=bands.y;
+ float detail=bands.z;
  NORMAL=mat3(VIEW_MATRIX)*up;
  vec3 ray=mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL);
  float mu=clamp(dot(NORMAL,VIEW),0.,1.);
  float fresnel=.072+.85*pow(1.-mu,4.);
- float d=depth+2.2*(swell-.5)+.94*(eddy-.5);
- float shoal=1.-smoothstep(0.,14.,d);
- vec3 body=mix(vec3(.038,.155,.207),vec3(.128,.391,.382),shoal);
- body=mix(body,vec3(.39,.48,.39),.75*(1.-smoothstep(.6,4.8,d)));
- body*=.76+.37*swell+.18*eddy;
- float breaker=.5+.5*sin(3.4*d+TIME*1.65+detail*3.);
- float lace=smoothstep(.41,.77,detail*.61+eddy*.39);
- float foam=(.32+.68*lace)*(1.-smoothstep(1.04,2.58,d));
- foam+=smoothstep(.83,1.,breaker)*lace*(1.-smoothstep(.7,5.5,d));
+ // A static submerged shelf under the moving wave field. The sand
+ // edge is broken by outcrops that stay still as the water passes.
+ float floor_noise=texture(noise_map,p*.013).r;
+ float d=depth+3.9*(floor_noise-.5)+1.37*(swell-.5)+.45*(eddy-.5);
+ float shoal=1.-smoothstep(1.,16.,d);
+ vec3 body=mix(vec3(.029,.132,.196),vec3(.094,.396,.393),shoal);
+ body=mix(body,vec3(.41,.51,.385),.76*(1.-smoothstep(.6,5.4,d)));
+ body*=.9+.61*(swell-.5)+.22*(eddy-.5)+.38*(floor_noise-.5);
+ // Arcs of white water break in shallow water and disperse seaward.
+ float breaker=.5+.5*sin(2.62*d+TIME*1.69+detail*2.2);
+ float lace=smoothstep(.33,.69,detail*.54+eddy*.46);
+ float foam=(.24+.76*lace)*(1.-smoothstep(1.09,2.93,d));
+ foam+=smoothstep(.77,1.,breaker)*lace*(1.-smoothstep(1.4,6.8,d));
+ if(chop){
+  float crests=abs(.5-swell);
+  foam+=.38*smoothstep(.206,.39,crests)*smoothstep(.5,.78,detail);
+  body+=vec3(.067,.098,.092)*smoothstep(.5,.81,eddy)*shoal;
+ }
  foam=clamp(foam,0.,1.);
  vec3 sun=normalize(vec3(-.67,.485,.562));
  vec3 glint=vec3(1.,.86,.61)*pow(max(dot(ray,sun),0.),360.)*2.4;

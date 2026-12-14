@@ -1401,11 +1401,17 @@ def river_bridge():
     # Narrow wrought railings leave the walking surface and ability cues clear.
     rng=random.Random(792)
     box('a99385',0,-.62,0,9.06,.62,5.62)
-    for j in range(15):
-        for i in range(7):
-            x=(j-7)*.60
-            z=(i-3)*.738
-            box(rng.choice(['ab9689','a99385','c3afa0']),x,-.045,z,.594,.096+rng.uniform(-.004,.004),.73)
+    # Lay broken courses of quarried stone, including half blocks at the
+    # ends. The 9.06 m slab below defines the exact pitch of repeated spans.
+    for i in range(11):
+        left=-4.53
+        z=(i-5)*.454
+        while left<4.529:
+            length=rng.uniform(.45,.99)
+            if 4.53-left<length+.31: length=4.53-left
+            box(rng.choice(['ab9689','a99385','c3afa0']),left+length*.5,-.045,z,
+                length-.009,.096+rng.uniform(-.003,.003),.447)
+            left+=length
     for side in [-1,1]:
         z=side*2.67
         for j in range(11):
@@ -1413,11 +1419,11 @@ def river_bridge():
             box('ab9689',x,-.1,z,.81,.34,.43)
             box('d2c2ac',x,.24,z,.81,.079,.489)
         for i in range(-2,3):
-            x=i*2.17
-            end=abs(i)==2
+            x=i*2.09
+            lit=abs(i)==1
             for y,w,h,c in [(.0,.68,.39,'ab9689'),(.39,.61,.095,stone),(.485,.484,.5,'a99385'),(.985,.573,.078,stone),(1.063,.645,.085,'ab9689')]:
                 box(c,x,y,z,w,h,w)
-            if end:
+            if lit:
                 part(iron,x,1.14,z,.254,.114,.123,12)
                 part(iron,x,1.248,z,.096,.24,n=10)
                 part(iron,x,1.445,z,.086,.182,.292,8)
@@ -1432,9 +1438,9 @@ def river_bridge():
             else: part('a99385',x,1.144,z,.403,.121,.11,4)
             if i==2: continue
             for y in [.395,.896,.969]:
-                box(iron,x+1.085,y,z,1.72,.057,.093)
+                box(iron,x+1.045,y,z,1.64,.057,.093)
             for j in range(8):
-                X=x+.352+j*.21
+                X=x+.34+j*.201
                 box(iron,X,.31,z,.033,.65,.045)
                 for s in [-1,1]:
                     beam(iron,(X,.71,z),(X+s*.105,.90,z),.023)

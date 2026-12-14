@@ -19,7 +19,6 @@ const LOADS=4200
 const LEVELS=12
 const LEASE=100.
 const REINFORCE=Cmd.REINFORCE
-const WAVE=90.
 const ALARM_TIME=18.
 const DIVERT=.55
 const GUARD_HP=340.
@@ -28,12 +27,6 @@ const PRESSURE_STEP=.25
 const PRESSURE_LIMIT=3
 const REQUIRED_SITES=2
 const SITE_LIMIT=3
-
-static func supply_factor(held):
- return 0. if held<=0 else 1.-.15*(SITE_LIMIT-mini(held,SITE_LIMIT))
-
-static func engine_health(f,clock):
- return roundf((3200.+clampf((clock-f.opened)*10.,0.,6400.))*supply_factor(f.held))
 
 # Each engine keeps its own streak. Expose the next hit to both HUDs.
 static func next_pressure(engine,clock):
@@ -60,7 +53,7 @@ static func point(t,x,z=0.):
  return Isles.offset(t)+Vector2(x*(2*t-1),z)
 
 static func create():
- return {sites={},supply=0,study=0.,age=0,ready=false,held=0,gate=-1,watch=[],alarm=0.,rally_home=0.,reinforced=false,next_engine=0.,opened=-1.,focus=-1,keep=-1}
+ return {sites={},supply=0,study=0.,age=0,picks=[],ready=false,held=0,gate=-1,watch=[],alarm=0.,rally_home=0.,reinforced=false,opened=-1.,focus=-1,keep=-1}
 
 static func sentry(sim,t,z):
  var g=sim.spawn("soldier",t,point(t,78.5 if absf(z)<4. else 81.,z))
@@ -83,8 +76,9 @@ static func reinforce(sim,t):
  var king=sim.u[Roster.king(t)]
  if f.reinforced: return sim.note(king,"Reserve guard already deployed")
  if sim.banks[t][0]<60 or sim.banks[t][2]<80: return sim.note(king,"Guard needs 60 gold and 80 stone")
- if sim.crowns[t].town.idle<2: return sim.note(king,"Guards need two idle residents")
- sim.crowns[t].town.idle-=2
+ var error=sim.Production.recruitment_error(sim,t,2)
+ if error!="": return sim.note(king,error)
+ sim.crowns[t].town.food-=2*sim.Production.FOOD
  sim.banks[t][0]-=60
  sim.banks[t][2]-=80
  f.reinforced=true
@@ -114,7 +108,7 @@ static func constrain(sim,a,q):
   q-=Isles.offset(a.t)
   return point(a.t,clampf(absf(q.x),FRONT+1.,KEEP-4.),clampf(q.y,-7.,7.))
  if a.k=="king":
-  return q.clamp(point(a.t,81.,-7.)-Vector2(2.,0.),point(a.t,81.,7.)+Vector2(2.,0.))
+  return a.p
  if maxf(absf(q.x),absf(a.p.x))<FRONT-2.: return q
  var t=1 if q.x>0 else 0
  var offset=Isles.offset(t)
@@ -205,22 +199,14 @@ static func develop(sim,t):
   var site=sim.u.get(id)
   if site and site.hp>0 and site.owner==t and site.claim_end>sim.clock: f.held+=1
  if not f.ready:
+  var before=Cmd.Invest.unlocked(sim,f)
   f.study=minf(RESEARCH,f.study+research_rate(f))
-  var age=mini(2,floori(3.*f.study/RESEARCH))
-  if age>f.age:
-   f.age=age
-   sim.announce("Craft age   ·   +2 per harvest" if age==1 else "Steel age   ·   +20% troop health",t)
+  if Cmd.Invest.unlocked(sim,f)>before:
+   sim.announce(Cmd.Invest.TIERS[before]+" research ready   ·   King invests in City (F2)",t)
   if f.study<RESEARCH or f.supply<LOADS or f.sites.size()<REQUIRED_SITES or levels(sim,t)<LEVELS: return
   f.ready=true
   f.opened=sim.clock
   sim.announce("Castle assault unlocked",t)
- if f.held>0 and sim.clock>=f.next_engine and sim.has(t,"academy") and sim.has(t,"armory"):
-  f.next_engine=sim.clock+WAVE
-  var engine=sim.spawn("siege",t,point(t,MUSTER,0.))
-  engine.job=-2
-  engine.cap=engine_health(f,sim.clock)
-  engine.hp=engine.cap
-  sim.announce("Royal siege   ·   %d HP"%int(engine.cap),t)
 
 static func plan(sim,t):
  var f=sim.crowns[t].fort
@@ -230,9 +216,9 @@ static func plan(sim,t):
  f.focus=-1
  for b in sim.u.values():
   if b.hp<=0: continue
-  if b.t==t and b.k=="villager" and b.cargo==0:
+  if b.t==t and b.k=="villager" and b.cargo==0 and not b.has("directive"):
    var job=sim.u.get(b.job)
-   if not job or (job.k!="farm" and (job.k!="water" or job.rich or sim.banks[t][3]>=110)): workers.append(b)
+   if not job or job.k!="farm": workers.append(b)
   if not b.get("rich",false) or b.p.x*(2*t-1)<0: continue
   if sim.Vale.guarded(sim,b):
    var dist=b.p.distance_to(point(t,MUSTER))-(15. if b.k=="water" and sim.crowns[t].town.claims==0 else 0.)
@@ -241,18 +227,39 @@ static func plan(sim,t):
     f.focus=b.id
   else: sites.append(b)
  if sites.size()>=3 or f.ready: f.focus=-1
- sites.sort_custom(func(a,b): return a.k=="water" and b.k!="water")
  if sim.humans.has(Roster.king(t)) or sites.is_empty(): return
  var assigned={}
  for worker in workers:
   if worker.manual and sim.u.has(worker.job) and sim.u[worker.job].hp>0:
-   assigned[worker.job]=true
+   assigned[worker.job]=assigned.get(worker.job,0)+1
   else: worker.manual=false
+ # Once a spring is staffed, choose nearby clear camps independent of
+ # spawn order. Sending a third worker through midfield delays research.
+ var needs_water=not sites.any(func(site): return site.k=="water" and assigned.has(site.id))
+ var origin=point(t,MUSTER)
+ sites.sort_custom(func(a,b): return a.p.distance_squared_to(origin)<b.p.distance_squared_to(origin))
+ if needs_water:
+  for spring in sites:
+   if spring.k=="water":
+    sites.erase(spring)
+    sites.push_front(spring)
+    break
  for site in sites:
-  if assigned.has(site.id) or assigned.size()>=3: continue
+  if assigned.has(site.id): continue
+  if assigned.size()>=SITE_LIMIT and (site.k!="water" or not needs_water): continue
   for worker in workers:
    if worker.manual: continue
    worker.job=site.id
    worker.manual=true
-   assigned[site.id]=true
+   assigned[site.id]=1
+   if site.k=="water": needs_water=false
    break
+ # Cover distinct research sites first. Then complete water crews.
+ for site in sites:
+  if site.k!="water" or not assigned.has(site.id): continue
+  for worker in workers:
+   if assigned[site.id]>=sim.Pop.SPRING_CREW: break
+   if worker.manual: continue
+   worker.job=site.id
+   worker.manual=true
+   assigned[site.id]+=1

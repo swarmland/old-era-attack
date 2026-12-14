@@ -1,4 +1,5 @@
 extends Node3D
+const Landscape=preload("res://landscape.gd")
 const Isles=preload("res://archipelago.gd")
 const Veyra=preload("res://veyra.gd")
 const Roster=preload("res://roster.gd")
@@ -7,14 +8,20 @@ const Surfaces=preload("res://surface_maps.gd")
 const Gait=preload("res://gait.gd")
 const COLORS = [Color("156981"),Color("982e31"),Color("794890")]
 var kit = {}
+var following=true
+var eagle=false
+var supplies=preload("res://supply_art.gd").new()
 var preview_race=-1
 const FIGHTERS=["warrior","sun_knight","stonewarden","reaver"]
 const MAGES=["wizard","archon","geomancer","stormbinder"]
 var spell_preview={}
+var arcana=preload("res://arcana_art.gd").new()
+var forest_art=preload("res://forest_art.gd").new()
 var inspect_aura=false
 var wall_ghosts=[]
 var champion
 var champion_scenes={}
+var champion_materials={}
 var regalia={}
 var lion_texture:Texture2D
 var preview_actor
@@ -31,6 +38,10 @@ const PALETTES=[
 
 var shade = PlaneMesh.new()
 var models = {}
+# Rebuilt with the rendered frame, including instanced troops. The minimap
+# still uses team sight independently of the current camera.
+var label_units=[]
+var fog_stamps={}
 var view_model = preload("res://arc.gd").new()
 var cam = Camera3D.new()
 var sun:DirectionalLight3D
@@ -42,6 +53,7 @@ var ocean:ShaderMaterial
 var range_map
 var daylight:MeshInstance3D
 var grasses=Node3D.new()
+var pasture=preload("res://pasture.gd").new()
 var ground_cover=[]
 var blade_material:ShaderMaterial
 var overhead_cover=false
@@ -53,6 +65,7 @@ var fog_time = 0.
 var formation=preload("res://formation.gd").new()
 var impacts=preload("res://impacts.gd").new()
 var detail=3
+var tower_art=preload("res://tower_art.gd").new()
 var cart_flash=StandardMaterial3D.new()
 var flash = StandardMaterial3D.new()
 
@@ -141,7 +154,7 @@ func block(p,s,c):
  return mesh_node(b,p)
 
 func pos(p,h=0.):
- return Vector3(p.x,h,p.y)
+ return Vector3(p.x,h+arcana.height(p),p.y)
 
 func guardian_crystals(node,tint):
  var orbit=Node3D.new()
@@ -204,6 +217,7 @@ func surface_type(k,key):
  if k=="shooter" and key in ["77ffdf","5fded6"]: return .73
  if k in ["cavalry","scout"] and key in ["714132","49332d","2d2525"]: return .84
  if k=="wall": return 0.
+ if k=="tower" and key in ["fff0c6","46526a"]: return .4
  if k=="farm":
   if key=="bd6134": return .66
   if key=="79462a": return .03
@@ -212,13 +226,13 @@ func surface_type(k,key):
  if k=="dragon": return Veyra.SURFACES.get(key,1.)
  if key in ["534f4a","68524a","824a36","304654","3b5261","425866","344959","3c5463"]: return .66
  if k=="bridge" and key in ["a99385","ab9689","c3afa0","d2c2ac","e5cc9f"]: return .45
- if key=="ffbb56": return .94
+ if key in ["ffbb56","ffea85"]: return .94
  if key=="ffe965": return .9
  if key in ["ffb733","bc743a","ffe6a4","ffda54","ed9429"]: return .2
  if k=="golem": return .045
  if k=="crags": return 0.
  if k in ["mountain","gold"] or (k=="water" and key!="39d5de"): return 0.
- if key=="39d5de": return .1
+ if key=="39d5de": return .114
  if key=="623a31" and k!="bridge": return 1.
  if key in ["e5cc9f","a99385","d2c2ac","dfcbb2","c3afa0","ab9689"]: return .4
  if key in ["864734","623a31","544038"]: return .6
@@ -238,6 +252,10 @@ func build_meshes(k,data,material):
  for v in data[0]: points.append(Vector3(v[0],v[1],v[2]))
  var parts={}
  for tri in data[1]:
+  # Replace the decorative spire above the watch platform with an open parapet.
+  if k=="tower":
+   var lip=preload("res://garrison.gd").DECK-.101
+   if points[int(tri[1])].y>=lip and points[int(tri[2])].y>=lip and points[int(tri[3])].y>=lip: continue
   var part=0 if int(tri[4]) in [3,4] else int(tri[4])
   if not parts.has(part): parts[part]=[]
   parts[part].append(tri)
@@ -394,7 +412,7 @@ func _ready():
  canopy.set_shader_parameter("spray",preload("res://leaf_spray.gd").make())
  var enamel=ShaderMaterial.new()
  enamel.shader=preload("res://enamel.gdshader")
- var landscape=preload("res://landscape.gd").new()
+ var landscape=Landscape.new()
  for shader in [canopy,enamel]: shader.set_shader_parameter("noise_map",landscape.noise_map)
  scales.shader=preload("res://wyrm.gdshader")
  scales.set_shader_parameter("noise_map",landscape.noise_map)
@@ -429,6 +447,10 @@ func _ready():
  studio.light_energy=1.3
  studio.visible=false
  cam.add_child(view_model)
+ view_model.paint.set_shader_parameter("vault",landscape.vault)
+ view_model.paint.set_shader_parameter("skyline",landscape.skyline)
+ Surfaces.bind(view_model.paint,"tooling","res://art/surfaces/chased.png")
+ Surfaces.bind(view_model.paint,"scroll","res://art/surfaces/scroll.png")
  view_model.rotation.y=.16
  landscape.setup(self)
  cover_budget()
@@ -456,8 +478,7 @@ func _ready():
  shade.material.albedo_texture=gradient
  shade.material.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
  shade.material.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
- veil=mesh_node(PlaneMesh.new(),Vector3.UP*.07)
- veil.mesh.size=Isles.EXTENT
+ veil=mesh_node(Landscape.sheet(Isles.EXTENT),Vector3.UP*.07)
  var m=ShaderMaterial.new()
  m.shader=preload("res://veil.gdshader")
  m.set_shader_parameter("visibility_map",fog_texture)
@@ -552,19 +573,43 @@ func draw_fields(sim,me):
    index+=1
   if not spell_preview.is_empty():
    var preview=spell_preview
+   var user=sim.u[me]
+   if preview.get("casting",false) and user.lineage==Roster.Race.DWARF and user.spell.get("action",-1) in [0,1]:
+    var reach=(sim.Wizard.HEAL_RADIUS if user.spell.action==0 else sim.Wizard.RADIUS)[user.lineage]+user.spell.rad
+    for center in sim.Wizard.Resonance.anchors(sim,user,preview.q,reach):
+     field(index,center,sim.Wizard.Resonance.AURA,sim.Wizard.Resonance.STONE,.5,true)
+     index+=1
+   if preview.walls and user.lineage==Roster.Race.ORC:
+    field(index,preview.q,sim.Wizard.Resonance.EYE,sim.Wizard.Resonance.BOLT,.65,true)
+    index+=1
    if preview.get("casting",false) and not preview.walls:
     var caster=sim.u[me]
     var spell=caster.spell
     if spell and spell.action!=sim.Cmd.SECONDARY:
      var radius=1.5
-     if spell.action==sim.Cmd.PRIMARY: radius=sim.Wizard.HEAL_RADIUS[caster.lineage]+spell.rad
+     if spell.has("charge"):
+      radius=sim.Arcana.drain_radius(spell)
+      field(index,preview.aim,sim.Arcana.ORB_RADIUS,Color.AQUAMARINE,.4,true)
+      index+=1
+     elif sim.Arcana.human(caster) and spell.slot==3 and spell.action==3: radius=sim.Arcana.RANGE
+     elif sim.Wizard.Forest.elf(caster) and spell.action<=3:
+      radius=[sim.Wizard.Forest.RAIN+spell.rad,0.,sim.Wizard.Forest.REST,sim.Wizard.Forest.RAISE][spell.slot]
+     elif spell.action==sim.Cmd.PRIMARY: radius=sim.Wizard.HEAL_RADIUS[caster.lineage]+spell.rad
      elif spell.action>=sim.Cmd.FROST: radius=sim.Wizard.SHIFT_RADIUS[spell.slot]
-     field(index,spell.q,radius,sim.Wizard.SHIFT_COLOR[spell.slot],sim.Wizard.progress(spell,sim.clock),true)
+     var tint=Color("ff625a") if spell.has("charge") else sim.Wizard.SHIFT_COLOR[spell.slot]
+     field(index,spell.q,radius,tint,sim.Wizard.progress(spell,sim.clock),true)
      index+=1
    elif preview.get("shift",false):
     for slot in [1,2]:
      field(index,sim.u[me].p if slot==1 else preview.q,sim.Wizard.SHIFT_RADIUS[slot],sim.Wizard.SHIFT_COLOR[slot],.32,true)
      index+=1
+   elif preview.get("arcana",false):
+    var reach=sim.Arcana.RANGE if preview.raising else (sim.Arcana.ORB_RADIUS if sim.Arcana.orb_ready(sim.u[me],sim.clock) else 2.5)
+    field(index,preview.q,reach,Color("e7bf79") if preview.raising else Color("89caff"),.5,true)
+    index+=1
+   elif preview.get("raising",false):
+    field(index,preview.q,sim.Wizard.Forest.RAISE,Color("b6ff83"),.65,true)
+    index+=1
    elif preview.walls:
     for section in preview.walls:
      field(index,section.p,sim.STATS.wall[5],Color("52ffbd") if section.free else Color("ff5148"),.5,true)
@@ -575,6 +620,16 @@ func draw_fields(sim,me):
     if preview.site and sim.u[me].lineage!=Roster.Race.DWARF:
      field(index,preview.site.p,2.,Color("79ff8b"),.3,true)
      index+=1
+  for slot in [2,6]:
+   var mage=sim.u[slot]
+   if slot==me or mage.hp<=0: continue
+   var drain=mage.get("drain",{})
+   var active_spell=mage.get("spell",{})
+   if active_spell.has("charge") and (mage.t==team or in_sight(active_spell.q)):
+    drain={p=active_spell.q,r=sim.Arcana.drain_radius(active_spell)}
+   if drain:
+    field(index,drain.p,drain.r,Color("ff5955"),.7,true)
+    index+=1
   for slot in [1,5]:
    var owner=sim.u[slot]
    if owner.haven_until>sim.clock and (owner.t==team or in_sight(owner.haven)):
@@ -582,6 +637,7 @@ func draw_fields(sim,me):
     field(index,owner.haven,sim.Shooter.RADIUS,hue,(owner.haven_until-sim.clock)/5.,true)
     index+=1
   for strike in sim.strikes:
+   if strike.get("cloud",false): continue
    var ally=sim.strike_team(strike)==team
    if not ally and not in_sight(strike.p): continue
    var col=Color("53ddff") if ally else Color("ff3e15")
@@ -589,7 +645,7 @@ func draw_fields(sim,me):
    index+=1
   for id in Roster.SIZE:
    var a=sim.u[id]
-   if a.recall>0 and (a.t==team or in_sight(a.p)):
+   if a.recall>0 and (a.t==team or sight.detects(a)):
     field(index,a.p,1.65,Color.AQUAMARINE,1.-a.recall/sim.RECALL_SECONDS,true)
     index+=1
  for i in range(index,fields.size()): fields[i].visible=false
@@ -613,7 +669,7 @@ func prepare_canopy(sim,units,team,king):
  worker_points.clear()
  for id in Roster.SIZE:
   var hero=sim.u[id]
-  if hero.hp>0 and (hero.t==team or in_sight(hero.p)): hero_points.append(hero.p)
+  if hero.hp>0 and (hero.t==team or sight.detects(hero)): hero_points.append(hero.p)
  if king:
   for b in units:
    if b.k=="villager" and b.t==team and b.hp>0: worker_points.append(b.p)
@@ -626,19 +682,40 @@ func obscures(p:Vector2,points:Array[Vector2],radius:float,span=4.2)->bool:
   if dx*dx+dy*dy<radius*radius: return true
  return false
 
+# Cache the exact integer disk for each sight radius. A masked blit clears
+# only its interior, preserving holes from overlapping observers.
+func reveal_disk(center:Vector2i,r:int):
+ var stamp=fog_stamps.get(r)
+ if not stamp:
+  var side=2*r+1
+  var mask=Image.create(side,side,false,Image.FORMAT_RGBA8)
+  var blank=Image.create(side,side,false,Image.FORMAT_RGBA8)
+  for j in range(-r,r+1):
+   var w=int(sqrt(r*r-j*j))
+   mask.fill_rect(Rect2i(r-w,j+r,2*w+1,1),Color.WHITE)
+  stamp=[blank,mask]
+  fog_stamps[r]=stamp
+ fog.blit_rect_mask(stamp[0],stamp[1],Rect2i(Vector2i.ZERO,stamp[0].get_size()),center-Vector2i(r,r))
+
 func render(sim,me,dt):
+ label_units.clear()
  var units=sim.u.values()
  if water_sites.is_empty():
   for site in units:
    if site.k=="water": water_sites.append(site.p)
-  if water_sites.size()==14: daylight.mesh.material.set_shader_parameter("springs",water_sites)
+  if not water_sites.is_empty(): pasture.exclude_springs(water_sites)
+  if water_sites.size()==20: daylight.mesh.material.set_shader_parameter("springs",water_sites)
  sight_team=sim.u[me].t if me>=0 else -1
  sight.rebuild(sim,units,sight_team)
  scouting.observe(units,sight,sight_team,sim.clock)
+ arcana.terrain(self,sim,units,sight_team)
+ arcana.magic(self,sim,sight_team)
  draw_fields(sim,me)
  var menu = me<0
+ forest_art.weather(self,sim,sight_team,menu)
  var role=-1 if menu else sim.u[me].role
  var overhead=cam.projection==Camera3D.PROJECTION_ORTHOGONAL
+ pasture.follow(cam,detail,menu)
  var far_zoom=overhead and cam.size>(33. if wide else 37.)
  if wide!=far_zoom or overhead_cover!=overhead:
   wide=far_zoom
@@ -647,7 +724,8 @@ func render(sim,me,dt):
  cam.environment.fog_enabled=not overhead
  cam.environment.fog_depth_end=178 if not menu else 112
  var t = 0 if menu else sim.u[me].t
- view_model.visible=not menu and role==Roster.SHOOTER and sim.u[me].hp>0 and not (sim.u[me].scope and sim.u[me].weapon==1)
+ supplies.draw(self,sim,me)
+ view_model.visible=not menu and not eagle and role==Roster.SHOOTER and sim.u[me].hp>0 and not (sim.u[me].scope and sim.u[me].weapon==1)
  if view_model.visible:
   var a = sim.u[me]
   view_model.style(a,sim.clock,dt)
@@ -660,21 +738,25 @@ func render(sim,me,dt):
   fog_time=.18
   fog.fill(Color(.04,.08,.17,.72))
   for i in sight.observers.size():
-   var observer=sight.observers[i]
-   var r=roundi(sqrt(sight.radii[i]))
-   for j in range(-r,r+1):
-    var w = int(sqrt(r*r-j*j))
-    fog.fill_rect(Rect2i(int(observer.x)+Isles.HALF.x-w,int(observer.y)+Isles.HALF.y+j,w*2+1,1),Color.TRANSPARENT)
+   reveal_disk(Vector2i(sight.observers[i])+Isles.HALF,roundi(sqrt(sight.radii[i])))
   fog_texture.update(fog)
  dragon_mouth=Vector3.ZERO
- var follow=Roster.click_hero(role) and not menu
- var cutaway=(overhead or follow) and not menu
+ var follow=Roster.click_hero(role) and not menu and following
+ var cutaway=overhead and not menu
  # The same foliage shader covers scenery, harvestable trees and living guardians.
  var hero_depth=cam.position.distance_to(pos(sim.u[me].p,.85)) if follow else 0.
  for material in foliage_materials:
   material.set_shader_parameter("hero_depth",hero_depth)
  if cutaway: prepare_canopy(sim,units,t,role==Roster.KING)
+ var tree_focus=pos(sim.u[me].p) if follow else cam.position
  var tree_range=[0.,700.,1550.,2500.][detail]
+ var strategy_bounds=Rect2()
+ # The King looks north from a fixed angle. Include a generous border
+ # for canopy, shadow casters, terrain height and interpolated poses.
+ if cutaway:
+  var screen=cam.get_viewport().get_visible_rect().size
+  var corner=point(Vector2.ZERO)
+  strategy_bounds=Rect2(corner,point(screen)-corner).abs().grow(32.)
  var overhead_batch=cam.size>=[16.,24.,31.,36.][detail]
  var batch_distance=[5.,11.,17.,23.][detail]
  var eye=Vector2(cam.position.x,cam.position.z)
@@ -689,16 +771,24 @@ func render(sim,me,dt):
    var race=preview_race if menu and preview_race>=0 else sim.crowns[b.t].race
    if b.k=="shooter": race=b.lineage
    variant+=2*race
-  var model_key=b.k+str(variant)
-  if b.has("camp"): model_key=sim.Guardians.MODELS[b.kind]
-  if b.k=="treant" and b.get("school",-1)==Roster.Race.DWARF: model_key="golem"+str(b.t)
-  if b.k in ["warrior","wizard"]:
-   model_key=(MAGES if b.k=="wizard" else FIGHTERS)[b.lineage]+str(b.t)
+  if b.k=="warrior" or b.k=="wizard":
    variant+=2*b.lineage
-  if models.has(b.id) and models[b.id].get_meta("variant")!=variant:
+  var household=b.has("royal") and requested>0
+  var visual_variant=variant+6 if household else variant
+  if models.has(b.id) and models[b.id].get_meta("variant")!=visual_variant:
    models[b.id].queue_free()
    models.erase(b.id)
   if not models.has(b.id):
+   var model_key=b.k+str(variant)
+   if b.k=="settlement": model_key="palace"+str(b.t+2*sim.crowns[b.t].race)
+   if b.k=="foundation":
+    var kind="palace" if b.blueprint=="settlement" else b.blueprint
+    model_key=kind+str(b.t+2*sim.crowns[b.t].race if kind in REALMS else b.t)
+   if b.k=="rampart" or b.get("blueprint")=="rampart": model_key="curtain2"
+   if b.has("camp"): model_key=sim.Guardians.MODELS[b.kind]
+   if b.k=="treant" and b.get("school",-1)==Roster.Race.DWARF: model_key="golem"+str(b.t)
+   if b.k in ["warrior","wizard"]:
+    model_key=(MAGES if b.k=="wizard" else FIGHTERS)[b.lineage]+str(b.t)
    if b.k=="tree":
     var autumn=b.id%5<2
     if b.id%3==0: model_key="copper2" if autumn else "coppice2"
@@ -706,6 +796,8 @@ func render(sim,me,dt):
    var node
    if b.k in ["warship","transport"]:
     node=preload("res://ship_model.gd").build(self,b)
+   elif b.k=="vine":
+    node=forest_art.vines(self,b)
    elif b.k in ["dragon","whelp"]:
     node=Veyra.new()
     add_child(node)
@@ -715,13 +807,19 @@ func render(sim,me,dt):
     node=Gait.new()
     add_child(node)
     node.position=pos(b.p)
-    node.assemble(self,model_key,b.id)
+    var costume=Gait.Champion.HOUSEHOLD[variant/2]+str(b.t) if household else model_key
+    node.assemble(self,costume,b.id)
    else:
     node=mesh_node(kit[model_key],pos(b.p))
    if b.k=="farm":
     mesh_node(kit.wheat0,Vector3.UP*.23,node).name="Wheat"
    elif b.k=="villager":
     mesh_node(kit.grain0,Vector3(0,1.18,-.36),node).name="Grain"
+   if b.k=="water":
+    var lilies=mesh_node(kit.spring_bank,Vector3.ZERO,node)
+    lilies.name="Rushes"
+    lilies.rotation.y=b.id*2.4
+    lilies.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
    if b.k=="tree":
     if b.id%4==1 or (absf(b.p.y)>26. and b.id%2==0): model_key="spruce"+str(b.id%3)
     var plants=mesh_node(litter[int(b.id%5<2 and not model_key.begins_with("spruce"))],Vector3.ZERO,node)
@@ -731,7 +829,8 @@ func render(sim,me,dt):
     plants.visibility_range_end_margin=2.
     node.set_meta("tree_mesh",model_key)
     node.mesh=kit[model_key]
-   node.set_meta("variant",variant)
+   node.set_meta("variant",visual_variant)
+   if b.k in formation.TROOPS: node.set_meta("formation_key",model_key)
    node.rotation.y=b.id*2.4 if b.k in sim.SITES else b.face
    var shadow=mesh_node(shade,Vector3.UP*.034,node)
    shadow.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -743,37 +842,48 @@ func render(sim,me,dt):
    if b.has("camp"):
     node.scale*=sim.Guardians.SIZES[b.kind]
     if b.kind!=4: guardian_crystals(node,sim.Guardians.COLORS[b.kind])
-   if b.has("gate"): node.scale*=Vector3(1.76,1.14,1.76)
+   if b.k=="rampart": node.scale=Vector3(.61,1.,1.4)
+   if b.k=="settlement": node.scale*=.69
+   if b.has("gate"): node.scale*=Vector3(1.76,sim.Garrison.GATE_SCALE,1.76)
    if b.has("royal"): node.scale*=1.36
-   if b.job==-2: node.scale*=1.4
    if b.id<Roster.SIZE: node.scale*=1.43
    if b.k in ["warrior","wizard"]: node.scale*=fighter_size(b.lineage)
    if b.k=="treant" and b.has("school"): node.scale*=[.84,1.,1.,.62][b.school]
-   if b.k in REALMS and b.k!="siege":
+   if b.k=="tower": tower_art.setup(self,node,b,variant)
+   elif b.k in REALMS and b.k!="siege":
     if variant>=4: node.scale*=Vector3(1.09,.87,1.09)
     elif variant>=2: node.scale*=Vector3(.95,1.1,.95)
+   if b.k=="warrior" and node is Gait:
+    var kit_fx=preload("res://warrior_visual.gd").new()
+    kit_fx.setup(node)
+    node.set_meta("martial",kit_fx)
    models[b.id]=node
   var n = models[b.id]
+  if cutaway and not strategy_bounds.has_point(b.p):
+   if n.visible: n.visible=false
+   if n.has_meta("instanced"): n.remove_meta("instanced")
+   continue
   if b.id<Roster.SIZE and not menu and b.t==t and sim.Rescue.fallen(b):
    n.visible=not b.has("carrier")
    n.position=pos(b.p,.48)+Vector3(0,0,-1.1)
    n.rotation=Vector3(PI*.5,0.,0.)
    if n is Gait: n.pose(b,Vector3.ZERO,dt,null)
    else: n.material_overlay=null
+   if n.has_meta("martial"): n.get_meta("martial").update(n,b,sim.clock)
    continue
   if b.id<Roster.SIZE and (n.rotation.x!=0. or n.rotation.z!=0.):
    n.rotation=Vector3(0,b.face,0)
    n.position=pos(b.p)
-  var shown=b.hp>0 and (menu or b.t==t or b.k in sim.SITES or b.k=="palace" or in_sight(b.p))
-  if b.id==me and b.k=="shooter": shown=false
+  var shown=b.hp>0 and (menu or b.t==t or (b.k in sim.SITES and not b.has("sapling")) or b.k=="palace" or sight.detects(b))
+  if b.id==me and b.k=="shooter" and not eagle: shown=false
   if not menu and b.has("gate") and b.t==t and role==Roster.SHOOTER and b.p.distance_to(sim.u[me].p)<3.: shown=false
-  if follow and b.k!="tree" and sim.solid(b):
+  if follow and (b.k in sim.BASES or b.k=="wall"):
    # Only cut away scenery between the camera and the hero at blocking height.
    var offset=b.p-sim.u[me].p
    var top=7. if b.k=="palace" else 5.
    if offset.y>0. and offset.y<eye.y-sim.u[me].p.y and absf(offset.x)<b.r+1.:
     if (offset.y-b.r)*-tan(cam.rotation.x)<top: shown=false
-  if shown and role==Roster.SHOOTER and b.t==t:
+  if shown and not eagle and role==Roster.SHOOTER and b.t==t:
    var delta_p=b.p-sim.u[me].p
    if delta_p.length_squared()<.95*.95:
     shown=false
@@ -786,25 +896,33 @@ func render(sim,me,dt):
    n.visible=shown
    if n.has_meta("instanced"): n.remove_meta("instanced")
   if not shown: continue
+  label_units.append(b)
+  if b.k in sim.SITES: n.position.y=arcana.height(b.p)
+  if b.k=="water": n.get_node("Rushes").visible=detail>=2 and not wide
   if b.k=="tree":
-   var far=detail==0 or wide or (not overhead and cam.position.distance_squared_to(n.position)>tree_range)
+   var far=detail==0 or wide or (not overhead and tree_focus.distance_squared_to(n.position)>tree_range)
    n.get_node("Woodland").visible=detail>=2 and not overhead and not far
    var key=n.get_meta("tree_mesh")
    if far:
     if key.begins_with("spruce"): key="young_fir"
     else: key="autumn2" if b.id%5<2 else "grove2"
    if n.mesh!=kit[key]: n.mesh=kit[key]
-   # The lower hero view projects the canopy farther behind its trunk.
-   var blocked=cutaway and (obscures(b.p,hero_points,2.9 if follow else 2.5,8. if follow else 4.2) or (absf(b.p.x)>55. and obscures(b.p,worker_points,2.7)))
+   # Keep full-size trees in hero views. Only the strategy camera compresses them.
+   var blocked=cutaway and (obscures(b.p,hero_points,2.5,4.2) or (absf(b.p.x)>55. and obscures(b.p,worker_points,2.7)))
    var target_scale=Vector3(.45,.12,.45) if blocked else Vector3.ONE
    target_scale*=.79+.065*(b.id%7)
    if not n.scale.is_equal_approx(target_scale): n.scale=n.scale.lerp(target_scale,minf(1.,dt*16.))
+  if b.k=="foundation":
+   var footprint=.69 if b.blueprint=="settlement" else 1.
+   n.scale=Vector3(1.,lerpf(.13,1.,b.progress),1.)*footprint
+   if b.blueprint=="rampart": n.scale*=Vector3(.61,1.,1.4)
   if b.k=="villager": n.get_node("Grain").visible=b.cargo>0
   if b.k=="farm":
-   var height=1. if b.crop>0 else (.52 if b.wet else .14)
+   var height=1. if b.crop>0 else .52
    n.get_node("Wheat").scale.y=height
   if b.k in sim.SITES: continue
   var goal = pos(b.p)
+  if b.k in ["siege","warship","transport","whelp"]: goal.y=0.
   var gap=goal.distance_squared_to(n.position)
   if gap>25.: n.position=goal
   var walking=gap>.0049 and gap<=25.
@@ -827,7 +945,9 @@ func render(sim,me,dt):
      n.set_meta("next_wake",sim.clock+.16)
   elif not n is Gait and walking: goal.y=abs(sin(sim.clock*10+b.id))*.05
   n.position=goal if b.k=="whelp" else n.position.lerp(goal,1.-exp(-18.*dt))
-  if b.k=="dragon":
+  if b.k=="tower":
+   tower_art.update(n,b,dt,flash,detail>=2 and (cam.size<42. if overhead else cam.position.distance_squared_to(n.position)<45.*45.))
+  elif b.k=="dragon":
    n.rotation.y=rotate_toward(n.rotation.y,b.face,2.87*dt)
   else:
    n.rotation.y=wall_angle(b.p) if b.k=="wall" else lerp_angle(n.rotation.y,b.face,1. if menu or b.k in sim.BASES else 1.-exp(-17.*dt))
@@ -842,13 +962,14 @@ func render(sim,me,dt):
   elif n is Gait:
    if batchable:
     var cheap=overhead_batch if overhead else cam.position.distance_squared_to(n.position)>batch_distance*batch_distance
-    if cheap and formation.add(model_key,n,b,n.position-previous,dt):
+    if cheap and formation.add(n.get_meta("formation_key"),n,b,n.position-previous,dt):
      if not n.has_meta("instanced"): n.set_meta("instanced",true)
      n.visible=false
      continue
     n.visible=true
     if n.has_meta("instanced"): n.remove_meta("instanced")
    var footfall=n.pose(b,n.position-previous,dt,overlay)
+   if b.k=="warrior": n.get_meta("martial").update(n,b,sim.clock)
    if footfall and not menu and sim.Vale.submerged(b.p):
     impacts.splash(n.contact_point(),detail)
   else:
@@ -914,5 +1035,4 @@ func showcase(race,team,time,role):
 func point(pixel):
  var origin = cam.project_ray_origin(pixel)
  var ray = cam.project_ray_normal(pixel)
- var v = origin+ray*(origin.y/maxf(.001,-ray.y))
- return Vector2(v.x,v.z)
+ return arcana.ground(origin,ray)

@@ -83,7 +83,7 @@ func setup(world):
  for ground_material in [world.meadow,world.low_meadow]:
   ground_material.set_shader_parameter("trails",paths)
   ground_material.set_shader_parameter("city_offset",Vale.Isles.OFFSET)
- var sea=world.block(Vector3(0,-1.25,0),Vector3(Vale.EXTENT.x+720.,1,Vale.EXTENT.y+720.),Color.WHITE)
+ var sea=world.mesh_node(sheet(Vale.EXTENT+Vector2.ONE*720.),Vector3.DOWN*.75)
  sea.material_override=material("water")
  world.ocean=sea.material_override
  sea.material_override.set_shader_parameter("land",ImageTexture.create_from_image(Vale.Isles.shallows()))
@@ -98,7 +98,7 @@ func setup(world):
   var length=start.distance_to(end)
   var dir=start.direction_to(end)
   var yaw=-dir.angle()
-  var road=world.block(world.pos((start+end)*.5,-.31),Vector3(length,.64,Vale.Isles.HALF_DECK*2.),Color("897662"))
+  var road=world.block(world.pos((start+end)*.5,-.31),Vector3(length,.64,Vale.Isles.HALF_DECK*2.),Color("544c42"))
   road.rotation.y=yaw
   var count=maxi(1,roundi(length/10.))
   # Keep the lamp columns outside the walkable mask, including its pixel edges.
@@ -154,27 +154,69 @@ func setup(world):
  decorate(world)
  falling_leaves(world)
  world.add_child(world.grasses)
+ world.pasture.build(paths,noise_map)
+ world.grasses.add_child(world.pasture)
  tussocks(world)
  undergrowth(world)
  waysides(world)
 
-func land_mesh():
+# Avoid sending map-wide triangles through the near plane on the GL renderer.
+# Keep each sheet indexed in one draw, including the continuous fog UVs.
+# Both layers divide evenly along each axis, avoiding cumulative vertex drift.
+const CELL=Vector2(16.,12.)
+const MAX_EDGE=24.
+
+static func sheet(extent:Vector2):
+ var plane=PlaneMesh.new()
+ plane.size=extent
+ plane.subdivide_width=ceili(extent.x/CELL.x)-1
+ plane.subdivide_depth=ceili(extent.y/CELL.y)-1
+ return plane
+
+# Longest-edge bisection splits shared edges at the same dyadic midpoints
+# regardless of winding. No terrain sampling or shoreline changes.
+static func triangle(surface,a:Vector3,b:Vector3,c:Vector3):
+ var ab=a.distance_squared_to(b)
+ var bc=b.distance_squared_to(c)
+ var ca=c.distance_squared_to(a)
+ if maxf(ab,maxf(bc,ca))<=MAX_EDGE*MAX_EDGE:
+  surface.add_vertex(a)
+  surface.add_vertex(b)
+  surface.add_vertex(c)
+  return
+ if bc>=ab and bc>=ca:
+  split_edge(surface,b,c,a)
+ elif ca>=ab:
+  split_edge(surface,c,a,b)
+ else:
+  split_edge(surface,a,b,c)
+
+static func split_edge(surface,a,b,c):
+ var mid=(a+b)*.5
+ triangle(surface,a,mid,c)
+ triangle(surface,mid,b,c)
+
+static func land_mesh():
  Vale.Isles.bake()
  var surface=SurfaceTool.new()
  surface.begin(Mesh.PRIMITIVE_TRIANGLES)
  for poly in Vale.Isles.polygons:
   var indices=Geometry2D.triangulate_polygon(poly)
   surface.set_normal(Vector3.UP)
-  for index in indices:
-   var p=poly[index]
-   surface.add_vertex(Vector3(p.x,0,p.y))
+  for j in range(0,indices.size(),3):
+   var p=poly[indices[j]]
+   var q=poly[indices[j+1]]
+   var r=poly[indices[j+2]]
+   triangle(surface,Vector3(p.x,0,p.y),Vector3(q.x,0,q.y),Vector3(r.x,0,r.y))
   for i in poly.size():
    var a=Vector3(poly[i-1].x,0,poly[i-1].y)
    var b=Vector3(poly[i].x,0,poly[i].y)
    var normal=Vector3.UP.cross(b-a).normalized()
    var slope=normal*.85+Vector3.DOWN*1.2
    surface.set_normal((normal+Vector3.UP*.7).normalized())
-   for v in [b,a,a+slope,b,a+slope,b+slope]: surface.add_vertex(v)
+   triangle(surface,b,a,a+slope)
+   triangle(surface,b,a+slope,b+slope)
+ surface.index()
  return surface.commit()
 
 # Group nearby scenery only, so the camera can still cull distant chunks.
@@ -204,7 +246,7 @@ func highlands(world):
  var rock=material("ridge")
  world.range_map=Surfaces.read("res://art/surfaces/vale_range.png")
  rock.set_shader_parameter("relief_map",world.range_map)
- Surfaces.bind(rock,"cliff_diff","res://art/surfaces/rock_face_03_diff_1k.jpg")
+ Surfaces.bind_maps(rock,["cliff"])
  var distant=ShaderMaterial.new()
  distant.shader=preload("res://ridge_low.gdshader")
  distant.set_shader_parameter("relief_map",world.range_map)
@@ -243,11 +285,23 @@ func stone(surf,p,width,depth,height,angle,slab=false):
   var radius=rangef(.73,.93) if slab else rangef(.38,.78)
   var lift=rangef(.67,.98)+(.09 if slab else .28)*sin(a+angle)
   top.append(p+d*radius+tilt*.55+Vector3.UP*height*lift)
- var apex=p+tilt+Vector3.UP*height
+ # Bevel large fragments with an uneven shoulder. Keep the smallest
+ # stones inexpensive, preserving the RNG stream used by the riverbanks.
+ var apex=p+tilt+Vector3.UP*height*(.84+.11*tint)
+ var ledges=PackedVector3Array()
+ if width>.43 and not slab:
+  for i in 12:
+   var d=rim[i]-p
+   var edge=.73+.21*sin(angle*1.8+i*1.047)
+   var belt=p+tilt*.36+d*edge+Vector3.UP*height*(.37+.1*cos(i*.53+angle))
+   ledges.append(belt.lerp(top[i],.14))
  for i in 12:
   var j=(i+1)%12
-  for vertex in [apex,top[i],top[j],top[i],rim[i],rim[j],top[i],rim[j],top[j]]:
+  var lo=ledges if not ledges.is_empty() else rim
+  for vertex in [apex,top[i],top[j],top[i],lo[i],lo[j],top[i],lo[j],top[j]]:
    surf.add_vertex(vertex)
+  if not ledges.is_empty():
+   for vertex in [lo[i],rim[i],rim[j],lo[i],rim[j],lo[j]]: surf.add_vertex(vertex)
 
 # Scree at the mouth of the cirque follows the playable boundary. Keep
 # stones in the arena small so a decorative mesh never suggests cover.
@@ -256,7 +310,9 @@ func scree(world):
  rng.seed=730
  var surf=SurfaceTool.new()
  surf.begin(Mesh.PRIMITIVE_TRIANGLES)
- surf.set_material(material("riverstone"))
+ var basalt=material("riverstone")
+ basalt.set_shader_parameter("basalt",true)
+ surf.set_material(basalt)
  surf.set_smooth_group(-1)
  # Fractured talus follows the two non-walkable spurs. Stack smaller
  # fragments over broad bases, with sparse trees rooted in the seams.
@@ -267,15 +323,15 @@ func scree(world):
   var spur=smoothstep(8.,16.,absf(x))
   var r=rangef(.38,1.22)
   var base=Vector3(x,-.076,toe-r*.86)
-  var height=r*(1.1+spur*2.7)*rangef(.65,1.29)
+  var height=r*(1.1+spur*2.7)*rangef(.65,1.29)*(.81+.26*sin(x*.68))
   stone(surf,base,r*1.45,r,height,x)
   for j in 5:
    var size=rangef(.093,.49)
    var p=base+Vector3(rangef(-1.,1.),0.,r*rangef(.32,1.24))
    stone(surf,p,size,size*1.27,size*rangef(.72,1.67),x+j)
-  if spur>.21 and i%4==0:
-   var root=base+Vector3(0.,height*.55,0.)
-   add_scenery(trees,"young_fir",root,Vector3.ONE*rangef(.32,.91),x)
+  if spur>.14 and i%3==0:
+   var root=base+Vector3(0.,-.14,r*.72)
+   add_scenery(trees,"young_fir",root,Vector3.ONE*rangef(.38,.86),x)
  for group in trees.values():
   place_clusters(world.extras,group,world.kit.spruce1,116.)
  for i in 910:
@@ -286,7 +342,8 @@ func scree(world):
    p.x=rangef(-31.,31.)
    p.z=-60.+3.3*smoothstep(21.,0.,absf(p.x))+rangef(-2.7,1.15)
    size=rangef(.12,.81)*(.82+.49*cos(.54*p.x))
-  stone(surf,p,size,size*rangef(.57,1.4),size*rangef(.25,1.5),angle)
+  # Exposed rubble lies along the strata instead of standing on end.
+  stone(surf,p,size,size*rangef(.57,1.4),size*rangef(.24,.82),angle)
  surf.generate_normals()
  var node=world.mesh_node(surf.commit(),Vector3.ZERO,world.extras)
  node.visibility_range_end=74.
@@ -298,7 +355,7 @@ func crossings(world):
  glow.size=Vector2(2.35,2.35)
  glow.material=ShaderMaterial.new()
  glow.material.shader=preload("res://lantern.gdshader")
- for x in [-4.34,4.34]:
+ for x in [-2.09,2.09]:
   for z in [-2.67,2.67]:
    var light=world.mesh_node(glow,Vector3(x,1.89,z))
    light.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -399,6 +456,7 @@ func decorate(world):
  var reeds=material("field")
  reeds.set_shader_parameter("fade_end",160.)
  var banks={}
+ world.kit.spring_bank=spring_plants()
  river_plants(banks,reeds)
  for bank in banks.values():
   var field=world.mesh_node(bank.commit(),Vector3.ZERO,world.extras)
@@ -437,16 +495,42 @@ func river_plants(banks,reeds):
    for pad in 4:
     var p=bank+Vector3(-side*rangef(.65,1.4),.007*pad,rangef(-.51,.51))
     var radius=rangef(.11,.24)
-    var color=Color("489868") if pad%2 else Color("76ae62")
-    for i in 8:
-     var a=i*TAU/9.
-     surf.set_color(color)
-     surf.add_vertex(p)
-     for angle in [a,a+TAU/9.]:
-      surf.add_vertex(p+Vector3(cos(angle),0,sin(angle))*radius)
-    if pad==0:
-     Flowers.flower(surf,p+Vector3.UP*.009,.126,Color("f795ae"),p.z)
-     Flowers.flower(surf,p+Vector3.UP*.051,.079,Color("fff1da"),p.z+.52)
+    lily(surf,p,radius,pad)
+
+func lily(surf,p,radius,index):
+ var color=Color("489868") if index%2 else Color("76ae62")
+ for i in 17:
+  var a=i*TAU/18.+p.x
+  surf.set_color(color.darkened(.26))
+  surf.add_vertex(p)
+  for angle in [a,a+TAU/18.]:
+   var ripple=.02*sin(angle*4.+p.z*3.)
+   surf.set_color(color.lightened(.04+.05*cos(angle)))
+   surf.add_vertex(p+Vector3(cos(angle),.036+ripple,sin(angle)*.88)*radius)
+ if index==0:
+  Flowers.flower(surf,p+Vector3.UP*.009,.126,Color("f795ae"),p.z)
+  Flowers.flower(surf,p+Vector3.UP*.051,.079,Color("fff1da"),p.z+.52)
+
+# One mesh shared by all sources. Never consume the landscape placement RNG.
+func spring_plants():
+ var paint=material("field")
+ paint.set_shader_parameter("fade_end",48.)
+ var surf=blades(paint)
+ for cluster in [0.,1.13,3.87,4.26]:
+  for j in 14:
+   var a=cluster+sin(7.33*j)*.135
+   var d=Vector3(cos(a),0,sin(a))
+   var root=d*(1.44+.23*cos(4.33*j))+Vector3.UP*.025
+   var outward=d.rotated(Vector3.UP,2.4*j)
+   var w=outward.cross(Vector3.UP)
+   var tip=Vector3.UP*(.55+.22*sin(j*1.6+cluster))
+   Flowers.reed(surf,root,outward,w,tip)
+   if j%6==0: Flowers.rush(surf,root,tip+outward*.098,w,outward)
+ for j in 7:
+  var angle=(.24 if j<4 else 3.63)+.31*(j%4)
+  var p=Vector3(cos(angle),0,sin(angle))*(.88+.25*cos(j*3.))
+  lily(surf,p+Vector3.UP*(.052+.006*(j%3)),.17+.039*sin(j*1.7),j%4)
+ return surf.commit()
 
 func falling_leaves(world):
  var leaf=SurfaceTool.new()
@@ -489,15 +573,15 @@ func tussocks(world):
   var dir=Vector3.FORWARD.rotated(Vector3.UP,rangef(0,TAU))
   var h=rangef(.095,.37)
   var tip=Vector3.UP*h+dir*h*rangef(.21,.81)
-  var w=Vector3(-dir.z,0,dir.x)*rangef(.009,.024)
+  var w=Vector3(-dir.z,0,dir.x)*rangef(.007,.019)
   var color=Color("718035").lerp(Color("b3a867"),rangef(.01,.76))
   # Keep most of the distant fill cheap. Bend the long foreground blades.
   if h>.24:
    var knee=stem+tip*.58-dir*h*.16
-   Flowers.strip(surface,stem,w*.59,knee,w*.54,Color("27351e"),color.darkened(.21))
+   Flowers.strip(surface,stem,w*.59,knee,w*.54,Color("46562c"),color.darkened(.21))
    sprig(surface,knee,w*.54,stem+tip-knee,color.darkened(.21),color)
   else:
-   sprig(surface,stem,w*.67,tip,Color("344022"),color)
+   sprig(surface,stem,w*.67,tip,Color("4b5e31"),color)
  var tuft=surface.commit()
  var bloom=blades(paint)
  for i in 12:

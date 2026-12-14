@@ -29,7 +29,8 @@ void fragment(){
  land=mix(land,dirt*.78,(1.-smoothstep(.08,.28,rut))*.47*(1.-smoothstep(59.,68.,q.x)));
  land=mix(land,grass,smoothstep(-.4,.4,min(basin,min(road,fork-1.6))+.44*(dirt.g-.5)));
  float bank=length(vec2(p.x-1.45*sin(p.y*.24),p.y-clamp(p.y,-32.,60.)));
- land=courtyard(p,land,stone);
+ float yard_cover;
+ land=courtyard(p,land,stone,yard_cover);
  land*=mix(vec3(.63,.71,.83),vec3(1.07,1.02,.96),smoothstep(.2,.68,cloud));
  float ripple=texture(soil_diff,p*vec2(.27,.69)+vec2(0.,TIME*.14)).g;
  float shore=bank+.27*(ripple-.5)+.19*(dirt.r-.5);

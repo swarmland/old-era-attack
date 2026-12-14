@@ -57,7 +57,10 @@ func restriction(sim,t,action,ships):
  elif not f.get("naval",false): return "Research shipbuilding first"
  if action==Cmd.SAIL: return "Build a ship first" if ships.is_empty() else ""
  if action==Cmd.BOARD: return "" if ships.any(func(b):return b.k=="transport") else "Build a transport first"
- if action!=Cmd.SHIPBUILDING and ships.size()>=LIMIT: return "Fleet limit reached"
+ if action!=Cmd.SHIPBUILDING:
+  if ships.size()>=LIMIT: return "Fleet limit reached"
+  var error=sim.Production.recruitment_error(sim,t)
+  if error!="": return error
  var cost=COST[action-Cmd.SHIPBUILDING]
  var bank=sim.banks[t]
  if bank[0]<cost[0] or bank[1]<cost[1]: return "Need %d gold and %d wood"%cost
@@ -87,6 +90,7 @@ func order(sim,king,action,p):
  if action==Cmd.SHIPBUILDING:
   f.naval=true
   return sim.note(king,"Shipbuilding learned   ·   Fleet ready for orders")
+ sim.crowns[t].town.food-=sim.Production.FOOD
  var dock=harbor(sim.Fort.point(t,49.,-12.*(1-2*t)),ships.map(func(b):return b.p))
  var ship=sim.spawn("warship" if action==Cmd.WARSHIP else "transport",t,dock)
  ship.aboard=0
@@ -118,12 +122,17 @@ func transfer(sim,ship):
   # A player-trained engine needs the whole deck. Reserve it before
   # loading infantry so the embarkation order never depends on unit IDs.
   for b in sim.u.values():
-   if b.t!=ship.t or b.hp<=0 or b.has("royal") or b.job==-2 or b.life>=0.: continue
+   if b.t!=ship.t or b.hp<=0 or b.has("royal") or b.life>=0.: continue
    if ship.p.distance_squared_to(b.p)>REACH*REACH: continue
    if b.k=="siege":
     hold.assign([b])
     break
    if hold.size()<BERTHS and b.k in ["soldier","archer","scout","cavalry"]: hold.append(b)
+  # Only embark villagers deliberately parked on the beach.
+  for b in sim.u.values():
+   if hold.size()>=BERTHS or (hold.size() and hold[0].k=="siege"): break
+   if not sim.RTS.controls(b,ship.t) or b.k!="villager" or b.cargo>0: continue
+   if b.get("directive",{}).get("verb",-1)==sim.RTS.HOLD and ship.p.distance_squared_to(b.p)<=REACH*REACH: hold.append(b)
   for b in hold:
    sim.navigation.routes.erase(b.id)
    sim.u.erase(b.id)
@@ -168,7 +177,7 @@ func tick(sim,ship,dt):
  for b in sim.opponents_of(ship.t,ship.p,best):
   if b.t!=1-ship.t or not sim.active(b) or not sim.Fort.permitted(sim,ship,b): continue
   var d=ship.p.distance_to(b.p)
-  if d<best and sim.seen(b.p,ship.t):
+  if d<best and sim.visible_to(b,ship.t):
    best=d
    target=b
  if target:

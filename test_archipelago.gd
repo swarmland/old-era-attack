@@ -1,4 +1,5 @@
 extends SceneTree
+const Landscape=preload("res://landscape.gd")
 const M=preload("res://match.gd")
 const A=preload("res://archipelago.gd")
 const C=preload("res://commands.gd")
@@ -10,8 +11,30 @@ func check(ok,label):
   failed=true
   push_error(label)
 
+func surface_bounds():
+ var land=Landscape.land_mesh()
+ for mesh in [land,Landscape.sheet(A.EXTENT),Landscape.sheet(A.EXTENT+Vector2.ONE*720.)]:
+  var faces=mesh.get_faces()
+  var longest=0.
+  var area=0.
+  for i in range(0,faces.size(),3):
+   var a=faces[i]
+   var b=faces[i+1]
+   var c=faces[i+2]
+   longest=maxf(longest,maxf(a.distance_to(b),maxf(b.distance_to(c),c.distance_to(a))))
+   if a.y==0 and b.y==0 and c.y==0: area+=absf((b-a).cross(c-a).y)*.5
+  check(longest<=Landscape.MAX_EDGE,"Camera clipping spans at most 24 m per edge")
+  if mesh==land:
+   var expected=0.
+   for poly in A.polygons:
+    for i in poly.size(): expected+=poly[i-1].cross(poly[i])*.5
+   check(absf(area-absf(expected))<.01,"Subdivided islands preserve the exact playable area")
+  else:
+   check(absf(area-mesh.size.x*mesh.size.y)<1.,"Continuous coverage across the sheet")
+
 func _initialize():
  var m=M.new()
+ surface_bounds()
  check(abs(A.dry_cells-291034)<2911 and A.polygons.size()==6,"Six landmasses retain the expanded headlands within one percent")
  check(A.region(m.Dragon.DEN)==0 and A.region(Vector2(-462,-306))==5,"Continental dragon and northwest island")
  for p in [Vector2(-218,53),Vector2(-25,-81),Vector2(-108,-138),Vector2(120,-178)]:
@@ -133,13 +156,11 @@ func invasion(t):
  var ship=m.navy.fleet(m,t)[0]
  var dock=ship.p+Vector2.LEFT*7*(1-2*t)
  var archer=m.spawn("archer",t,dock)
- var royal=m.spawn("siege",t,dock)
- royal.job=-2
  var engine=m.spawn("siege",t,dock)
  var count=m.Pop.census(m,t)
  m.command(king,C.BOARD,dock)
  check(ship.heavy and ship.aboard==1 and m.navy.occupied_seats(ship)==6 and not m.u.has(engine.id),"Trained siege takes the whole deck")
- check(m.u.has(archer.id) and m.u.has(royal.id) and m.Pop.census(m,t)==count,"Royal wave stays ashore and crew counts once")
+ check(m.u.has(archer.id) and m.Pop.census(m,t)==count,"Archer stays ashore and crew counts once")
  var target=m.Fort.point(1-t,88.,-41.*(1-2*t))
  m.command(king,C.SAIL,target)
  var wet=true

@@ -85,11 +85,25 @@ static func populate(sim):
 # Each region has a fixed stock budget, independent of decoration density.
 const BUDGET=[35000,1350,1350,2800,2800,6700]
 const CLUSTERS=[
- [0,[-181,149,-120,91,-81,164,-35,193,34,124,84,180,125,82,157,4,194,152,246,67,319,130,330,14,262,183,61,-39,185,-63]],
+ [0,[-35,193,-120,91,-81,164,-181,149,34,124,84,180,125,82,157,4,194,152,246,67,319,130,254,-59,262,183,61,-39,185,-63]],
  [3,[-475,-6,-426,-44,-373,-60,-438,15]],
  [4,[-52,-305,24,-323,115,-315,183,-305]],
  [5,[-499,-324,-457,-340,-423,-305,-373,-332,-470,-284,-404,-355]]
 ]
+
+# Matched approaches from the two capitals, off the trails. Add these after
+# scattering the existing clusters so the seeded scenery stays in place.
+const EXTRA_SPRINGS=[
+ Vector2(-225,176),Vector2(258,-104),
+ Vector2(-144,42),Vector2(139,-52),
+ Vector2(-326,-5),Vector2(65,-291)
+]
+
+static func frontier_camp(sim,p,kind,count):
+ var site=sim.spawn(sim.SITES[kind],2,p)
+ site.rich=true
+ for i in count:
+  Guardians.setup(sim.spawn("guard",2,p+Vector2.from_angle(i*2.1)*3.5),site,kind,i)
 
 static func frontier(sim):
  for span in Isles.SPANS:
@@ -111,14 +125,12 @@ static func frontier(sim):
   for j in range(0,points.size(),2):
    var p=Vector2(points[j],points[j+1])
    var kind=(j>>1)%4
-   var site=sim.spawn(sim.SITES[kind],2,p)
-   site.rich=true
-   for i in (3 if group[0]==Isles.HAVEN else 2):
-    Guardians.setup(sim.spawn("guard",2,p+Vector2.from_angle(i*2.1)*3.5),site,kind,i)
+   frontier_camp(sim,p,kind,3 if group[0]==Isles.HAVEN else 2)
    for i in (7 if group[0]==Isles.MAIN else 4):
     var q=p+Vector2.from_angle(i*2.4)*rng.randf_range(7.,14.)
     if Isles.region(q)!=group[0] or Isles.bridge(q): continue
     sim.spawn("mountain" if i==0 else "tree",2,q)
+ for p in EXTRA_SPRINGS: frontier_camp(sim,p,sim.SITES.find("water"),2)
  var totals=[0,0,0,0,0,0]
  var deposits=[]
  for site in sim.u.values():
@@ -142,7 +154,7 @@ static func guarded(sim,site):
 
 static func payout(sim,site,team):
  var index=sim.SITES.find(site.k)
- return sim.Kingdoms.yield_for(sim.crowns[team].race,index)+(6 if site.rich else 0)+(2 if sim.crowns[team].fort.age>=1 else 0)
+ return sim.Kingdoms.yield_for(sim.crowns[team].race,index)+(6 if site.rich else 0)+(2 if sim.Cmd.Invest.TOOLS in sim.crowns[team].fort.picks else 0)
 
 static func refresh(sim,site):
  if site.stock==0 and sim.clock>=site.ready_at:
@@ -164,6 +176,7 @@ static func auto_assign(sim,worker):
  worker.job=-1
  for b in sim.u.values():
   if b.k not in sim.SITES or b.hp<=0 or b.stock==0 or guarded(sim,b): continue
+  if b.k=="water" and not b.rich: continue
   var d=worker.p.distance_to(b.p)
   if d<distance:
    distance=d
@@ -188,6 +201,10 @@ static func work(sim,a,dt,rate):
  site.stock-=amount
  a.wait=2.
  if site.stock==0:
+  if site.get("sapling",false):
+   site.hp=0.
+   sim.navigation.invalidate()
+   return
   site.ready_at=sim.clock+REST
   if sim.humans.has(Roster.king(a.t)):
    sim.note(sim.u[Roster.king(a.t)],RESOURCES[sim.SITES.find(site.k)]+" depleted   ·   Refills in 24s")

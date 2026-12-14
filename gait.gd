@@ -52,6 +52,7 @@ func assemble(world,key,id):
    return
   champion_rig.queue_free()
   champion_rig=null
+  if key.left(-1) in Champion.HOUSEHOLD: key="soldier"+key.right(1)
  torso=Node3D.new()
  add_child(torso)
  torso.position.y=.879
@@ -165,9 +166,10 @@ func pose(unit,delta_pos:Vector3,dt:float,overlay):
  var settle=pulse(.24-landing,0.,.064,.24)
  var tuck=smoothstep(0.,.58,air)
  if champion_rig:
+  if unit.k=="shooter": champion_rig.equip(unit.get("weapon",0))
   var spell=unit.get("spell",{})
   var seated=unit.k=="wizard" and spell.has("pulses") and spell.get("slot")==2
-  champion_rig.animate(self,distance,overlay,clampf(unit.hit/.13,0.,1.),duck,air,settle,seated)
+  champion_rig.animate(self,distance,overlay,clampf(unit.hit/.13,0.,1.),duck,air,settle,seated,unit.get("crawl",0.))
   return (footfall and air<=0.) or landed
  var ground=1.-tuck
  var breath=sin(breath_time)*.012*(1.-pace)
@@ -235,6 +237,15 @@ func pose(unit,delta_pos:Vector3,dt:float,overlay):
   else:
    hip.position.y=.864*cos(hip.rotation.x)*cos(hip.rotation.z)+.115*raised
   if not arms.is_empty(): pose_arm(unit.k,i,forward,breath,tuck,settle)
+ if unit.k=="wizard" and unit.get("spell",{}).has("pulses") and unit.spell.slot==2:
+  torso.position.y=.33+breath
+  torso.rotation=Vector3(.08,0,0)
+  for i in 2:
+   var side=2*i-1
+   legs[i].position.y=.32
+   legs[i].rotation=Vector3(-1.98,-side*.7,0)
+   if not knees.is_empty(): knees[i].rotation.x=2.42
+   if not arms.is_empty(): arms[i].rotation=Vector3(-.68,side*.34,side*.2)
  return (footfall and air<=0.) or landed
 
 func contact_point():

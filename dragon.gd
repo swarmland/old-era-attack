@@ -116,6 +116,7 @@ static func tick(sim,g,_dt):
   g.p=DEN+Vector2.from_angle(angle)*(6.+sin(angle*3.))
  for b in sim.opponents_of(2):
   if b.t>=2 or not sim.active(b) or sim.solid(b): continue
+  if sim.Gear.concealed(b,b.p.distance_to(g.p)) or sim.Gear.obscured(sim.strikes,g.p,b.p): continue
   var reach=RADIUS if r.fight else 9.
   if DEN.distance_squared_to(b.p)>reach*reach: continue
   var dist=g.p.distance_squared_to(b.p)

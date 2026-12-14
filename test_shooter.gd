@@ -1,4 +1,5 @@
 extends SceneTree
+const TeamView=preload("res://team_view.gd")
 const Match=preload("res://match.gd")
 const Shooter=preload("res://shooter.gd")
 const Cmd=preload("res://commands.gd")
@@ -23,6 +24,7 @@ func volley(m,n=3):
  for i in n: m.shoot(m.u[1])
 
 func _initialize():
+ tower_rules()
  equipment()
  var m=arena(0)
  var a=m.u[1]
@@ -132,7 +134,7 @@ func equipment():
  var m=arena(0)
  var a=m.u[1]
  m.humans[1]=true
- check(Shooter.binding(KEY_1)==Cmd.EQUIP and Shooter.binding(KEY_5)==Cmd.POWER and Shooter.binding(KEY_8)==Cmd.PRISM,"Equipment keys cannot spend gold")
+ check(Shooter.binding(KEY_1)==Cmd.EQUIP and Shooter.binding(KEY_5)==Cmd.SELECT+4 and Shooter.binding(KEY_8)==Cmd.SELECT+7,"Equipment keys cannot spend gold")
  check(Shooter.binding(KEY_Q)==Cmd.LAST_WEAPON and Shooter.binding(KEY_E)==Cmd.ULTIMATE and Shooter.binding(KEY_R)==Cmd.RELOAD,"FPS key bindings")
  check(not Cmd.allowed(2,Cmd.JUMP) and not Cmd.allowed(0,Cmd.RELOAD) and not Cmd.allowed(1,Cmd.PRIMARY),"Only the Shooter has equipment commands and no direct throw RPC")
  var total=a.ammo[0]
@@ -141,6 +143,7 @@ func equipment():
  check(a.ammo[0]==total-1,"A single trigger respects the fire interval")
  m.command(1,Cmd.RELOAD,a.p)
  check(a.loading>0 and not a.scope,"Recharge started")
+ m.command(1,Cmd.BUY_GUN+1,a.p)
  m.command(1,Cmd.EQUIP+1,a.p)
  a.wait=0.
  Shooter.trigger(m,a)
@@ -148,7 +151,7 @@ func equipment():
  Shooter.step(a,.26,m.clock)
  Shooter.trigger(m,a)
  m.command(1,Cmd.LAST_WEAPON,a.p)
- check(a.weapon==0 and a.ammo==[total-1,Shooter.CAPACITY[1]-1] and a.wait>1.,"Separate ammo with shared recovery across switches")
+ check(a.weapon==0 and a.ammo.slice(0,2)==[total-1,Shooter.CAPACITY[1]-1] and a.wait>1.,"Separate ammo with shared recovery across switches")
  Shooter.step(a,.3,m.clock)
  m.command(1,Cmd.RELOAD,a.p)
  Shooter.step(a,1.1,m.clock)
@@ -158,7 +161,7 @@ func equipment():
  Shooter.trigger(m,a)
  check(a.loading>0 and a.ammo[0]==0,"Empty trigger begins a reload")
  m.command(1,Cmd.PREV_WEAPON,a.p)
- check(a.weapon==3,"Wheel wraps backwards")
+ check(a.weapon==4,"Wheel wraps backwards")
  m.command(1,Cmd.NEXT_WEAPON,a.p)
  check(a.weapon==0,"Wheel wraps forwards")
  m.command(1,Cmd.EQUIP+2,a.p)
@@ -179,14 +182,14 @@ func equipment():
  check(a.air==air and a.lift>1. and a.duck==0,"Midair jump ignored")
  Shooter.step(a,.4,m.clock+1.)
  check(a.lift==0 and a.stance==0,"Landing and expired stance input")
- a.stance=Shooter.WALK
- check(Shooter.pace(a)<1 and Shooter.pace(a)>.5,"Walk changes travel speed")
+ a.stance=Shooter.RUN
+ check(Shooter.pace(a)>1.3,"Shift increases travel speed")
  var b=m.u[5]
  b.p=Vector2(6,0)
  b.duck=1.
  a.weapon=0
  a.ammo[0]=total
- a.aim=Vector3(6,.71,0).normalized()
+ a.aim=Vector3(6,1.12,0).normalized()
  var hp=b.hp
  m.shoot(a)
  check(b.hp==hp,"A crouched player clears a high ray")
@@ -194,7 +197,69 @@ func equipment():
  m.shoot(a)
  check(b.hp<hp,"Standing at the same position is exposed")
  b.lift=1.
- var view=preload("res://team_view.gd").new().opponent(m,b,true)
+ var view=TeamView.new().opponent(m,b,true)
  check(view.lift==1. and view.duck==0 and not view.has("ammo"),"Visible pose replicates without disclosing enemy ammo")
+ var remaining=a.ammo.duplicate()
  m.hurt(b,a,a.cap*2)
- check(a.ammo==Shooter.CAPACITY and not a.scope and a.loading==0. and a.stance==0,"Death clears transients")
+ check(a.ammo==remaining and not a.scope and a.loading==0. and a.stance==0,"Death clears transients")
+
+func tower_rules():
+ var m=arena(0)
+ var a=m.u[1]
+ var behind=m.u[4]
+ var tower=m.spawn("tower",1,Vector2(24,0))
+ m.Garrison.station(m,tower,m.spawn("archer",1,tower.p))
+ var radius=m.Gear.RANGE[m.Gear.CARBINE]
+ check(m.STATS.tower[2]==radius and m.sight_radius(tower)>radius,"Tower fire matches starter rifle with wider scouting")
+ var view=TeamView.new()
+ a.p=tower.p+Vector2.RIGHT*59.
+ check(m.visible_to(a,1) and not view.build(m,1,[]).u[a.id].get("hidden",false),"Tower spots distant enemies in team snapshots")
+ a.p.x+=2.
+ check(not m.visible_to(a,1) and view.build(m,1,[]).u[a.id].hidden,"Tower sight ends outside 60 m")
+ a.p=tower.p+Vector2.RIGHT*(radius+a.r+.1)
+ var hp=a.hp
+ m.tick_unit(tower,.05)
+ check(a.hp==hp and tower.wait==0,"Scouting beyond attack range does not fire")
+ a.p.x-=.2
+ m.tick_unit(tower,.05)
+ check(a.hp<hp and tower.wait>0,"Tower fires at the rifle boundary")
+ a.p=Vector2.ZERO
+ a.aim=Vector3.RIGHT
+ behind.p=Vector2(30,0)
+ m.crowns[0].fort.ready=true
+ var sniper=m.Gear.SNIPER
+ a.weapon=sniper
+ a.tuning[sniper]=3
+ a.ammo[sniper]=2
+ m.shoot(a)
+ check(tower.hp==tower.cap and behind.hp==500 and a.ammo[sniper]==1 and a.wait>0,"Tower stops upgraded sniper shots without taking damage")
+ m.Gear.resolve(m,a,{orb=2,p=tower.p+Vector2.LEFT*1.5,r=3.,damage=50.})
+ check(tower.hp<tower.cap,"Delayed orb still damages tower after switching to sniper")
+ tower.p=Vector2(-40,20)
+ var gate=m.u[m.crowns[1].fort.gate]
+ gate.p=Vector2(24,0)
+ m.shoot(a)
+ check(gate.hp==gate.cap and a.ammo[sniper]==0,"Gate stays immune after assault unlock")
+ a.weapon=m.Gear.CARBINE
+ m.shoot(a)
+ check(gate.hp<gate.cap,"Starter rifle still damages the gate")
+ behind.p=Vector2(-40,20)
+ gate.crew.p=gate.p
+ var visible=view.build(m,0,[]).u[gate.id]
+ check(visible.has("crew") and not visible.crew.has("id"),"Visible tower reports crew health without private archer orders")
+ a.p=Vector2(-90,60)
+ check(not view.build(m,0,[]).u[gate.id].has("crew"),"Public gate objective hides crew behind fog")
+ a.p=Vector2.ZERO
+ var remaining=gate.hp
+ a.weapon=sniper
+ a.tuning[sniper]=0
+ a.ammo[sniper]=2
+ a.aim=Vector3(24,m.Garrison.deck(gate)+1.15-Shooter.eye(a),0).normalized()
+ m.shoot(a)
+ check(not m.Garrison.staffed(gate) and gate.hp==remaining,"Aimed Star rifle shot removes the sentry and preserves the gate")
+ gate.wait=0.
+ hp=a.hp
+ gate.hit=.04
+ m.tick_unit(gate,.05)
+ check(gate.hit==0,"Vacant tower damage flash expires")
+ check(a.hp==hp and gate.wait==0 and m.sight_radius(gate)==4,"Empty gate cannot fire or scout at range")

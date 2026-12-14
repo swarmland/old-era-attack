@@ -62,6 +62,8 @@ void fragment(){
  vec3 base=COLOR.rgb;
  float kind=round(COLOR.a*5.);
  bool pool=COLOR.a>.075 && COLOR.a<.125;
+ // Packed alpha is quantized to bytes. Water must never round into the brass range.
+ if(pool) kind=0.;
  bool bridge=COLOR.a>.425 && COLOR.a<.47;
  bool stone=kind==2. || kind==0.;
  bool roof=COLOR.a>.635 && COLOR.a<.69;
@@ -118,6 +120,9 @@ void fragment(){
  vec2 bump=vec2(0.);
  if(kind==2.){
   map_uv*=.31;
+  vec2 ground=(MODEL_MATRIX*vec4(p,1.)).xz;
+  bool paving=bridge && n.y>.8 && p.y<.11;
+  if(paving) map_uv=ground*.292;
   vec3 rock=texture(blocks_diff,map_uv).rgb;
   bump=texture(blocks_nor_gl,map_uv).rg*2.-1.;
   // Rain streaks, darkened mortar and algae collect at footing level.
@@ -125,12 +130,41 @@ void fragment(){
   float lichen=1.-smoothstep(.05,1.25,p.y+.92*(grain-.48)+.48*(stain-.5));
   base*=.31+1.43*rock;
   if(bridge){
-   lichen*=.18*(1.-n.y);
-   if(n.y>.8 && p.y<.11) base=mix(base,vec3(.66,.604,.52)*(.55+rock),.57);
+   // Damp, sheltered stone darkens next to parapets. The tracks vary
+   // continuously along all spans, even where the masonry starts over.
+   float rain=texture(noise_map,ground*.046).r;
+   float fleck=texture(noise_map,ground*.52).r;
+   float edge=smoothstep(1.42,2.63,abs(p.z)+.64*(rain-.5));
+   lichen*=edge*smoothstep(.32,.61,.68*rain+.32*fleck);
+   if(paving){
+    float rut=abs(abs(p.z)-.78+.14*(rain-.5)+.05*(fleck-.5));
+    float track=1.-smoothstep(.041,.218,rut);
+    float polished=track*smoothstep(.21,.62,rain);
+    base=mix(vec3(.44,.411,.361),base,.48)*(.86+.29*rock);
+    base*=(.93+.32*(rain-.5)+.22*(fleck-.5))*(1.-edge*.34-polished*.23);
+    rough-=.57*polished;
+    bump*=.46-.21*polished;
+    height-=.023*polished;
+   }
   }
   base*=mix(vec3(.68,.719,.55),vec3(1.),1.-lichen);
-  base*=.81+.33*stain+.14*(grain-.5);
+  if(!paving) base*=.81+.33*stain+.14*(grain-.5);
   height*=.26;
+ }else if(pool){
+  vec2 q=p.xz;
+  float spring=step(.107,COLOR.a);
+  float drift=texture(noise_map,q*.127+vec2(.021,.029)*TIME).r;
+  float ripple=texture(noise_map,q.yx*.21+vec2(-.028,.021)*TIME).r;
+  float radius=length(q);
+  float shoal=smoothstep(.49,1.58,radius+.34*(drift-.5))*spring;
+  float rings=sin(22.*length(q-vec2(.21,.08))+drift*3.2-TIME*3.);
+  vec2 flow=vec2(drift,ripple)-.5;
+  vec3 bed=texture(cliff_diff,q*.53+flow*.082).rgb;
+  float caustic=1.-smoothstep(.005,.075,abs(drift+ripple-.98));
+  height=dot(flow,vec2(.014,.009))+.0036*rings;
+  base=mix(vec3(.04,.37,.39),bed*vec3(.92,1.32,1.09),shoal*.88);
+  base+=vec3(.044,.147,.125)*(caustic*(.32+.7*shoal)+.11*rings+.36*drift);
+  base*=1.-.44*smoothstep(1.29,1.68,radius)*spring;
  }else if(kind==0.){
   map_uv*=.41;
   base*=.37+1.55*texture(cliff_diff,map_uv).rgb;
@@ -138,14 +172,6 @@ void fragment(){
   height*=.35;
   float weather=smoothstep(.39,.64,grain*.71+pores*.29-.11*p.y);
   base=mix(base,vec3(.27,.292,.155),weather*.38);
-  if(pool){
-   bump=vec2(0.);
-   vec2 q=p.xz;
-   float ripples=texture(noise_map,q*.39+vec2(.07,.09)*TIME).r;
-   float wave=sin(length(q)*18.+ripples*4.-TIME*2.);
-   height=.061*ripples+.006*wave;
-   base=mix(vec3(.09,.35,.37),vec3(.266,.53,.51),smoothstep(.8,1.77,length(q)+ripples*.32));
-  }
  }
  if(COLOR.a>.015 && COLOR.a<.045){
   base=vec3(.32,.205,.128)*(.69+1.25*rough+.26*grain);
@@ -246,7 +272,7 @@ void fragment(){
  if(pool){
   ROUGHNESS=.23;
   SPECULAR=.52;
-  EMISSION=light*(.15+.57*rim)+vec3(.015,.085,.092);
+  EMISSION=light*(.24+.54*rim)+base*.41;
  }
  // Skylight catches raised folds and polished edges even inside a shadow.
  if(kind==5. || metal>.05){
@@ -257,7 +283,7 @@ void fragment(){
  }
  if(bridge){
   // Four fixed lanterns spill onto the flagstones without dynamic lights.
-  vec3 delta=abs(p)-vec3(4.34,1.89,2.67);
+  vec3 delta=abs(p)-vec3(2.09,1.89,2.67);
   float spill=max(0.,1.-dot(delta,delta)*.084);
   EMISSION+=base*vec3(.54,.268,.062)*spill*spill;
  }

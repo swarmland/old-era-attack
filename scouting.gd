@@ -32,7 +32,7 @@ func observe(units:Array,sight,side:int,now:float):
   if b.t!=1-side or b.hp<=0: continue
   var hero=Roster.valid(b.id)
   if not hero and b.k not in KINDS: continue
-  if not sight.contains(b.p): continue
+  if not sight.detects(b): continue
   var ttl=HERO_SECONDS if hero or b.k=="siege" else BUILDING_SECONDS
   records[b.k]={area=sector(b.p) if hero else "",seen=now,until=now+ttl}
 

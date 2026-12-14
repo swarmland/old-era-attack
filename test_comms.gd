@@ -33,8 +33,8 @@ func run():
  key(KEY_ENTER)
  await process_frame
  check(chat.entry.has_focus(),"Chat opens")
- key(KEY_T)
- check(not host.roster and not host.wants_fire(),"Typing blocks commands")
+ key(KEY_TAB)
+ check(chat.entry.has_focus() and not host.roster and not host.wants_fire(),"Tab preserves chat focus while typing")
  chat.entry.text="Meet at the shrine"
  key(KEY_ENTER)
  await process_frame
@@ -69,6 +69,7 @@ func run():
  host.mode="host"
  var ally=seat(1)
  var rival=seat(4)
+ rival.choose_lineage(1)
  ally.start("join")
  rival.start("join")
  for i in 150:
@@ -81,17 +82,41 @@ func run():
  check(ally.seq>0 and ally.sim.humans.has(1) and rival.seq>0 and rival.sim.humans.has(4),"First playable frame includes the host state")
  check(ally.sim.u[4].get("hidden",false) and rival.sim.u[1].get("hidden",false),"Both teams receive masked opposing seats")
  check(not ally.sim.crowns[1].has("orders") and rival.sim.banks[0]==[0,0,0,0],"Opposing orders and funds stay on the host")
+ var start=rival.sim.u[4].p
+ rival.issue(1,start,PackedVector2Array([start+Vector2.LEFT,start+Vector2.UP]))
+ for i in 100:
+  await process_frame
+  if host.sim.u[4].cd[1]>0 and rival.sim.u[4].cd[1]>0: break
+ check(host.sim.u[4].lineage==1 and rival.sim.u[4].cd[1]>0,"Drawn Knife Motion crosses the network and returns a host cooldown")
+ host.sim.reward(host.sim.u[4],300,100)
+ rival.issue(rival.Cmd.TRAIN_SKILL,start)
+ rival.issue(rival.Cmd.RELIC,start)
+ rival.issue(rival.Cmd.FORGE,start)
+ for i in 100:
+  await process_frame
+  if rival.sim.u[4].forged==1: break
+ var built=rival.sim.u[4]
+ check(built.ranks[0]==1 and built.points==0 and built.forged==1 and built.items==["Striders"],"Host confirms skill, purchase and forge")
+ check(not ally.sim.u[4].has("ranks") and not ally.sim.u[4].has("forged"),"Build choices stay on the friendly stream")
  ally.comms.send("Team only",false)
  rival.comms.send("Hello",true)
  var packet=PackedByteArray()
  packet.resize(640)
  packet.encode_s16(0,100)
- ally.comms.voice.transmit.rpc_id(1,packet)
- chat.voice.relay(0,packet)
- for i in 10: await process_frame
+ # Voice uses unreliable packets. Exercise a short stream at the same
+ # cadence as capture and wait for playback, independent of render FPS.
+ for i in 5:
+  ally.comms.voice.transmit.rpc_id(1,packet)
+  chat.voice.relay(0,packet)
+  await create_timer(.02).timeout
+ var deadline=Time.get_ticks_msec()+1000
+ while Time.get_ticks_msec()<deadline:
+  await process_frame
+  if chat.voice.heard.has(1) and ally.comms.voice.heard.has(0) and rival.comms.history.size()==1 and ally.comms.history.size()==2: break
  check(chat.history.size()==2 and ally.comms.history.size()==2,"Host and ally receive both messages")
  check(rival.comms.history.size()==1 and rival.comms.history[0].slot==4,"Opponent receives only all chat")
- check(chat.voice.heard.has(1) and ally.comms.voice.heard.has(0),"Two-way voice delivery")
+ check(chat.voice.heard.has(1),"Host plays ally audio")
+ check(ally.comms.voice.heard.has(0),"Ally plays host audio")
  check(rival.comms.voice.heard.is_empty() and not ally.comms.voice.heard.has(1),"No opponent audio or self echo")
  # Substitute a game sound so this test never records from the microphone.
  var voice=ally.comms.voice
@@ -224,6 +249,7 @@ func server_session(ally,rival):
  check(not rival.comms.history.is_empty() and server.comms.history.is_empty(),"Server relays chat without local playback")
  var hero=server.sim.u[0]
  var helper=server.sim.u[1]
+ rival.issue(rival.Cmd.BUY_GUN+1,Vector2.ZERO)
  rival.issue(rival.Cmd.EQUIP+1,Vector2.ZERO)
  for i in 180:
   await process_frame
@@ -234,6 +260,12 @@ func server_session(ally,rival):
   await process_frame
   if rival.sim.u[1].ammo[1]<rival.FPS.CAPACITY[1]: break
  check(helper.ammo[1]==rival.FPS.CAPACITY[1]-1 and rival.sim.u[1].ammo==helper.ammo,"A short click consumes one cell on host and client")
+ rival.issue(rival.Cmd.PRONE,Vector2.ZERO)
+ for i in 90:
+  await process_frame
+  if rival.sim.u[1].crawl>.9: break
+ check(helper.prone and rival.sim.u[1].crawl>.9,"Dedicated host confirms prone pose")
+ rival.issue(rival.Cmd.PRONE,Vector2.ZERO)
  hero.p=Vector2(-46,0)
  helper.p=hero.p+Vector2.RIGHT
  server.sim.hurt(server.sim.u[4],hero,hero.cap)
@@ -294,11 +326,12 @@ func private_session(host,ally,rival):
   await process_frame
   if rival.matcher.visible(): break
  check(rival.matcher.selected==4 and host.peers.size()==1 and host.streams.size()==1,"Authenticated picker suggests the smaller team without claiming a seat")
- rival.confirm_seat(4)
+ rival.matcher.select(7)
+ rival.confirm_seat(7)
  for i in 300:
   await process_frame
-  if rival.me==4 and ally.sim.humans.has(4): break
- check(rival.me==4 and ally.sim.humans.has(4) and host.sim.clock==0.,"Both teams see late arrivals")
+  if rival.me==7 and ally.sim.humans.has(7): break
+ check(rival.me==7 and ally.sim.humans.has(7) and host.sim.clock==0.,"Both teams see late arrivals")
  var ticket=ally.retry.ticket
  host.disconnect_client(ally.multiplayer.get_unique_id())
  for i in 420:
@@ -310,6 +343,15 @@ func private_session(host,ally,rival):
   await process_frame
   if ally.sim.clock>0. and rival.sim.clock>0.: break
  check(ally.sim.clock>0. and rival.sim.clock>0. and not ally.lobby.staging and not rival.lobby.staging,"Host starts match for all players")
+ if rival.me==7:
+  var worker=host.sim.u.values().filter(func(b):return b.k=="villager" and b.t==1)[0]
+  rival.squad_ui.ids=PackedInt32Array([worker.id])
+  rival._unit_command(rival.RTS.HOLD)
+  for i in 180:
+   await process_frame
+   if rival.sim.u.has(worker.id) and rival.sim.u[worker.id].has("directive"): break
+  check(worker.has("directive") and rival.sim.u[worker.id].has("directive"),"King order reaches host and returns on team stream")
+  check(not ally.sim.u.get(worker.id,{}).has("directive"),"No enemy selection orders in stream")
  ally.reset()
  rival.reset()
  host.reset()

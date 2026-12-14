@@ -25,7 +25,7 @@ static func yield_for(race,site):
  return 9 if race==site else 6
 
 static func specialist(a,race):
- return a.job!=-2 and a.k==SPECIALTY[race]
+ return a.k==SPECIALTY[race]
 
 static func stats(a,race,base):
  if not specialist(a,race) and not (race==Roster.Race.DWARF and a.k=="tower"): return base

@@ -7,12 +7,12 @@ var cursor = 0
 func _ready():
  var rng = RandomNumberGenerator.new()
  rng.seed=71
- for j in 5:
+ for j in 7:
   var sample = AudioStreamWAV.new()
   sample.format=AudioStreamWAV.FORMAT_16_BITS
   sample.mix_rate=22050
   var data = PackedByteArray()
-  var duration = [.14,.34,.25,.18,.8][j]
+  var duration = [.14,.34,.25,.18,.8,.58,1.25][j]
   var n = int(duration*sample.mix_rate)
   data.resize(n*2)
   var noise = 0.
@@ -27,6 +27,14 @@ func _ready():
     2: wave=sin(TAU*t*(520+170*q))*.38+sin(TAU*t*786)*.24
     3: wave=sin(TAU*t*660)*.25+sin(TAU*t*990)*.22
     4: wave=sin(TAU*t*330)*.24+sin(TAU*t*495)*.21+sin(TAU*t*660)*.16
+    5,6:
+     var notes=[392.,587.,784.] if j==5 else [330.,415.,494.,660.,988.]
+     for k in notes.size():
+      var age=t-k*(.062 if j==5 else .105)
+      if age<0: break
+      var phase=TAU*notes[k]*age
+      wave+=(.44*sin(phase)+.13*sin(phase*2.01))*minf(age*160.,1.)*exp(-6.*age)
+     if j==5: wave+=.44*sin(TAU*t*(130.-80.*q))*exp(-18.*t)
    data.encode_s16(i*2,int(clampf(wave,-1,1)*26000*pow(1-q,2)*minf(1,t*800)))
   sample.data=data
   samples.append(sample)

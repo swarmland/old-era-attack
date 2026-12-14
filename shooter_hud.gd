@@ -1,8 +1,21 @@
 extends RefCounted
+const A=preload("res://arsenal.gd")
+const Cmd=preload("res://commands.gd")
 const S=preload("res://shooter.gd")
 const Roster=preload("res://roster.gd")
 
 static func display(h,a,sim):
+ if h.game.eagle: return
+ if a.weapon in A.BOMBS and a.ammo[a.weapon]>0 and not h.game.build_open:
+  for short_throw in [false,true]:
+   var point=h.game.world.pos(A.landing(sim,a,short_throw),.16)
+   var cam=h.game.world.cam
+   if cam.is_position_behind(point): continue
+   var at=cam.unproject_position(point)
+   var hue=h.TEAMS[0] if short_throw else h.GOLD
+   h.draw_arc(at,9,0,TAU,24,h.INK,4.,true)
+   h.draw_arc(at,9,0,TAU,24,hue,2.,true)
+   h.diamond(at.x,at.y,3,hue)
  var col=Roster.COLORS[a.lineage]
  var count=S.threshold(a)
  var x=h.size.x*.5
@@ -22,8 +35,8 @@ static func display(h,a,sim):
    h.draw_line(h.size*.5+d*8,h.size*.5+d*17,h.INK,4,true)
    h.draw_line(h.size*.5+d*8,h.size*.5+d*17,hit_color,2,true)
   var txt=str(a.hit_damage)
+  if a.critical: txt+="  HEADSHOT"
   if a.finish: txt+="  KO"
-  elif a.critical: txt+="  CRIT"
   h.draw_string_outline(h.bold,Vector2(x+30,y-18),txt,HORIZONTAL_ALIGNMENT_LEFT,-1,17,5,h.INK)
   h.label(x+30,y-18,txt,17,hit_color,h.bold)
  var message=""
@@ -62,36 +75,28 @@ static func belt(h,sim,a):
  var color=Roster.COLORS[a.lineage]
  var index=a.weapon
  h.label(x,y+25,S.NAMES[index].to_upper(),19,h.IVORY,h.bold)
- var rounds="%02d / %02d"%[a.ammo[index],S.CAPACITY[index]] if index<2 else "× 1"
- var state="AIR" if a.air>0 else ("CROUCH" if a.duck>.5 else ("WALK" if a.stance==S.WALK else ""))
+ var bomb=index in A.BOMBS
+ var rounds="× %d"%a.ammo[index] if bomb else "%d / %d"%[a.ammo[index],a.reserve[index]]
+ var state="AIR" if a.air>0 else ("CROUCH" if a.duck>.5 else ("RUN" if a.stance==S.RUN else ""))
+ if a.prone: state="PRONE"
  if a.loading>0: state="RELOAD"
- elif a.drawing>0: state="DRAW"
- elif index<2 and a.ammo[index]==0: state="R  RELOAD"
- elif index>=2 and a.cd[index-2]>0: state="%.1fs"%a.cd[index-2]
- h.label(x+224,y+24,state,14,h.GOLD,h.bold,true)
- h.label(x+325,y+26,rounds,23,color,h.bold,true)
+ elif a.ammo[index]==0: state="EMPTY" if a.reserve[index]==0 else "R   LOAD"
+ elif bomb and A.cooldown(a,index,sim.clock)>0: state="%.1fs"%A.cooldown(a,index,sim.clock)
+ h.label(x+200,y+24,state,14,h.GOLD,h.bold,true)
+ h.label(x+309,y+26,rounds,21,color,h.bold,true)
  if a.loading>0 or a.drawing>0:
   var fill=1.-a.loading/S.RELOAD_TIME[index] if a.loading>0 else 1.-a.drawing/S.DRAW_TIME
   h.draw_arc(h.size*.5,22,-PI*.5,TAU*fill-PI*.5,32,color,2.,true)
- for i in 4:
-  var card=h.skill_box(i)
-  var px=card.position.x
+ for i in A.NAMES.size():
+  var px=x+i*42
   var selected=index==i
   var hue=color if selected else h.FAINT
-  h.box(px,y+37,80,37,Color(hue,.21 if selected else .065))
-  h.label(px+6,y+61,str(i+1),15,h.IVORY,h.bold)
-  if i<2:
-   var length=42 if i==0 else 51
-   h.box(px+24,y+51,length,4,hue)
-   h.box(px+23,y+50,23,10,hue)
-   h.box(px+29,y+59,5,7,hue)
-   if i==1: h.box(px+36,y+44,19,5,hue)
-  else:
-   h.art.icon(h,Rect2(px+28,y+39,32,32),h.art.skill_id(1,a.lineage,i-2))
-  var fraction=float(a.ammo[i])/S.CAPACITY[i] if i<2 else 1.-a.cd[i-2]/h.Loadouts.SHOOTER_TIMES[i-2]
-  if selected and a.loading>0: fraction=1.-a.loading/S.RELOAD_TIME[i]
-  h.bar(px,y+72,80,3,fraction,hue)
-  h.explain(card,"%d   ·   %s"%[i+1,S.NAMES[i]],S.INFO[i]+"  Wheel cycles. Q swaps.")
+  h.box(px,y+37,38,37,Color(hue,.27 if selected else .08))
+  if A.owned(a,i):
+   h.label(px+19,y+61,str(i+1),17,h.IVORY if selected else hue,h.bold,true)
+   h.bar(px,y+71,38,3,float(a.ammo[i])/A.CAPACITY[i],hue)
+  else: h.glyph("lock",px+19,y+55,h.LINE,.73)
+ context_hint(h,a,index,bomb,y)
  var power="E   "+S.POWERS[a.lineage]
  if a.cd[3]>0: power+="   %ds"%ceili(a.cd[3])
  elif a.lineage!=Roster.Race.ELF and a.hp>0:
@@ -102,9 +107,125 @@ static func belt(h,sim,a):
  if a.lineage!=Roster.Race.ELF: hint+=" +N counts other allies in range."
  h.explain(Rect2(175,y,144,39),power,hint)
 
+static func context_hint(h,a,index,bomb,y):
+ var hint_text=""
+ if h.game.eagle: hint_text="EAGLE    WASD   Pan    ·    F   Return"
+ elif bomb: hint_text="LMB   Gold throw    ·    RMB   Teal lob"
+ elif A.stock(a,index)==0: hint_text="5   Pistol    ·    K   Supply    ·    M   Chests"
+ elif a.prone: hint_text="PRONE    ·    Spotted within 8 m"
+ if hint_text:
+  h.frame(h.size.x*.5-177,y+23,354,35)
+  h.label(h.size.x*.5,y+46,hint_text,15,h.GOLD,h.bold,true)
+
 static func guide(h,_a,i,left,row,hue):
- var key=["1–4","Q","R","M1"][i]
+ var key=["1–9","Q","R","Z"][i]
  h.keycap(left,row,key,hue)
- h.label(left+47,row+17,["Equip","Swap","Reload","Fire"][i],16,h.IVORY,h.bold)
- var hint=["Carbine, rifle, blast, flash. Wheel cycles.","Return to the previous slot.","Refill the active gun. Switching cancels.","Right click to focus or use rifle zoom."][i]
+ h.label(left+47,row+17,["Equip","Swap","Reload","Prone"][i],16,h.IVORY,h.bold)
+ var hint=["Wheel cycles owned slots. K opens gear.","Return to the previous slot.","Spend reserves. Refill in base or at a chest.","Hide beyond 8 m. F for eagle view."][i]
  h.label(left+134,row+17,hint,14,h.FAINT)
+
+static func summary(h,a):
+ h.frame(18,78,259,75)
+ h.glyph("bag",43,99,h.GOLD,.85)
+ h.label(65,105,"K   Armory",16,h.IVORY,h.bold)
+ h.atlas.resource(Vector2(187,99),0,1.)
+ h.label(204,105,str(a.gold),16,h.GOLD,h.bold)
+ h.label(33,136,"F   Eagle view     ·     Z   Prone",15,h.FAINT,h.bold)
+
+static func panel(h):
+ return Rect2((h.size-Vector2(990,658))*.5,Vector2(990,658))
+
+static func button(i,j):
+ if i==9: return Rect2(22+j*191,570,180,59)
+ return Rect2(403+183*j,109+49*i,174,39)
+
+static func action(i,j):
+ if i==9: return Cmd.SWIFT_ARMOR if j==0 else Cmd.POWER+j-1
+ return [Cmd.SELECT,Cmd.SUPPLY,Cmd.TUNE][j]+i
+
+static func option(a,i,j):
+ var cmd=action(i,j)
+ if i==9 and j>0:
+  var cost=S.PRISM_COST if j==4 else Cmd.ITEM_COST
+  var can=a.items.size()<4 and (j!=4 or not "Prism" in a.items)
+  return [cmd,cost if can else -1,""]
+ if j==0 and i!=9:
+  if A.owned(a,i): return [cmd,0,"In hand" if a.weapon==i else "Equip"]
+  cmd=Cmd.BUY_GUN+i
+  return [cmd,A.PRICE[i],"Buy"]
+ var cost=A.price(a,cmd)
+ if j==1:
+  if not A.owned(a,i): return [cmd,-1,"—"]
+  if A.full(a,i): return [cmd,-1,"Full"]
+  if not A.home(a): return [cmd,-1,"Base only"]
+  return [cmd,cost,"Refill"]
+ if i!=9 and (not A.owned(a,i) or A.DAMAGE[i]==0): return [cmd,-1,"—"]
+ if cost<0: return [cmd,cost,"MAX"]
+ if i==9: return [cmd,cost,"+%d HP"%A.ARMOR_HP[a.boots]]
+ var rank=a.tuning[i]
+ return [cmd,cost,"+%d%%"%(A.POWER[rank+1]-A.POWER[rank])]
+
+static func click(h,p):
+ var area=panel(h)
+ var local=p-area.position
+ if not area.has_point(p) or Rect2(925,0,65,66).has_point(local):
+  h.game.set_build(false)
+  return
+ var a=h.game.sim.u[h.game.me]
+ for i in 10:
+  for j in (5 if i==9 else 3):
+   if not button(i,j).has_point(local): continue
+   var info=option(a,i,j)
+   if info[1]<0 or info[1]>a.gold: return
+   h.game.issue(info[0],a.p)
+   if info[0]>=Cmd.SELECT and info[0]<Cmd.BUY_GUN: h.game.set_build(false)
+   return
+
+static func market(h,a):
+ var area=panel(h)
+ var x=area.position.x
+ var y=area.position.y
+ h.box(0,0,h.size.x,h.size.y,Color("040c16bc"))
+ h.frame(x,y,990,658)
+ h.label(x+25,y+43,"Armory",27,h.IVORY,h.bold)
+ h.label(x+183,y+42,"Base supply online" if A.home(a) else "M    Find supply chests at rich camps",16,h.TEAMS[0],h.bold)
+ h.atlas.resource(Vector2(x+775,y+35),0,1.)
+ h.label(x+795,y+42,"%d gold"%a.gold,19,h.GOLD,h.bold)
+ h.label(x+956,y+44,"×",28,h.FAINT,h.bold,true)
+ h.box(x+22,y+60,946,1,h.LINE)
+ for j in 5:
+  h.label(x+[28,296,454,636,815][j],y+91,["LOADOUT","AMMO","SELECT","SUPPLY","DAMAGE"][j],14,h.FAINT,h.bold)
+ for i in 10:
+  if i<9:
+   var py=y+109+i*49
+   var ink=h.TEAMS[0] if a.weapon==i else h.IVORY
+   if a.weapon==i: h.box(x+21,py,376,40,Color(ink,.12))
+   h.keycap(x+28,py+9,str(i+1))
+   h.label(x+66,py+17,A.NAMES[i],16,ink,h.bold)
+   h.label(x+66,py+35,A.INFO[i],13,h.FAINT)
+   var rounds=str(a.ammo[i]) if i in A.BOMBS else "%d / %d"%[a.ammo[i],a.reserve[i]]
+   h.label(x+326,py+26,rounds if A.owned(a,i) else "—",16,h.FAINT,h.bold,true)
+  for j in (5 if i==9 else 3):
+   var rect=button(i,j)
+   rect.position+=area.position
+   var info=option(a,i,j)
+   var cost=info[1]
+   var ready=cost>=0 and cost<=a.gold
+   var hue=h.GOLD if cost>0 else h.TEAMS[0]
+   if not ready: hue=h.FAINT
+   var center=rect.get_center()
+   h.gradient(rect,Color(hue,.26 if rect.has_point(h.pointer) else .11),h.BASE)
+   h.draw_rect(rect,hue if ready else h.LINE,false)
+   var text=info[2]
+   if cost>0: text+="   %dg"%cost
+   elif cost==0 and j==1: text+="   Free"
+   if i==9:
+    var title=("Armor  +6% speed" if a.boots<3 else "Armor  +18% speed") if j==0 else h.OFFER_NAMES[j-1]+"   "+h.offer_bonus(j-1,a.items)
+    h.label(center.x,center.y-4,title,15,h.IVORY,h.bold,true)
+    if cost<0 and j>0: text="Equipped" if j==4 and "Prism" in a.items else "Slots full"
+   h.label(center.x,center.y+(18 if i==9 else 5),text,15,hue,h.bold,true)
+   if i==9 and j==0:
+    for k in 3: h.box(center.x-44+30*k,center.y+24,26,3,h.TEAMS[0] if k<a.boots else h.LINE)
+   if i<9 and j==2 and A.DAMAGE[i]>0:
+    for k in 3: h.box(center.x-44+30*k,center.y+12,26,3,h.TEAMS[0] if k<a.tuning[i] else h.LINE)
+ h.label(x+25,y+649,"K   Close     ·     %d / 4 gear slots     ·     Damage and armor upgrades persist through death"%a.items.size(),13,h.FAINT)

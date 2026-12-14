@@ -4,11 +4,12 @@ render_mode unshaded, cull_disabled, depth_draw_never, depth_test_disabled, fog_
 uniform sampler2D scene : hint_screen_texture, repeat_disable, filter_linear;
 uniform sampler2D depth : hint_depth_texture, repeat_disable, filter_nearest;
 #include "res://range.gdshaderinc"
+#include "res://swell.gdshaderinc"
 uniform bool terrain_rays=true;
 uniform sampler2D clouds : repeat_enable,filter_linear_mipmap;
 uniform int samples=12;
 uniform int ray_steps=26;
-uniform vec2 springs[14];
+uniform vec2 springs[20];
 // Trace the same world-space displacement field as the visible peaks.
 // The ray can continue past the edge of the frame or behind the camera.
 vec3 mountains(vec3 base,vec3 origin,vec3 ray,vec3 eye,float fresnel){
@@ -83,7 +84,7 @@ vec3 stream_reflection(vec3 color,vec3 p,vec3 wp,mat4 view,mat4 proj,mat4 inv_pr
  bool river=abs(wp.y)<.009 && bank<2.27 && wp.z>=-32. && wp.z<60.8 && abs(wp.z)>2.78;
  bool spring=false;
  if(abs(wp.y-.04)<.006){
-  for(int k=0;k<14;k++){
+  for(int k=0;k<20;k++){
    if(distance(wp.xz,springs[k])<2.){spring=true;break;}
   }
  }
@@ -91,6 +92,10 @@ vec3 stream_reflection(vec3 color,vec3 p,vec3 wp,mat4 view,mat4 proj,mat4 inv_pr
  vec2 drift=wp.xz*vec2(3.6,7.)+vec2(TIME*.33,TIME*.96);
  float wind=sin(drift.x+sin(drift.y))*.017+sin(2.61*drift.y+.83*drift.x)*.007;
  vec3 normal=normalize(mat3(view)*vec3(wind,1.,.014*sin(drift.y*1.64+drift.x*.41)+.007*cos(drift.y*.55)));
+ if(ocean){
+  vec3 bands;
+  normal=mat3(view)*ocean_normal(clouds,wp.xz,TIME,true,bands);
+ }
  vec3 incoming=ortho>.5?vec3(0.,0.,-1.):normalize(p);
  vec3 dir=reflect(incoming,normal);
  float weight=(spring||ocean?1.:1.-smoothstep(1.84,2.27,bank))*(.29+.62*pow(1.-abs(dot(normal,incoming)),2.));
@@ -158,7 +163,7 @@ float shafts(vec2 uv,vec3 sight,vec3 sun,float distance_m,mat4 proj,mat4 inv_pro
 // Project through the same drifting cloud field as the meadow shadows.
 vec3 valley_air(vec3 color,vec3 eye,vec3 sight,float distance_m,float haze){
  float end=min(distance_m,74.);
- if(end<4. || sight.y>.64) return color;
+ if(end<4. || sight.y>.8) return color;
  float mist=0.;
  vec2 travel=TIME*vec2(.003,.001);
  for(int i=0;i<4;i++){
@@ -169,7 +174,7 @@ vec3 valley_air(vec3 color,vec3 eye,vec3 sight,float distance_m,float haze){
   float beam=smoothstep(.35,.73,textureLod(clouds,uv,1.5).r);
   mist+=(.34+.66*beam)*(.21+layer*(.42+water*1.12)+haze*.45);
  }
- float density=mist*.0022*(end-4.);
+ float density=mist*.0022*(end-4.)*(1.-smoothstep(.41,.8,sight.y));
  return mix(color,vec3(.82,.864,.91)+vec3(.18,.012,-.19)*haze,clamp(density,0.,.31));
 }
 void fragment(){

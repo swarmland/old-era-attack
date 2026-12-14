@@ -1,4 +1,5 @@
 extends "res://hud_canvas.gd"
+const Build=preload("res://build_hud.gd")
 const Guide=preload("res://objective_guide.gd")
 const FleetHUD=preload("res://fleet_hud.gd")
 const BattleHUD=preload("res://battle_hud.gd")
@@ -13,17 +14,24 @@ var role_names: Array = Roster.ROLES.map(func(job): return job.capitalize())
 const NOTES = ["Front line   /   Click to move","First person   /   Precision fire","Click to move   /   Shape terrain","Overhead   /   Build a kingdom"]
 var buttons = []
 var objective_rect=Rect2()
-var compact=false
+const Field=preload("res://field_hud.gd")
+var city=preload("res://city_report.gd").new()
+var tools=preload("res://king_tools.gd").new()
+var compact=true:
+ set(value):
+  compact=value
+  tools.page=tools.CLOSED
 var art=preload("res://hud_art.gd").new()
-
 func focused() -> bool:
- return game.me>=0 and compact
+ return game.me>=0 and compact and not game.tutorial
 
 func action_bounds() -> Rect2:
- if game.me>=0 and game.player_role==Roster.KING: return court().merge(city_bounds())
+ if game.me>=0 and game.player_role==Roster.KING: return tools.dock(self) if focused() else court().merge(city_bounds())
+ if focused(): return Rect2(size.x*.5-207,size.y-71,414,56)
  return Rect2(size.x*.5-396,size.y-136,792,122)
 
 func layout_button() -> Rect2:
+ if focused(): return Field.LAYOUT
  return Rect2(size.x*.5-384,size.y-49,83,30)
 
 func button(x,y,w,h,id,txt,selected=false):
@@ -77,6 +85,9 @@ func click(p):
   if game.mode=="connecting":
    if i==23: game.reset()
    return
+  if i==Welcome.CUSTOMIZE:
+   customizing=not customizing
+   return
   if i==36:
    game.start_tutorial()
    return
@@ -90,7 +101,7 @@ func click(p):
    var invite=DisplayServer.clipboard_get().strip_edges()
    if game.Lobby.new().parse(invite):
     game.address.text=invite
-    game.address.secret=invite.begins_with(game.Lobby.PREFIX)
+    game.address.secret=game.Lobby.is_invite(invite)
     game.status=""
    else: game.status="Clipboard needs an invite or host address"
   elif i==24: game.sound.muted=not game.sound.muted
@@ -105,6 +116,8 @@ func click(p):
 const Z=preload("res://wizard.gd")
 const W=preload("res://warrior.gd")
 const K=preload("res://kingdoms.gd")
+const Welcome=preload("res://welcome.gd")
+var customizing=false
 var lobby_mode=0
 const KEYS=["Q","E","F","R"]
 
@@ -139,24 +152,27 @@ func loadout():
  var titles=Loadouts.TITLES[r]
  gradient(Rect2(532,0,size.x-532,167),Color("061524f5"),Color("06152400"))
  gradient(Rect2(532,y-112,size.x-532,113),Color("06152400"),BASE)
- label(mid,39,["W A R R I O R","S H O O T E R","W I Z A R D","K I N G"][r],16,GOLD,bold,true)
- label(mid,93,titles[race],49,IVORY,title,true)
- var team=TEAMS[game.side]
- var banner=Roster.TEAMS[game.side].to_upper()+"    /    "+Roster.RACES[race].to_upper()
- var width_tag=bold.get_string_size(banner,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+52
- box(mid-width_tag*.5,109,width_tag,28,Color("071621e6"))
- for sign_x in [-1,1]: diamond(mid+sign_x*(width_tag*.5-12),123,4,team)
- label(mid,128,banner,14,team,bold,true)
+ if customizing:
+  gradient(Rect2(532,0,size.x-532,207),Color("061524e6"),Color("06152400"))
+  label(mid,48,titles[race],39,IVORY,title,true)
+  Welcome.team(self,mid)
+ else:
+  label(mid,39,"YOUR ROLE",16,GOLD,bold,true)
+  label(mid,95,role_names[r],52,IVORY,title,true)
  for sign_x in [-1,1]:
-  ornament(mid+sign_x*175,34,104,BRASS)
+  if not customizing: ornament(mid+sign_x*158,34,104,BRASS)
   var start=PI if sign_x<0 else 0.
   draw_arc(Vector2(mid,(y+87)*.5),221,start-.73,start+.73,48,Color("ffdf9877"),1.5,true)
   diamond(mid+sign_x*221,(y+87)*.5,8,GOLD)
   diamond(mid+sign_x*221,(y+87)*.5,4,BASE)
  box(532,y,size.x-532,324,BASE)
- section(x,y+25,848,"03     LINEAGE")
- box(x+591,y+2,246,33,BASE)
- label(x+711,y+25,"←   Switch lineage   →",15,FAINT,bold,true)
+ if not customizing:
+  Welcome.overview(self,x,y)
+  return
+ section(x,y+25,848,"CHOOSE A RACE")
+ box(x+482,y,366,39,BASE)
+ label(x+584,y+25,"←   Switch race   →",15,FAINT,bold,true)
+ button(x+694,y,154,36,Welcome.CUSTOMIZE,"Done")
  var width=(848.-(n-1)*10)/n
  for i in n:
   var left=x+i*(width+10)
@@ -168,8 +184,9 @@ func loadout():
  var tip=""
  if r in [0,2]:
   var kit=W if r==0 else Z
+  var tips=kit.DETAILS[race] if r==2 else (W.SHORT_FRONT if race in [0,3] else W.SHORT_SHADE)
   for j in 4:
-   ability(x+430*(j%2),y+137+floori(j/2.)*62,j,kit.SKILLS[race][j],kit.DETAILS[race][j],kit.TIMES[race][j],accent)
+   ability(x+430*(j%2),y+137+floori(j/2.)*62,j,kit.SKILLS[race][j],tips[j],kit.TIMES[race][j],accent)
   tip=W.AURA_NAMES[race]+"   ·   8 m   /   "+W.AURA_TEXT[race] if r==0 else "Hold Shift for self heal, Frost pulse, Purify and Shatter. Each shares its usual key’s cooldown."
  else:
   var rows=([[S.TRAITS[race],S.PASSIVE_TEXT[race]],["E    "+S.POWERS[race],S.ACTIVE_TEXT[race]],["Charge","Land 3 hits on units. Charge fades after 4 seconds."]]
@@ -177,8 +194,8 @@ func loadout():
   for j in 3:
    label(x+16,y+153+j*39,rows[j][0],17,accent,bold)
    label(x+181,y+153+j*39,rows[j][1],17,IVORY)
-  tip="1–4   Equipment     Q   Swap     R   Reload     Ctrl   Crouch     Space   Jump     5–8   Shop" if r==1 else (
-   "WASD   Pan     Tab   Groups     Right-click   March     Shift + Right-click   Guard     1–0   Production")
+  tip="1–9   Equip     Q   Swap     R   Reload     Z   Prone     F   Eagle     K   Armory" if r==1 else (
+   "WASD   Pan     T   Groups     Right-click   March     Shift + Right-click   Guard     1–0   Production")
  box(x,y+266,848,38,accent.darkened(.86))
  diamond(x+22,y+285,5,accent)
  label(x+42,y+291,tip,16,accent,bold)
@@ -187,99 +204,89 @@ const ECONOMY=Rect2(18,78,259,124)
 const KingHUD=preload("res://king_hud.gd")
 
 func court():
+ if focused(): return Rect2(size.x*.5-264,size.y-51,44,36)
  return Rect2(size.x*.5-565,size.y-162,248,148)
 
 func army_bounds():
+ if focused(): return Rect2(size.x*.5-192,court().position.y-42,384,36)
  return Rect2(size.x*.5-308,size.y-162,406,148)
 
 func city_bounds():
+ if focused(): return tools.tray(self)
  return Rect2(size.x*.5+107,size.y-162,458,148)
 
 func king_panel_at(p):
+ if not game.tutorial and city.contains(self,p): return true
  var fort=game.sim.crowns[game.sim.u[game.me].t].fort
+ if focused(): return Field.panel_at(self,p,fort)
  return ECONOMY.has_point(p) or village_bounds().has_point(p) or FleetHUD.bounds(fort).has_point(p) or SHORTCUTS.has_point(p) or action_bounds().has_point(p)
 
 const SHORTCUTS=Rect2(18,18,259,48)
 const CHAT_BUTTON=Rect2(129,18,78,48)
 
 func squad_box(i):
+ if focused(): return Rect2(army_bounds().position+Vector2(38+i*38,1),Vector2(36,34))
  return Rect2(army_bounds().position+Vector2(12+i*96,37),Vector2(92,44))
 
 func order_box(i):
+ if focused(): return Rect2(army_bounds().position+Vector2(194+i*38,1),Vector2(36,34))
  return Rect2(army_bounds().position+Vector2(12+i*77,89),Vector2(73,48))
 
 func order_action(i):
  return [Cmd.GATHER,Cmd.AUTO_GATHER,Cmd.march(game.army,false),Cmd.march(game.army,true),Cmd.HOME_GUARD][i]
 
 func production_row(index:int) -> Rect2:
+ if focused(): return tools.tile(self,index)
  return Rect2(city_bounds().position+Vector2(74+62*(index%6),14+62*floori(index/6.)),Vector2(58,56))
 
 func production_click(index):
+ if index>=Production.ARMORY or tools.page!=tools.TRAIN: tools.page=tools.CLOSED
  game.placement=-1
+ city.opened=false
+ if index==Production.SIEGE and not game.tutorial:
+  var sim=game.sim
+  if not sim.crowns[game.side].fort.ready or not sim.has(game.side,"armory") or not sim.has(game.side,"academy"):
+   tools.page=tools.CLOSED
+   city.opened=true
+   city.siege_open=true
+   return
  if index==Production.CATALOG.size(): game.issue(Cmd.REINFORCE,Vector2.ZERO)
  elif Production.CATALOG[index].source==Production.BUILDING: game.placement=Cmd.production(index)
- else: game.issue(Cmd.production(index))
+ else: game.squad_ui.train(game,index)
 
 func inspect_box(index):
  if game.player_role==Roster.KING: return production_row(index)
  return skill_box(index)
 
 func kingdom_totals(a,sim):
- var totals={army=[0,0,0,0],working=[0,0,0,0],built={},farms=0,farmers=0,cargo=0,population=sim.crowns[a.t].town.idle}
+ var totals={army=[0,0,0,0],working=[0,0,0,0],free_workers=0,built={},farms=0,farmers=0,cargo=0,population=0}
  for b in sim.u.values():
   if b.t!=a.t or b.hp<=0: continue
   if sim.Pop.resident(b,a.t): totals.population+=1
-  totals.population+=b.get("aboard",0)
+  totals.population+=b.get("aboard",0)+sim.Garrison.residents(b)
   var group_index=K.group(b.k)
-  if group_index>0 and not b.has("royal") and b.job!=-2:
+  if group_index>0 and not b.has("royal"):
    totals.army[group_index]+=1
    totals.army[0]+=1
   if b.k in sim.BASES: totals.built[b.k]=true
   if b.k=="farm": totals.farms+=1
   if b.k!="villager": continue
   totals.cargo+=b.cargo
-  var task=sim.u.get(b.job)
-  if task:
-   if task.k=="farm": totals.farmers+=1
-   var resource=sim.SITES.find(task.k)
-   if resource>=0: totals.working[resource]+=1
+  if not sim.RTS.controls(b,a.t): continue
+  var duty=Field.Command.duty(sim,b)
+  if duty==5: totals.farmers+=1
+  elif duty==4: totals.free_workers+=1
+  elif duty>=0: totals.working[duty]+=1
  return totals
 
 func menu():
  buttons.clear()
  var y=(size.y-900)*.5
- gradient(Rect2(0,0,532,size.y),Color("112a3b"),Color("07121f"))
- box(530,0,2,size.y,BRASS)
- gradient(Rect2(532,0,112,size.y),Color("06152688"),Color("06152600"),true)
- crown(Vector2(266,y+47),GOLD,1.15)
- for side in [-1,1]: ornament(266+side*115,y+48,124,BRASS)
- label(266,y+140,"Crownfall",87,IVORY,title,true)
- label(266,y+174,"T H E   S U N D E R E D   V A L E",15,GOLD,bold,true)
- section(46,y+227,440,"01     BANNER")
- for team in 2:
-  var left=46+team*226
-  var c=TEAMS[team]
-  tile(Rect2(left,y+243,214,58),4+team,game.side==team,c)
-  diamond(left+27,y+272,9,c)
-  diamond(left+27,y+272,4,BASE)
-  label(left+47,y+280,Roster.TEAMS[team],24,c,title)
-  label(left+131,y+278,["West","East"][team],16,FAINT)
- section(46,y+344,440,"02     ROLE")
- for j in 4:
-  var top=y+361+66*j
-  var selected=game.pick==j
-  tile(Rect2(46,top,440,58),j,selected,GOLD)
-  role_icon(Vector2(82,top+29),j,GOLD if selected else FAINT)
-  label(120,top+37,role_names[j],24,IVORY,title)
-  label(249,top+35,["Click to chase","First-person aim","Heal and reshape terrain","Build and command"][j],16,FAINT)
- section(46,y+660,440,"MATCH    /    4v4")
- for j in 3:
-  var left=46+j*148
-  button(left,y+677,144,43,20+j,["Solo","Host","Join"][j],lobby_mode==j)
+ Welcome.sidebar(self,y)
  game.address.position=Vector2(46,y+730)
  game.address.size=Vector2(334,40)
  if lobby_mode==0:
-  button(46,y+730,440,40,36,"Tutorial    /    "+role_names[game.pick])
+  button(46,y+730,440,40,36,"Start "+role_names[game.pick]+" tutorial")
  elif lobby_mode==1:
   button(46,y+730,216,40,40,"Invite only",game.locked)
   button(270,y+730,216,40,41,"Open by IP",not game.locked)
@@ -290,7 +297,7 @@ func menu():
   if game.retry.until>0.: phase="Reconnecting   %ds"%ceili(maxf(0.,game.retry.until-game.elapsed))
   button(46,y+781,440,59,23,phase+"     /     Cancel")
  else:
-  button(46,y+781,440,59,6,["PLAY WITH BOTS","CREATE LOBBY","FIND A SEAT"][lobby_mode]+"     ›")
+  button(46,y+781,440,59,6,["PLAY WITH 7 BOTS","CREATE LOBBY","JOIN LOBBY"][lobby_mode]+"     ›")
  if game.status!="" and game.mode!="connecting":
   label(266,y+865,game.status,16,TEAMS[1],bold,true)
  else:
@@ -299,10 +306,12 @@ func menu():
  loadout()
 
 func village_bounds():
+ if focused(): return Field.VILLAGE
  return Rect2(size.x-358,263,338,145)
 
 func village_action(index):
  var panel=village_bounds()
+ if focused(): return Rect2(Field.VILLAGE.position+Vector2(index*90,0),Vector2(90,30))
  return Rect2(panel.position.x+12+index*160,panel.end.y-48,154,38)
 
 func town_panel(a,sim,totals):
@@ -310,47 +319,23 @@ func town_panel(a,sim,totals):
  var town=sim.crowns[a.t].town
  var n=totals.population
  var cap=sim.Pop.capacity(sim,a.t)
- var plots=mini(sim.Pop.plots(town),floori(maxi(0,sim.banks[a.t][3]-ceili(n/10.))/float(sim.Pop.IRRIGATION)))
  var farms=totals.farms
  var cargo=totals.cargo
  var farmers=totals.farmers
- var net=town.food-n
- var warn=Color("ff9368")
  var aqua=Color("75deea")
- var status=""
- var rate=sim.Pop.rate(town,n)
- if net<0:
-  status="Assign a farmer"
-  if farms==0: status="Build a farm"
-  elif cargo>=-net: status="Awaiting delivery"
-  elif plots==0: status="Gather water"
- elif n>=sim.Pop.LIMIT: status="Population full"
- elif n>=cap: status="Claim a spring" if cap==15+45*town.claims else "Gather water"
- elif rate<=0.: status="Grow more food"
- else: status="Birth in ~%ds"%ceili((1.-town.progress)/rate)
- var tint=warn if net<0 else (GOLD if n>=cap else aqua)
+ var tint=GOLD if n>=cap else aqua
  var panel=village_bounds()
  frame(x,panel.position.y,panel.size.x,panel.size.y)
  gradient(Rect2(x+2,265,334,49),Color(tint,.15),Color(tint,0.),true)
- draw_circle(Vector2(x+29,289),18,BASE)
- draw_arc(Vector2(x+29,289),17,-PI/2,TAU*town.progress-PI/2,40,tint,3,true)
  glyph("villager",x+29,289,tint,.84)
  label(x+57,296,"%d / %d"%[n,cap],19,IVORY,bold)
- if status.begins_with("Birth"):
-  glyph("clock",x+220,289,aqua,.76)
-  label(x+275,295,"+1  ~%ds"%ceili((1.-town.progress)/rate),16,aqua,bold,true)
- else: label(x+250,295,status,14,tint,bold,true)
- explain(Rect2(x,263,338,51),"Population   ·   %d idle"%town.idle,"Water sets capacity. Surplus food speeds up growth. "+status)
+ label(x+241,295,"%d staffed springs"%town.supplied,14,tint,bold,true)
+ explain(Rect2(x,263,338,51),"Population",city.growth(sim,a.t,n))
  box(x+13,313,312,1,LINE)
- var c=warn if net<0 else GOLD
- wheat(Vector2(x+25,334),c,.8)
+ wheat(Vector2(x+25,334),GOLD,.8)
  label(x+45,339,str(town.food),16,IVORY,bold)
- label(x+105,339,"%+d"%net,15,c,bold)
- glyph("clock",x+246,334,FAINT,.75)
- label(x+282,339,"%ds"%ceili(maxf(0.,town.meal-sim.clock)),15,IVORY,bold,true)
- bar(x+14,349,310,3,float(town.food)/maxi(n,1),c)
- var delivery="%d grain in transit   ·   %d farmers   ·   %d idle residents"%[cargo,farmers,town.idle]
- explain(Rect2(x,314,338,42),"Castle food   ·   %d per meal"%n,delivery+"\nA shortfall at mealtime risks starvation.")
+ label(x+220,339,"%d food per recruit"%Production.FOOD,14,IVORY,bold,true)
+ explain(Rect2(x,314,338,42),"Castle food","%d grain in transit   ·   %d farmers"%[cargo,farmers])
  for i in 2:
   var r=village_action(i)
   var active=hovered(r) or (i==0 and game.placement==Cmd.FARM)
@@ -361,14 +346,14 @@ func town_panel(a,sim,totals):
   keycap(r.position.x+8,cy-11,"Y" if i==0 else "L",tone)
   if i==0:
    wheat(Vector2(r.position.x+56,cy),tone)
-   label(r.position.x+105,cy+5,str(farms),15,warn if farms>plots else IVORY,bold,true)
+   label(r.position.x+105,cy+5,str(farms),15,IVORY,bold,true)
    var price=Production.CATALOG[Production.FARM].cost
-   var hint="%d wood. At the next meal, current water can irrigate up to %d of %d farms."%[price,mini(plots,farms),farms]
-   explain(r,"Build a farm   ·   Y",hint+" Assign a farmer with Q to deliver grain.")
+   var hint="%d wood   ·   Harvest every %ds"%[price,int(sim.Pop.PERIOD)]
+   explain(r,"Build a farm   ·   Y",hint+"\n"+Field.Command.farm_help(sim,a.t))
   else:
    atlas.resource(Vector2(r.position.x+56,cy),3,1.35)
    label(r.position.x+105,cy+5,str(town.claims),16,IVORY,bold,true)
-   explain(r,"Water map   ·   L","%d springs held. Claim springs and gather water to support more residents and farms."%town.claims)
+   explain(r,"Water map   ·   L","%d springs held. Assign two villagers per spring to raise the population cap."%town.claims)
 
 func offer_box(i:int,role:int) -> Rect2:
  var width=60 if role==Roster.SHOOTER else 80
@@ -378,18 +363,20 @@ func passive_y(a):
  return 353 if a.points>0 else (228 if a.items.is_empty() else 270)
 
 func sidebar_click(p,role):
- if objective_rect.has_point(p) and not focused() and not game.tutorial:
+ if objective_rect.has_point(p) and not game.tutorial:
   game.set_map(true)
   return true
  if role==3 and village_bounds().has_point(p):
   if village_action(0).has_point(p): game.placement=Cmd.FARM
   if village_action(1).has_point(p): game.toggle_water()
   return true
- if SHORTCUTS.has_point(p): return true
+ if focused():
+  if Field.click(self,p,role): return true
+  if role!=Roster.KING: return false
+ elif SHORTCUTS.has_point(p): return true
  if Roster.click_hero(role):
-  if focused():
-   if not Rect2(18,78,259,39).has_point(p): return false
-   compact=false
+  if Rect2(18,78,259,39).has_point(p):
+   game.build_open=true
    return true
   for i in 3:
    if offer_box(i,role).has_point(p):
@@ -400,31 +387,19 @@ func sidebar_click(p,role):
    game.issue(Cmd.STRENGTH if p.x<147 else Cmd.FORTITUDE)
    return true
   return Rect2(18,78,259,139 if hero.items.is_empty() else 181).has_point(p) or (hero.points>0 and Rect2(18,270,259,72).has_point(p))
- if role==3 and FleetHUD.bounds(game.sim.crowns[game.sim.u[game.me].t].fort).has_point(p):
+ if role==3 and Field.fleet_at(self,p,game.sim.crowns[game.sim.u[game.me].t].fort):
   FleetHUD.click(game,p)
   return true
  if role==Roster.KING:
   if court().has_point(p):
    game.placement=-1
    game.focus=game.sim.u[game.me].p
+  if focused():
+   if tools.click(self,p): return true
+   return king_panel_at(p)
   if army_bounds().has_point(p):
-   for j in 4:
-    if not squad_box(j).has_point(p): continue
-    game.placement=-1
-    if game.army==j:
-     for b in game.sim.u.values():
-      var group=K.group(b.k)
-      if b.t==game.side and b.hp>0 and b.job!=-2 and not b.has("royal") and group>0 and j in [0,group]:
-       game.focus=b.p
-       break
-    game.army=j
-   for i in 5:
-    if not order_box(i).has_point(p): continue
-    var action=order_action(i)
-    if action in [Cmd.AUTO_GATHER,Cmd.HOME_GUARD]:
-     game.placement=-1
-     game.issue(action,Vector2.ZERO)
-    else: game.placement=action if game.placement!=action else -1
+   if game.squad_ui.click(self,p): return true
+   KingHUD.group_click(self,p)
   if city_bounds().has_point(p):
    for j in Production.CATALOG.size()+1:
     if production_row(j).has_point(p): production_click(j)
@@ -435,7 +410,7 @@ func sidebar(a,sim):
  frame(SHORTCUTS.position.x,SHORTCUTS.position.y,SHORTCUTS.size.x,SHORTCUTS.size.y)
  glyph("roster",40,42,TEAMS[a.t],.84)
  label(60,48,"%d/8"%sim.humans.size(),15,IVORY,bold)
- keycap(96,31,"T")
+ keycap(96,31,"Tab")
  box(128,29,1,26,LINE)
  glyph("chat",148,42,GOLD if hovered(CHAT_BUTTON) else FAINT,.78)
  label(164,47,"Enter",13,IVORY,bold)
@@ -447,7 +422,7 @@ func sidebar(a,sim):
  if game.mode!="solo":
   help+=" Hold X to talk. "+voice.shortcut()+" toggles voice."
   if voice.muted: diamond(156,32,4,TEAMS[1])
- explain(Rect2(18,18,111,48),"Roster   ·   T","%s   ·   %d humans and %d bots. View both teams."%[game.mode.capitalize(),sim.humans.size(),8-sim.humans.size()])
+ explain(Rect2(18,18,111,48),"Roster   ·   Tab","%s   ·   %d humans and %d bots. View both teams."%[game.mode.capitalize(),sim.humans.size(),8-sim.humans.size()])
  explain(CHAT_BUTTON,"Team chat   ·   Enter",help)
  explain(Rect2(207,18,70,48),"Match menu   ·   Esc","Role guide, sound, graphics and HUD options.")
  if a.role==3:
@@ -463,8 +438,8 @@ func sidebar(a,sim):
   var bank=sim.banks[a.t]
   var working=totals.working
   glyph("villager",214,104,GOLD,.78)
-  label(232,110,str(sim.crowns[a.t].town.idle),15,IVORY,bold)
-  explain(Rect2(18,78,259,46),Roster.RACES[race],K.ECONOMY[race]+"   ·   Idle residents available to train")
+  label(232,110,str(totals.free_workers),15,IVORY,bold)
+  explain(Rect2(18,78,259,46),Roster.RACES[race],K.ECONOMY[race]+"   ·   Idle villagers")
   for i in 4:
    var p=Vector2(28+i%2*120,125+36*floori(i/2.))
    var tint=atlas.RESOURCE_COLORS[i]
@@ -482,32 +457,29 @@ func sidebar(a,sim):
   for i in 2:
    label(area.position.x+37,area.position.y+47+62*i,["TRAIN","BUILD"][i],14,GOLD,bold,true)
   for j in Production.CATALOG.size():
-   production_tile(sim,a,j,race,bank,totals.built)
+   production_tile(sim,a,j,race,bank,totals)
   var reserve=production_row(Production.CATALOG.size())
   var deployed=sim.crowns[a.t].fort.reinforced
   draw_rect(reserve,Color(GOLD,.16 if hovered(reserve) else .06))
   draw_rect(reserve,BRASS,false)
   glyph("check" if deployed else "soldier",reserve.get_center().x+3,reserve.get_center().y+2,GOLD,1.03)
   label(reserve.position.x+6,reserve.position.y+15,"U",13,GOLD,bold)
-  explain(reserve,"Royal guard   ·   U","Reserve deployed" if deployed else "Add two defenders to the courtyard for 60 gold and 80 stone.")
+  explain(reserve,"Royal guard   ·   U","Reserve deployed" if deployed else "Add two defenders for 60 gold, 80 stone and %d food."%(2*Production.FOOD))
  else:
-  if focused():
-   frame(18,78,259,39)
-   atlas.resource(Vector2(39,98),0,1.1)
-   label(56,103,"%dg"%a.gold,16,GOLD,bold)
-   glyph("bag",167,98,FAINT,.85)
-   label(212,103,"F7" if not a.points else "+%d"%a.points,15,GOLD,bold,true)
-   explain(Rect2(18,78,259,39),"Shop   ·   F7","Return to the full HUD to view upgrades and talents.")
-   return
-  draw_shop(a)
+  if a.role==Roster.SHOOTER: ShooterHUD.summary(self,a)
+  else: draw_shop(a)
 
-func production_tile(sim,a,j,race,bank,built):
+func production_tile(sim,a,j,race,bank,totals):
+ var built=totals.built
  var row=production_row(j)
  var item=Production.CATALOG[j]
  var locked=not Production.unlocked(sim.crowns[a.t].fort,j)
  for need in item.needs:
   if not built.has(Production.CATALOG[need].kind): locked=true
  var enough=Production.affordable(bank,j)
+ if item.source==Production.RECRUIT:
+  var town=sim.crowns[a.t].town
+  enough=enough and town.food>=Production.FOOD and totals.population<sim.Pop.capacity(sim,a.t) and (not town.relief or j==Production.VILLAGER)
  var color=Roster.COLORS[race] if item.kind==K.SPECIALTY[race] else IVORY
  var chosen=game.placement==Cmd.production(j)
  var hot=hovered(row) or chosen
@@ -515,18 +487,29 @@ func production_tile(sim,a,j,race,bank,built):
  gradient(row,Color(color,.18 if hot else .075),Color(color,.02),true)
  draw_rect(row,GOLD if hot else LINE,false,1.)
  var key="Y" if j==Production.FARM else str((j+1)%10)
- label(row.position.x+6,row.position.y+15,key,13,GOLD if enough and not locked else FAINT,bold)
- if j==Production.FARM: wheat(row.get_center()+Vector2(3,2),color,1.1)
- else: glyph(item.kind,row.get_center().x+3,row.get_center().y+2,color,1.13)
- if locked: glyph("lock",row.end.x-11,row.position.y+12,FAINT,.56)
+ if focused():
+  label(row.get_center().x,row.end.y-7,Production.display_name(item.kind),13,color,bold,true)
+ if focused() and not locked:
+  var tint=GOLD if enough else FAINT
+  label(row.position.x+8,row.position.y+14,key,11,tint,bold,true)
+  box(row.position.x+3,row.end.y-2,row.size.x-6,2,Color(TEAMS[0] if j<Production.ARMORY else GOLD,.66 if enough else .2))
+ elif not focused(): label(row.position.x+6,row.position.y+15,key,13,GOLD if enough and not locked else FAINT,bold)
+ var center=row.get_center()
+ if focused(): center.y=row.position.y+20
+ if j==Production.FARM: wheat(center,color,1.1)
+ else: glyph(item.kind,center.x,center.y,color,1. if focused() else 1.13)
+ if locked: glyph("lock",row.end.x-6,row.position.y+7,FAINT,.56)
  if not hovered(row): return
  var verb="Build" if item.source==Production.BUILDING else "Train"
- var price="%d %s"%[item.cost,sim.Vale.RESOURCES[Production.resource(item)].to_lower()]
- if item.stone: price+="   ·   %d stone"%item.stone
+ var price=Production.price(sim,j)
  var reason=Production.prerequisite_error(sim,a.t,j)
  var hint=Production.hint(sim,a.t,j)
- if reason!="": hint=reason if locked else reason+"\n"+hint
- explain(row,verb+" "+K.name_of(item.kind,race)+"   ·   "+key,price+"\n"+hint)
+ if j==Production.SIEGE:
+  hint="Requires an armory, University and assault readiness. Press F2 for the live checklist."
+ if reason!="": hint=reason+"\n"+hint
+ var title_text=K.name_of(item.kind,race)
+ if j==Production.SIEGE and title_text!="Siege": title_text+=" (Siege)"
+ explain(row,verb+" "+title_text+"   ·   "+key,price+"\n"+hint)
 
 const OFFERS=["power","heart","blast","prism"]
 const OFFER_NAMES=["Ember Gauntlet","Heart of Dawn","Echo Orb","Star Prism"]
@@ -552,12 +535,11 @@ func draw_shop(a):
  frame(18,78,259,139 if a.items.is_empty() else 181)
  glyph("bag",45,99,GOLD,.92)
  var tonics=Tonics.unlocked(a)
- label(69,105,"Tonics" if tonics else "%d / 4"%a.items.size(),15,FAINT,bold)
+ label(69,105,"K   Build" if Roster.click_hero(a.role) else "%d / 4"%a.items.size(),15,GOLD,bold)
  atlas.resource(Vector2(185,99),0,1.1)
  label(203,105,str(a.gold),17,GOLD,bold)
- if tonics:
-  Tonics.draw(self,a)
-  explain(Rect2(18,78,259,40),"Tonics","Choose one temporary boost. Your four equipped items stay in place.")
+ if tonics: Tonics.draw(self,a)
+ if Roster.click_hero(a.role): explain(Rect2(18,78,259,40),"Build   ·   K","Rank up skills, compare all nine items, or forge your gear.")
  else: explain(Rect2(18,78,259,40),"Shop   ·   Four item slots","Use the number keys to purchase an upgrade. Bought items fill the slots below.")
  for i in (0 if tonics else (4 if a.role==Roster.SHOOTER else 3)):
   var tile_box=offer_box(i,a.role)
@@ -597,20 +579,18 @@ func draw_shop(a):
     draw_rect(slot,Color(OFFER_COLORS[item],.65),false,1.)
     if hovered(slot):
      explain(slot,OFFER_NAMES[item]+"   ·   Slot %d"%(i+1),offer_effect(item,a.items.slice(0,i),a.role),art.relics[item])
- if a.points>0:
-  frame(18,270,259,72)
-  label(147,293,"+%d"%a.points,17,GOLD,bold,true)
-  for i in 2:
-   var x=29+119*i
-   keycap(x,307,str(4+i))
-   glyph(OFFERS[i],x+46,318,OFFER_COLORS[i],.9)
-   label(x+69,324,["+%d%%"%Cmd.strength_percent(a.role),"+%d"%Cmd.FORTITUDE_HP][i],16,IVORY,bold)
-   var effect=["Increase attack power by %d%%."%Cmd.strength_percent(a.role),"Increase maximum health by %d."%Cmd.FORTITUDE_HP][i]
-   explain(Rect2(x,302,117,35),"Spend a talent point   ·   "+str(4+i),effect)
+   elif item<0 and a.items[i] in Build.P.GEAR:
+    glyph(Build.P.GLYPHS[Build.P.GEAR.find(a.items[i])],x+28,232,TEAMS[0])
+ Build.shortcut(self,a)
 
 func wizard_display(a,sim):
  var preview=game.world.spell_preview
- if preview.is_empty() or a.spell: return
+ if Z.Arcana.human(a) and not focused(): game.world.arcana.dashboard(self,a,sim)
+ if preview.is_empty() or preview.get("arcana",false): return
+ if Z.Forest.elf(a) and not preview.get("shift",false):
+  game.world.forest_art.preview(self,sim,a)
+  return
+ if a.spell: return
  if preview.get("shift",false):
   if a.cd[2]<=0 and a.mana>=Z.COST and a.blind<=0:
    art.cleanse_targets(self,sim,a,preview.q)
@@ -646,9 +626,12 @@ func wizard_display(a,sim):
 func warrior_display(a,sim):
  var col=Roster.COLORS[a.lineage]
  var y=passive_y(a)
- if a.frenzy>sim.clock or a.shield>0 or a.empowered_until>sim.clock:
-  var buff="Frenzy" if a.frenzy>sim.clock else ("Shield" if a.shield>0 else "Empowered")
-  var seconds=a.frenzy-sim.clock if a.frenzy>sim.clock else (a.shield if a.shield>0 else a.empowered_until-sim.clock)
+ var shadow=a.get("shadow_until",0.)>sim.clock
+ art.warrior_preview(self,a,shadow)
+ var key="shadow_until" if shadow else ("dance_until" if W.front(a) else "swift_until")
+ var seconds=a.get(key,0.)-sim.clock
+ if seconds>0:
+  var buff="Dark Side   +%d"%a.echo if shadow else ("Axe Dance" if W.front(a) else "Swift of Grace")
   box(18,y,259,26,INK)
   label(148,y+18,"%s   %.1fs"%[buff,seconds],15,col,bold,true)
 
@@ -742,7 +725,7 @@ func events(sim,a):
   label(mid,239,text,15,tone,bold,true)
  # Allocate the right rail from the top down. Active rallies outrank
  # transient kill events. Reserve room for recent chat and the voice bar.
- var y=village_bounds().end.y+10 if a.role==3 else 264
+ var y=atlas.panel.end.y+10 if focused() else (village_bounds().end.y+10 if a.role==3 else 264)
  var chat=game.comms
  var end=size.y-182-(80 if chat.entry.visible else 0)-34
  if not chat.history.is_empty() and (chat.entry.visible or game.elapsed-chat.history.back().time<=8): end-=message_height(chat.history.back().text)
@@ -809,50 +792,78 @@ func _draw():
  draw_world_labels(sim,a)
  RescueHUD.draw(self,sim,a)
  draw_targeting(sim,a)
- BattleHUD.score(self,sim,a)
- sidebar(a,sim)
+ if focused(): Field.header(self,sim,a)
+ else:
+  BattleHUD.score(self,sim,a)
+  sidebar(a,sim)
  var show_boss=events(sim,a)
  draw_field_hints(sim,a)
  var objective=draw_objective(sim,a,show_boss)
  draw_action_bar(sim,a)
+ Build.feedback(self,a)
+ if a.role==Roster.KING: city.draw(self,sim,a)
  draw_overlays(sim,a,objective)
+ if game.build_open:
+  if a.role==Roster.SHOOTER: ShooterHUD.market(self,a)
+  else: Build.draw(self,a)
+  return
  draw_tip()
  if game.stalled():
   frame(size.x*.5-190,134,380,40)
   label(size.x*.5,161,"Waiting for host   ·   Controls paused",17,GOLD,bold,true)
 
+# Use the exact painted rectangle. A raised map pin can be several metres
+# from its resource when projected back onto the ground.
+var site_pins={}
+
+func pinned_resource(pixel):
+ if atlas.expanded or atlas.panel.has_point(pixel) or king_panel_at(pixel): return null
+ for id in site_pins:
+  if not site_pins[id].has_point(pixel): continue
+  var site=game.sim.u.get(id)
+  if site and site.hp>0 and site.k in game.sim.SITES: return site
+ return null
+
 func draw_world_labels(sim,a):
+ site_pins.clear()
  var cam=game.world.cam
  var r=a.role
  var bottom=size.y
- for b in sim.u.values():
-  if b.hp<=0 or not game.world.models.has(b.id): continue
-  if not game.world.models[b.id].visible and not game.world.models[b.id].get_meta("instanced",false) and b.id!=a.id: continue
+ for b in game.world.label_units:
+  if b.hp<=0: continue
   if b.k in sim.SITES:
-   if r==3 and not atlas.expanded and game.placement<0 and (b.rich or b.k!="tree"):
+   if r==3 and not atlas.expanded and game.placement in [-1,Cmd.GATHER] and (b.rich or b.k!="tree" or (b.stock==0 and game.world.in_sight(b.p))):
     var at=cam.unproject_position(game.world.pos(b.p,3.7))
-    if at.y>83 and at.y<bottom-145 and at.x>280 and (at.x<size.x-365 or at.y>260):
+    var visible_pin=at.y>83 and at.y<bottom-145 and at.x>280 and (at.x<size.x-365 or at.y>260)
+    if focused(): visible_pin=at.y>114 and at.y<bottom-155 and at.x>20 and at.x<size.x-20 and not atlas.panel.grow(18).has_point(at)
+    if visible_pin:
      var index=sim.SITES.find(b.k)
      var known=game.world.in_sight(b.p)
      box(at.x-18,at.y-18,36,36,INK)
-     draw_rect(Rect2(at.x-18,at.y-18,36,36),GOLD if b.rich else FAINT,false,1.5)
+     var pin=Rect2(at.x-18,at.y-18,36,36)
+     site_pins[b.id]=pin
+     draw_rect(pin,TEAMS[0] if pin.has_point(pointer) else (GOLD if b.rich else FAINT),false,1.5)
      atlas.resource(at,index,1.32)
      if known:
-      bar(at.x-17,at.y+15,34,3,float(b.stock)/b.capacity,atlas.RESOURCE_COLORS[index])
+      Field.Command.stock_pin(self,sim,b,at,index)
       if sim.Vale.guarded(sim,b): diamond(at.x+17,at.y-15,6,TEAMS[2])
    continue
   var c = TEAMS[b.t] if b.id!=a.id else Color.WHITE
   var p = game.world.pos(b.p,7 if b.k=="palace" else (4.5 if sim.solid(b) else (3.4 if b.id<Roster.SIZE else 2.4)))
   if b.k=="dragon": continue
-  if b.k=="shooter": p.y+=b.lift-.53*b.duck
+  if b.k=="tower": p=game.world.pos(b.p,sim.Garrison.deck(b)+sim.Garrison.HEIGHT+.45)
+  if b.k=="siege": p.y-=game.world.arcana.height(b.p)
+  if b.k=="shooter": p.y+=b.lift-.53*b.duck-1.65*b.get("crawl",0.)
   if b.k=="whelp": p.y=sim.Dragon.height(b,sim.clock)+.98
   if b.has("camp") and b.kind!=4: p.y=3.6
   if cam.is_position_behind(p) or b.id==a.id and Roster.mouse_look(r): continue
   var q = cam.unproject_position(p)
   if q.y<90 or q.y>bottom-134 or q.x< -85 or q.x>size.x+85: continue
-  if r==3 and b.t==a.t and not b.has("royal") and b.job!=-2 and K.group(b.k)>0 and game.army in [0,K.group(b.k)]:
+  if r==3 and game.squad_ui.ids.has(b.id):
    var at=cam.unproject_position(game.world.pos(b.p,.12))
    icons.ring(self,at,clampf(410/game.zoom,7,18),Color("71ffedcc"),1.6)
+  if b.get("stun_until",0.)>sim.clock or b.get("taunt_until",0.)>sim.clock:
+   label(q.x,q.y-26,"STUN" if b.get("stun_until",0.)>sim.clock else "TAUNT",13,GOLD,bold,true)
   if b.k=="warrior": art.guard_arc(self,b,sim.clock,cam,TEAMS[b.t])
   if b.get("mark_end",0.)>sim.clock and b.mark_team==a.t:
    diamond(q.x-51,q.y-10,7,GOLD)
@@ -863,20 +874,24 @@ func draw_world_labels(sim,a):
   if b.k in ["transport","warship"] and b.t==a.t and r==3:
    FleetHUD.mark(self,b,cam.unproject_position(game.world.pos(b.p,5.6)))
    continue
+  if b.k=="tower" and r==3 and b.t==a.t: Field.Command.tower_crew(self,sim,b,q)
   if b.k=="villager" and b.cargo>0 and b.t==a.t and r==3:
    box(q.x-37,q.y-23,74,21,INK)
    label(q.x,q.y-7,"%d food"%b.cargo,14,GOLD,bold,true)
+  elif b.k=="foundation" and b.t==a.t and r==3:
+   label(q.x,q.y-16,"%s  %d%%"%[b.blueprint.capitalize(),b.progress*100],14,GOLD,bold,true)
+   bar(q.x-42,q.y-10,84,4,b.progress,GOLD)
+  elif b.k=="settlement" and b.t==a.t and r==3:
+   label(q.x,q.y-16,"Settlement",14,GOLD,bold,true)
   elif b.k=="farm" and b.t==a.t and r==3:
-   var text="%d grain"%b.crop if b.crop else ("Growing" if b.wet else "Dry field")
-   box(q.x-50,q.y-23,100,22,INK)
-   label(q.x,q.y-7,text,14,GOLD if b.crop else IVORY,bold,true)
-  elif b.k=="siege" and (b.job==-2 or sim.Fort.bonus_percent(b,sim.clock)>0):
+   Field.Command.farm_label(self,b,q)
+   if b.hp==b.cap: continue
+  elif b.k=="siege" and sim.Fort.bonus_percent(b,sim.clock)>0:
    var bonus=sim.Fort.bonus_percent(b,sim.clock)
-   var tag="Royal siege   ·   %d"%ceili(b.hp)
-   if bonus: tag="Next keep hit   +%d%%"%bonus
+   var tag="Next keep hit   +%d%%"%bonus
    box(q.x-79,q.y-23,158,22,INK)
    label(q.x,q.y-7,tag,13,GOLD,bold,true)
-   if bonus: bar(q.x-78,q.y-4,156,3,(b.pressure_until-sim.clock)/sim.Fort.PRESSURE_WINDOW,GOLD)
+   bar(q.x-78,q.y-4,156,3,(b.pressure_until-sim.clock)/sim.Fort.PRESSURE_WINDOW,GOLD)
   elif b.has("gate") or b.has("royal"):
    if b.t!=a.t and (not Roster.mouse_look(r) or b.p.distance_to(a.p)<22.):
     var tag="Royal guard" if b.has("royal") else ("Gate tower" if sim.crowns[a.t].fort.ready else "Gate sealed")
@@ -920,38 +935,14 @@ func draw_world_labels(sim,a):
     label(q.x+7,q.y-40,"+%d"%sim.bounty(b),13,GOLD,bold,true)
    if game.comms.inspecting:
     explain(Rect2(q.x-33,q.y-32,66,39),role_names[b.role]+"   ·   "+Roster.TEAMS[b.t],"%d / %d HP"%[ceili(b.hp),b.cap])
-
 func draw_targeting(sim,a):
  var cam=game.world.cam
  var r=a.role
  var bottom=size.y
- if game.placement==Cmd.SAIL:
-  FleetHUD.preview(self,cam)
- elif Cmd.is_march(game.placement) or game.placement==Cmd.GATHER:
-  var cursor=get_local_mouse_position()
-  if not king_panel_at(cursor) and not atlas.panel.has_point(cursor):
-   draw_arc(cursor,18,0,TAU,32,GOLD,1.8,true)
-   glyph("villager" if game.placement==Cmd.GATHER else ("soldier" if game.placement>=Cmd.DEFEND else "flag"),cursor.x,cursor.y,GOLD,.86)
- elif game.placement>=0:
-  var p=get_local_mouse_position()
-  var index=Cmd.production_index(game.placement)
-  var radius=Production.radius(sim,index)*bottom/game.zoom
-  var where=sim.clamp_map(game.world.point(p))
-  var error=Production.placement_error(sim,a.t,index,where)
-  var tint=TEAMS[0] if error=="" else TEAMS[1]
-  if game.placement==Cmd.FARM and error=="":
-   var drop=cam.unproject_position(game.world.pos(sim.Pop.gate(a.t,where)))
-   draw_dashed_line(p,drop,GOLD,2.,6.)
-   diamond(drop.x,drop.y,6,GOLD)
-  draw_circle(p,radius,Color(tint,.25))
-  draw_arc(p,radius,0,TAU,48,tint,2.5,true)
-  if error!="" and p.x>280:
-   var tx=clampf(p.x,140,size.x-140)
-   box(tx-135,p.y+radius+4,270,31,INK)
-   label(tx,p.y+radius+25,error,15,tint,bold,true)
+ if r==Roster.KING: Field.Command.targeting(self,sim,a,cam)
  if game.marker>0:
   draw_arc(cam.unproject_position(game.world.pos(game.last_target)),9+game.marker*18,0,TAU,32,GOLD,3)
- if Roster.mouse_look(r):
+ if Roster.mouse_look(r) and not game.eagle:
   if a.scope and a.weapon==1:
    var rad=bottom*.405
    draw_arc(size*.5,rad+size.x*.5,0,TAU,180,Color("06101bdd"),size.x,true)
@@ -975,14 +966,16 @@ func draw_field_hints(sim,a):
  var r=a.role
  var mid=size.x/2
  var bottom=size.y
- if r==3 and not atlas.expanded and game.placement<0 and a.hp>0:
+ if r==3 and not atlas.expanded and game.placement<0 and a.hp>0 and not game.squad_ui.drag:
+  if sim.notices.has(a.id) and sim.notices[a.id][1]>sim.clock: return
   var cursor=get_local_mouse_position()
-  if not village_bounds().has_point(cursor) and cursor.x>280 and cursor.y<bottom-138 and (not atlas.panel.has_point(cursor) or atlas.bounds.has_point(cursor)):
+  if not king_panel_at(cursor) and cursor.y<bottom-138 and not atlas.panel.has_point(cursor):
    var site=sim.Vale.closest(sim,game.aim_point())
    var farm=sim.Pop.field_at(sim,a.t,game.aim_point())
    if farm:
     frame(mid-268,bottom-249,536,43)
-    label(mid,bottom-221,"Q   Assign farmer   ·   3 water per 20 grain   ·   Deliver to castle",15,GOLD,bold,true)
+    var task="Auto delivery" if farm.staffed else "Q   Assign one farmer"
+    label(mid,bottom-221,"%s   ·   %d food per load"%[task,sim.Pop.load_food(sim.crowns[a.t].fort)],15,GOLD,bold,true)
    elif site:
     var workers=0
     for unit in sim.u.values():
@@ -1015,16 +1008,9 @@ func draw_objective(sim,a,show_boss):
    var gate=sim.u[foe.gate]
    title_text="Gate   ·   %d HP"%ceili(gate.hp)
    progress=gate.hp/gate.cap
-  if r==3:
-   title_text="Royal siege"
-   progress=0.
-   if not sim.has(a.t,"armory") or not sim.has(a.t,"academy"): goal_text="Build an armory and university"
-   elif f.held==0: goal_text="Claim a rich site to resume waves"
-   else:
-    var eta=ceili(maxf(0.,f.next_engine-sim.clock))
-    var hp=sim.Fort.engine_health(f,maxf(f.next_engine,sim.clock))
-    goal_text="%d/3 sites   ·   %d HP   ·   deploys in %ds"%[mini(f.held,3),hp,eta]
-    progress=1.-float(eta)/sim.Fort.WAVE
+  if r==Roster.KING and sim.Fort.living(sim,foe.gate):
+   var step=city.siege_step(sim,a.t)
+   goal_text=step.label+"   ·   6" if step.index==Production.SIEGE else step.label+"   ·   F2"
  var at_den=sim.Dragon.awake(sim) and a.p.distance_to(sim.Dragon.DEN)<=sim.Dragon.RADIUS
  if at_den:
   var count=sim.raid.brood.size()
@@ -1050,7 +1036,7 @@ func draw_objective(sim,a,show_boss):
  var y=103 if show_boss else (90 if show_shrine else 52)
  if routine and show_goals:
   Guide.next_step(self,sim,a,y if show_boss else 50)
- elif not routine and (show_goals or at_den or f.alarm>sim.clock):
+ elif not routine and (show_goals or f.ready or at_den or f.alarm>sim.clock):
   var banner=Rect2(mid-246,y,492,42)
   draw_rect(banner,BattleHUD.DARK)
   gradient(banner,Color(colour,.18),Color(colour,0.),true)
@@ -1065,22 +1051,13 @@ func draw_objective(sim,a,show_boss):
 
 func skill_box(index:int) -> Rect2:
  if game.me>=0 and game.player_role==Roster.SHOOTER: return Rect2(size.x-400+index*96,size.y-61,80,40)
+ if focused(): return Rect2(size.x*.5-8+index*54,size.y-67,48,48)
  return Rect2(size.x*.5+5+index*96,size.y-133,80,80)
 
 func draw_action_bar(sim,a):
  if a.role==Roster.KING:
-  var hint=""
-  if game.placement>=0:
-   hint="Place building"
-   if game.placement==Cmd.SAIL: hint="Choose coast or sea"
-   elif game.placement==Cmd.GATHER: hint="Choose a resource or farm"
-   elif Cmd.is_march(game.placement): hint="Choose a position"
-   hint+="   ·   Esc cancels"
-  elif sim.notices.has(a.id) and sim.notices[a.id][1]>sim.clock: hint=sim.notices[a.id][0]
-  if hint!="":
-   frame(size.x*.5-236,size.y-211,472,36)
-   label(size.x*.5,size.y-187,hint,16,GOLD,bold,true)
-  return
+  return Field.Command.notice(self,sim,a)
+ if focused(): return Field.belt(self,sim,a)
  if a.role==Roster.SHOOTER: return ShooterHUD.belt(self,sim,a)
  var r=a.role
  var mid=size.x/2
@@ -1122,12 +1099,16 @@ func draw_action_bar(sim,a):
   Roster.WIZARD:
    for i in 5: bar(left+i*35,bottom-75,32,7,(a.mana-i*Z.COST)/float(Z.COST),Color("77c9ff"))
    label(left+211,bottom-65,"%d MP"%a.mana,14,Color("93d8ff"),bold,true)
-   detail="Mana   ·   Each spell costs %d. Basic hits restore 4."%Z.COST
+   detail="Mana   ·   20 per spell. Basic hits restore 4."
+   if Z.Forest.elf(a): detail+=" Meditation is free."
   Roster.WARRIOR:
-   for i in 3: box(left+58*i,bottom-75,53,7,GOLD if i<a.momentum else LINE)
-   if a.momentum>0: bar(left,bottom-63,169,3,(a.expires-sim.clock)/W.WINDOW,GOLD)
-   label(left+211,bottom-65,"Q+" if a.momentum==W.MAX_STACKS else "%d / 3"%a.momentum,14,GOLD,bold,true)
-   detail="Momentum   ·   Three hits or timed guards empower Q for 6s. "+W.BONUS[race]
+   detail=W.AURA_TEXT[race]
+   if W.front(a):
+    for i in 4: box(left+43*i,bottom-75,39,7,GOLD if i<=W.rank(a) else LINE)
+    label(left+211,bottom-65,"%d%% +8"%roundi(W.PROTECTION[W.rank(a)]*100),14,GOLD,bold,true)
+    detail+=" Ranks at levels 1, 4, 7 and 10."
+   else:
+    label(left,bottom-65,"Light Step    +8%    ·    8 m",14,GOLD,bold)
  explain(Rect2(mid-394,bottom-134,341,80),role_names[r]+"   ·   "+Loadouts.TITLES[r][race],detail)
  art.aura_badge(self,sim,a,center)
  if a.hp>0 and a.hp<a.cap:
@@ -1138,24 +1119,7 @@ func draw_action_bar(sim,a):
   var recovery="Recovery in %.1fs"%delay if delay>0 else "Recovering   +%d HP/s"%roundi(rate)
   explain(Rect2(left,bottom-104,241,21),recovery,"Avoid dealing or taking damage for %ds. Recover faster at home."%sim.RECOVERY_DELAY)
  box(mid-277,bottom-50,657,1,LINE)
- for j in 4:
-  var card=skill_box(j)
-  var hue=[Color("5ce0be"),Color("ff9b53"),Color("6cceff"),Color("eab4ff")][j]
-  var ready=a.cd[j]<=0 and (r!=2 or a.mana>=Z.COST)
-  var empowered=r==0 and j==0 and a.momentum==W.MAX_STACKS
-  if empowered: hue=Roster.COLORS[race]
-  var duration=Loadouts.cooldown(r,race,j)
-  var shifted=r==Roster.WIZARD and Input.is_key_pressed(KEY_SHIFT)
-  art.action(self,card,art.skill_id(r,race,j),j,ready,empowered,hue,a,duration,shifted)
-  if hovered(card):
-   var help=Loadouts.description(r,race,j)
-   if r==Roster.WARRIOR:
-    if j==0: help+=" At three Momentum: "+W.BONUS[race]+"."
-    if j==1: help+=" Aim at an enemy to pursue on contact. Rush away to break pursuit."
-    if j==2: help+=" "+W.GUARD_HINT
-   if r==2: help=art.wizard_tip(self,j,shifted,help)
-   var spell=Z.SHIFT_NAMES[j] if shifted else Loadouts.skill(r,race,j)
-   explain(card,"%s   ·   %s   ·   %ss cooldown"%[("Shift + " if shifted else "")+KEYS[j],spell,duration],help)
+ draw_skills(sim,a,r,race)
  var baseline=bottom-27
  var toggle=layout_button()
  glyph("hud",mid-363,baseline-6,FAINT,.86)
@@ -1184,6 +1148,25 @@ func draw_action_bar(sim,a):
  elif sim.notices.has(a.id) and sim.notices[a.id][1]>sim.clock:
   box(mid-195,bottom-192,390,39,INK)
   label(mid,bottom-166,sim.notices[a.id][0],17,GOLD,bold,true)
+
+func draw_skills(sim,a,r,race):
+ for j in 4:
+  var card=skill_box(j)
+  var hue=[Color("5ce0be"),Color("ff9b53"),Color("6cceff"),Color("eab4ff")][j]
+  var shifted=r==Roster.WIZARD and Input.is_key_pressed(KEY_SHIFT) and (j!=0 or Z.Arcana.human(a))
+  var ready=a.cd[j]<=0 and (r!=2 or a.mana>=(Z.COST if shifted else Z.cost(a,j)))
+  var empowered=r==0 and j==3 and maxf(a.get("dance_until",0.),a.get("shadow_until",0.))>sim.clock
+  if empowered: hue=Roster.COLORS[race]
+  var duration=W.cooldown(a,j) if r==0 else Build.P.cooldown(a,j,Loadouts.cooldown(r,race,j))
+  art.action(self,card,art.skill_id(r,race,j),j,ready,empowered,hue,a,duration,shifted)
+  for point in Build.P.rank(a,j): diamond(card.position.x+8+point*7,card.position.y+2,2.5,GOLD)
+  if hovered(card):
+   var help=Loadouts.description(r,race,j)
+   if r==Roster.WARRIOR and j==0 and W.front(a):
+    help+="   %d m  ·  %.1fs"%[W.CRY_RANGE[W.rank(a)],W.CRY_TIME[W.rank(a)]]
+   if r==2: help=art.wizard_tip(self,j,shifted,help)
+   var spell=Z.SHIFT_NAMES[j] if shifted else Loadouts.skill(r,race,j)
+   explain(card,"%s   ·   %s   ·   %.1fs cooldown"%[("Shift + " if shifted else "")+KEYS[j],spell,duration],help)
 
 func draw_overlays(sim,a,goal_text):
  var mid=size.x/2
@@ -1219,7 +1202,7 @@ func draw_overlays(sim,a,goal_text):
   box(x+15,y+109,468,1,LINE)
   for i in 3:
    var bx=x+24+i*158
-   keycap(bx,y+122,["M","L","T"][i])
+   keycap(bx,y+122,["M","L","Tab"][i])
    label(bx+33,y+139,["Battlefield","Water map","Roster"][i],15,FAINT,bold)
  if game.tutorial and not game.options and a.hp>0 and f.alarm<=sim.clock and a.get("mark_end",0.)<=sim.clock:
   if not sim.Dragon.awake(sim) or a.p.distance_to(sim.Dragon.DEN)>=22.: TutorialHUD.draw(self,sim,a)
@@ -1268,7 +1251,8 @@ func team_board(sim,a,team,left,y,finished):
    box(left,top,4,67,c)
    draw_rect(Rect2(left,top,556,67),Color(c,.52),false,1)
   role_icon(Vector2(left+31,top+34),role,c)
-  label(left+60,top+28,role_names[role],18,IVORY,bold)
+  var level=Roster.click_hero(role) and b.has("level") and (friendly or game.world.in_sight(b.p))
+  label(left+60,top+28,role_names[role]+("  %d"%b.level if level else ""),17,IVORY,bold)
   label(left+60,top+51,hero,15,Roster.COLORS[race])
   box(left+165,top+21,66,25,Color(c,.14) if human else BASE)
   label(left+198,top+39,"YOU" if mine else ("PLAYER" if human else "AI"),13,c if human else FAINT,bold,true)
@@ -1309,12 +1293,12 @@ func draw_roster(sim,a,finished=false):
   label(x+304,y+57,"%d %s    /    %d AI"%[count,"player" if count==1 else "players",8-count],17,FAINT,bold)
   diamond(x+780,y+51,5,TEAMS[0])
   label(x+798,y+57,"LIVE     "+elapsed,17,IVORY,bold)
-  button(x+984,y+28,162,45,35,"T    Close")
+  button(x+984,y+28,162,45,35,"Tab    Close")
  for team in 2: team_board(sim,a,team,x+24+576*team,y+99,finished)
  label(x+32,y+566,"K   Kills      D   Deaths      A   Assists",15,FAINT,bold)
  if finished:
   var town=sim.crowns[a.t].town
-  label(x+32,y+600,"Your city    ·    %d food delivered    ·    %d births    ·    %d famine deaths"%[town.delivered,town.births,town.losses],15,IVORY)
+  label(x+32,y+600,"Your city    ·    %d food delivered    ·    %d staffed springs"%[town.delivered,town.supplied],15,IVORY)
   if game.mode=="solo":
    button(x+627,y+551,251,58,34,"Return to hall")
    button(x+896,y+551,251,58,6,"PLAY AGAIN     ›")
@@ -1323,7 +1307,7 @@ func draw_roster(sim,a,finished=false):
   var town=sim.crowns[a.t].town
   var n=sim.Pop.census(sim,a.t)
   var economy="Your city    ·    %d/%d residents    ·    %d food    ·    %d rich water sites"%[n,sim.Pop.capacity(sim,a.t),town.food,town.claims]
-  label(x+420,y+566,economy,15,Color("ff9368") if town.food<n else IVORY,bold)
+  label(x+420,y+566,economy,15,Color("ff9368") if town.food<Production.FOOD else IVORY,bold)
   var hint="V    Call an AI teammate for 10s"
   if a.call_ready>sim.clock: hint="Backup ready in %ds"%ceili(a.call_ready-sim.clock)
   elif not sim.Bots.helper_for(sim,a): hint="No AI teammate available"
@@ -1371,7 +1355,7 @@ func match_options(sim,a):
  box(x+2,y+2,328,488,BASE)
  box(x+330,y+2,1,488,LINE)
  crown(Vector2(x+51,y+57),GOLD,.86)
- label(x+85,y+68,"Crownfall",38,IVORY,title)
+ game_title(x+85,y+65,225,30)
  label(x+32,y+107,"Solo game paused" if game.mode=="solo" else "Online match continues",17,GOLD,bold)
  if game.mode=="host":
   button(x+32,y+122,266,40,6,"RESUME     ›")
@@ -1388,8 +1372,8 @@ func match_options(sim,a):
  section(left,y+46,456,"ROLE GUIDE")
  role_icon(Vector2(left+22,y+91),role,hue)
  label(left+60,y+100,role_names[role],30,IVORY,title)
- label(left,y+138,["Click to move or chase. Scroll to zoom.","WASD   ·   Ctrl crouch   ·   Shift walk   ·   Space jump",
-  "Click to move or chase. Aim spells with the cursor.","WASD pans. Click a troop to select its group. Tab cycles."][role],16,FAINT)
+ label(left,y+138,["Click to move or chase. Scroll to zoom.","WASD   ·   Ctrl crouch   ·   Shift sprint   ·   Space jump",
+  "Click to move or chase. Aim spells with the cursor.","Drag to select. Right-click for orders. N finds workers."][role],16,FAINT)
  for i in 4:
   var row=y+171+43*i
   if role==1:
@@ -1398,7 +1382,7 @@ func match_options(sim,a):
   if role==Roster.KING:
    keycap(left,row,["Q","E","F","Y"][i],hue)
    label(left+37,row+17,["Gather","March","Defend","Farm"][i],16,IVORY,bold)
-   var help=["Shift + Q assigns one worker.","Right-click to move. Shift holds ground.","Send everyone home to the castle.","Place a farm and assign a villager."]
+   var help=["Shift + Q assigns one worker.","Right-click to move. Shift holds ground.","Send everyone home to the castle.","Place a farm. One villager handles deliveries."]
    label(left+134,row+17,help[i],15,FAINT)
    continue
   keycap(left,row,KEYS[i],hue)
@@ -1407,12 +1391,12 @@ func match_options(sim,a):
   var font_size=15
   while font_size>12 and body.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x>321: font_size-=1
   label(left+134,row+17,text,font_size,FAINT)
- if role==1: label(left,y+341,"E   "+S.POWERS[race]+"     ·     5–8   Shop     ·     G   Rescue",15,GOLD,bold)
+ if role==1: label(left,y+341,"E   "+S.POWERS[race]+"     ·     K   Armory     ·     G   Rescue",15,GOLD,bold)
  if role==Roster.WIZARD: label(left,y+341,"Shift    Self heal   /   Frost pulse   /   Purify   /   Shatter",15,GOLD,bold)
  section(left,y+370,456,"QUICK KEYS")
  for i in 4:
   var at=Vector2(left+230*(i%2),y+391+37*floori(i/2.))
-  keycap(at.x,at.y,["M","T","V","G" if role==3 else "B"][i])
+  keycap(at.x,at.y,["M","Tab","V","G" if role==3 else "B"][i])
   label(at.x+36,at.y+17,["Tactical map","Field roster","Call AI backup","Auto gather" if role==3 else "Recall home"][i],16,IVORY)
 
 

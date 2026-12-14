@@ -1,6 +1,6 @@
-# Crownfall operations guide
+# Old Era Attack operations guide
 
-Crownfall supports a player host or one dedicated match per Godot process. This repository has no export presets or automatic publishing. The release procedure below covers private playtests from a source checkout.
+Old Era Attack supports a player host or one dedicated match per Godot process. This repository has no export presets or automatic publishing. The release procedure below covers private playtests from a source checkout.
 
 ## Local checks and CI
 

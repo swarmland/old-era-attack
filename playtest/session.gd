@@ -72,7 +72,7 @@ func report(m):
  var f=m.crowns[0].fort
  var t=m.crowns[0].town
  var r={s=roundi(m.clock),winner=m.winner,objectives=pilot.intent,clear=pilot.clear.keys(),commands=pilot.counters,
-  bank=m.banks[0],food=t.food,losses=t.losses,idle=t.idle,study=roundi(f.study),supply=f.supply,held=f.held,ready=f.ready,forces={},heroes=[],
+  bank=m.banks[0],food=t.food,population=m.Pop.census(m,0),capacity=m.Pop.capacity(m,0),study=roundi(f.study),supply=f.supply,held=f.held,ready=f.ready,forces={},heroes=[],
   dragon=m.raid.owner,shrine=m.shrine.owner,keep=[],gate=[],
   shrine_site=[m.shrine.p.x,m.shrine.p.y],opens=m.shrine.opens,alarm=f.alarm>m.clock,visible=[]}
  var team=pilot.view.build(m,0,[])

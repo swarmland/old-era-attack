@@ -1,93 +1,86 @@
 extends RefCounted
+const Progress=preload("res://progression.gd")
 const Roster=preload("res://roster.gd")
-
 const NAMES=Roster.RACES
-const TITLES=["Vanguard","Sun Knight","Stonewarden","Reaver"]
 const COLORS=Roster.COLORS
-const SKILLS=[
- ["Cleave","Charge","Iron skin","Quake"],
- ["Siphon","Vault","War cry","Sunfall"],
- ["Crush","Tremor","Bulwark","Fault line"],
- ["Rend","Pounce","Frenzy","Ruin"]]
-const TIMES=[[4,5,12,16],[4,5,12,16],[5,7,14,18],[4,6,13,17]]
-const DETAILS=[
- ["Sweep nearby enemies for 72.","Rush 9 m and strike for 46.","Reduce damage by 68% for 3s.","After 0.8s deal 135 within 6 m."],
- ["Deal 52 and heal 36 on contact.","Rush 13 m and strike for 46.","Hasten allies 4s and shield for 2s.","Aim a 150 damage sunburst up to 18 m."],
- ["Deal 58 and slow foes 40% for 2s.","Rush 6 m and slow foes for 2s.","Shield allies within 6 m for 3s.","Aim a 120 damage shock that slows for 4s."],
- ["Deal 62, or 93 to foes below half HP.","Rush 10 m and gain haste for 2s.","Double attack speed and leech 15% for 2.5s.","Deal 130, or 210 to foes below half HP."]]
-const BONUS=["+45 damage and 2 m reach","Heal nearby allies for 45","Slow for 4s and gain a 2s shield","Heal 25 per foe, up to 75"]
-const RUSH=[9,13,6,10]
-const MAX_STACKS=3
-const WINDOW=6.
-const GUARD_TIME=.5
+const TITLES=["Vanguard","Shade","Shade","Vanguard"]
+const FRONT=["Battle Cry","Stomp","Shield","Axe Dance"]
+const SHADE=["Swift of Grace","Knife Motion","Poof","Dark Side"]
+const SKILLS=[FRONT,SHADE,SHADE,FRONT]
+const CRY_RANGE=[6.,7.,8.,9.]
+const CRY_TIME=[2.,2.5,3.,3.5]
+const CRY_CD=[18,17,16,15]
+const PROTECTION=[.10,.15,.25,.35]
+const FRONT_CD=[18,14,15,42]
+const SHADE_CD=[16,10,11,60]
+const TIMES=[FRONT_CD,SHADE_CD,SHADE_CD,FRONT_CD]
+const SHORT_FRONT=["Draw foes into melee for 2–3.5s within 6–9 m.","Stun for 1.5s within 5 m. Deal 55 damage.",
+ "Block shots and resist 65% frontal damage for 4s.","Spin for 4s. Eight hits ramp up to 420 total."]
+const SHORT_SHADE=["Move 55% and attack 80% faster for 4s.","Hold E to draw a 20 m slash. Release to deal 100.",
+ "Blink up to 8 m toward the cursor.","6s invulnerability. Echo up to 450 damage ahead."]
+const FRONT_HELP=[
+ "Force nearby foes to close and fight in melee. Range and duration grow with rank.",
+ "Stun enemies within 5 m for 1.5s and deal 55 damage.",
+ "Face the cursor for a 4s barrier. Stop incoming shots and reduce frontal damage by 65%.",
+ "Spin for 4s at 30% movement speed. Eight escalating hits deal 420 total within 5 m. Control interrupts."]
+const SHADE_HELP=[
+ "Gain 55% movement and 80% attack speed for 4s.",
+ "Hold E and trace up to 20 m from your feet. Release to slash for 100 per foe, once each. Tap for a straight cut.",
+ "Blink up to 8 m toward the cursor. Walls and water stop you.",
+ "Invulnerable for 6s. Echo actual unit damage (max 450) in a 9 m forward cone when it ends. Face your targets."]
+const DETAILS=[FRONT_HELP,SHADE_HELP,SHADE_HELP,FRONT_HELP]
+const GUARD_TIME=4.
 const GUARD_HALF_ANGLE=PI/3.
-const GUARD_LIMIT=100.
-const GUARD_HINT="Aim F toward a hero. For 0.5s, the first hit in a 120° arc deals half damage (up to 100 blocked before shields) and grants one Momentum. A block refreshes Q."
-
+const WIDTH=1.65
 const AURA_RADIUS=8.
-const AURA_NAMES=["Vanguard's Call","Sunlight","Stone Veil + Sure Footing","Blood Hunt"]
-const AURA_TEXT=[
- "Allies deal +6% damage to units above half HP inside the aura.",
- "Basic hits heal the weakest ally below half HP by 8 (troops 4).",
- "Allies take 8% less damage from beyond 8 m. Slows are halved.",
- "Allies deal 8% more damage to units below 25% HP."]
-const AURA_UNITS=["shooter","wizard","soldier","archer","scout","cavalry","treant"]
+const DEFENSE="Nearby allies resist 10/15/25/35% plus 8 per hit, capped at 55% total."
+const GRACE="Nearby allies move 8% faster."
+const AURA_NAMES=["Shield Wall","Light Step","Light Step","Shield Wall"]
+const AURA_TEXT=[DEFENSE,GRACE,GRACE,DEFENSE]
+const MAX_PATH=20.
+const SAMPLES=32
+const DANCE=4.
+const SHADOW=6.
+const ECHO_LIMIT=450.
 
-# Derive membership at the instant of impact. No replicated buffs to expire
-# when a unit moves, the Warrior dies or a bot hands over its seat.
+static func front(a):
+ return a.lineage in [Roster.Race.HUMAN,Roster.Race.ORC]
+
+static func rank(a):
+ return clampi((a.level-1)/3,0,3)
+
+static func cooldown(a,i):
+ return Progress.cooldown(a,i,CRY_CD[rank(a)] if i==0 and front(a) else TIMES[a.lineage][i])
+
 static func covers(leader,unit) -> bool:
- return leader.hp>0 and unit.hp>0 and unit.t==leader.t and unit.k in AURA_UNITS and leader.p.distance_squared_to(unit.p)<=AURA_RADIUS*AURA_RADIUS
+ return leader.hp>0 and unit.hp>0 and unit.t==leader.t and unit.id!=leader.id and unit.k in [
+  "shooter","wizard","soldier","archer","scout","cavalry","treant","villager","siege"] and leader.p.distance_squared_to(unit.p)<=AURA_RADIUS*AURA_RADIUS
 
-static func damage(sim,source,target,amount):
- if source.t<2 and source.k in AURA_UNITS and not sim.solid(target):
-  var leader=sim.u[Roster.slot(source.t,Roster.WARRIOR)]
-  if covers(leader,source):
-   var bonus=1.
-   if leader.lineage==Roster.Race.HUMAN and target.hp>target.cap*.5 and leader.p.distance_squared_to(target.p)<=AURA_RADIUS*AURA_RADIUS: bonus=1.06
-   if leader.lineage==Roster.Race.ORC and target.hp<target.cap*.25: bonus=1.08
-   if bonus>1.:
-    amount*=bonus
-    sim.helped(leader,source)
- if target.t<2 and source.p.distance_squared_to(target.p)>AURA_RADIUS*AURA_RADIUS:
+static func damage(sim,_source,target,amount):
+ if target.t<2:
   var defender=sim.u[Roster.slot(target.t,Roster.WARRIOR)]
-  if defender.lineage==Roster.Race.DWARF and covers(defender,target):
-   amount*=.92
+  if front(defender) and covers(defender,target):
    sim.helped(defender,target)
+   return maxf(amount*.45,amount*(1.-PROTECTION[rank(defender)])-8.)
  return amount
-
-static func slow_factor(sim,unit):
- if unit.t<2:
-  var leader=sim.u[Roster.slot(unit.t,Roster.WARRIOR)]
-  if leader.lineage==Roster.Race.DWARF and covers(leader,unit): return .8
- return .6
-
-static func sunlight(sim,leader):
- var ally=null
- var lowest=1.
- for unit in sim.u.values():
-  if unit.hp>=unit.cap*.5 or not covers(leader,unit): continue
-  var fraction=unit.hp/unit.cap
-  if fraction<lowest:
-   ally=unit
-   lowest=fraction
- if ally:
-  ally.hp=minf(ally.cap,ally.hp+(8 if ally.id<Roster.SIZE else 4))
-  sim.helped(leader,ally)
-  sim.fx(leader.p,ally.p,Color("88ffb9"))
 
 static func setup(a):
  a.merge({lineage=a.t,claimed=false})
  reset(a)
 
 static func reset(a):
- a.momentum=0
- a.expires=0.
- a.frenzy=0.
+ a.swift_until=0.
  a.swing_until=0.
- a.empowered_until=0.
  a.guard_until=0.
  a.guard_dir=Vector2.ZERO
  a.counter_until=0.
+ a.dance_until=0.
+ a.beats=0
+ a.shadow_until=0.
+ a.echo=0.
+ a.erase("taunter")
+ a.erase("taunt_until")
+ a.erase("stun_until")
 
 static func claim(a,choice):
  if a.k!="warrior" or a.claimed or choice<0 or choice>=NAMES.size(): return false
@@ -97,26 +90,24 @@ static func claim(a,choice):
  for i in 4: a.cd[i]=minf(a.cd[i],TIMES[choice][i])
  return true
 
-static func hit(sim,a,b):
- a.swing_until=sim.clock+.27
- if b.k in sim.BASES or b.k=="wall": return
- gain_momentum(sim,a)
 
-static func gain_momentum(sim,a):
- if a.expires<=sim.clock: a.momentum=0
- a.momentum=mini(MAX_STACKS,a.momentum+1)
- a.expires=sim.clock+WINDOW
-
-# The arc stays where F was aimed, even if an automatic swing turns the model.
 static func guard(sim,a,source,amount):
- if amount<=0 or a.guard_until<=sim.clock+.000001 or source.id>=Roster.SIZE: return amount
- if a.guard_dir.dot(a.p.direction_to(source.p))<cos(GUARD_HALF_ANGLE)-.00001: return amount
- a.guard_until=0.
- a.counter_until=sim.clock+.7
- a.cd[0]=0.
- gain_momentum(sim,a)
- sim.fx(a.p,a.p,Color("ffda81"),1.6)
- return amount-minf(GUARD_LIMIT,amount*.5)
+ if a.guard_until<=sim.clock or a.guard_dir.dot(a.p.direction_to(source.p))<cos(GUARD_HALF_ANGLE)-.00001: return amount
+ a.counter_until=sim.clock+.25
+ return amount*.35
+
+# Intersect the actual shot with a finite upright plane before choosing a body.
+static func barrier(sim,shooter,start,dist):
+ var a=sim.u[Roster.slot(1-shooter.t,Roster.WARRIOR)]
+ if a.hp<=0 or a.guard_until<=sim.clock: return dist
+ var ray=Vector2(shooter.aim.x,shooter.aim.z)
+ var forward=ray.dot(a.guard_dir)
+ if forward>=-.0001: return dist
+ var center=a.p+a.guard_dir*.85
+ var t=(center-shooter.p).dot(a.guard_dir)/forward
+ if t<0 or t>=dist or absf(start.y+shooter.aim.y*t-sim.Arcana.elevation(sim.crowns,a.p)-1.45)>1.45: return dist
+ if (shooter.p+ray*t).distance_to(center)>WIDTH: return dist
+ return t
 
 static func can_contact(sim,a,b) -> bool:
  if b.k in ["dragon","whelp"] and a.p.distance_to(sim.Dragon.DEN)>sim.Dragon.RADIUS: return false
@@ -131,91 +122,132 @@ static func pick(sim,a,p,units_only=false) -> int:
   var d=b.p.distance_squared_to(p)
   if d>=(b.r+1.)*(b.r+1.) or d>best or (d==best and b.id>=id): continue
   if units_only and sim.solid(b): continue
-  if not sim.Fort.permitted(sim,a,b) or not sim.seen(b.p,a.t): continue
+  if not sim.Fort.permitted(sim,a,b) or not sim.visible_to(b,a.t): continue
   best=d
   id=b.id
  return id
 
-static func rush(sim,a,q,rad):
- var start=a.p
- var race=a.lineage
- var manual=sim.humans.has(a.id)
- var lock=pick(sim,a,q,true) if manual else -1
- for step in RUSH[race]*2:
-  if a.p.is_equal_approx(q): break
-  sim.direct_step(a,q,.025,20)
- a.goal=a.p
- sim.navigation.routes.erase(a.id)
- if a.target>=0:
-  var old=sim.u.get(a.target)
-  if not old or start.distance_squared_to(old.p)<a.p.distance_squared_to(old.p): a.target=-1
- sim.fx(start,a.p,COLORS[race])
- pulse(sim,a,a.p,2.+rad,46*a.power,2. if race==Roster.Race.DWARF else 0.)
- if race==Roster.Race.ORC: a.boost=maxf(a.boost,2.)
- if lock>=0:
-  var b=sim.u.get(lock)
-  if b and b.hp>0 and a.p.distance_to(b.p)<=2.+rad+b.r and can_contact(sim,a,b) and not sim.blocked(a,b):
-   a.target=lock
+static func enemy(sim,a,b):
+ return a.t!=b.t and sim.active(b) and not sim.solid(b) and can_contact(sim,a,b)
 
-static func aid(sim,a,radius,shield,haste,heal):
- for b in sim.u.values():
-  if b.t!=a.t or b.hp<=0 or sim.solid(b) or b.p.distance_to(a.p)>radius: continue
-  if shield>0 or haste>0 or b.hp<b.cap: sim.helped(a,b)
-  b.shield=maxf(b.shield,shield)
-  b.boost=maxf(b.boost,haste)
-  b.hp=minf(b.cap,b.hp+heal)
+static func control(sim,a,b,taunt):
+ if b.k in ["dragon","king","warship","transport","vine"] or b.get("shadow_until",0.)>sim.clock: return
+ if b.id<Roster.SIZE: sim.interrupt(b)
+ if b.k=="wizard": sim.Wizard.cancel(sim,b)
+ if b.k=="warrior":
+  b.dance_until=0.
+  b.guard_until=0.
+ if b.has("camp"): sim.Guardians.cancel(sim,b)
+ if taunt:
+  b.taunter=a.id
+  b.taunt_until=sim.clock+CRY_TIME[rank(a)]
+ else: b.stun_until=sim.clock+1.5
+
+static func forced(sim,a):
+ return a.get("taunt_until",0.)>sim.clock and sim.u[a.taunter].hp>0
+
+static func locked(sim,a):
+ return a.get("stun_until",0.)>sim.clock or forced(sim,a)
+
+static func obey(sim,a,stats,speed,dt):
+ var leader=sim.u[a.taunter]
+ var dir=leader.p-a.p
+ if dir.length()>2.6+leader.r or sim.blocked(a,leader):
+  sim.walk(a,leader.p,dt,speed)
+ elif a.wait<=0:
+  a.face=atan2(dir.x,dir.y)
+  a.wait=maxf(.65,stats[4])
+  sim.hurt(a,leader,minf(33,stats[3])*a.get("power",1.))
+  sim.fx(a.p,leader.p,Color("ff9858"))
+
+static func area(sim,a,radius,amount,cc=-1):
  sim.fx(a.p,a.p,COLORS[a.lineage],radius)
-
-# Resolve control and missing-health bonuses against the units present on impact.
-static func pulse(sim,a,p,radius,damage,slow=0.,bonus=0.):
- var units=0
- sim.fx(p,p,COLORS[a.lineage],radius)
  for b in sim.u.values():
-  if b.t==a.t or not sim.active(b) or b.p.distance_to(p)>radius+b.r: continue
-  var mobile=not sim.solid(b)
-  if mobile:
-   if not can_contact(sim,a,b): continue
-   units+=1
-   if slow>0: b.slow_until=maxf(b.get("slow_until",0.),sim.clock+slow)
-  sim.hurt(a,b,damage+(bonus if mobile and b.hp<b.cap*.5 else 0.))
- return units
+  if b.p.distance_squared_to(a.p)>(radius+b.r)*(radius+b.r) or not enemy(sim,a,b): continue
+  if cc>=0: control(sim,a,b,cc==0)
+  if amount>0: sim.hurt(a,b,amount*a.power)
 
-static func cast(sim,a,i,q,rad):
- var race=a.lineage
- var full=a.momentum==MAX_STACKS and a.expires>sim.clock
- match i:
-  0:
-   a.swing_until=sim.clock+.27
-   var reach=4.+rad+(2. if full and race==Roster.Race.HUMAN else 0.)
-   var damage=[72,52,58,62][race]+(45 if full and race==Roster.Race.HUMAN else 0)
-   var slow=(4. if full else 2.) if race==Roster.Race.DWARF else 0.
-   var hits=pulse(sim,a,a.p,reach,damage*a.power,slow,31*a.power if race==Roster.Race.ORC else 0.)
-   if hits>0:
-    if race==Roster.Race.ELF: a.hp=minf(a.cap,a.hp+36)
-    if full:
-     a.momentum=0
-     a.empowered_until=sim.clock+.75
-     match race:
-      Roster.Race.ELF: aid(sim,a,7.,0.,0.,45)
-      Roster.Race.DWARF: a.shield=maxf(a.shield,2.)
-      Roster.Race.ORC: a.hp=minf(a.cap,a.hp+mini(75,25*hits))
-  1: rush(sim,a,q,rad)
-  2:
-   a.guard_dir=a.p.direction_to(q) if q!=a.p else Vector2(sin(a.face),cos(a.face))
-   a.guard_until=sim.clock+GUARD_TIME
-   match race:
-    Roster.Race.HUMAN: a.shield=maxf(a.shield,3.)
-    Roster.Race.ELF: aid(sim,a,8.,2.,4.,0.)
-    Roster.Race.DWARF: aid(sim,a,6.,3.,0.,0.)
-    Roster.Race.ORC:
-     a.shield=maxf(a.shield,.5)
-     a.frenzy=sim.clock+2.5
-     a.wait=minf(a.wait,.32)
-   if race in [Roster.Race.HUMAN,Roster.Race.ORC]: sim.fx(a.p,a.p,COLORS[race],2.)
-  3:
-   var center=q if race in [Roster.Race.ELF,Roster.Race.DWARF] else a.p
-   sim.windup(a,center,[6,4,6,5][race]+rad,[135,150,120,130][race],.8)
-   var strike=sim.strikes.back()
-   strike.slow=4. if race==Roster.Race.DWARF else 0.
-   strike.bonus=80*a.power if race==Roster.Race.ORC else 0.
- a.cd[i]=TIMES[race][i]
+static func trace_path(start,points):
+ var path=PackedVector2Array([start])
+ var remaining=MAX_PATH
+ for point in points:
+  var prev=path[-1]
+  var step=(point-prev).limit_length(remaining)
+  if step.length()<.01: continue
+  path.append(prev+step)
+  remaining-=step.length()
+  if remaining<.01: break
+ return path
+
+static func slash(sim,a,points,rad):
+ var path=trace_path(a.p,points)
+ var struck={}
+ for j in range(1,path.size()):
+  sim.fx(path[j-1],path[j],Color("98ffdb"))
+  for b in sim.u.values():
+   if struck.has(b.id) or b.p.distance_squared_to(a.p)>625. or not enemy(sim,a,b): continue
+   var near=Geometry2D.get_closest_point_to_segment(b.p,path[j-1],path[j])
+   if near.distance_to(b.p)>1.1+rad+b.r: continue
+   struck[b.id]=true
+   sim.hurt(a,b,100*a.power)
+ a.swing_until=sim.clock+.32
+
+static func blink(sim,a,q):
+ var start=a.p
+ var dir=start.direction_to(q)
+ for i in range(1,33):
+  var next=start+dir*minf(i*.25,start.distance_to(q))
+  if not sim.Vale.Isles.walkable(next) or not sim.Fort.constrain(sim,a,next).is_equal_approx(next) or sim.overlaps_solid(a,next): break
+  a.p=next
+  if a.p.is_equal_approx(q): break
+ a.goal=a.p
+ a.target=-1
+ sim.navigation.routes.erase(a.id)
+ sim.fx(start,a.p,Color("be94ff"))
+ sim.fx(a.p,a.p,Color("c493ff"),1.5)
+
+static func advance(sim,a):
+ if a.hp<=0: return
+ if a.dance_until>0:
+  if a.blind>0 or locked(sim,a): a.dance_until=0.
+  else:
+   while a.beats<8 and sim.clock+.00001>=a.dance_until-DANCE+(a.beats+1)*.5:
+    area(sim,a,5.+a.dance_bonus,21+9*a.beats)
+    a.beats+=1
+   if a.beats==8: a.dance_until=0.
+ if a.shadow_until>0 and sim.clock+.00001>=a.shadow_until:
+  a.shadow_until=0.
+  var dir=Vector2(sin(a.face),cos(a.face))
+  for angle in [-.785,0.,.785]: sim.fx(a.p,a.p+dir.rotated(angle)*9.,Color("bf91ff"))
+  for b in sim.u.values():
+   if a.echo>0 and enemy(sim,a,b) and b.p.distance_to(a.p)<=9.+b.r and dir.dot(a.p.direction_to(b.p))>=.707:
+    sim.hurt(a,b,a.echo)
+  a.echo=0.
+
+static func cast(sim,a,i,q,rad,path=PackedVector2Array()):
+ var dir=a.p.direction_to(q) if q!=a.p else Vector2(sin(a.face),cos(a.face))
+ a.face=atan2(dir.x,dir.y)
+ a.cd[i]=cooldown(a,i)
+ if front(a):
+  match i:
+   0: area(sim,a,CRY_RANGE[rank(a)]+rad,0,0)
+   1: area(sim,a,5.+rad,55,1)
+   2:
+    a.guard_dir=dir
+    a.guard_until=sim.clock+GUARD_TIME
+   3:
+    a.guard_until=0.
+    a.dance_until=sim.clock+DANCE
+    a.dance_bonus=rad
+    a.beats=0
+ else:
+  match i:
+   0:
+    a.swift_until=sim.clock+4.
+    a.wait=minf(a.wait,.36)
+   1: slash(sim,a,path if path.size() else [q],rad)
+   2: blink(sim,a,q)
+   3:
+    a.shadow_until=sim.clock+SHADOW
+    a.echo=0.
+ return true

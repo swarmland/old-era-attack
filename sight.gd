@@ -2,6 +2,8 @@ extends RefCounted
 
 # Rebuild per view. Broad phase only narrows the candidate set. The exact
 # radius check below is shared by fog, scouting and team snapshots.
+const Gear=preload("res://arsenal.gd")
+var smoke=[]
 const CELL=32.
 var observers:Array[Vector2]=[]
 var radii:Array[float]=[]
@@ -9,6 +11,7 @@ var cells={}
 var answers={}
 
 func rebuild(sim,units,team:int):
+ smoke=sim.strikes.filter(func(s): return s.get("cloud",false))
  observers.clear()
  radii.clear()
  cells.clear()
@@ -25,6 +28,14 @@ func rebuild(sim,units,team:int):
     var key=Vector2i(x,y)
     if not cells.has(key): cells[key]=[]
     cells[key].append(index)
+
+func detects(unit):
+ if not unit.get("prone",false) and smoke.is_empty(): return contains(unit.p)
+ for i in cells.get(Vector2i(floori(unit.p.x/CELL),floori(unit.p.y/CELL)),[]):
+  var d=observers[i].distance_squared_to(unit.p)
+  if d>=radii[i] or (unit.get("prone",false) and d>Gear.DETECT*Gear.DETECT): continue
+  if not Gear.obscured(smoke,observers[i],unit.p): return true
+ return false
 
 func contains(p:Vector2) -> bool:
  if answers.has(p): return answers[p]

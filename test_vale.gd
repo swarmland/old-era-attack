@@ -28,6 +28,21 @@ func routes():
  check(clear and totals==Vale.BUDGET,"All sites on land off crossings with regional stock budgets")
  check(totals[0]*10==totals.reduce(func(a,b):return a+b)*7,"Continent supplies exactly 70 percent")
  var grid=m.navigation.make_grid(m,.6,1,false)
+ # Compare the shortest navigable approach from each muster point.
+ for mainland in [false,true]:
+  var approaches=[INF,INF]
+  for t in 2:
+   var region=Vale.Isles.MAIN if mainland else (Vale.Isles.WEST if t==0 else Vale.Isles.NORTH)
+   var origin=m.Fort.point(t,m.Fort.MUSTER)
+   for site in sites:
+    if site.k!="water" or not site.rich or Vale.Isles.region(site.p)!=region: continue
+    var path=grid.get_id_path(m.navigation.nearest(grid,origin,site.p),m.navigation.nearest(grid,site.p,origin))
+    if path.is_empty(): continue
+    var length=0.
+    for i in range(1,path.size()): length+=Vector2(path[i]-path[i-1]).length()*m.navigation.CELL
+    approaches[t]=minf(approaches[t],length)
+  var area="Mainland" if mainland else "Island"
+  check(approaches.min()>0 and approaches.max()/approaches.min()<1.05,"%s spring approaches within 5 percent: %s"%[area,approaches])
  for worker in workers:
   var reachable=true
   var start=m.navigation.nearest(grid,worker.home,Vector2.ZERO)
@@ -40,6 +55,21 @@ func routes():
   check(Vale.speed(Vector2(0,15*side))==1.12,"Shrine trail crossing")
   check(Vale.speed(Vector2(Vale.river_x(8*side),8*side))==.62,"River slows wading")
   check(Vale.speed(Vector2(25,Vale.trail_z(25)*side))==1.12,"Side trail bonus")
+
+func shared_spring():
+ for t in 2:
+  var m=Match.new()
+  var site=m.spawn("water",2,Vector2(100,100))
+  var side=Vector2.UP if t else Vector2.DOWN
+  var first=m.spawn("villager",t,site.p+side*3.45)
+  var second=m.spawn("villager",t,site.p+side*6.)
+  for worker in [first,second]:
+   worker.job=site.id
+   worker.manual=true
+  for step in 40:
+   Vale.work(m,first,.05,4.)
+   Vale.work(m,second,.05,4.)
+  check(first.wait>0 and second.wait>0,"Both workers collect at a shared spring on team %d"%t)
 
 func economy():
  var m=Match.new()
@@ -89,7 +119,29 @@ func economy():
  check(worker.job!=tree.id and not worker.manual,"Awakened trees release workers")
  check("Outside sight" in Vale.description(m,site,1,0,false),"Unseen sites conceal live reserves")
 
+func spring_crews():
+ for p in Vale.EXTRA_SPRINGS:
+  var m=Match.new()
+  var t=int(p.x>0)
+  var site=m.Vale.closest(m,p)
+  var crew=m.u.values().filter(func(a):return a.k=="villager" and a.t==t)
+  check(site.rich and site.k=="water" and site.guards.size()==2 and Vale.guarded(m,site),"Guarded rich spring at %s"%p)
+  for id in site.guards: m.u[id].hp=0
+  m.humans[m.Roster.king(t)]=true
+  m.command(m.Roster.king(t),m.Cmd.GATHER,p)
+  for i in 2800:
+   m.navigation.begin_turn()
+   m.clock+=.05
+   m.Vale.refresh(m,site)
+   for b in crew: m.tick_unit(b,.05)
+   if i%20==0:
+    m.Pop.update(m,t)
+    if m.Pop.capacity(m,t)==60: break
+  check(m.Pop.capacity(m,t)==60 and site.owner==t,"Two villagers reach and supply %s in %.1fs"%[p,m.clock])
+
 func _initialize():
+ spring_crews()
+ shared_spring()
  routes()
  economy()
  quit(1 if failures else 0)

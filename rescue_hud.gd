@@ -50,7 +50,7 @@ static func draw(h,sim,a):
   var b=sim.u[id]
   if Rescue.fallen(b) and not b.has("carrier"):
    marker(h,b.p,h.GOLD,"%s  %ds"%[h.role_names[b.role],ceili(b.respawn)])
- if carried or a.p.distance_to(home)<15:
+ if carried or (a.p.distance_to(home)<15 and (not h.focused() or nearby or h.game.comms.inspecting)):
   marker(h,home,LIGHT,"Resurrection shrine")
  if not carried and not nearby: return
  var b=carried if carried else nearby

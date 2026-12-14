@@ -70,7 +70,6 @@ func arrivals():
  var m=Match.new()
  var a=m.u[1]
  var cart=m.spawn("siege",1,a.home+Vector2(-.538,-.982))
- cart.job=-2
  a.p=Vector2.ZERO
  a.recall=.01
  m.channel(a,.05)
@@ -87,7 +86,7 @@ func production():
  var m=Match.new()
  m.crowns[1].race=m.Roster.Race.DWARF
  m.spawn("armory",1,m.Fort.point(1,82.,18.))
- for i in 10: m.spawn("villager",1,m.Fort.point(1,54.,i))
+ for i in 6: m.spawn("villager",1,m.Fort.point(1,54.,i))
  for wave in [4,5,8]:
   m.banks[1]=[200,0,0,0]
   m.clock=wave*8.
@@ -102,7 +101,7 @@ func voyage(t):
  m.clock=48.
  m.banks[t]=[999,999,999,999]
  for k in ["academy","armory"]: m.spawn(k,t,m.Fort.point(t,86.,14. if k=="academy" else -14.))
- for i in 8: m.spawn("villager",t,m.Fort.point(t,54.,i))
+ for i in 6: m.spawn("villager",t,m.Fort.point(t,54.,i))
  m.govern(t)
  var trip=m.expeditions[t]
  check(trip.has("ship") and f.naval,"Steel bot pays for a transport in team %d"%t)

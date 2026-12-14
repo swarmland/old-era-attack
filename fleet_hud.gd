@@ -11,10 +11,15 @@ const NAMES=["Shipbuilding","Warship","Transport","Sail fleet","Transfer troops"
 const HINTS=["Unlock both ships at the University.","Engages visible enemies automatically.","Carries six troops or one trained siege engine. Siege boards first.",
  "Click at sea or on the coast. Press J over the map for an immediate order.","Within 12 m, empty ships board troops and loaded ships land them. Sinking loses passengers."]
 
-static func bounds(f):
+const STRIP=Rect2(16,84,235,36)
+const LOCATE=Rect2(16,84,45,36)
+
+static func bounds(f,compact=false):
+ if compact: return STRIP if f.age>=2 else Rect2()
  return Rect2(18,TOP,259,42) if f.age<2 else PANEL
 
-static func button(i):
+static func button(i,compact=false):
+ if compact: return Rect2(LOCATE.end.x+38*i,STRIP.position.y,36,36)
  return Rect2(25+i*50,TOP+38,45,52)
 
 static func click(game,p):
@@ -22,14 +27,16 @@ static func click(game,p):
  var a=sim.u[game.me]
  if sim.crowns[a.t].fort.age<2: return
  var ships=sim.navy.fleet(sim,a.t)
- if HEADER.has_point(p) and not ships.is_empty():
+ var compact=game.hud.focused()
+ var locate=LOCATE if compact else HEADER
+ if locate.has_point(p) and not ships.is_empty():
   var next=0
   for i in ships.size():
    if game.focus.distance_to(ships[i].p)<2.: next=(i+1)%ships.size()
   game.focus=ships[next].p
   game.placement=-1
  for i in 5:
-  if not button(i).has_point(p): continue
+  if not button(i,compact).has_point(p): continue
   var action=Cmd.SHIPBUILDING+i
   if action==Cmd.SAIL and sim.navy.restriction(sim,a.t,action,ships)=="":
    game.placement=-1 if game.placement==action else action
@@ -39,14 +46,16 @@ static func click(game,p):
 
 static func draw(h,sim,a):
  var f=sim.crowns[a.t].fort
- var panel=bounds(f)
+ var compact=h.focused()
+ var panel=bounds(f,compact)
+ if not panel.has_area(): return
  h.frame(panel.position.x,panel.position.y,panel.size.x,panel.size.y)
- h.glyph("anchor",40,TOP+21,SEA,.86)
+ if not compact: h.glyph("anchor",40,TOP+21,SEA,.86)
  if f.age<2:
   h.label(58,TOP+27,"Fleet",16,h.IVORY,h.bold)
   h.glyph("lock",154,TOP+21,h.FAINT,.72)
   h.label(173,TOP+27,"Steel age",15,h.FAINT,h.bold)
-  h.explain(panel,"Fleet   ·   Steel age","Hold rich sites to reach Steel age. Build a University to unlock shipbuilding.")
+  h.explain(panel,"Fleet   ·   Steel age","Build a University and invest in Craft and Steel through City (F2).")
   return
  var ships=sim.navy.fleet(sim,a.t)
  var ready=f.get("naval",false)
@@ -56,8 +65,13 @@ static func draw(h,sim,a):
   if b.k=="transport":
    seats+=Navy.BERTHS
    loaded+=Navy.occupied_seats(b)
- h.label(58,TOP+27,"FLEET",16,h.GOLD,h.bold)
- if ready:
+ if not compact: h.label(58,TOP+27,"FLEET",16,h.GOLD,h.bold)
+ if compact:
+  var center=LOCATE.get_center()
+  h.glyph("warship",center.x-8,center.y,SEA,.7)
+  h.label(center.x+10,center.y+5,str(ships.size()),13,h.IVORY,h.bold,true)
+  h.explain(LOCATE,"Locate fleet","Click to cycle ships. %d/%d hulls   ·   %d/%d seats occupied."%[ships.size(),Navy.LIMIT,loaded,seats])
+ elif ready:
   h.glyph("warship",139,TOP+20,h.IVORY,.78)
   h.label(154,TOP+26,"%d/%d"%[ships.size(),Navy.LIMIT],15,h.IVORY,h.bold)
   h.glyph("villager",211,TOP+20,SEA,.7)
@@ -68,7 +82,7 @@ static func draw(h,sim,a):
   h.explain(HEADER,"Shipbuilding","Research at a University to launch ships.")
  var selected=-1
  for i in 5:
-  var r=button(i)
+  var r=button(i,compact)
   var reason=sim.navy.restriction(sim,a.t,Cmd.SHIPBUILDING+i,ships)
   var active=i==3 and h.game.placement==Cmd.SAIL
   var hover=h.hovered(r)
@@ -76,11 +90,13 @@ static func draw(h,sim,a):
   if hover: selected=i
   h.gradient(r,Color(c,.21 if active or hover else .10),h.BASE)
   h.draw_rect(r,SEA if active else h.LINE,false,1.)
-  h.glyph("check" if i==0 and ready else ICONS[i],r.get_center().x,TOP+55,SEA if i==0 and ready else c,.98)
-  h.label(r.get_center().x,TOP+85,"IOPJK"[i],14,h.GOLD if reason=="" else DIM,h.bold,true)
+  h.glyph("check" if i==0 and ready else ICONS[i],r.get_center().x,r.get_center().y if compact else TOP+55,SEA if i==0 and ready else c,.98)
+  if not compact: h.label(r.get_center().x,TOP+85,"IOPJK"[i],14,h.GOLD if reason=="" else DIM,h.bold,true)
   var text=HINTS[i]
+  if i in [1,2]: text="%d food   ·   "%sim.Production.FOOD+text
   if i<3: text=("%d gold  ·  %d wood\n"%Navy.COST[i])+text
   h.explain(r,NAMES[i]+"   ·   "+"IOPJK"[i],text+("\n"+reason if reason!="" else ""))
+ if compact: return
  if selected<0 and not ready:
   if not sim.has(a.t,"academy"):
    h.label(148,TOP+114,"Build a University",14,h.FAINT,h.bold,true)
@@ -106,11 +122,12 @@ static func mark(h,b,p):
 
 static func preview(h,cam):
  var cursor=h.get_local_mouse_position()
- if h.atlas.expanded or h.atlas.panel.has_point(cursor) or PANEL.has_point(cursor): return
+ if h.atlas.expanded or h.atlas.panel.has_point(cursor) or h.king_panel_at(cursor): return
  var sim=h.game.sim
  var p=sim.clamp_map(h.game.world.point(cursor))
  var target=cam.unproject_position(h.game.world.pos(Vector2(sim.navy.destination(p))*Navy.CELL))
  var frame=Rect2(294,94,h.size.x-328,h.size.y-248)
+ if h.focused(): frame=Rect2(32,66,h.size.x-64,h.size.y-162)
  var offscreen=not frame.has_point(target)
  target=target.clamp(frame.position,frame.end)
  if offscreen: h.label(target.x,target.y+35,"M   View coast",14,h.IVORY,h.bold,true)

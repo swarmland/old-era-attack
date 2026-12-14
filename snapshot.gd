@@ -1,4 +1,5 @@
 extends RefCounted
+const Gear=preload("res://arsenal.gd")
 const Loadouts=preload("res://loadouts.gd")
 const Roster=preload("res://roster.gd")
 
@@ -39,6 +40,33 @@ static func valid_spell(hero,friendly):
  if not spell.get("action") is int or not number(spell.get("rad")): return false
  return spell.get("q") is Vector2 and spell.q.is_finite()
 
+static func valid_progress(hero):
+ if hero.has("ranks"):
+  if not hero.ranks is Array or hero.ranks.size()!=4: return false
+  for i in 4:
+   var rank=hero.ranks[i]
+   if not rank is int or rank<0 or rank>(3 if i==3 else 4): return false
+  if not hero.get("forged") is int or hero.forged<0 or hero.forged>15: return false
+ if hero.has("receipt"):
+  var r=hero.receipt
+  if not r is Dictionary or not number(r.get("at")) or not r.get("hero") is bool or not r.get("assist") is bool: return false
+  for key in ["gold","xp","count"]:
+   if not r.get(key) is int or r[key]<0: return false
+ return true
+
+static func valid_kit(a):
+ if not a.get("owned") is int or not a.get("weapon") is int or not Gear.owned(a,a.weapon): return false
+ if not a.get("boots") is int or a.boots<0 or a.boots>3 or not a.get("caches") is Dictionary: return false
+ if not number(a.get("smoke_at")) or not a.get("prone") is bool or not number(a.get("crawl")): return false
+ for key in ["ammo","reserve","tuning"]:
+  if not a.get(key) is Array or a[key].size()!=Gear.NAMES.size(): return false
+  for i in a[key].size():
+   var cap=3
+   if key=="ammo": cap=Gear.CAPACITY[i]
+   if key=="reserve": cap=Gear.RESERVE[i]
+   if not a[key][i] is int or a[key][i]<0 or a[key][i]>cap: return false
+ return true
+
 static func valid_units(units:Dictionary,slot:int) -> bool:
  for id in units:
   var b=units[id]
@@ -56,6 +84,7 @@ static func valid_units(units:Dictionary,slot:int) -> bool:
   if hero.k!=Roster.ROLES[hero.role]: return false
   if hero.role!=Roster.KING:
    if not hero.get("lineage") is int or hero.lineage<0 or hero.lineage>=Loadouts.count(hero.role): return false
+  if not valid_progress(hero): return false
   if hero.has("spell") and not valid_spell(hero,Roster.allies(slot,id)): return false
   if Roster.allies(slot,id) and hero.role==Roster.WIZARD and not hero.has("spell"): return false
   if hero.has("carrier"):
@@ -66,6 +95,7 @@ static func valid_units(units:Dictionary,slot:int) -> bool:
    if not number(hero.get("respawn")) or hero.respawn<=0: return false
    carriers[helper]=true
   if Roster.allies(slot,id):
+   if hero.role==Roster.SHOOTER and not valid_kit(hero): return false
    if not number(hero.get("respawn")): return false
    if hero.respawn>0 and (not number(hero.get("respawn_time")) or hero.respawn_time<=0): return false
    if not hero.get("cd") is Array or hero.cd.size()!=4: return false
@@ -92,6 +122,9 @@ static func valid_events(state:Dictionary) -> bool:
  for strike in state.strikes:
   if not strike is Dictionary or not strike.get("p") is Vector2 or not strike.p.is_finite(): return false
   if not number(strike.get("ends")) or not number(strike.get("r")) or not number(strike.get("duration")) or strike.duration<=0: return false
+  if strike.has("orb") and strike.orb not in Gear.BOMBS: return false
+  if strike.has("origin") and (not strike.origin is Vector2 or not strike.origin.is_finite()): return false
+  if strike.has("fire_from") and (not strike.fire_from is Vector2 or not strike.fire_from.is_finite() or strike.get("side") not in [0,1]): return false
   if strike.has("side"):
    if strike.side not in [0,1,2]: return false
   elif not state.u.has(strike.get("source")): return false
@@ -116,6 +149,9 @@ static func install(sim, state:Array, slot:int, orders:Dictionary) -> bool:
   var bank=incoming.banks[t]
   var crown=incoming.crowns[t]
   if not bank is Array or bank.size()!=4 or not crown is Dictionary: return false
+  if crown.has("summit"):
+   var peak=crown.summit
+   if not peak is Dictionary or not peak.get("p") is Vector2 or not peak.p.is_finite() or not number(peak.get("ends")): return false
   if not crown.get("fort") is Dictionary or not crown.get("town") is Dictionary: return false
   if not crown.get("race") is int or crown.race<0 or crown.race>=Loadouts.count(Roster.KING): return false
   for amount in bank:

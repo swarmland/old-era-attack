@@ -1,7 +1,8 @@
 extends RefCounted
 
 # Ephemeral session password. Only the clipboard invite carries the key.
-const PREFIX="crownfall://"
+const PREFIX="old-era-attack://"
+const LEGACY_PREFIX="crownfall://"
 const BYTES=16
 const DENIED=-6
 var staging=false
@@ -36,11 +37,15 @@ static func valid_host(value:String):
    if not "abcdefghijklmnopqrstuvwxyz0123456789-".contains(c): return false
  return true
 
+static func is_invite(text:String):
+ var value=text.strip_edges()
+ return value.begins_with(PREFIX) or value.begins_with(LEGACY_PREFIX)
+
 func parse(text:String):
  var value=text.strip_edges()
  var password=""
- if value.begins_with(PREFIX):
-  var fields=value.trim_prefix(PREFIX).split("#")
+ if is_invite(value):
+  var fields=value.split("://",true,1)[1].split("#")
   if fields.size()!=2 or not valid_key(fields[1]): return false
   password=fields[1]
   value=fields[0]
@@ -65,6 +70,7 @@ func invite():
 
 func proof(nonce:String,slot:int,choice:int):
  if key.is_empty() or not valid_key(nonce): return ""
+ # Keep the original challenge format for existing hosts.
  var data=("Crownfall/%s/%d/%d"%[nonce,slot,choice]).to_utf8_buffer()
  return Crypto.new().hmac_digest(HashingContext.HASH_SHA256,key.hex_decode(),data).hex_encode()
 

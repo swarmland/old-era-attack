@@ -28,13 +28,13 @@ class SiegeRead:
   var goal=sim.Fort.point(1-t,sim.Fort.KEEP)
   var best=INF
   for b in sim.u.values():
-   if b.job!=-2 or b.k!="siege" or b.hp<=0: continue
+   if b.k!="siege" or b.hp<=0: continue
    if b.t==t:
     var distance=b.p.distance_squared_to(goal)
     if distance<best:
      best=distance
      escort_id=b.id
-   elif b.t==1-t and b.p.distance_to(keep)<=50. and sim.seen(b.p,t):
+   elif b.t==1-t and b.p.distance_to(keep)<=50. and sim.visible_to(b,t):
     threatened=true
 
  func assign(sim,a,plan):
@@ -52,7 +52,7 @@ class SiegeRead:
    return true
   if not ready or not gate_up or not sim.Fort.living(sim,escort_id): return false
   var engine=sim.u[escort_id]
-  # Never abandon the front to meet a fresh wave back at home.
+  # Never abandon the front to meet a new engine back at home.
   if (a.p.x-engine.p.x)*(1-2*t)>14.: return false
   a.task=Task.ESCORT
   plan.screening=true
@@ -71,6 +71,8 @@ static func handoff(sim,id,human):
  var a=sim.u[id]
  if a.role==Roster.WIZARD: sim.Wizard.cancel(sim,a)
  release_rally(sim,id)
+ if human and a.role==Roster.KING and sim.clock==0.:
+  sim.give_order(a.t,0,sim.Fort.point(a.t,sim.Fort.MUSTER),true)
  if human and a.role==Roster.KING and sim.expeditions[a.t]:
   sim.expeditions[a.t]={done=true}
  if human: sim.humans[id]=true
@@ -80,7 +82,8 @@ static func handoff(sim,id,human):
  a.scope=false
  if a.role==Roster.SHOOTER:
   a.stance=0
-  if not human and a.weapon>=2: sim.Shooter.equip(a,a.previous if a.previous<2 else 0)
+  a.prone=false
+  if not human and a.weapon in sim.Gear.BOMBS: sim.Shooter.equip(a,0)
  a.goal=a.p
  a.target=-1
  a.recall=0.
@@ -92,6 +95,8 @@ static func handoff(sim,id,human):
    helper.escort=-1
    helper.task=Task.ADVANCE
  if not human and a.role==3:
+  for worker in sim.u.values():
+   if worker.t==a.t and worker.k=="villager" and worker.get("directive",{}).get("verb",-1)!=sim.RTS.BUILD: worker.erase("directive")
   a.goal=a.home
   sim.give_order(a.t,0,sim.Fort.point(1-a.t,sim.Fort.KEEP),false)
 
@@ -183,7 +188,7 @@ static func reserve_for(sim,workers,site):
  var reserve=null
  var best=INF
  for worker in workers:
-  if sim.Pop.farming(sim,worker): continue
+  if worker.has("directive") or sim.Pop.farming(sim,worker): continue
   var score=worker.p.distance_to(site.p)+(250. if worker.manual else 0.)
   if score<best:
    reserve=worker
@@ -278,6 +283,26 @@ static func plan(sim,team,shrine_due):
    companion.task=Task.ESCORT
    return
 
+# Recover interrupted work before spending on a new building. A foundation
+# reserves its blueprint but never satisfies training requirements.
+static func resume_projects(sim,king):
+ var pending={}
+ var staffed={}
+ var projects=[]
+ for b in sim.u.values():
+  if b.t!=king.t or b.hp<=0: continue
+  if b.k=="foundation":
+   projects.append(b)
+   pending[b.blueprint]=true
+  elif b.k=="villager" and b.get("directive",{}).get("verb",-1)==sim.RTS.BUILD:
+   staffed[b.directive.target]=true
+ for site in projects:
+  if staffed.has(site.id): continue
+  var worker=sim.RTS.available_builder(sim,king.t,site.p)
+  if not worker: break
+  sim.RTS.assign(sim,king,worker,sim.RTS.BUILD,site.p,site.id)
+ return pending
+
 # Computer rulers use the same prices, placement checks and prerequisites as players.
 static func govern(sim,t):
  var king=sim.u[Roster.king(t)]
@@ -291,15 +316,18 @@ static func govern(sim,t):
   if b.t!=t or b.hp<=0: continue
   if b.k=="villager": workers+=1
   if b.k=="farm": farms+=1
+ var pending=resume_projects(sim,king)
  if not sim.has(t,"armory"):
-  Production.order(sim,king,Production.ARMORY,sim.Fort.point(t,82,-18*sign_x))
- elif not sim.has(t,"academy") and Production.affordable(money,Production.ACADEMY):
+  if not pending.has("armory"): Production.order(sim,king,Production.ARMORY,sim.Fort.point(t,82,-18*sign_x))
+ elif not sim.has(t,"academy") and not pending.has("academy") and Production.affordable(money,Production.ACADEMY):
   Production.order(sim,king,Production.ACADEMY,sim.Fort.point(t,86,14*sign_x))
- elif not sim.has(t,"stable") and race==Roster.Race.HUMAN and Production.affordable(money,Production.STABLE):
+ elif not sim.has(t,"stable") and not pending.has("stable") and race==Roster.Race.HUMAN and Production.affordable(money,Production.STABLE):
   Production.order(sim,king,Production.STABLE,sim.Fort.point(t,86,-14*sign_x))
  var f=sim.crowns[t].fort
  if not f.reinforced and money[2]>=140 and money[0]>=120 and sim.clock>360: sim.Fort.reinforce(sim,t)
  sim.Pop.govern(sim,t)
+ Cmd.Invest.govern(sim,king)
+ sim.Garrison.govern(sim,king)
  if sim.expeditions[t].has("ship"): advance_fleet(sim,t)
  var wave=int(sim.clock/8)
  if workers<6+farms and Production.affordable(money,Production.VILLAGER):
@@ -331,6 +359,7 @@ static func launch_fleet(sim,king,id):
  var fort=sim.crowns[t].fort
  var navy=sim.navy
  if sim.expeditions[t] or fort.age<2 or not fort.ready or sim.humans.has(king.id) or navy.fleet(sim,t): return
+ if Production.recruitment_error(sim,t)!="": return
  var cost=navy.COST[Cmd.TRANSPORT-Cmd.SHIPBUILDING]
  var research=[0,0] if fort.get("naval",false) else navy.COST[0]
  for i in 2:

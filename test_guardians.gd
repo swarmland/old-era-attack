@@ -75,6 +75,7 @@ func _initialize():
  g=camp(m,1)
  var tree=m.u[g.camp]
  var wizard=m.u[2]
+ wizard.lineage=3
  wizard.p=tree.p+Vector2.LEFT*5
  check(m.Wizard.summon_site(m,wizard,tree.p).is_empty(),"Guarded grove resists awakening")
  for id in tree.guards: m.hurt(wizard,m.u[id],1000.)

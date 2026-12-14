@@ -82,7 +82,7 @@ func command(sim,a,i,p,old_cd,old_call,accepted):
  step+=1
 
 func released(a,spell):
- if spell.action!=slot(Roster.WIZARD) or a.cd[spell.slot]<=0: return
+ if spell.slot!=slot(Roster.WIZARD) or a.cd[spell.slot]<=0: return
  if step==SECOND and spell.q!=a.p: return
  step+=1
 
@@ -116,25 +116,35 @@ func role_prompt(a,sim):
  var i=slot(role)
  if role==Roster.KING:
   if step==FIRST:
-   if not sim.has(a.t,"villager"): return ["1","Train a villager","You need a free resident and 20 gold."]
-   return ["G","Start gathering resources","Your villagers will find nearby unguarded sites."]
-  if step==SECOND: return ["E","Aim down the road and send your army","Click a unit to select its group. Right-click to advance."]
+   if not sim.has(a.t,"villager"): return ["1","Train a villager","You need 10 food, 20 gold and a free slot."]
+   return ["G","Start gathering resources","N selects a villager. Right-click a resource or farm."]
+  if step==SECOND: return ["E","Aim down the road and send your army","Drag to select troops. Right-click to move. Esc clears selection."]
   if not farm(sim,a.t): return ["Y","Place a farm beside the castle","Choose open ground outside the walls."]
   if not sim.has(a.t,"villager"): return ["1","Train a villager","A farmer carries grain back to the castle."]
-  return ["Q","Aim at the marked farm and assign a worker","Space finds the farm. Workers deliver food to the castle."]
- if role==Roster.SHOOTER and a.weapon>=2: return ["1","Equip the carbine","Switch with 1–4, the wheel or Q."]
+  return ["Q","Check the marked farm with Q","One farmer delivers automatically. Q fills an empty job."]
+ if role==Roster.SHOOTER and a.weapon in sim.Gear.BOMBS: return ["1","Equip the carbine","Switch with 1–9, the wheel or Q."]
  if role==Roster.SHOOTER and step==SPECIAL:
   if a.ammo[a.weapon]==sim.Shooter.CAPACITY[a.weapon]: return ["LMB","Fire a practice shot","Then press R to recharge."]
-  return ["R","Reload your weapon","Switch with 1–4 or the wheel. Q returns to the last slot."]
+  return ["R","Reload your weapon","Switch with 1–9 or the wheel. Q returns to the last slot."]
  if i<0: return ["LMB","Hold left click for a practice shot","Aim down the road. Right click switches zoom."]
  var key="RMB" if role==Roster.SHOOTER else ["Q","E","F","R"][i]
  var name=Loadouts.skill(role,a.lineage,i)
  var detail=Loadouts.description(role,a.lineage,i)
  if a.cd[i]>0: return [key,"%s ready in %.1fs"%[name,a.cd[i]],detail]
  if role==Roster.WIZARD and a.spell:
-  return ["Space","Finish casting","Watch the cast bar. Space cancels without spending mana."]
+  return ["Space","Finish casting","Space cancels. Channels spend mana on the first pulse."]
  if role==Roster.WIZARD and a.mana<sim.Wizard.COST: return [key,"Wait for %d mana"%sim.Wizard.COST,"Basic hits restore 4 mana."]
  if role==Roster.WIZARD:
+  if sim.Arcana.human(a):
+   if i==0: return ["Shift Q","Practice self-healing","Q on terrain drains both teams. Press Q again to send the orb to allies."]
+   if i==3: return ["R","Raise a mountain","Hold right click to preview the peak. Press R again to collapse it."]
+  if sim.Wizard.Forest.elf(a):
+   if i==1: return ["E","Draw roots on open ground","Hold E to outline a patch, then release. Stay for 5s while the trees grow."]
+   if i==3: return ["R","Awaken your new trees","Hold right click to preview the forest, then aim R at the grove."]
+  if a.lineage==Roster.Race.DWARF and i==3:
+   return ["R","Raise a Citadel on open ground","Hold right click to preview. Hit walls with Q to spread healing or E to stun."]
+  if a.lineage==Roster.Race.ORC and i==3:
+   return ["R","Trap a group in Thunder Cage","Hold right click to preview. Block the escape route and aim E into the storm."]
   if i==0: return ["Shift Q","Cast %s on yourself"%name,detail]
   if i==3: return ["R","Hold right click to preview, then cast","Aim for open ground. "+detail]
   return [key,"Aim the ground circle and cast "+name,detail]

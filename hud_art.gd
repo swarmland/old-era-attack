@@ -2,6 +2,7 @@ extends RefCounted
 
 const Roster=preload("res://roster.gd")
 # Base sheets follow Roster order. Relics and alternate spells share a separate sheet.
+var views=[]
 var portraits=sheet("res://ui/portraits.webp")
 var skills=[sheet("res://ui/abilities.webp"),sheet("res://ui/martial.webp"),sheet("res://ui/arcane.webp")]
 
@@ -9,6 +10,7 @@ var relics:Array[AtlasTexture]=[]
 var spells:Array[AtlasTexture]=[]
 
 func _init():
+ for role in Roster.TEAM_SIZE: views.append(sheet("res://ui/view%d.webp"%role))
  var atlas=sheet("res://ui/relics.webp")
  for row in 2:
   for column in 4:
@@ -32,15 +34,18 @@ static func cell(texture:Texture2D,row:int,column:int) -> Rect2:
  return Rect2(column*side,row*side,side,side).grow(-3)
 
 static func skill_id(role:int,race:int,slot:int) -> int:
+ if role==Roster.WARRIOR: return [18,21,2,0][slot] if race in [0,3] else [26,24,17,27][slot]
  if race>0:
   match role:
-   Roster.WARRIOR: return 16+(race-1)*4+slot
    Roster.WIZARD: return 32+(race-1)*4+slot
    Roster.SHOOTER:
     if slot==3: return 28+race-1
  return role*4+slot
 
+var symbols=preload("res://ability_symbols.gd").new()
+
 func icon(h,rect,id:int,tint=Color.WHITE):
+ if symbols.paint(h,rect,id,tint): return
  var texture=skills[id/16]
  h.draw_texture_rect_region(texture,rect,cell(texture,(id%16)/4,id%4),tint)
 
@@ -58,6 +63,11 @@ func portrait(h,center,radius,role,race,edge,dim=false):
 
 func action(h,card,id,j,ready,empowered,hue,a,duration,shifted):
  var remaining=a.cd[j]
+ if a.role==Roster.WIZARD and h.Z.Arcana.human(a) and not shifted:
+  if (j==0 and (a.spell.has("charge") or h.Z.Arcana.orb_ready(a,h.game.sim.clock))) or (j==3 and h.game.sim.crowns[a.t].has("summit")):
+   empowered=true
+   ready=true
+   remaining=0.
  var wizard=a.role==Roster.WIZARD
  var x=card.position.x
  var cost=h.Z.COST
@@ -67,26 +77,28 @@ func action(h,card,id,j,ready,empowered,hue,a,duration,shifted):
  h.draw_rect(card.grow(3),Color("060b10"))
  if shifted:
   hue=h.Z.SHIFT_COLOR[j]
-  h.draw_texture_rect(spells[j],card,false,Color.WHITE if ready else Color("6a7382"))
+  var shade=Color.WHITE if ready else Color("6a7382")
+  if not symbols.paint(h,card,44+j,shade): h.draw_texture_rect(spells[j],card,false,shade)
  else: icon(h,card,id,Color.WHITE if ready else Color("6a7382"))
- if wizard:
+ if wizard and not h.focused() and (j!=0 or h.Z.Arcana.human(a)):
   h.box(x+42,card.position.y,38,17,h.BASE)
   h.label(x+61,card.position.y+13,"Shift",12,h.GOLD if shifted else h.FAINT,h.bold,true)
  h.draw_rect(card,edge,false,2.)
  if remaining>0:
   h.draw_rect(card,Color("02091277"))
-  h.draw_arc(p,30,-PI/2,-PI/2+TAU*fraction,48,hue,3.,true)
-  h.label(p.x,p.y+8,"%.1f"%remaining,21,h.IVORY,h.bold,true)
+  h.draw_arc(p,card.size.x*.37,-PI/2,-PI/2+TAU*fraction,48,hue,3.,true)
+  h.label(p.x,p.y+5,"%.1f"%remaining,16 if h.focused() else 21,h.IVORY,h.bold,true)
  elif not ready:
-  h.box(x+41,card.end.y-23,38,22,h.BASE)
-  h.label(x+65,card.end.y-7,str(cost),14,Color("93d8ff") if ready else h.TEAMS[1],h.bold,true)
+  h.box(card.end.x-29,card.end.y-20,28,19,h.BASE)
+  h.label(card.end.x-15,card.end.y-5,str(cost if shifted else h.Z.cost(a,j)),14,Color("93d8ff") if ready else h.TEAMS[1],h.bold,true)
  if empowered:
   h.draw_rect(card.grow(3),hue,false,2.)
   h.diamond(p.x,card.position.y,6,h.GOLD)
  var key=Rect2(x-3,card.end.y-21,25,24)
+ if h.focused(): key=Rect2(x-2,card.end.y-15,17,17)
  h.draw_rect(key,h.BASE)
  h.draw_rect(key,edge,false,1.)
- h.label(key.get_center().x,key.end.y-6,h.KEYS[j],16,h.IVORY,h.bold,true)
+ h.label(key.get_center().x,key.end.y-4,h.KEYS[j],12 if h.focused() else 16,h.IVORY,h.bold,true)
 
 func cast_bar(h,a,clock):
  var spell=a.spell
@@ -99,21 +111,41 @@ func cast_bar(h,a,clock):
  var progress=h.Z.progress(spell,clock)
  h.frame(left,top,370,55)
  var icon_box=Rect2(left+7,top+7,41,41)
- if shifted: h.draw_texture_rect(spells[slot],icon_box,false)
+ if shifted:
+  if not symbols.paint(h,icon_box,44+slot,Color.WHITE): h.draw_texture_rect(spells[slot],icon_box,false)
  else: icon(h,icon_box,skill_id(a.role,a.lineage,slot))
  h.draw_rect(icon_box,h.BRASS,false)
- h.label(left+61,top+24,caption,17,h.IVORY,h.bold)
+ h.label(left+61,top+24,caption,13 if caption.length()>14 else 17,h.IVORY,h.bold)
  h.label(left+199,top+24,"Space   Cancel",13,h.FAINT,h.bold)
  h.label(left+331,top+24,"%.1fs"%(ceilf(maxf(0.,spell.ends-clock)*10.)*.1),15,tint,h.bold,true)
  h.bar(left+61,top+34,294,8,progress,tint)
  h.diamond(left+61+294*progress,top+38,5,h.IVORY)
 
 func wizard_tip(h,j,shifted,help):
- var timing="%.2fs cast   ·   "%(h.Z.SHIFT_SECONDS[j] if shifted else h.Z.CAST_SECONDS[j])
+ var mage=h.game.sim.u[h.game.me]
+ var times=h.Z.Forest.CAST if h.Z.Forest.elf(mage) else h.Z.CAST_SECONDS
+ if h.Z.Arcana.human(mage): times=h.Z.Arcana.CAST
+ var timing="%.2fs cast   ·   "%(h.Z.SHIFT_SECONDS[j] if shifted else times[j])
  var other="Shift + %s   %s"%[h.KEYS[j],h.Z.SHIFT_NAMES[j]]
+ if j==0 and not h.Z.Arcana.human(mage): other="Shift + Q   Center on yourself"
  if shifted: return timing+"%s   ·   %d MP   ·   Shared cooldown"%[h.Z.SHIFT_HELP[j],h.Z.COST]
- if j==0: help+=" Double healing on other heroes."
- return timing+"%s   ·   %d MP   ·   %s"%[help,h.Z.COST,other]
+ if h.Z.Arcana.human(mage): help=h.Z.Arcana.HELP[j]
+ elif h.Z.Forest.elf(mage):
+  help=["Heal 48 HP/s, doubled on other heroes. Channel within a 7 m area.",
+   "Hold E to outline the patch. Tap for a circle. Roots slow 40% and deal 20/s until the heart falls. Trees yield wood.",
+   "Sit within 6 m of trees or water. Restore 170 HP and 18 mana per second. Allies heal 32/s. Damage interrupts.",
+   "Turn every unguarded tree within 10 m into a 30s fighter. Hold right click to preview."][j]
+ elif mage.lineage==Roster.Race.DWARF:
+  help=["Heal 45 HP, doubled on other heroes. Shield for 1.5s. Each rune hit extends the ward by 5 m.",
+   "Deal 75 and slow for 3s. Targets inside the blast within 5 m of an activated rune are stunned for 1.5s.",
+   "Call a 300 HP golem on clear ground. It carries your rune into battle for 16s.",
+   "Build a V of rune walls for 12s. Aim Q or E at the sections to activate them."][j]
+ else:
+  help=["Heal 50 HP, doubled on other heroes. Jump to two injured allies for 40 each. Haste all for 3s.",
+   "Deal 85, drain up to 45 HP. Jump to two extra foes for 45 each. Each jump reaches 6 m.",
+   "Awaken an unguarded tree for 18s. Aim Q or E within 6 m of it to get four jumps.",
+   "Three 55 damage pulses every 1.5s within 4 m. Break all sections to end the storm."][j]
+ return timing+"%s   ·   %d MP   ·   %s"%[help,h.Z.cost(mage,j),other]
 
 func aura_badge(h,sim,a,center):
  if a.hp<=0: return
@@ -157,7 +189,7 @@ func guard_arc(h,b,clock,cam,tint):
   var rect=Rect2(center.x-53,center.y+64,106,24)
   h.draw_rect(rect,h.BASE)
   h.glyph("soldier",rect.position.x+15,rect.position.y+11,hue,.65)
-  h.label(center.x+9,center.y+81,"Q READY" if success and b.cd[0]<=0 else ("BLOCK" if success else "GUARD"),14,hue,h.bold,true)
+  h.label(center.x+9,center.y+81,"BLOCK" if success else "SHIELD",14,hue,h.bold,true)
   if active: h.bar(rect.position.x,rect.end.y,106,3,(b.guard_until-clock)/h.W.GUARD_TIME,hue)
 
 func cleanse_targets(h,sim,a,q):
@@ -171,3 +203,25 @@ func cleanse_targets(h,sim,a,q):
   h.draw_circle(p,14,h.BASE)
   h.draw_arc(p,13,0,TAU,24,tint,2.,true)
   h.label(p.x,p.y+5,"F",15,tint,h.bold,true)
+
+func warrior_preview(h,a,shadow):
+ var cam=h.game.world.cam
+ if h.game.stroke.size():
+  var points=PackedVector2Array()
+  for p in h.W.trace_path(a.p,h.game.stroke):
+   var pos=h.game.world.pos(p,.22)
+   if cam.is_position_behind(pos): break
+   points.append(cam.unproject_position(pos))
+  if points.size()>1:
+   h.draw_polyline(points,h.INK,9,true)
+   h.draw_polyline(points,Color("98ffdb"),4,true)
+   h.diamond(points[-1].x,points[-1].y,8,h.IVORY)
+ if shadow:
+  var angle=Vector2(sin(a.face),cos(a.face))
+  var fan=PackedVector2Array([cam.unproject_position(h.game.world.pos(a.p))])
+  for j in 17:
+   var edge=h.game.world.pos(a.p+angle.rotated((j-8)*PI/32.)*9.,.1)
+   if cam.is_position_behind(edge): return
+   fan.append(cam.unproject_position(edge))
+  h.draw_colored_polygon(fan,Color("ad78ff39"))
+  h.draw_polyline(fan,Color("c8afff"),2,true)

@@ -22,12 +22,12 @@ void vertex(){
 void fragment(){
  // Cut a narrow window through foreground branches without hiding the enemy.
  // VERTEX is in view space. The camera follows the hero at chest height.
- if(hero_depth>0. && -VERTEX.z<hero_depth-.24){
+ if(UV.x>=0. && hero_depth>0. && -VERTEX.z<hero_depth-.24){
   vec2 at=VERTEX.xy*hero_depth/max(-VERTEX.z,.01);
   at.y-=clamp(at.y,-.55,1.54);
   float visibility=smoothstep(.68,1.31,length(at));
   float grain=fract(52.982*fract(dot(floor(FRAGCOORD.xy),vec2(.06711,.00584))));
-  if(grain>visibility) discard;
+  if(grain>mix(.32,1.,visibility)) discard;
  }
  vec3 c=COLOR.rgb;
  if(UV.x>=0.){

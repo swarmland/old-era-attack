@@ -42,7 +42,7 @@ func busy():
  return inspecting or wheel or entry.visible
 
 func active():
- return game.me>=0 and not game.lobby.staging and game.sim.winner<0 and not game.options and not game.roster and not game.hud.atlas.expanded
+ return game.me>=0 and not game.lobby.staging and game.sim.winner<0 and not game.build_open and not game.options and not game.roster and not game.hud.atlas.expanded
 
 func close():
  voice.stop_mic()
@@ -52,7 +52,7 @@ func close():
  entry.clear()
  wheel=false
  inspecting=false
- Input.mouse_mode=Input.MOUSE_MODE_CAPTURED if active() and Roster.mouse_look(game.player_role) else Input.MOUSE_MODE_VISIBLE
+ Input.mouse_mode=Input.MOUSE_MODE_CAPTURED if active() and not game.eagle and Roster.mouse_look(game.player_role) else Input.MOUSE_MODE_VISIBLE
  if active() and not Roster.mouse_look(game.player_role) and get_window().has_focus(): game.hud.get_viewport().warp_mouse(cursor)
  game.suppress_fire=Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 
@@ -99,7 +99,7 @@ func handle(e):
    voice.toggle()
   KEY_F1:
    voice.stop_mic()
-   game.dragging_map=false
+   game._cancel_pointer_gestures()
    cursor=game.hud.get_local_mouse_position()
    inspecting=true
    Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
@@ -111,7 +111,7 @@ func handle(e):
 
 func open_chat(all_chat=false,calls=false):
  voice.stop_mic()
- game.dragging_map=false
+ game._cancel_pointer_gestures()
  game.placement=-1
  cursor=game.hud.get_local_mouse_position()
  wheel=calls
@@ -156,8 +156,8 @@ func receive_text(slot:int,value:String,all_chat:bool):
  if history.size()>12: history.pop_front()
  if slot!=game.me: game.sound.cue(3,-20)
 
-# LineEdit normally consumes Escape before gameplay sees it.
+# Intercept focus traversal while typing so Tab never strands an open chat.
 func _input(e):
- if entry.visible and e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE:
-  close()
+ if entry.visible and e is InputEventKey and e.pressed and e.keycode in [KEY_ESCAPE,KEY_TAB]:
+  if e.keycode==KEY_ESCAPE: close()
   get_viewport().set_input_as_handled()

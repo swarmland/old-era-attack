@@ -17,6 +17,11 @@ func run():
  g.start("solo",false)
  var world=g.world
  var m=g.sim
+ world.fog.fill(Color.WHITE)
+ world.reveal_disk(Vector2i(1,1),4)
+ world.reveal_disk(Vector2i(7,1),4)
+ check(world.fog.get_pixel(0,0).a==0 and world.fog.get_pixel(1,5).a==0,"Fog stamp clips at map edge and includes radius")
+ check(world.fog.get_pixel(3,3).a==0 and world.fog.get_pixel(4,4).a==1,"Overlapping vision leaves no square corners or seams")
  shooter_art(world.view_model,m.u[1].duplicate(true))
  var camp_models={}
  for key in m.Guardians.MODELS:
@@ -60,6 +65,14 @@ func run():
      else: valid_shade=false
   if costume: check(dressed,"Wardrobe mapped on "+model)
   check(valid_shade and shaded,"Baked shading without wind on "+model)
+ var span=world.kit.bridge2
+ var fixtures=span.surface_get_arrays(0)
+ var sockets={}
+ for i in fixtures[Mesh.ARRAY_COLOR].size():
+  if absf(fixtures[Mesh.ARRAY_COLOR][i].a-.94)<.004:
+   var lamp=fixtures[Mesh.ARRAY_VERTEX][i]
+   sockets[Vector2(signf(lamp.x),signf(lamp.z))]=true
+ check(sockets.size()==4 and is_equal_approx(span.get_aabb().size.x,9.06),"Four lit panes per span and no gap between adjacent bridge decks")
  var ears=world.kit.wheat0.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]
  check(ears!=null and ears[0]==Vector2(0,1),"Crop uses wind without static occlusion")
  var art=g.hud.art
@@ -97,6 +110,17 @@ func run():
   bounded=bounded and bank.mesh.get_aabb().size.z<27. and bank.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  check(bounded,"Reeds and lilies are culled in short river sections without shadow draws")
  check(world.low_meadow.get_shader_parameter("noise_map")==world.daylight.mesh.material.get_shader_parameter("clouds"),"Both skies share the meadow cloud field")
+ var turf=world.pasture
+ check(turf.multimesh.instance_count==289 and turf.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,"Pasture stays in a single bounded shadow-free batch")
+ check(turf.paint.get_shader_parameter("trails")==world.meadow.get_shader_parameter("trails"),"Grass and roads share their exclusion field")
+ var pixels=world.range_map.get_image()
+ var clear=true
+ for x in range(0,1024,4):
+  var dx=(x+.5)*44./1024.-22.
+  var toe=-56.+8.*maxf(0.,1.-absf(absf(dx)-15.)/5.)
+  for y in range(ceili((toe+68.)*512./22.),512,3):
+   if pixels.get_pixel(x,y).r>.005: clear=false
+ check(clear,"Alpine relief stays behind the playable den boundary")
  var dense=0
  var coarse=0
  for patch in world.ranges: dense+=patch.mesh.get_faces().size()
@@ -116,7 +140,31 @@ func run():
  g.focus=p
  g.camera(.016)
  m.windup(m.u[6],p,4.,55.,1.)
+ var spring=m.u.values().filter(func(site):return site.k=="water")[0]
+ var towers=m.u.values().filter(func(unit):return unit.k=="tower" and unit.t==0 and unit.p.distance_to(m.u[3].p)<30.)
  var state=hash([m.u,m.banks,m.strikes,m.clock])
+ g.zoom=23
+ g.focus=towers[0].p
+ g.camera(.016)
+ g.set_graphics(3)
+ world.render(m,g.me,.016)
+ var crowns=world.tower_art.crowns
+ check(crowns.size()==2 and crowns[0].get_faces().size()*3<crowns[1].get_faces().size(),"Distant watchtowers drop over two thirds of crown triangles")
+ for tower in towers:
+  var base=world.models[tower.id]
+  check(base.get_node("Parapet").mesh==crowns[1],"Near watchtowers share detailed stonework")
+  check(is_equal_approx(base.get_node("Sentry").position.y*base.scale.y,m.Garrison.deck(tower)),"Sentry remains aligned with deck")
+ var mask=turf.grass_mask(world.water_sites)
+ var center=Vector2i(spring.p)+m.Vale.Isles.HALF
+ check(mask.get_pixelv(center).r==0. and m.Vale.Isles.surface.get_pixelv(center).r>0.,"Grass exclusion preserves spring navigation")
+ check(world.models[spring.id].get_node("Rushes").visible,"Near springs display reeds at high detail")
+ g.zoom=45
+ g.camera(.016)
+ world.render(m,g.me,.016)
+ var deck=world.models[towers[0].id].get_node("Parapet")
+ check(deck.mesh==crowns[0] and deck.mesh.get_surface_count()==1,"One inexpensive tower crown at strategic zoom")
+ g.focus=p
+ g.camera(.016)
  for level in [3,0,1,2,3]:
   g.set_graphics(level)
   for i in 128:
@@ -124,6 +172,13 @@ func run():
    m.fx(p,p,Color.ORANGE,4.)
    m.fx(p-Vector2.RIGHT*6,p,Color.CYAN)
   world.render(m,g.me,.016)
+  for t in 2:
+   var watch=m.crowns[t].fort.watch
+   var guard=world.models[watch[0]].champion_rig
+   var expected="soldier" if level==0 else guard.HOUSEHOLD[m.crowns[t].race]
+   check(guard.style==expected and world.models[watch[1]].body.mesh==guard.mesh.mesh,"Shared royal guard mesh for team %d tier %d"%[t,level])
+  var plants=world.models[spring.id].get_node("Rushes")
+  check(not plants.visible and plants.mesh==world.kit.spring_bank,"Wide zoom omits spring plants")
   var fx=world.impacts
   check(world.ocean.get_shader_parameter("chop")== (level>=2),"Ocean ripples follow the active tier")
   check(fx.cloud.custom_aabb.has_point(world.pos(m.Vale.LIMIT)),"Impact bounds cover the full archipelago")
@@ -146,7 +201,9 @@ func run():
    var atlas=world.kit.king0.surface_get_material(0).get_shader_parameter(slot)
    check(atlas.get_width()==256 if level==0 else atlas.get_width()>=1024,slot+" resolution matches tier")
   check(world.meadow.get_shader_parameter("turf_diff").get_width()==(256 if level==0 else 1024),"Surface resolution matches tier")
-  check(world.water_sites.size()==14 and world.daylight.mesh.material.get_shader_parameter("terrain_rays")== (level==3),"Fourteen springs and tier-specific ray settings")
+  var sunlight=world.daylight.mesh.material
+  check(world.water_sites.size()==20 and sunlight.get_shader_parameter("springs")==world.water_sites,"All twenty water sites reach the shader")
+  check(sunlight.get_shader_parameter("terrain_rays")== (level==3),"Tier-specific ray settings")
   check(hash([m.u,m.banks,m.strikes,m.clock])==state,"Graphics leave simulation unchanged")
   world.render(m,g.me,1.)
   check(fx.lights.all(func(light): return not light.visible),"Expired impacts release all lights")
@@ -158,6 +215,17 @@ func run():
  check(world.impacts.lights.size()==3 and world.impacts.lights.all(func(light): return not light.shadow_enabled),"Blast lighting uses a fixed shadowless pool")
  world.render(m,g.me,1.)
  check(world.ground_cover.all(func(node): return not node.visible),"Wide strategy view skips tiny grass")
+ g.focus=m.u[3].p
+ g.camera(.016)
+ world.render(m,g.me,.016)
+ var soldier=world.models[ally.id]
+ check(not world.label_units.has(ally),"Offscreen troops leave the HUD label list")
+ check(not soldier.visible and not soldier.get_meta("instanced",false) and world.in_sight(ally.p),"Panning away skips distant troops without losing vision")
+ g.focus=p
+ g.camera(.016)
+ world.render(m,g.me,.016)
+ check(world.label_units.has(ally),"Instanced troops return to the HUD label list")
+ check(soldier.get_meta("instanced",false),"Panning back restores the troop batch")
  check(icons.sheet==sheet,"Preset changes reuse the symbol atlas")
  for i in 25: world.adapt(.035)
  check(world.reduced and world.detail==1 and g.graphics==3,"Sustained slow frames shed detail")
@@ -184,10 +252,12 @@ func run():
  for tier in [0,1,2,3]:
   g.set_graphics(tier)
   world.render(m,g.me,.016)
+  check(turf.is_visible_in_tree()==(tier>=2),"Close pasture follows "+g.GRAPHICS[tier])
   check(woodland.visible==(tier>=2),"Understorey follows "+g.GRAPHICS[tier])
  world.cam.projection=Camera3D.PROJECTION_ORTHOGONAL
  world.render(m,g.me,.016)
  check(not woodland.visible,"Overhead camera skips understorey")
+ check(not turf.visible,"Strategy view skips the perspective grass grid")
  world.cam.projection=Camera3D.PROJECTION_PERSPECTIVE
  world.render(m,g.me,.016)
  var far=world.ground_cover[0].visibility_range_end
@@ -371,16 +441,31 @@ func check_veyra(rig,m,boss):
  rig.pose(m,boss)
 
 func shooter_art(model,a):
- check(model.props.size()==4,"Every Shooter slot has a held model")
+ check(model.props.size()==9 and model.carried.size()==9,"Every Shooter slot has a held and world model")
+ for key in ["tooling","scroll","vault","skyline"]:
+  check(model.paint.get_shader_parameter(key)!=null,"First-person surface binds "+key)
  a.shot_at=10.
  model.set_detail(3)
- for slot in 4:
+ for slot in model.props.size():
   a.weapon=slot
   model.style(a,10.02,.016)
   var prop=model.props[slot]
+  var data=prop.mesh.surface_get_arrays(0)
+  var carried=model.carried[slot].surface_get_arrays(0)
+  var open=false
+  var shaded=false
+  for color in data[Mesh.ARRAY_COLOR]:
+   if color.a<.7: shaded=true
+   if color.a>.97: open=true
+   if open and shaded: break
+  check(open and shaded,"Baked first-person contact shadows "+str(slot))
+  var no_flash=true
+  for uv in carried[Mesh.ARRAY_TEX_UV]:
+   if uv.x==9.: no_flash=false
+  check(no_flash and carried[Mesh.ARRAY_VERTEX].size()<data[Mesh.ARRAY_VERTEX].size(),"No camera hand or burst geometry in world slot "+str(slot))
   check(prop.visible and model.props.filter(func(x): return x.visible).size()==1,"Only selected Shooter slot renders "+str(slot))
   check(prop.mesh.get_surface_count()==1 and prop.material_override==model.paint,"Held item uses one shared paint surface "+str(slot))
-  check(model.halo.visible==(slot<2),"Transient light is limited to firing slots "+str(slot))
+  check(model.halo.visible==(slot not in [2,3,6]),"Transient light is limited to firing slots "+str(slot))
  a.weapon=0
  model.style(a,10.3,.016)
  check(not model.halo.visible,"Transient light clears after the shot")

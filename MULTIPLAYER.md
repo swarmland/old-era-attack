@@ -6,7 +6,7 @@ Upgrade host and clients together. Protocol 8 introduced the rescue action (16).
 
 ## Friends and private lobbies
 
-Menu hosts wait for an explicit start. Invite-only hosting generates a fresh 16-byte random key per session. The in-game clipboard format is `crownfall://<address>#<32 hex digits>`. Treat the entire string as a password. The game leaves clipboard management to the user. Open lobbies, command-line hosts and dedicated servers accept direct addresses. Command-line hosts and dedicated servers skip the waiting room.
+Menu hosts wait for an explicit start. Invite-only hosting generates a fresh 16-byte random key per session. The in-game clipboard format is `old-era-attack://<address>#<32 hex digits>`. Treat the entire string as a password. The game leaves clipboard management to the user. Open lobbies, command-line hosts and dedicated servers accept direct addresses. Command-line hosts and dedicated servers skip the waiting room.
 
 The host challenges each connection with a fresh nonce. A private client returns an HMAC-SHA256 proof covering the nonce and either a browse request or the direct slot and lineage request. Admission checks the proof before assigning a seat or creating a replication stream. The password stays outside RPC payloads and world state. A returning player needs both the lobby credential and the separate reconnect ticket. Changing the advertised address changes only the invite text.
 

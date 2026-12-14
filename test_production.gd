@@ -40,41 +40,29 @@ func purchase(t,index):
   check(state(m)==before and m.notices[id][0]=="Need more stone",name+" checks secondary cost")
   m.banks[t][2]+=1
  var serial=m.serial
- var idle=m.crowns[t].town.idle
+ var food=m.crowns[t].town.food
  var people=m.Pop.census(m,t)
  check(Production.affordable(m.banks[t],index) and not Production.hint(m,t,index).is_empty(),name+" preview")
  m.command(id,action,p)
- check(m.serial==serial+1 and m.u[serial].k==KINDS[index] and m.banks[t]==[0,0,0,55],name+" exact price")
- check(m.Pop.census(m,t)==people and m.crowns[t].town.idle==idle-(1 if index in [0,3,4] else 0),name+" staffing")
-
-func conversions():
- var m=Match.new()
- var king=m.u[3]
- var workers=[]
- for b in m.u.values():
-  if b.t==0 and b.k=="villager": workers.append(b)
- var carrier=workers[0]
- var reserved=workers[1]
- carrier.cargo=20
- reserved.job=-1
- m.rallies[0][3]={worker=reserved.id}
- var spare=m.spawn("villager",0,Vector2.ZERO)
- check(Production.conversion_worker(m,king)==spare,"Keep food deliveries and reserved workers")
- spare.hp=0
- check(Production.conversion_worker(m,king)==carrier,"Use reserved workers last")
- carrier.hp=0
- check(Production.conversion_worker(m,king)==reserved,"Fall back to the reserved worker")
- reserved.hp=0
- m.spawn("armory",0,Vector2.ZERO)
- var before=state(m)
- m.command(3,21,Vector2.ZERO)
- check(state(m)==before and m.notices[3][0]=="Train a villager first","Missing worker costs nothing")
+ var created=m.u[serial]
+ if index>=Production.ARMORY: check(created.k=="foundation" and created.progress==0.,name+" requires labor")
+ check(m.serial==serial+1 and created.get("blueprint",created.k)==KINDS[index] and m.banks[t]==[0,0,0,55],name+" exact price")
+ var trained=int(index<6)
+ check(m.Pop.census(m,t)==people+trained and m.crowns[t].town.food==food-10*trained,name+" direct recruitment")
+ if trained:
+  var poor=Match.new()
+  for k in ["armory","stable","academy"]: poor.spawn(k,t,Vector2.ZERO)
+  poor.crowns[t].fort.ready=true
+  poor.crowns[t].town.food=9
+  var snapshot=state(poor)
+  check(not poor.command(id,action,p) and state(poor)==snapshot,name+" insufficient food costs nothing")
 
 func formations():
  var m=Match.new()
  var used=[]
  for t in 2:
-  m.crowns[t].town.idle=15
+  m.crowns[t].town.food=100
+  m.crowns[t].town.supplied=1
   m.banks[t]=[1000,1000,1000,1000]
  var mirrored=true
  for i in 10:
@@ -95,5 +83,4 @@ func _initialize():
  formations()
  for t in 2:
   for index in KINDS.size(): purchase(t,index)
- conversions()
  quit(failures)

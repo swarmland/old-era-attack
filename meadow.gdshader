@@ -55,7 +55,8 @@ void fragment(){
  vec3 land=grass*turf_weight+stone*stone_weight+soil*(1.-turf_weight-stone_weight);
  land=mix(land,earth*vec3(.64,.615,.56),wheel*(.19+.33*dust));
  land=mix(land,earth*vec3(.83,.89,.88),1.-smoothstep(2.25,3.04,shore));
- land=courtyard(p,land,stone);
+ float yard_cover;
+ land=courtyard(p,land,stone,yard_cover);
  float moss=smoothstep(.39,.71,n*.42+grain*.35+split*.23);
  land=mix(land,grass*.78,moss*fork*(1.-track)*.47);
  land*=1.-.09*track*fork;
@@ -69,6 +70,7 @@ void fragment(){
  vec2 dirt_n=texture(soil_nor_gl,soil_uv).rg*2.-1.;
  vec2 rock_n=texture(pavers_nor_gl,street_uv).rg*2.-1.;
  vec2 slope=(grass_n*turf_weight*.55+rock_n*stone_weight*.85+dirt_n*(1.-turf_weight-stone_weight)*.71)*vec2(-1.,1.);
+ slope=mix(slope,rock_n*vec2(-.67,.67),yard_cover);
  slope=mix(slope,dirt_n*.33,basin);
  vec2 dpdx=dFdx(p),dpdy=dFdy(p);
  vec3 stream=vec3(0.);

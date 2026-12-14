@@ -52,6 +52,7 @@ func team_frames(team):
  check(client.king_alive(other) and client.u[enemy.id].kills==enemy.kills,name+"public scoreboard intact")
  check(hash([host.u,host.banks,host.crowns,host.effects,host.strikes])==original,name+"projection leaves server unchanged")
  var fighter=host.u[Roster.slot(other,Roster.WARRIOR)]
+ fighter.lineage=Roster.Race.ORC
  var home=fighter.p
  fighter.p=local.p+Vector2.RIGHT*3
  host.command(fighter.id,Cmd.THIRD,local.p)
@@ -63,7 +64,7 @@ func team_frames(team):
  check(Stream.install(client,player,2,wire.frame(view,[],2),{}),name+"entering sight delta")
  var guard=client.u[fighter.id]
  check(guard.get("guard_dir")==Vector2.LEFT and guard.guard_until>host.clock and not guard.has("momentum"),name+"visible guard reveals only the arc")
- host.clock=1.
+ host.clock=host.Warrior.GUARD_TIME
  check(not projector.build(host,team,[]).u[fighter.id].has("guard_dir"),name+"expired guard direction stays private")
  fighter.p=home
  fighter.counter_until=host.clock+.2

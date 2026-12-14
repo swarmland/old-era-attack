@@ -1,6 +1,7 @@
 extends Node3D
 
 # GLB resources are shared per world. Each actor gets a private skeleton and pose.
+const HOUSEHOLD=["lionguard","dawnwatch","sunforge"]
 const PREFIX="mixamorig_"
 const CASTERS=["wizard","archon","geomancer","stormbinder","tidecaller"]
 const UNARMED=["villager","treant","golem"]
@@ -9,7 +10,7 @@ var style:String
 var steed
 
 static func supports(key):
- return key.left(-1) in CASTERS+UNARMED+["cavalry","scout","warrior","sun_knight","stonewarden","reaver","king","shooter","guard","warden","soldier","archer"]
+ return key.left(-1) in CASTERS+UNARMED+HOUSEHOLD+["cavalry","scout","warrior","sun_knight","stonewarden","reaver","king","shooter","guard","warden","soldier","archer"]
 
 static func load_actor(world,model):
  if not world.champion_scenes.has(model):
@@ -18,6 +19,7 @@ static func load_actor(world,model):
   if doc.append_from_file("res://art/champions/"+model+".glb",state)!=OK: return null
   var root=doc.generate_scene(state)
   if not root: return null
+  preload("res://cast_shading.gd").apply(root,model)
   var packed=PackedScene.new()
   var result=packed.pack(root)
   root.free()
@@ -31,6 +33,8 @@ var motion=[]
 var bones={}
 var bind={}
 var equipment=[]
+var carried=[]
+var held_slot=0
 var stride=0.
 
 func mount(world,actor,model_key):
@@ -47,6 +51,7 @@ func mount(world,actor,model_key):
   role="soldier" if role=="cavalry" else "archer"
  style="vanguard" if role=="warrior" else role
  if role in ["king","shooter"]: style+=["","_elf","_dwarf"][variant/2]
+ if role in HOUSEHOLD: role="soldier"
  var scene=load_actor(world,style)
  if not scene: return false
  scale*=float({"treant":2.55,"golem":1.54}.get(role,1.))
@@ -79,15 +84,23 @@ func mount(world,actor,model_key):
   var prop=preload("res://regalia.gd").new()
   add_child(prop)
   var item=role+side+str(team)
+  if role=="shooter":
+   carried=world.view_model.carried
+   item+=style
   if world.regalia.has(item):
    prop.mesh=world.regalia[item][0]
    prop.material_override=world.regalia[item][1]
    prop.surface=null
   else:
-   prop.build(world,team,side=="Left",role)
+   prop.build(world,team,side=="Left",role,variant/2)
    world.regalia[item]=[prop.mesh,prop.material_override]
   equipment.append(prop)
  return true
+
+func equip(slot):
+ if held_slot==slot or slot<0 or slot>=carried.size(): return
+ held_slot=slot
+ equipment[0].mesh=carried[slot]
 
 func socket(key):
  var point=BoneAttachment3D.new()
@@ -102,11 +115,19 @@ func rotate_joint(key,angles):
  var delta=axis.transposed()*Basis.from_euler(angles)*axis
  rig.set_bone_pose_rotation(id,(rig.get_bone_rest(id).basis*delta).get_rotation_quaternion())
 
+# Aim in the parent's frame. Writing a whole global transform here
+# decomposes it back into local translation and scale every frame. Even
+# tiny errors then compound across the elbow, hand and skinned vertices.
 func point_at_joint(start,end,target):
- var t=rig.get_bone_global_pose(bones[start])
- var axis=rig.get_bone_global_pose(bones[end]).origin-t.origin
- t.basis=Basis(Quaternion(axis.normalized(),(target-t.origin).normalized()))*t.basis
- rig.set_bone_global_pose(bones[start],t)
+ var id=bones[start]
+ var origin=rig.get_bone_global_pose(id).origin
+ var axis=rig.get_bone_global_pose(bones[end]).origin-origin
+ var desired=target-origin
+ if axis.is_zero_approx() or desired.is_zero_approx(): return
+ var parent=rig.get_bone_global_pose(rig.get_bone_parent(id))
+ var local=parent.basis.inverse()
+ var turn=Quaternion((local*axis).normalized(),(local*desired).normalized())
+ rig.set_bone_pose_rotation(id,(turn*rig.get_bone_pose_rotation(id)).normalized())
 
 # Analytic two-link reach, with an elbow pole outside the ribcage.
 func reach(side,wrist):
@@ -124,7 +145,7 @@ func reach(side,wrist):
  point_at_joint(arm,elbow,joint)
  point_at_joint(elbow,hand,shoulder+axis*d)
 
-func animate(actor,distance,overlay,impact,duck=0.,air=0.,settle=0.,seated=false):
+func animate(actor,distance,overlay,impact,duck=0.,air=0.,settle=0.,seated=false,crawl=0.):
  mesh.material_overlay=overlay
  var running=smoothstep(.55,.98,actor.pace)
  stride=fposmod(stride+minf(distance,.25)/lerpf(1.55,2.55,running),1.)
@@ -133,7 +154,7 @@ func animate(actor,distance,overlay,impact,duck=0.,air=0.,settle=0.,seated=false
  var tw=stride*walk.length
  var tr=stride*run.length
  var tuck=smoothstep(0.,.58,air)
- var weight=actor.pace*(1.-tuck)*(1.-duck)
+ var weight=actor.pace*(1.-tuck)*(1.-duck)*(1.-crawl)
  if steed:
   weight=0.
   steed.trot(actor,distance,overlay)
@@ -185,9 +206,19 @@ func animate(actor,distance,overlay,impact,duck=0.,air=0.,settle=0.,seated=false
    var foot=bones[side+"Foot"]
    lowering+=.5*(rig.get_bone_global_pose(foot).origin.y-rig.get_bone_global_rest(foot).origin.y)
   rig.set_bone_pose_position(bones.Hips,hip+Vector3.UP*(air-lowering*(1.-tuck)))
+ if role=="shooter":
+  var pivot=rig.get_bone_pose_position(bones.Hips)
+  rotation.x=1.44*crawl
+  position=Vector3.UP*lerpf(pivot.y,.22,crawl)-basis*pivot
+  lean-=crawl*.38
+  if crawl>0.:
+   for side in ["Left","Right"]:
+    var step=sin(actor.phase)*(1. if side=="Left" else -1.)
+    rotate_joint(side+"UpLeg",Vector3(-.12*actor.pace*(1.+step),0.,(.2 if side=="Left" else -.2))*crawl)
+    rotate_joint(side+"Leg",Vector3(.16+.3*actor.pace*(1.+step),0,0)*crawl)
  rotate_joint("Spine",Vector3(lean*.6,twist*.52,-actor.turn*.27))
  rotate_joint("Spine2",Vector3(lean*.4,twist*.48,.032+breath))
- rotate_joint("Head",Vector3(-lean*.64,actor.turn-.76*twist+.055*sin(actor.breath_time*.49),-.025))
+ rotate_joint("Head",Vector3(-lean*.64-crawl*.9,actor.turn-.76*twist+.055*sin(actor.breath_time*.49),-.025))
  rotate_joint("RightArm",Vector3(-.17+swing*.29-wind*.94-drive*.76,-.17+arc*(wind*.49-drive*.88),.28-wind*.48))
  rotate_joint("RightForeArm",Vector3(-.52+breath-.38*wind+.36*drive,.09,.12))
  rotate_joint("LeftArm",Vector3(-.24-swing*.18+.23*drive,.1,-.28))
@@ -214,8 +245,16 @@ func animate(actor,distance,overlay,impact,duck=0.,air=0.,settle=0.,seated=false
   var shoulder=rig.get_bone_global_pose(bones.RightArm).origin
   var anchor=shoulder+Vector3(.118,-.233+.04*actor.recoil,.36-.09*actor.recoil)
   var frame=Basis.from_euler(Vector3(.16*actor.recoil,PI+.46-.39*actor.action,.04))
-  reach("Right",anchor+frame*Vector3(.052,-.147,.146))
-  reach("Left",anchor+frame*Vector3(-.073,-.138,-.16))
+  if held_slot in preload("res://arsenal.gd").BOMBS:
+   anchor+=Vector3(.1,.048,-.11)
+   reach("Right",anchor+frame*Vector3(.024,-.095,.027))
+   reach("Left",shoulder+Vector3(.51,-.49,.17))
+  elif held_slot==4:
+   reach("Right",anchor+frame*Vector3(.038,-.116,.103))
+   reach("Left",anchor+frame*Vector3(-.044,-.132,.021))
+  else:
+   reach("Right",anchor+frame*Vector3(.052,-.147,.146))
+   reach("Left",anchor+frame*Vector3(-.073,-.138,-.16))
   equipment[0].transform=Transform3D(frame.scaled_local(Vector3.ONE*.81),anchor)
   return
  for prop in equipment: prop.visible=not seated
@@ -253,11 +292,26 @@ func animate(actor,distance,overlay,impact,duck=0.,air=0.,settle=0.,seated=false
   elif role=="king":
    angle.z=.05
    angle.x+=.26
+  elif style in HOUSEHOLD:
+   size*=1.08 if style=="sunforge" else .98
+   if i==1:
+    grip=hand.origin+basis*Vector3(.02,-.078,.044)
+    angle.y=.25
   elif role=="soldier": size*=.8
   equipment[i].transform=Transform3D(Basis.from_euler(angle).scaled_local(size),grip)
 
 func dress(world,team,target):
- var source=target.get_active_material(0)
+ var surfaces=target.mesh.get_surface_count()
+ for i in surfaces:
+  var source=target.mesh.surface_get_material(i)
+  var key=source.get_instance_id()*2+team
+  if not world.champion_materials.has(key):
+   world.champion_materials[key]=finish(world,team,source)
+  var material=world.champion_materials[key]
+  if surfaces==1: target.material_override=material
+  else: target.set_surface_override_material(i,material)
+
+func finish(world,team,source):
  var material=ShaderMaterial.new()
  material.shader=preload("res://champion.gdshader")
  material.set_shader_parameter("dye",source.albedo_texture)
@@ -267,4 +321,4 @@ func dress(world,team,target):
  var valley=world.kit.warrior0.surface_get_material(0)
  for slot in ["vault","skyline"]:
   material.set_shader_parameter(slot,valley.get_shader_parameter(slot))
- target.material_override=material
+ return material

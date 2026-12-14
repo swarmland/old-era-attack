@@ -74,7 +74,9 @@ func practice(role,lineage):
  await refresh()
  check(g.tutorial.step==g.Tutorial.FIRST,"Movement")
  var practice_action=func():
-  if role!=1: key([KEY_E,KEY_F,KEY_E,KEY_G][role])
+  if role!=1:
+   key([KEY_E,KEY_F,KEY_E,KEY_G][role])
+   if role==0 or role==2: key(KEY_E,false)
   else:
    var zoom=InputEventMouseButton.new()
    zoom.button_index=MOUSE_BUTTON_RIGHT
@@ -89,7 +91,7 @@ func practice(role,lineage):
  a.blind=0
  practice_action.call()
  if role==2:
-  for j in 12: g._process(.1)
+  for j in (56 if lineage==1 else 12): g._process(.1)
  await refresh()
  check(g.tutorial.step==g.Tutorial.SECOND,"First role action")
  match role:
@@ -113,13 +115,17 @@ func practice(role,lineage):
    g._unhandled_input(heal)
   3: key(KEY_E)
  if role==2:
-  for j in 12: g._process(.1)
+  for j in (45 if lineage==1 else 12): g._process(.1)
  await refresh()
  check(g.tutorial.step==g.Tutorial.SPECIAL,"Second role action")
  match role:
   0: key(KEY_F)
   1: key(KEY_R)
-  2: g.issue(g.Cmd.ULTIMATE,a.p+Vector2(10 if a.t==0 else -10,0))
+  2:
+   var target=a.p+Vector2(10 if a.t==0 else -10,0)
+   for plant in g.sim.u.values():
+    if plant.has("sapling"): target=plant.p
+   g.issue(g.Cmd.ULTIMATE,target)
   3:
    var field=g.tutorial.farm(g.sim,a.t)
    check(g.focus==field.p,"Camera finds friendly farm")
@@ -129,7 +135,7 @@ func practice(role,lineage):
    g.issue(g.Cmd.GATHER,field.p)
    check(g.sim.u.values().any(func(b): return b.k=="villager" and b.job==field.id),"Farm has an assigned worker")
  if role==2:
-  for j in 12: g._process(.1)
+  for j in ceili(a.spell.get("duration",0.)*10.)+3: g._process(.1)
  await refresh()
  check(g.tutorial.step==g.Tutorial.BACKUP,"Special role action")
  g.issue(g.Cmd.RALLY,a.p)

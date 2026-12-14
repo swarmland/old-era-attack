@@ -184,7 +184,8 @@ func render(world,events,dt,menu,tier):
      start=world.dragon_mouth
      end.y=.36
     if end.distance_squared_to(start)<.0025: continue
-    emit(trails,trace_pose(start,end),e[2],int(breath),.42 if breath else .14)
+    var bolt=e[2]==Wizard.Resonance.BOLT
+    emit(trails,trace_pose(start,end),e[2],2 if bolt else int(breath),.29 if bolt else (.42 if breath else .14))
     if breath: trails.back().target=end
     shots+=1
  if cloud.mesh!=variant[tier]: cloud.mesh=variant[tier]

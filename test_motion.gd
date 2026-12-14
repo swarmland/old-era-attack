@@ -23,6 +23,19 @@ func run():
  var actor=world.models[2]
  for material in world.foliage_materials:
   check(material.get_shader_parameter("hero_depth")>0.,"Foliage clears the follow camera")
+ var tree=sim.spawn("tree",2,mage.p+Vector2.DOWN*2.)
+ var rock=sim.spawn("mountain",2,mage.p+Vector2.DOWN*3.)
+ world.render(sim,2,.5)
+ var canopy=world.models[tree.id]
+ check(canopy.visible and canopy.scale.y>.75 and world.models[rock.id].visible,"Resources between hero and camera stay visible at full size")
+ game.look_at_map(Vector2(22,34))
+ game.camera(.1)
+ world.render(sim,2,.5)
+ check(world.point(game.hud.size*.5).distance_to(game.focus)<2.,"Remote camera stays at the inspected location after rendering")
+ game.following=true
+ game.camera(.1)
+ sim.u.erase(tree.id)
+ sim.u.erase(rock.id)
  var opponent=sim.u[4]
  var original=opponent.p
  opponent.p=mage.p+Vector2.RIGHT*4

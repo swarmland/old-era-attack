@@ -8,6 +8,8 @@ import sys
 import time
 from pathlib import Path
 
+from finish import transition_filter
+
 root = Path(__file__).resolve().parent.parent
 os.chdir(root)
 session = sys.argv[1] if len(sys.argv) > 1 else "squad"
@@ -69,9 +71,12 @@ for start in range(0, 46000, step):
     finish, winner = map(int, re.search(r"DONE (\d+) winner (-?\d+)", result).groups())
     frames = finish - start
     if not mp4.exists():
+        cuts = {int(n) - start - 1 for n in re.findall(r"^CUT (\d+) \d+$", result, re.M)
+                if start + 1 < int(n) < finish}
+        filters = transition_filter(cuts) + ",scale=in_range=pc:out_range=tv,format=yuv420p"
         tmp = stem.with_suffix(".part.mp4")
         sp.run(["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-i", avi, "-t", str(frames/10),
-                "-vf", "scale=in_range=pc:out_range=tv,format=yuv420p", "-c:v", "libx264", "-threads", "5",
+                "-vf", filters, "-c:v", "libx264", "-threads", "5",
                 "-preset", "veryfast", "-crf", "20", "-g", "30", "-c:a", "aac", "-b:a", "96k", tmp], check=True)
         assert int(probe(tmp)[0]["nb_frames"]) == frames
         tmp.rename(mp4)

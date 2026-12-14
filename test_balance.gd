@@ -22,14 +22,16 @@ func _init():
  var wizard=m.u[2]
  m.reward(wizard,0,100)
  m.command(2,8,wizard.p)
- check(wizard.cap==3150 and is_equal_approx(wizard.power,1.14),"Wizard level and Strength each grant seven percent")
- for i in 30: m.reward(a,0,50)
- check(a.level==10 and a.points==8 and a.xp==0 and a.cap==5750,"Levels and talents stop at ten")
+ check(wizard.cap==3550 and is_equal_approx(wizard.power,1.14),"Wizard level and Strength each grant seven percent")
+ m.reward(wizard,0,800)
+ check(wizard.level==10 and wizard.cap==4750,"Early Wizard durability converges at level ten")
+ for i in 56: m.reward(a,0,50)
+ check(a.level==30 and a.points==28 and a.xp==0 and a.cap==8450,"Levels and talents stop at thirty")
  m.command(0,9,a.p)
- check(a.cap==6010 and a.points==7,"Fortitude adds 260 health")
+ check(a.cap==8710 and a.points==27,"Fortitude adds 260 health")
  var money=a.gold
  m.reward(a,45,50)
- check(a.gold==money+45 and a.level==10,"Level cap preserves gold income")
+ check(a.gold==money+45 and a.level==30,"Level cap preserves gold income")
  m=Match.new()
  a=m.u[0]
  enemy=m.u[4]
@@ -55,7 +57,7 @@ func _init():
   check(m.bounty(a)==[0,0,15,30,45][i],"Bounty after %d consecutive hero kills"%(i+1))
  enemy.hp=enemy.cap
  m.hurt(enemy,a,a.cap)
- check(enemy.gold==170 and enemy.xp==50 and a.streak==0 and m.bounty(a)==0,"Shutdown pays once and resets")
+ check(enemy.gold==170 and enemy.xp==74 and a.streak==0 and m.bounty(a)==0,"Shutdown pays once and resets")
  m.hurt(enemy,a,a.cap)
  check(enemy.gold==170,"Repeated damage to a corpse does not pay")
  m=Match.new()
@@ -82,16 +84,21 @@ func _init():
  check(a.points==1 and a.gold==200 and a.items.size()==1,"Bots preserve a disconnected player's build")
  m.hurt(m.u[4],a,a.cap-100)
  m.command(0,2,a.p)
- check(a.shield==.5 and a.frenzy==2.5,"Frenzy has half a second of protection")
+ check(a.shield==0 and a.guard_until==4.,"Orc protection is directional")
  m.u[4].p=a.p+Vector2.RIGHT*2
  m.u[4].wait=1.
  m.humans[0]=true
  m.humans[4]=true
  m.humans[2]=true
  m.tick(.05)
- check(is_equal_approx(a.hp,104.95),"Frenzy restores 15 percent of actual damage")
+ check(is_equal_approx(a.hp,100.),"Shield does not steal health")
  m=Match.new()
+ var shooter=m.u[1]
+ shooter.gold=400
+ for i in 5: m.equip_bot(shooter)
+ check(shooter.tuning[0]==1 and shooter.gold>=m.Gear.COST[0],"Bot can tune with 400 gold and still afford a refill")
  var caster=m.u[2]
+ caster.lineage=3
  var tree=m.spawn("tree",2,caster.p+Vector2.UP*7)
  check(m.Wizard.bot_site(m,caster,{p=tree.p}).id==tree.id,"Wizard bot finds an off-axis tree")
  m=Match.new()

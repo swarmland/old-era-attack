@@ -41,11 +41,21 @@ func _init():
  check(crown.guard.all(func(b): return b) and crown.orders[2]==m.Fort.point(0,68,0),"Full recall resets groups")
  m=Match.new()
  m.govern(0)
- check(m.has(0,"armory") and m.banks[0][1]==35 and m.banks[0][0]<140,"Bot pays construction and training")
+ var project=m.u.values().filter(func(b):return b.k=="foundation")[0]
+ check(not m.has(0,"armory") and project.blueprint=="armory" and m.banks[0][1]==35 and m.banks[0][0]<140,"Bot pays for a staffed site and training")
+ var builder=m.u.values().filter(func(b):return b.has("directive"))[0]
+ builder.hp=0
+ m.govern(0)
+ check(m.banks[0][1]==35,"Bot replaces a fallen builder without paying twice")
+ for i in 600:
+  m.navigation.begin_turn()
+  for b in m.u.values():
+   if b.hp>0 and b.has("directive"): m.tick_unit(b,.05)
+  if m.has(0,"armory"): break
+ check(m.has(0,"armory") and project.hp==0,"Replacement villager completes bot armory")
  m.crowns[1].race=2
- var royal=m.spawn("siege",1,Vector2.ZERO)
- royal.job=-2
- check(m.troop_stats(royal)[3]==m.STATS.siege[3],"Royal siege unaffected")
+ var engine=m.spawn("siege",1,Vector2.ZERO)
+ check(is_equal_approx(m.troop_stats(engine)[3],m.STATS.siege[3]*1.3),"Dwarf siege gains the Breaker bonus")
  m.hurt(m.u[0],m.u[4],m.u[4].cap)
  check(m.u[4].respawn==12,"Combat heroes respawn while the keep stands")
  quit(failures)

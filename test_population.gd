@@ -15,41 +15,44 @@ func springs(m):
   if b.k=="water" and b.rich: sites.append(b)
  return sites
 
-func growth():
+func supply():
  var m=Match.new()
  var town=m.crowns[0].town
- var n=P.census(m,0)
- check(n==10 and P.capacity(m,0)==15,"Two villagers, four troops and four idle residents share water")
- m.banks[0][3]=3*n
- town.progress=.9999
- town.food=10000
- P.update(m,0)
- check(town.births==0,"A full granary never bypasses water")
- m.banks[0][3]+=3
- P.update(m,0)
- check(town.births==1 and town.idle==5 and P.census(m,0)==11,"Three more water sustain a new idle resident")
+ m.humans[3]=true
+ check(P.census(m,0)==6 and P.capacity(m,0)==15,"Only deployed residents count at the start")
  var sites=springs(m)
  m.banks[0][3]=1000
  for i in 3:
-  m.Fort.harvest(m,m.u[10],sites[i],12)
+  var site=sites[i]
+  var first=m.spawn("villager",0,site.p)
+  var second=m.spawn("villager",0,site.p+Vector2.LEFT*10)
+  for worker in [first,second]:
+   worker.job=site.id
+   worker.manual=true
+  m.Fort.harvest(m,first,site,12)
   P.update(m,0)
-  check(P.capacity(m,0)==60+45*i and P.plots(town)==4+3*i,"Spring %d expands housing and irrigation"%(i+1))
- town.idle=144
- town.progress=.99999
+  check(P.capacity(m,0)==[15,60,105][i] and town.staffing[site.id]==1,"Distant workers do not count until arrival")
+  second.p=site.p
+  P.update(m,0)
+  check(P.capacity(m,0)==[60,105,120][i],"Pair of villagers supplies spring %d"%(i+1))
+ var site=sites[0]
+ var crew=m.u.values().filter(func(b):return b.k=="villager" and b.job==site.id)
+ crew[0].hp=0
  P.update(m,0)
- check(P.census(m,0)==150 and town.births==1,"Hard limit of 150 even with surplus")
- m.Fort.harvest(m,{t=1},sites[0],12)
+ check(P.capacity(m,0)==105,"Losing a spring worker reduces capacity")
+ var replacement=m.spawn("villager",0,site.p)
+ replacement.job=site.id
+ replacement.manual=true
  P.update(m,0)
- P.update(m,1)
- check(P.capacity(m,0)==105 and m.crowns[1].town.claims==1 and P.census(m,0)==150,"Stolen water halts births without instantly killing residents")
+ check(P.capacity(m,0)==120,"A replacement restores the supply")
+ while P.census(m,0)<120: m.spawn("soldier",0,Vector2.ZERO)
+ check(not m.command(3,20,Vector2.ZERO) and town.food==60,"No purchases beyond 120")
+ m.Fort.harvest(m,{t=1},site,12)
+ P.update(m,0)
+ check(P.capacity(m,0)==105 and P.census(m,0)==120 and not m.command(3,20,Vector2.ZERO),"Claim loss pauses recruitment and preserves troops")
  m.clock=m.Fort.LEASE+1.
  P.update(m,0)
- check(P.capacity(m,0)==15 and P.plots(town)==1,"Expired claims lose irrigation and housing")
- var rates=[]
- for stock in [0,10,15,50,150]:
-  town.food=stock
-  rates.append(P.rate(town,10))
- check(rates[0]==0. and rates[1]==0. and rates[2]>0 and rates[3]>rates[2] and rates[4]>rates[3],"Growth increases with actual food surplus")
+ check(P.capacity(m,0)==15,"Expired claims reduce population capacity")
 
 func delivery(t):
  var m=Match.new()
@@ -60,9 +63,17 @@ func delivery(t):
  var p=m.Fort.point(t,72.,-21.*(1-2*t))
  m.command(k,P.BUILD,m.u[k].p)
  check(m.banks[t][1]==100,"Invalid farm placement is free")
+ m.banks[t]=[0,45,0,0]
+ town.food=0
  m.command(k,P.BUILD,p)
+ var builder=m.u.values().filter(func(b):return b.t==t and b.k=="villager" and b.has("directive"))[0]
+ check(not P.field_at(m,t,p) and m.banks[t]==[0,0,0,0],"Farm payment reserves a site before harvest")
+ for step in 300:
+  m.navigation.begin_turn()
+  m.tick_unit(builder,.05)
+  if not builder.has("directive"): break
  var other=P.field_at(m,t,p)
- check(other and m.banks[t][1]==55,"Farm costs 45 wood")
+ check(other and m.banks[t]==[0,0,0,0],"Farm costs 45 wood")
  m.command(k,m.Cmd.GATHER,field.p)
  var workers=[]
  for b in m.u.values():
@@ -71,7 +82,7 @@ func delivery(t):
  var a=workers[0]
  m.clock=P.PERIOD
  P.update(m,t)
- check(field.crop==20 and other.crop==0 and m.banks[t][3]==51,"Water pays for drinking and one irrigated plot")
+ check(field.crop==20 and other.crop==20 and m.banks[t][3]==0,"Both farms grow with zero water and no springs")
  var food=town.food
  for step in 250:
   m.Vale.work(m,a,.05,4.)
@@ -83,10 +94,9 @@ func delivery(t):
   m.Vale.work(m,a,.05,4.)
   if a.cargo==0: break
  check(town.food==food+20 and town.delivered==20 and a.p.distance_to(a.drop)<=1.65,"Delivery at castle wall credits food once")
- m.Fort.harvest(m,a,springs(m)[0],12)
  m.clock+=P.PERIOD
  P.update(m,t)
- check(field.crop==20 and other.crop==20,"A held rich spring irrigates additional farms")
+ check(field.crop==20 and other.crop==20,"Empty fields replenish without a spring")
  a.p=field.p
  m.Vale.work(m,a,.05,4.)
  food=town.food
@@ -94,51 +104,58 @@ func delivery(t):
  m.tick(.05)
  check(not m.u.has(a.id) and town.food==food and town.delivered==20,"A lost carrier never delivers its cargo")
  m.banks[t][3]=3
- m.clock=town.meal
+ m.clock=town.harvest_at
  P.update(m,t)
- check(not other.wet and other.crop==20,"Drinking takes priority over irrigation")
-
-func famine():
- var m=Match.new()
- var town=m.crowns[0].town
- var n=P.census(m,0)
- var bank=m.banks[1].duplicate()
- var summon=m.spawn("soldier",0,Vector2.ZERO)
- summon.life=12.
- check(P.census(m,0)==n,"Temporary troops are not permanent residents")
- town.food=n-1
- m.clock=town.meal
- P.update(m,0)
- check(P.census(m,0)==n-1 and town.losses==1 and town.food==0,"A one-ration deficit costs one random resident")
- P.update(m,0)
- check(town.losses==1,"No repeat deaths between meals")
- town.food=50
- m.clock=town.meal
- P.update(m,0)
- check(not town.hungry and town.losses==1,"Deliveries stop starvation")
- for i in 12:
-  town.food=0
-  m.clock=town.meal
-  P.update(m,0)
- check(town.losses==n and P.census(m,0)==0 and m.u[3].hp>0 and m.u[0].hp>0 and summon.hp>0,"Famine can exhaust residents but cannot kill player characters")
- check(m.banks[1]==bank and m.u[4].kills==0,"Famine grants no opponent rewards")
- m.banks[0][3]=3
- m.command(3,20,Vector2.ZERO)
- check(P.census(m,0)==1 and m.has(0,"villager"),"A depopulated city can resettle a worker with water")
+ check(m.banks[t][3]==3 and field.crop==20 and other.crop==20,"Harvest never spends stored water")
 
 func recruitment():
  var m=Match.new()
  var town=m.crowns[0].town
  var n=P.census(m,0)
- m.command(3,20,Vector2.ZERO)
- check(P.census(m,0)==n and town.idle==3,"Recruitment deploys an idle resident")
- m.command(3,26,m.Fort.point(0,82,-18))
- m.command(3,21,Vector2.ZERO)
- check(P.census(m,0)==n and town.idle==3,"Worker conversion preserves population")
- town.idle=0
- var gold=m.banks[0][0]
- m.command(3,20,Vector2.ZERO)
- check(m.banks[0][0]==gold,"Gold cannot purchase unlimited population")
+ var worker=m.u[10]
+ worker.cargo=20
+ m.spawn("armory",0,m.Fort.point(0,82,-18))
+ check(m.command(3,21,Vector2.ZERO) and P.census(m,0)==n+1 and town.food==50,"Recruit soldier from castle food")
+ check(worker.hp>0 and worker.cargo==20 and m.u[13].hp>0,"No villager is converted")
+ town.food=0
+ for i in 10:
+  m.clock=town.harvest_at
+  P.update(m,0)
+ check(P.census(m,0)==n+1 and town.food==0,"Empty granary stops purchases without famine")
+ check(not m.command(3,20,Vector2.ZERO),"Grain in transit cannot be spent")
+ worker.hp=0
+ m.u[13].hp=0
+ m.clock=town.harvest_at
+ P.update(m,0)
+ check(not m.command(3,21,Vector2.ZERO) and town.food==10,"Emergency reserve can only restart the workforce")
+ check(m.command(3,20,Vector2.ZERO) and town.food==0 and not town.relief,"Recovery reserve restarts the last farmer")
+
+func special_recruits():
+ var m=Match.new()
+ var t=0
+ var f=m.crowns[t].fort
+ var town=m.crowns[t].town
+ var n=P.census(m,t)
+ f.age=2
+ f.naval=true
+ m.banks[t]=[500,500,500,500]
+ town.food=9
+ m.command(3,m.Cmd.TRANSPORT,Vector2.ZERO)
+ check(not m.has(t,"transport") and m.banks[t][0]==500,"A ship needs food before launch")
+ town.food=30
+ m.command(3,m.Cmd.WARSHIP,Vector2.ZERO)
+ m.command(3,m.Cmd.TRANSPORT,Vector2.ZERO)
+ check(town.food==10 and P.census(m,t)==n+2,"Each launch consumes one slot and ten food")
+ m.command(3,m.Cmd.REINFORCE,Vector2.ZERO)
+ check(not f.reinforced and town.food==10,"Guards require both food payments together")
+ town.food=20
+ while P.census(m,t)<14: m.spawn("soldier",t,Vector2.ZERO)
+ m.command(3,m.Cmd.REINFORCE,Vector2.ZERO)
+ check(not f.reinforced and town.food==20,"Guards require two free slots")
+ var b=m.u[m.serial-1]
+ b.hp=0
+ m.command(3,m.Cmd.REINFORCE,Vector2.ZERO)
+ check(f.reinforced and town.food==0 and P.census(m,t)==15,"Guard recruitment fills the last two slots")
 
 func automatic_jobs():
  var m=Match.new()
@@ -147,7 +164,7 @@ func automatic_jobs():
  P.update(m,0)
  var a=m.u[10]
  var b=m.u[13]
- check([a.job,b.job].has(home.id) and (m.u[a.job].k=="water" or m.u[b.job].k=="water"),"Automatic workers cover food and local water")
+ check([a.job,b.job].has(home.id) and [a.job,b.job].has(-1),"Automatic staffing needs only one farmer")
  m.command(3,m.Cmd.GATHER,Vector2(-35,-15))
  P.update(m,0)
  check(a.manual and b.manual and a.job==b.job and m.u[a.job].k=="gold","Explicit resource assignment overrides automatic farm jobs")
@@ -165,34 +182,43 @@ func automatic_jobs():
   if carrier.cargo==0: break
  check(carrier.cargo==0 and m.crowns[0].town.delivered==20 and m.u[carrier.job].k=="gold","Loaded workers finish a delivery even after farm loss and reassignment")
  m=Match.new()
+ m.banks[0][3]=0
+ var spring=springs(m)[0]
+ var worker=m.u[10]
+ worker.job=spring.id
+ worker.manual=true
  P.update(m,0)
- for worker in [m.u[10],m.u[13]]:
-  if m.u[worker.job].k!="water": continue
-  worker.manual=true
-  worker.job=springs(m)[0].id
-  m.banks[0][3]=2
-  P.update(m,0)
-  check(m.u[worker.job].k=="water" and not m.u[worker.job].rich,"A bot saves its water carrier during drought")
-  break
+ check(worker.job==spring.id and P.farming(m,m.u[13]),"Farming leaves the spring crew in place")
 
 func full_city():
  var m=Match.new()
  var town=m.crowns[0].town
  m.humans[3]=true
  for b in m.u.values():
-  if b.k=="water" and b.rich: m.Fort.harvest(m,{t=0},b,12)
- m.banks[0]=[3000,5000,600,3000]
- town.idle=144
+  if b.k=="water" and b.rich:
+   m.Fort.harvest(m,{t=0},b,12)
+   for i in 2:
+    var worker=m.spawn("villager",0,b.p)
+    worker.manual=true
+    worker.job=b.id
+ m.banks[0]=[3000,5000,600,0]
+ while P.census(m,0)<113: m.spawn("soldier",0,Vector2.ZERO)
  m.Pop.update(m,0)
- for i in 9: m.Pop.govern(m,0)
+ for i in 9:
+  if not m.Pop.govern(m,0): break
+  var field=m.u[m.serial-1]
+  for step in 600:
+   m.navigation.begin_turn()
+   for worker in [m.u[10],m.u[13]]:
+    if worker.has("directive"): m.tick_unit(worker,.05)
+   if field.hp<=0: break
  var fields=[]
  for b in m.u.values():
   if b.k=="farm" and b.t==0: fields.append(b)
- check(fields.size()>=8,"Enough land for eight independent harvest routes")
+ check(fields.size()==7,"Seven harvest routes cover 120 residents and a surplus")
  var workers=[]
  for field in fields:
   var a=m.spawn("villager",0,m.Fort.point(0,68,0))
-  town.idle-=1
   a.job=field.id
   a.manual=true
   workers.append(a)
@@ -201,13 +227,58 @@ func full_city():
   m.clock+=.05
   if step%20==0: m.Pop.update(m,0)
   for a in workers: m.Vale.work(m,a,.05,4.)
- check(town.delivered>=7*150 and town.losses==0 and P.census(m,0)==150,"Staffed farms sustain 150 people for seven meals")
+ check(m.banks[0][3]==0,"Seven farms operate without stored water")
+ check(town.delivered>=7*120 and town.food==600+town.delivered and P.census(m,0)==120,"Staffed farms store every delivery without automatic spending")
+
+func farm_routes(t):
+ var m=Match.new()
+ var king=m.Roster.king(t)
+ m.humans[king]=true
+ var home=P.field_at(m,t,m.Fort.point(t,67,17*(1-2*t)))
+ var workers=m.u.values().filter(func(b):return b.t==t and b.k=="villager")
+ var ids=workers.map(func(b):return b.id)
+ var tow=m.crowns[t].town
+ check(m.RTS.order(m,king,ids,m.RTS.WORK,home.p,home.id),"Group can tend a farm")
+ m.command(king,m.Cmd.GATHER,home.p)
+ check(workers.filter(func(b):return b.job==home.id).size()==1,"Group and repeated farm clicks keep one carrier")
+ var p=m.Fort.point(t,82,-18*(1-2*t))
+ m.banks[t]=[0,45,0,0]
+ check(m.RTS.order(m,king,ids,m.RTS.BUILD,p,-1,P.FIELD),"Multiple builders start one field")
+ for worker in workers: worker.p=p+Vector2(3,0)
+ for i in 80:
+  for worker in workers:
+   if worker.has("directive"): m.tick_unit(worker,.05)
+ var field=P.field_at(m,t,p)
+ check(field and workers.filter(func(b):return b.job==field.id).size()==1,"Only one builder stays on the farm")
+ P.update(m,t)
+ check(field.staffed and home.staffed and m.banks[t]==[0,0,0,0],"Both farms staffed with wood as the sole build cost")
+ var spring=springs(m)[0]
+ m.Fort.harvest(m,workers[0],spring,10)
+ m.clock=tow.harvest_at
+ P.update(m,t)
+ spring.claim_end=m.clock
+ var carrier=workers.filter(func(b):return b.job==field.id)[0]
+ carrier.p=field.p
+ m.Vale.work(m,carrier,.05,4.)
+ m.clock=tow.harvest_at
+ P.update(m,t)
+ check(tow.claims==0 and field.crop==20 and home.crop==20 and carrier.cargo==20,"Losing a spring keeps farms growing and cargo intact")
+ carrier.p=carrier.drop
+ m.Vale.work(m,carrier,.05,4.)
+ check(tow.delivered==20,"Harvest reaches the granary without water")
+ carrier.hp=0
+ P.update(m,t)
+ check(not field.staffed and home.staffed,"Only the lost carrier needs replacement")
+ var replacement=m.spawn("villager",t,p)
+ P.update(m,t)
+ check(field.staffed and replacement.job==field.id,"Automatic replacement after a lost farmer")
 
 func _initialize():
+ for t in 2: farm_routes(t)
  automatic_jobs()
+ special_recruits()
  full_city()
- growth()
+ supply()
  for t in 2: delivery(t)
- famine()
  recruitment()
  quit(failures)

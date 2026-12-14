@@ -50,6 +50,23 @@ func detours():
  check(travel(m,a,destination,120),"A previously blocked hero can use the breached door")
 
 func changes():
+ var human=Match.new()
+ human.humans[0]=true
+ var hero=human.u[0]
+ hero.p=Vector2(-6,0)
+ human.u[1].p=Vector2.ZERO
+ human.hero_contacts=[hero,human.u[1]]
+ for i in 60:
+  human.walk(hero,Vector2(6,0),.05,6.)
+  human.separate_hero(hero)
+ check(hero.p.x>5.5,"Pass a stationary hero on the centerline")
+ hero.p=Vector2(-10,0)
+ barrier(human,true)
+ for i in 160:
+  human.move_order(hero,Vector2(10,0))
+  human.clock+=.05
+  human.walk(hero,hero.goal,.05,6.)
+ check(hero.p.x>9.5 and human.navigation.searches==1,"Repeated clicks preserve the detour")
  var m=Match.new()
  var a=m.u[0]
  a.p=Vector2(-6,0)
@@ -68,8 +85,9 @@ func changes():
  a=m.u[0]
  a.p=Vector2(-4,0)
  barrier(m)
- m.command(0,1,Vector2.RIGHT*10)
- check(a.p.x<0 and m.navigation.searches==0,"Rush still collides without automatic detours")
+ m.Warrior.claim(a,1)
+ m.command(0,2,Vector2.RIGHT*10)
+ check(a.p.x<0 and m.navigation.searches==0,"Poof still collides without automatic detours")
  for i in 40: m.direct_step(a,a.p+Vector2.RIGHT,.05,6.)
  check(m.navigation.searches==0,"Directional control never creates a route")
 
@@ -120,7 +138,19 @@ func budget():
  check(m.navigation.routes.is_empty() and m.navigation.grids.is_empty(),"A new obstacle invalidates cached routes")
  m.reset_index()
 
+func workers():
+ for team in 2:
+  var m=Match.new()
+  var worker=m.spawn("villager",team,m.Fort.point(team,80))
+  check(travel(m,worker,m.Fort.point(team,68),120),"Villager can leave through the friendly gate")
+  var side=1-2*team
+  worker.p=m.Fort.point(team,86,-9.84*side)
+  check(travel(m,worker,m.Fort.point(team,86,14*side),600),"Villager routes between opposite construction sites")
+  worker.p=m.Fort.point(1-team,65)
+  check(not travel(m,worker,m.Fort.point(1-team,81),120) and not m.Fort.inside(1-team,worker.p),"Villager cannot pass an enemy gate")
+
 func _initialize():
+ workers()
  budget()
  detours()
  changes()
