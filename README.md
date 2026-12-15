@@ -6,9 +6,9 @@ An original 4v4 fantasy strategy and action prototype for Godot 4.7.2. The Sunde
 
 [![Watch the Old Era Attack gameplay demo featuring Veyra](recordings/promo/dragon.jpg)][demo]
 
-**[▶ Watch the 30-second gameplay demo][demo]** · [Download the MP4](recordings/promo/Old-Era-Attack.mp4) · [Run a headless agent match](playtest/README.md)
+**[▶ Watch the 60-second player POV trailer][demo]** · [Download the MP4](recordings/promo/Old-Era-Attack-Gameplay.mp4) · [Run a headless agent match](playtest/README.md)
 
-[demo]: https://github.com/swarmland/old-era-attack/raw/refs/heads/main/recordings/promo/Old-Era-Attack.mp4
+[demo]: https://github.com/swarmland/old-era-attack/raw/refs/heads/main/recordings/promo/Old-Era-Attack-Gameplay.mp4
 
 ![The Sundered Vale crossing](art/valley-light/after-pass.png)
 
@@ -22,7 +22,7 @@ An original 4v4 fantasy strategy and action prototype for Godot 4.7.2. The Sunde
 
 The current build pairs the Blender kit with [bundled surfaces and an HDR sky](art/surfaces/README.md), wind-driven spruces and a mountain range shared by rendering and water reflections. Run `godot --script render_review.gd -- alpine` to capture the staged gameplay views in `.tmp/review/`. Add `potato` after `alpine` to capture the low-end preset. The [walled towns](art/wards/compare.html) and [first visual pass](art/realism/compare.html) comparisons are archived separately.
 
-Earlier builds · [Watch the autumn gameplay demo](Crownfall-autumn.mp4) · [Original prototype](Crownfall-demo.mp4)
+Earlier builds · [30-second trailer](recordings/promo/Old-Era-Attack.mp4) · [Watch the autumn gameplay demo](Crownfall-autumn.mp4) · [Original prototype](Crownfall-demo.mp4)
 
 [Compare the three royal guards on Potato and Ultra](art/cast/index.html#household). The Human Lionguard wears a plumed helm, the Elf Dawnwatch a winged crown and the Dwarf Sunforge a bronze sun mask.
 
