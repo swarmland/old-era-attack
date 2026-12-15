@@ -154,7 +154,7 @@ func relay(slot,value,all_chat):
 func receive_text(slot:int,value:String,all_chat:bool):
  history.append({slot=slot,text=value,global_chat=all_chat,time=game.elapsed})
  if history.size()>12: history.pop_front()
- if slot!=game.me: game.sound.cue(3,-20)
+ if slot!=game.me: game.sound.cue("click",-20)
 
 # Intercept focus traversal while typing so Tab never strands an open chat.
 func _input(e):

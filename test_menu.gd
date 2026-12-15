@@ -164,6 +164,8 @@ func run():
  check(g.sim.u[6].cd[0]==index,"Menu blocks combat abilities")
  click(37)
  check(not g.hud.focused() and g.options,"Pause menu restores full HUD")
+ click(44)
+ check(g.sound.score.level==3 and not g.sound.muted,"Music level leaves other audio enabled")
  click(24)
  click(9)
  check(g.sound.muted and g.fast,"Audio and graphics controls")

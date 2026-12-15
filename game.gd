@@ -126,6 +126,7 @@ func _ready():
  set_graphics(graphics)
  graphics_notice=0.
  add_child(sound)
+ world.effects_ready.connect(play_battle)
  var layer = CanvasLayer.new()
  add_child(layer)
  hud.game=self
@@ -440,7 +441,8 @@ func tutorial_paused():
  return tutorial!=null and tutorial.paused()
 
 func begin(slot):
- sound.cue(4)
+ sound.reset()
+ sound.cue("start")
  army=0
  squad_ui.clear()
  squad_ui.groups.clear()
@@ -1247,25 +1249,26 @@ func step_match():
  queue_effects(first)
  seq+=1
 
+func play_battle(events,visibility):
+ if me<0: return
+ var listener=focus if player_role==Roster.KING or eagle else sim.u[me].p
+ sound.battle(events,visibility,listener)
+
 func play_effects():
  var hero=sim.u[me]
  var receipt=hero.get("receipt",{})
+ sound.movement(hero)
  if hero.level>last_level:
   level_flash=elapsed
-  sound.cue(6,-6)
+  sound.cue("level",-7)
  elif receipt and receipt.at>last_reward and sim.clock-receipt.at<1.:
-  sound.cue(5 if receipt.hero else 3,-7 if receipt.hero else -15)
+  sound.cue("victory" if receipt.hero else "reward",-7 if receipt.hero else -15)
  last_level=hero.level
  if receipt: last_reward=receipt.at
  if player_role==Roster.SHOOTER and sim.u[me].hit_seq!=last_hit:
   var a=sim.u[me]
   last_hit=a.hit_seq
-  if a.hit_until>sim.clock: sound.cue(3 if a.critical or a.finish else 2,-16)
- for effect in sim.effects:
-  var distance = sim.u[me].p.distance_to(effect[0])
-  if distance<23:
-   var tone = 0 if effect[3]==0 else (2 if effect[2] in [Color.CYAN,Color.AQUAMARINE] else 1)
-   sound.cue(tone,-8-distance*.7)
+  if a.hit_until>sim.clock: sound.cue("critical" if a.critical or a.finish else "hit",-16)
 
 func preview_spell():
  world.spell_preview={}
@@ -1342,4 +1345,5 @@ func _process(dt):
  if me>=0: world.adapt(dt)
  world.inspect_aura=comms.inspecting
  world.render(sim,me,dt)
+ if DisplayServer.get_name()!="headless": sound.score.update(self,dt,sound.muted)
  hud.refresh_frame()

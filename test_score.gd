@@ -1,0 +1,65 @@
+extends SceneTree
+const Score=preload("res://score.gd")
+const Sight=preload("res://sight.gd")
+var failures=0
+
+func check(ok,label):
+ if ok: print("PASS ",label)
+ else:
+  failures+=1
+  push_error(label)
+
+func _initialize():
+ run.call_deferred()
+
+func run():
+ var s=Score.new()
+ root.add_child(s)
+ for i in Score.PARTS.size():
+  var part=s.stream(i)
+  check(part and part.loop and absf(part.get_length()-96.)<.002,Score.PARTS[i]+" shares the downbeat")
+ check(s.region(Vector2(-413,240))==s.CROWN and s.region(Vector2(413,-240))==s.CROWN,"Both capitals")
+ check(s.region(Vector2(-410,-300))==s.ISLES and s.region(Vector2.ZERO)==s.VALE,"Eldergold and mainland")
+ check(s.region(Vector2(-431,110))==s.SEA and s.region(Vector2(0,-46))==s.DEN,"Bridge and dragon den")
+ var sight=Sight.new()
+ var hero={id=3,t=0,k="king",p=Vector2.ZERO,role=3,hit=0.}
+ var enemy={id=7,t=1,k="warrior",p=Vector2.RIGHT*3,hit=.1}
+ var sim={clock=0.,winner=-1,u={3:hero,7:enemy,4:{id=4,t=1,hidden=true}}}
+ var game={me=-1,sim=sim,lobby={staging=false},world={sight=sight},options=false,eagle=false,focus=Vector2.ZERO}
+ check(s.activity(sim,sight,0,hero.p)==0.,"No cue from hidden damage or redacted opponents")
+ sight.answers.clear()
+ sight.observers.append(hero.p)
+ sight.radii.append(18.*18.)
+ sight.cells[Vector2i.ZERO]=[0]
+ check(s.activity(sim,sight,0,hero.p)==2.,"Observed hero damage")
+ s.update(game,3.,false)
+ check(s.players[s.CROWN].playing,"Menu plays the castle theme")
+ await create_timer(.35).timeout
+ check(s.players[s.CROWN].get_playback_position()>.1,"Menu music advances before the match")
+ game.me=3
+ for i in 4:
+  sim.clock+=.11
+  s.update(game,.11,false)
+ check(s.zone==s.CROWN,"Brief camera moves cannot switch the region")
+ for i in 30:
+  sim.clock+=.11
+  s.update(game,.11,false)
+ check(s.zone==s.VALE and not s.players[s.CROWN].playing,"King hears the surveyed field")
+ check(s.players[s.PURSUIT].playing and s.players[s.SIEGE].playing,"Sustained combat brings in both layers")
+ await create_timer(.15).timeout
+ var bed=s.players[s.VALE].get_playback_position()
+ check(bed>.3 and absf(bed-s.players[s.SIEGE].get_playback_position())<.08,"Battle stays in time with the region")
+ enemy.hit=0.
+ for i in 110:
+  sim.clock+=.11
+  s.update(game,.11,false)
+ check(not s.players[s.PURSUIT].playing and not s.players[s.SIEGE].playing,"Release idle layers after combat")
+ s.update(game,.1,true)
+ check(s.anchor==-1 and not s.players[s.VALE].playing,"Master mute stops all music")
+ s.level=0
+ s.update(game,.1,false)
+ check(s.anchor==-1,"Music off is independent of master mute")
+ s.queue_free()
+ # Let the audio driver retire the stopped playback instances.
+ await create_timer(.25).timeout
+ quit(int(failures>0))

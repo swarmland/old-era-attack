@@ -1,4 +1,5 @@
 extends Node3D
+signal effects_ready(events,visibility)
 const Landscape=preload("res://landscape.gd")
 const Isles=preload("res://archipelago.gd")
 const Veyra=preload("res://veyra.gd")
@@ -986,6 +987,7 @@ func render(sim,me,dt):
    passenger.rotation=Vector3(0.,yaw,-PI*.5)
    passenger.position=helper.position+Vector3(-1.16,1.87,-.46).rotated(Vector3.UP,yaw)
  formation.finish()
+ if not menu and not sim.effects.is_empty(): effects_ready.emit(sim.effects,sight)
  impacts.render(self,sim.effects,dt,menu,detail)
 
 func fighter_size(race):

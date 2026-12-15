@@ -46,8 +46,11 @@ func button(x,y,w,h,id,txt,selected=false):
 func click(p):
  for b in buttons:
   if not b[0].has_point(p): continue
-  game.sound.cue(3)
   var i = b[1]
+  game.sound.cue("page" if i==Welcome.CUSTOMIZE else "click")
+  if i==44:
+   game.sound.score.cycle()
+   return
   if game.matcher.visible():
    LobbyHUD.choose(game,i)
    return
@@ -301,8 +304,9 @@ func menu():
  if game.status!="" and game.mode!="connecting":
   label(266,y+865,game.status,16,TEAMS[1],bold,true)
  else:
-  button(46,y+853,216,34,9,"F8   "+game.GRAPHICS[game.graphics])
-  button(270,y+853,216,34,24,"Sound   "+("Off" if game.sound.muted else "On"))
+  button(46,y+853,148,34,9,"F8   "+game.GRAPHICS[game.graphics])
+  button(201,y+853,130,34,24,"Sound   "+("Off" if game.sound.muted else "On"))
+  button(338,y+853,148,34,44,"Music   "+game.sound.score.caption())
  loadout()
 
 func village_bounds():
@@ -1362,7 +1366,8 @@ func match_options(sim,a):
   button(x+32,y+170,266,40,38,invite_caption())
  else: button(x+32,y+148,266,57,6,"RESUME     ›")
  button(x+32,y+220,266,47,9,"F8     Graphics    "+game.GRAPHICS[game.graphics])
- button(x+32,y+279,266,47,24,"Sound    "+("Off" if game.sound.muted else "On"))
+ button(x+32,y+279,126,47,24,"Sound    "+("Off" if game.sound.muted else "On"))
+ button(x+164,y+279,134,47,44,"Music  "+game.sound.score.caption())
  button(x+32,y+337,266,47,37,"F7     HUD    "+("Compact" if compact else "Full"))
  button(x+32,y+401,266,54,31,"Leave match")
  var left=x+362

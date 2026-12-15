@@ -121,7 +121,7 @@ func run():
  # Substitute a game sound so this test never records from the microphone.
  var voice=ally.comms.voice
  voice.set_process(false)
- voice.mic.stream=ally.sound.samples[0]
+ voice.mic.stream=ally.sound.samples["level"]
  chat.voice.heard.clear()
  voice.start_mic()
  for i in 30:
@@ -129,7 +129,7 @@ func run():
   voice.process_capture()
   if chat.voice.heard.has(1): break
  voice.stop_mic()
- check(chat.voice.heard.has(1),"Synthetic sound crosses the capture bus and network")
+ check(chat.voice.heard.has(1),"Game sound crosses the capture bus and network")
  chat.voice.toggle()
  chat.voice.relay(1,packet)
  check(chat.voice.heard.is_empty(),"Muted voice drops playback")

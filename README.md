@@ -64,6 +64,10 @@ The [King's command grid](art/royal/king-city.webp) groups units on **1–6** an
 
 Matches start with the **Compact HUD**. Press **F7** for the full panels or **M** for objectives and the map legend. Hover a skill or command to see its effect and shortcut. Hold **Shift** as Wizard to preview alternate spells. Heroes can press **K** for the shop and upgrades. Warriors and Wizards can also click the gold bag. The King has four tools along the bottom. Select units to see their orders automatically. Click food to build a farm or population to inspect water. The tutorial uses the full layout.
 
+The [sound effects and credits](sfx/README.md) cover combat, movement, construction and rewards. Combat sounds follow team visibility and fade with distance.
+
+**Music** on the opening screen or in the match menu cycles through Off, Low, Mid and High. Turn it off to hear only effects and voice. [The Roads of the Vale](music/README.md) changes orchestration as you travel and adds percussion and brass when fighting intensifies.
+
 Press **Esc** to open the [match menu](art/ui-pause.png) for role controls, sound and graphics. Solo play pauses. Online matches continue. If the map, roster or building placement is active, Esc closes that first. Leaving requires [confirmation](art/ui-confirm.png). Ending a hosted game disconnects everyone. After a solo game, **Play again** starts a fresh match with your selected character.
 
 **All players need the same build.** Protocol 24 sends separate, visibility-filtered updates to each team. Earlier clients and hosts are incompatible. The host runs combat at 20 ticks per second and sends up to ten snapshots per second to each player. **Syncing match** stays visible until your first valid update arrives.
