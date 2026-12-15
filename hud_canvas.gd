@@ -2,14 +2,29 @@ extends Control
 
 const Roster=preload("res://roster.gd")
 var game
-var title = SystemFont.new()
-var body = SystemFont.new()
-var bold = SystemFont.new()
+# Direct launches can run before the editor has imported the fonts.
+static func typeface(path:String) -> FontFile:
+ if ResourceLoader.exists(path,"FontFile"): return load(path)
+ var font=FontFile.new()
+ font.load_dynamic_font(path)
+ return font
+
+static func weight(font:FontFile,value:int) -> FontVariation:
+ var face=FontVariation.new()
+ face.base_font=font
+ var axis=TextServerManager.get_primary_interface().name_to_tag("wght")
+ face.variation_opentype={axis:value}
+ return face
+
+var title=weight(typeface("res://ui/fonts/Alegreya.ttf"),650)
+var sans=typeface("res://ui/fonts/SourceSans3.ttf")
+var body=weight(sans,500)
+var bold=weight(sans,650)
 const INK = Color("0d1b29")
 const PANEL = Color("152837")
 const IVORY = Color("fff3d9")
 const GOLD = Color("f5bf60")
-const FAINT = Color("a9bfc9")
+const FAINT = Color("b6cbd5")
 const TEAMS = [Color("49d8d2"),Color("ff7764"),Color("d79aff")]
 const BRASS=Color("c49c60")
 const LINE=Color("385064")
@@ -66,7 +81,7 @@ func draw_tip():
   var icon_rect=Rect2(x+14,y+(height-72.)*.5,72,72)
   draw_texture_rect(tip_image,icon_rect,false)
   draw_rect(icon_rect,BRASS,false,1.)
- label(x+16+inset,y+28,tip_title,17,GOLD,bold)
+ label(x+16+inset,y+28,tip_title,fit(tip_title,title,20,width-32-inset),GOLD,title)
  if not tip_body.is_empty():
   draw_multiline_string(body,Vector2(x+16+inset,y+52),tip_body,HORIZONTAL_ALIGNMENT_LEFT,width-32-inset,16,-1,IVORY,flags)
 
@@ -101,19 +116,18 @@ func refresh_frame():
 func _ready():
  texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
  mouse_filter=MOUSE_FILTER_IGNORE
- title.font_names=["Georgia","DejaVu Serif"]
- body.font_names=["Avenir Next","Helvetica Neue","Arial"]
- bold.font_names=body.font_names
- bold.font_weight=700
 
 func box(x,y,w,h,c):
  draw_rect(Rect2(x,y,w,h),c)
 
 func game_title(x,y,width,points,center=false):
  var caption=ProjectSettings.get_setting("application/config/name")
- while points>12 and title.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x>width:
+ label(x,y,caption,fit(caption,title,points,width),IVORY,title,center)
+
+func fit(text:String,font:Font,points:int,width:float) -> int:
+ while points>12 and font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x>width:
   points-=1
- label(x,y,caption,points,IVORY,title,center)
+ return points
 
 func label(x,y,s,n=18,c=IVORY,f=body,center=false):
  var align = f.get_string_size(str(s),HORIZONTAL_ALIGNMENT_LEFT,-1,n).x*.5 if center else 0.
@@ -188,28 +202,37 @@ func role_icon(p,role,c):
  draw_set_transform(Vector2.ZERO)
 
 func section(x,y,w,text):
- label(x,y,text,15,BRASS,bold)
- var left=x+bold.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x+17
+ label(x,y,text,16,GOLD,bold)
+ var left=x+bold.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x+17
  box(left,y-5,x+w-left,1,LINE)
  diamond(x+w,y-5,3,BRASS)
 
 func bar(x,y,w,h,value,c):
  box(x-1,y-1,w+2,h+2,INK)
  box(x,y,w,h,Color("35414a"))
- box(x,y,w*clampf(value,0,1),h,c)
+ var fill=w*clampf(value,0,1)
+ if fill<=0: return
+ if h<5: box(x,y,fill,h,c)
+ else:
+  gradient(Rect2(x,y,fill,h),c,c.darkened(.22))
+  box(x,y,fill,1,Color(Color.WHITE,.25))
 
 func frame(x,y,w,h):
  var rect=Rect2(x,y,w,h)
- draw_rect(rect.grow(2),Color("07132099"))
- draw_rect(rect,Color("091824ea"))
- draw_rect(rect,Color("b19b6888"),false,1)
- for dx in [0,w]:
-  for dy in [0,h]: diamond(x+dx,y+dy,2,GOLD)
+ draw_rect(Rect2(x-2,y+1,w+4,h+4),Color("02081066"))
+ gradient(rect,Color("102534fa"),Color("06121ef7"))
+ draw_rect(rect,Color("476071"),false,1.5)
+ if h>=96 and w>=240:
+  box(x+1,y+1,w-2,1,Color(BRASS,.48))
+  for edge in [x,x+w]:
+   box(edge if edge==x else edge-20,y,20,2,GOLD)
+   diamond(edge,y+1,2.5,GOLD)
 
 func keycap(x,y,key,c=GOLD):
- box(x,y,24,22,Color("273845"))
- draw_rect(Rect2(x,y,24,22),Color("4b5c66"),false,1)
- label(x+12,y+16,key,11 if key=="Tab" else 15,c,bold,true)
+ var rect=Rect2(x,y,24,22)
+ gradient(rect,Color("304958"),Color("172935"))
+ draw_rect(rect,Color("587383"),false,1.5)
+ label(x+12,y+16,key,12 if key=="Tab" else 16,c,bold,true)
 
 func wheat(p,c,s=1.):
  draw_set_transform(p,0,Vector2.ONE*s)

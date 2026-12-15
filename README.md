@@ -498,7 +498,7 @@ Through level 10, Warriors gain 150 HP and 2% base power per level. Wizards gain
 | Quicksilver | 120 | +18% basic attack speed |
 | Bloom | 110 | Recover an extra 1% of maximum HP per second during recovery |
 
-**Shooters** earn gold without leveling. Each item, including Prism, adds 200 current and maximum HP on top of its listed effect. Filling all four slots adds 800 HP before Vitality bonuses.
+**Shooters** earn gold without leveling. Open the **K** armory for four unique pieces of armor. Equipping all four adds 1,350 HP and unlocks tonics.
 
 **Temporary troops** from shrines and Wizard summons grant half the usual reward when killed. That's 11 gold and 10 XP for a Warrior or Wizard, plus 4 city gold. Shooters get the gold only. A King sends all 15 gold to the city. Expiring troops and destroyed walls yield nothing.
 
@@ -558,7 +558,7 @@ The first player to take each Shooter slot picks a race independently of the Kin
 
 **K** opens the armory. Start with **only the Swift pistol** equipped on **5** and 80 gold. Save another 10 gold for a carbine or spend some of that gold on utility.
 
-Inside the armory, click a card or press **1–9** to inspect it for free. The teal bars show the selected item. Gold ticks mark the gun currently in hand. Press **Enter** to buy the selection or equip it if already owned. Buying keeps the armory open. Press **U** to upgrade the selected slot or **R** to refill it at base. The bottom row buys armor and passive gear directly. Press **K** or **Esc** to close.
+Inside the armory, click a card or press **1–9** to inspect it for free. The teal bars show the selected item. Gold ticks mark the gun currently in hand. Press **Enter** to buy the selection or equip it if already owned. Buying keeps the armory open. Press **U** to upgrade the selected slot or **R** to refill it at base. The bottom row buys armor and upgrades boots directly. Press **K** or **Esc** to close.
 
 In play, number keys equip owned gear. Scroll to cycle or press **Q** to swap back. Right-click a gun to focus. **R** transfers rounds from reserve into the current magazine. Switching cancels reload without spending rounds.
 
@@ -576,7 +576,16 @@ In play, number keys equip owned gear. Scroll to cycle or press **Q** to swap ba
 
 **Supply.** Recall with **B**. Use **K** in your castle or within 15 m of spawn to refill any owned slot. The pistol refill is always free. Death preserves your purchases and remaining ammunition. On **M**, teal bags mark ready chests at rich resource sites. Come within 5 m of a chest to restore half of each owned gun’s reserve capacity, up to its limit. Each chest takes 75 seconds to refresh for you. Bombs refill only at base.
 
-**Upgrades.** Shooters earn gold without leveling. Each gun and the explosive orb have independent damage ranks. Pay 100, 160 and 220 gold to reach +18%, +52% and +102% total damage on the chosen slot. Swiftness armor uses the same prices. Each rank adds 6% movement speed, 10 percentage points of resistance to Wizard damage and grants 500, 1,000 or 1,500 additional HP respectively. Weapon unlocks and armor upgrades leave the four passive gear slots free.
+**Armor.** Buy each piece once. HP increases apply to both current and maximum health and persist through respawns.
+
+| Piece | Gold | HP | Effect |
+| --- | ---: | ---: | --- |
+| Helmet | 60 | 200 | Halves the bonus portion of headshot damage |
+| Body armor | 60 | 750 | Largest health increase |
+| Ward bracelet | 60 | 200 | Reduces damage from Wizards by 30% |
+| Combat gloves | 100 | 200 | Charge your trait in two hits |
+
+**Upgrades.** Each gun and the explosive orb have independent damage ranks. Pay 100, 160 and 220 gold to reach +53%, +82% and +163% total damage on the chosen slot. Swift boots upgrade separately for the same prices. Each rank adds 6% movement speed and grants 500, 1,000 or 1,500 additional HP respectively.
 
 **Movement.** Hold **Shift** to sprint, **Ctrl** to crouch and tap **Space** to jump. Press **Z** to go prone. Enemies need an observer within 8 m to see you. You can crawl and fire, and stray shots can still hit you. Press **Z** or **Space** to stand. The pistol is the lightest choice. **Shift+Z** rallies your team.
 
@@ -584,13 +593,13 @@ In play, number keys equip owned gear. Scroll to cycle or press **Q** to swap ba
 
 Shooter attacks and abilities deal 65% damage to buildings within 18 m of the building edge and 30% beyond that distance.
 
-Land three direct hits on enemy units or guardians to trigger your trait. Each hit renews the four-second timer under the reticle. You can switch targets. Misses and hits on buildings give no charge. Death clears it. Use the bottom row of **K** to spend 100 gold and one slot on a unique **Prism** that reduces the requirement to two hits.
+Land three direct hits on enemy units or guardians to trigger your trait. Each hit renews the four-second timer under the reticle. You can switch targets. Misses and hits on buildings give no charge. Death clears it. Use the bottom row of **K** to buy **Combat gloves** for 100 gold. This reduces the requirement to two hits.
 
 | Race | Trait | E power |
 | --- | --- | --- |
 | Human Sunwatch | **Sunmark** makes the target take 12% extra damage from your team for 4 seconds. The marked target also deals 20% less damage to you during that time. A finishing hit leaves you one hit from marking the next enemy. | **Rally** speeds up you and allies within 9 m for 4 seconds. Recharges in 13 seconds. |
 | [Elf Windrunner](art/windrunner.png) | **Renewal** restores 25 HP and grants a short burst of speed. Once every 3 seconds it also restores 35 HP to the allied hero with the lowest health percentage within 15 m. | **Slipstep** dashes up to 7 m in your movement direction or forward if stationary. Solid terrain stops you. Recharges in 8 seconds. |
-| [Dwarf Runekeeper](art/haven.png) | **Stoneguard** refreshes a 16 HP barrier lasting up to 5 seconds. With Prism, each refresh grants 18 HP. | **Haven** protects allies inside a stationary 6 m radius for 5 seconds. Recharges in 16 seconds. |
+| [Dwarf Runekeeper](art/haven.png) | **Stoneguard** refreshes a 16 HP barrier lasting up to 5 seconds. With Combat gloves, each refresh grants 18 HP. | **Haven** protects allies inside a stationary 6 m radius for 5 seconds. Recharges in 16 seconds. |
 
 When Rally or Haven is ready, the [number beside E](art/skills/rally.webp) counts other allies in range. For example, **+4** means the cast can cover you and four others. Haven stays where you cast it.
 
@@ -821,6 +830,8 @@ Run from the project root with Python 3 and Godot. Set `GODOT` to the executable
 python3 run_tests.py
 python3 run_tests.py --network --full
 ```
+
+The [headless QA report](HEADLESS_QA.md) includes the longer movement, seat takeover and reconnect tests.
 
 The runner launches each suite in a separate headless process and writes logs under `.tmp/tests/`. Add `--network` for the local ENet and voice test or `--full` for an accelerated bot match. The timeout is two minutes per suite and ten minutes for the full match.
 

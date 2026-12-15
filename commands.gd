@@ -18,20 +18,22 @@ enum {
  TRAIN_SKILL=61, RELIC=65, FORGE=71,
  SELECT=75, BUY_GUN=84, SUPPLY=93, TUNE=102, SWIFT_ARMOR=111, PRONE=112, SQUAD=113, INVEST=114,
 }
-# The Shooter uses the first talent key for a fourth shop item.
-const PRISM=STRENGTH
+# Role-specific purchase IDs in the Shooter armory.
+const HELMET=POWER
+const BODY_ARMOR=VITALITY
+const BRACELET=BLAST
+const GLOVES=STRENGTH
 const FARM_INDEX=Production.FARM
 const ITEM_COST=60
 const ITEM_LIMIT=4
 const BLAST_RADIUS=.85
 const FORTITUDE_HP=260
 const LEVEL_HP=150
-const SHOOTER_GEAR_HP=200
 
 const ITEMS=["Power","Vitality","Blast"]
 const BOT_BUILDS=[
  [VITALITY,POWER,BLAST,VITALITY],
- [POWER,VITALITY,POWER,PRISM],
+ [BODY_ARMOR,BRACELET,HELMET,GLOVES],
  [POWER,VITALITY,BLAST,POWER]
 ]
 
@@ -43,9 +45,6 @@ static func strength_percent(role:int) -> int:
 
 static func equip(a,item:String):
  a.items.append(item)
- if a.role==Roster.SHOOTER:
-  a.cap+=SHOOTER_GEAR_HP
-  a.hp+=SHOOTER_GEAR_HP
 
 static func power_percent(items) -> int:
  return 10 if "Power" in items else 20
@@ -96,5 +95,5 @@ static func allowed(role:int,action:int) -> bool:
   return action in [GATHER,GATHER_ONE,AUTO_GATHER,REINFORCE,HOME_GUARD] or production_index(action)>=0 or is_march(action)
  if action>=EMBER_TONIC and action<=GALE_TONIC: return true
  if action>=POWER and action<=BLAST: return true
- if role==Roster.SHOOTER: return action==PRISM
+ if role==Roster.SHOOTER: return action==GLOVES
  return action in [STRENGTH,FORTITUDE]

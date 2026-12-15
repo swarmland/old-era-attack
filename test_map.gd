@@ -373,6 +373,12 @@ func run():
    key(KEY_ENTER)
    check(g.build_open and g.sim.Gear.owned(shooter,2) and shooter.weapon==5,"Enter purchases without swapping")
    key(KEY_U)
+   shooter.gold=400
+   for j in [1,2,3,4,1]:
+    mouse(corner+market.button(9,j).get_center(),1)
+   check(shooter.items==g.sim.Armor.NAMES and shooter.gold==120,"Four armor cards equip once without spending gold on duplicates")
+   mouse(corner+market.button(9,0).get_center(),1)
+   check(shooter.boots==1 and shooter.gold==20,"Boot upgrades remain independent of equipped armor")
    check(shooter.tuning[2]==1 and shooter.tuning[5]==1,"U upgrades only the inspected item")
    key(KEY_ENTER)
    check(not g.build_open and shooter.weapon==2,"Enter equips and closes")

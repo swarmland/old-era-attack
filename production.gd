@@ -109,6 +109,7 @@ static func order(sim,king,index:int,p:Vector2,origin=null) -> bool:
  var item=CATALOG[index]
  if item.source==BUILDING: return sim.RTS.build(sim,king,[],index,p)
  var town=sim.crowns[t].town
+ sim.Pop.refresh_supply(sim,t)
  var error=prerequisite_error(sim,t,index)
  if error!="":
   sim.note(king,error)

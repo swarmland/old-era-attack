@@ -60,6 +60,14 @@ static func supply(sim,t,workers):
  for count in staffing.values():
   if count>=SPRING_CREW: town.supplied+=1
 
+# Commands can arrive between economy updates. Recheck only water so a
+# recruitment attempt never advances crops, grants food or moves workers.
+static func refresh_supply(sim,t):
+ var workers=[]
+ for b in sim.u.values():
+  if b.t==t and b.k=="villager" and b.hp>0: workers.append(b)
+ supply(sim,t,workers)
+
 static func farm_count(sim,t):
  var count=0
  for b in sim.u.values():
@@ -165,7 +173,6 @@ static func update(sim,t):
   if b.hp<=0 or b.t!=t: continue
   if b.k=="villager": workers.append(b)
   if b.k=="farm": fields.append(b)
- supply(sim,t,workers)
  var harvest=sim.clock>=town.harvest_at
  if not workers.is_empty(): town.relief=false
  if harvest:
@@ -177,6 +184,7 @@ static func update(sim,t):
   for field in fields:
    if field.crop==0: field.crop=HARVEST
  staff(sim,t,fields,workers)
+ supply(sim,t,workers)
 
 static func govern(sim,t):
  var farms=farm_count(sim,t)

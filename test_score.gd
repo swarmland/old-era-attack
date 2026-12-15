@@ -40,8 +40,12 @@ func run():
  check(s.activity(sim,sight,0,hero.p)==2.,"Observed hero damage")
  s.update(game,3.,false)
  check(s.players[s.CROWN].playing,"Menu plays the castle theme")
- await create_timer(.35).timeout
- check(s.players[s.CROWN].get_playback_position()>.1,"Menu music advances before the match")
+ # The first scene timer can include the frame spent loading the score.
+ # Wait for the audio driver itself, with a wall-clock bound for a stuck mix.
+ var deadline=Time.get_ticks_msec()+2000
+ while s.players[s.CROWN].get_playback_position()<.35 and Time.get_ticks_msec()<deadline:
+  await process_frame
+ check(s.players[s.CROWN].get_playback_position()>=.35,"Menu music advances before the match")
  game.me=3
  for i in 4:
   sim.clock+=.11
@@ -54,7 +58,9 @@ func run():
  check(s.players[s.PURSUIT].playing and s.players[s.SIEGE].playing,"Sustained combat brings in both layers")
  await create_timer(.15).timeout
  var bed=s.players[s.VALE].get_playback_position()
- check(bed>.3 and absf(bed-s.players[s.SIEGE].get_playback_position())<.08,"Battle stays in time with the region")
+ var battle=s.players[s.SIEGE].get_playback_position()
+ check(bed>.3,"Regional layer retains the menu playback position")
+ check(absf(bed-battle)<.08,"Battle stays in time with the region (%.3f vs %.3f s)"%[battle,bed])
  enemy.hit=0.
  for i in 110:
   sim.clock+=.11

@@ -23,6 +23,10 @@ static func take_seat(sim,id:int,choice:int) -> bool:
  if a.role==Roster.KING:
   sim.claim_crown(a.t,choice)
  else:
+  if a.role==Roster.WIZARD and not a.claimed and a.lineage!=choice:
+   # Cancelling Destruction can bank an orb. Discard it only on a school change.
+   Wizard.cancel(sim,a)
+   for key in ["orb","orb_end","arcane_end"]: a.erase(key)
   HEROES[a.role].claim(a,choice)
  sim.Bots.handoff(sim,id,true)
  var actual=lineage(sim,a)
@@ -42,6 +46,11 @@ static func cooldown(role:int,race:int,index:int) -> float:
   Roster.KING: return 0.
   Roster.SHOOTER: return Shooter.COOLDOWNS[race] if index==3 else SHOOTER_TIMES[index]
   _: return HEROES[role].TIMES[race][index]
+
+static func summary(role:int,race:int,index:int) -> String:
+ if role==Roster.WARRIOR:
+  return (Warrior.SHORT_FRONT if race in [0,3] else Warrior.SHORT_SHADE)[index]
+ return description(role,race,index)
 
 static func description(role:int,race:int,index:int) -> String:
  match role:

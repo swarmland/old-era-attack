@@ -155,7 +155,7 @@ func draw(h,sim,a):
  var p=b.position
  h.Field.plate(h,b)
  h.glyph("academy",p.x+17,p.y+17,h.GOLD,.78)
- h.label(p.x+34,p.y+22,"City   F2",14,h.IVORY,h.bold)
+ h.label(p.x+34,p.y+22,"City   F2",16,h.IVORY,h.bold)
  h.label(p.x+124,p.y+22,["I","II","III"][f.age],14,SEA,h.bold,true)
  h.label(p.x+145,p.y+22,"×" if opened else ("!" if pending else "+"),17,h.GOLD,h.bold,true)
  h.bar(p.x+1,b.end.y-4,158,3,f.study/sim.Fort.RESEARCH,h.GOLD)
@@ -170,8 +170,8 @@ func draw(h,sim,a):
  if investments.active:
   investments.draw(h,sim,a,area)
   return
- h.label(x+14,y+23,"Locate units",16,h.IVORY,h.bold)
- h.label(x+148,y+22,"Click again to cycle locations",12,h.FAINT)
+ h.label(x+14,y+23,"Locate units",19,h.IVORY,h.title)
+ h.label(x+148,y+22,"Click again to cycle locations",14,h.FAINT)
  h.label(x+378,y+24,"×",20,h.GOLD,h.bold,true)
  var roster=groups(h.game)
  for i in KINDS.size():
@@ -186,7 +186,7 @@ func draw(h,sim,a):
   h.label(mid,y+75,str(ids.size()),13,SEA if ids.size() else h.FAINT,h.bold,true)
   var help="Select all deployed units of this type. Gold rings mark them on the map." if kind in P.JOBS else "Locate ships. Use fleet controls for orders."
   h.explain(r,"%s   ·   %d"%[kind.capitalize(),ids.size()],help)
- h.label(x+14,y+105,h.Guide.AGES[f.age],16,h.GOLD,h.bold)
+ h.label(x+14,y+105,h.Guide.AGES[f.age],18,h.GOLD,h.title)
  h.label(x+133,y+105,next_age(sim,f),13,h.IVORY,h.bold)
  h.bar(x+14,y+115,372,6,f.study/sim.Fort.RESEARCH,h.GOLD)
  for i in [1,2]: h.box(x+14+i*124,y+113,2,10,h.IVORY)

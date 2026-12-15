@@ -1,4 +1,5 @@
 extends RefCounted
+const Armor=preload("res://shooter_armor.gd")
 const Gear=preload("res://arsenal.gd")
 const Loadouts=preload("res://loadouts.gd")
 const Roster=preload("res://roster.gd")
@@ -55,6 +56,9 @@ static func valid_progress(hero):
  return true
 
 static func valid_kit(a):
+ if not a.get("items") is Array or a.items.size()>Armor.NAMES.size(): return false
+ for piece in a.items:
+  if piece not in Armor.NAMES or a.items.count(piece)!=1: return false
  if not a.get("owned") is int or not a.get("weapon") is int or not Gear.owned(a,a.weapon): return false
  if not a.get("boots") is int or a.boots<0 or a.boots>3 or not a.get("caches") is Dictionary: return false
  if not number(a.get("smoke_at")) or not a.get("prone") is bool or not number(a.get("crawl")): return false

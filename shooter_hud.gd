@@ -1,4 +1,6 @@
 extends RefCounted
+const Icons=preload("res://armor_icons.gd")
+const Armor=preload("res://shooter_armor.gd")
 const A=preload("res://arsenal.gd")
 const Cmd=preload("res://commands.gd")
 const S=preload("res://shooter.gd")
@@ -145,20 +147,18 @@ static func tile(i):
  return Rect2(24+pos%3*222,106+pos/3*143,212,133)
 
 static func button(i,j):
- if i==9: return Rect2(24+j*208,588,200,86)
+ if i==9: return Rect2(24+((j+4)%5)*208,588,200,86)
  if j==0: return Rect2(721,403,314,51)
  return Rect2(721+(j-1)*161,463,153,50)
 
 static func action(i,j):
- if i==9: return Cmd.SWIFT_ARMOR if j==0 else Cmd.POWER+j-1
+ if i==9: return Cmd.SWIFT_ARMOR if j==0 else Cmd.HELMET+j-1
  return [Cmd.SELECT,Cmd.SUPPLY,Cmd.TUNE][j]+i
 
 static func option(a,i,j):
  var cmd=action(i,j)
  if i==9 and j>0:
-  var cost=S.PRISM_COST if j==4 else Cmd.ITEM_COST
-  var can=a.items.size()<Cmd.ITEM_LIMIT and (j!=4 or not "Prism" in a.items)
-  return [cmd,cost if can else -1,""]
+  return [cmd,Armor.price(a,j-1),Armor.BONUS[j-1]]
  if j==0 and i!=9:
   if A.owned(a,i):
    if not A.selectable(a,i): return [cmd,-1,"Empty"]
@@ -231,7 +231,7 @@ static func card(h,a,i,origin):
  h.gradient(rect,Color("37404a") if selected else (Color("274254") if hover else h.PANEL),h.BASE)
  h.draw_rect(rect,tone,false,2 if selected else 1)
  h.keycap(x+10,y+9,str(i+1),tone if selected else h.FAINT)
- h.label(x+44,y+26,A.NAMES[i],17,h.IVORY,h.bold)
+ h.label(x+44,y+26,A.NAMES[i],19,h.IVORY,h.title)
  preview(h,i,Rect2(x+18,y+31,176,66))
  if owned:
   var color=h.TEAMS[0] if A.stock(a,i)>0 else h.TEAMS[1]
@@ -261,13 +261,13 @@ static func details(h,a,origin):
  var bomb=i in A.BOMBS
  h.gradient(Rect2(x-19,y+74,352,451),Color("203748"),h.BASE)
  h.draw_rect(Rect2(x-19,y+74,352,451),h.LINE,false)
- h.label(x,y+109,A.NAMES[i],25,h.IVORY,h.bold)
+ h.label(x,y+109,A.NAMES[i],29,h.IVORY,h.title)
  h.label(x,y+132,A.INFO[i],15,h.GOLD,h.bold)
  if A.DAMAGE[i]>0: pips(h,x+270,y+103,a.tuning[i])
  preview(h,i,Rect2(x+13,y+138,288,108))
  var damage=power(a,i)
  if bomb:
-  var radius=A.blast_radius(a,i)
+  var radius=A.blast_radius(i)
   stat(h,x,y+275,"Radius","%.2f m"%radius,radius/10.)
   if i==2: stat(h,x,y+304,"Peak hit",damage,damage/320.)
   else: stat(h,x,y+304,"Duration","3 s" if i==3 else "9 s",.333 if i==3 else 1.)
@@ -330,29 +330,24 @@ static func equipment(h,a,origin,j):
  var ready=cost>=0 and cost<=a.gold
  var hover=rect.has_point(h.pointer)
  h.gradient(rect,h.PANEL,h.BASE)
- h.draw_rect(rect,h.GOLD if hover and ready else h.LINE,false)
- var title="Swift armor" if j==0 else h.OFFER_NAMES[j-1]
- var bonus=info[2] if j==0 else h.offer_bonus(j-1,a.items)
- var count=a.boots if j==0 else a.items.count("Prism" if j==4 else Cmd.ITEMS[j-1])
- if cost<0: bonus="Rank 3" if j==0 else ("Owned × %d"%count if count else "Not owned")
+ var equipped=cost<0
+ var edge=h.TEAMS[0] if equipped else h.LINE
+ h.draw_rect(rect,h.GOLD if hover and ready else edge,false)
+ var title="Swift boots" if j==0 else Armor.NAMES[j-1]
+ var note="Each rank adds 6% speed and extra HP."
+ Icons.draw(h,Vector2(x+31,y+34 if j==0 else y+43),j)
  if j==0:
-  h.glyph("soldier",x+28,y+33,h.GOLD,1.5)
   pips(h,x+7,y+60,a.boots)
-  h.explain(rect,title,"Each rank adds HP, 6%% speed and %d%% resistance to Wizard damage."%roundi(A.MAGIC_RESIST*100))
  else:
-  h.draw_texture_rect(h.art.relics[j-1],Rect2(x+8,y+18,46,46),false)
-  if count:
-   h.box(x+7,y+51,22,17,h.BASE)
-   h.label(x+18,y+65,"×%d"%count,13,h.TEAMS[0],h.bold,true)
-  var note=h.offer_effect(j-1,a.items,a.role)
-  if cost<0: note="Equipped in %d of %d slots"%[count,Cmd.ITEM_LIMIT] if count else "No open gear slots"
-  h.explain(rect,title,note)
- h.label(x+61,y+24,title,15,h.IVORY,h.bold)
- h.label(x+61,y+46,bonus,15,h.TEAMS[0],h.bold)
- var status="Equipped" if j==4 and "Prism" in a.items else "Slots full"
- if j==0: status="Max rank"
- if cost>=0: status="%d gold"%cost
- h.label(x+61,y+69,status,15,h.GOLD if ready else h.FAINT,h.bold)
+  note=Armor.HELP[j-1]
+  if j-1!=Armor.VEST: note+="  +%d HP"%Armor.HEALTH[j-1]
+ if cost>a.gold: note+="  Need %d more gold."%(cost-a.gold)
+ h.explain(rect,title,note)
+ h.label(x+60,y+24,title,18,h.IVORY,h.title)
+ h.label(x+60,y+46,info[2],14,h.TEAMS[0],h.bold)
+ var status="Max rank" if j==0 else "Equipped"
+ if not equipped: status="%d gold"%cost
+ h.label(x+60,y+69,status,15,h.GOLD if ready else (h.TEAMS[0] if equipped else h.FAINT),h.bold)
 
 static func market(h,a):
  var origin=panel(h).position
@@ -364,7 +359,7 @@ static func market(h,a):
  h.frame(x,y,SIZE.x,SIZE.y)
  h.box(x+1,y+1,SIZE.x-2,SIZE.y-2,h.BASE)
  h.glyph("bag",x+42,y+34,h.GOLD,1.15)
- h.label(x+70,y+44,"Armory",28,h.IVORY,h.bold)
+ h.label(x+70,y+44,"Armory",33,h.IVORY,h.title)
  h.glyph("home",x+275,y+34,h.TEAMS[0] if A.home(a) else h.FAINT,.85)
  h.label(x+299,y+40,"Base supplies available" if A.home(a) else "Refill at base   ·   M for supply chests",16,h.FAINT,h.bold)
  h.atlas.resource(Vector2(x+890,y+34),0,1.15)
@@ -377,7 +372,7 @@ static func market(h,a):
  details(h,a,origin)
  h.box(x+24,y+543,1032,1,h.LINE)
  h.label(x+24,y+574,"ARMOR",14,h.FAINT,h.bold)
- h.label(x+232,y+574,"PASSIVE GEAR     %d / %d"%[a.items.size(),Cmd.ITEM_LIMIT],14,h.FAINT,h.bold)
+ h.label(x+856,y+574,"UPGRADES",14,h.FAINT,h.bold)
  for j in 5: equipment(h,a,origin,j)
  h.label(x+24,y+702,"1–9   Inspect      Enter   Buy or equip      R   Refill      U   Upgrade",15,h.FAINT,h.bold)
  h.label(x+951,y+702,"K   Close",15,h.GOLD,h.bold)

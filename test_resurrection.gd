@@ -37,7 +37,7 @@ func test_timer():
  m.tick_unit(b,.05)
  check(b.p==b.home and b.hp==b.cap and b.mana==100 and b.shield==3 and b.respawn==0,"Natural revival restores the hero on schedule")
  var shooter=m.u[5]
- shooter.items=["Power","Prism","Blast","Vitality"]
+ shooter.items=m.Armor.NAMES.duplicate()
  m.hurt(m.u[0],shooter,shooter.cap)
  check(shooter.respawn==28 and shooter.level==1,"Shooter gear determines delay without granting levels")
  check(Rescue.shrine(1).distance_to(shooter.home)<=Rescue.RADIUS,"East spawn is also on the shrine")

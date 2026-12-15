@@ -29,6 +29,7 @@ func _ready():
  entry.hide()
  entry.max_length=LIMIT
  entry.size=Vector2(318,36)
+ entry.add_theme_font_override("font",game.hud.body)
  entry.add_theme_font_size_override("font_size",16)
  entry.add_theme_color_override("font_color",game.hud.IVORY)
  var style=StyleBoxFlat.new()

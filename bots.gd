@@ -59,9 +59,9 @@ class SiegeRead:
   plan.destination=engine.p+Vector2(3.,3.)*(1-2*t)
   return true
 
-static func draft(sim,index):
+static func draft(sim,index,swapped=false):
  for team in 2:
-  var lineup=LINEUPS[index][team]
+  var lineup=LINEUPS[index][1-team if swapped else team]
   for role in Roster.KING:
    var a=sim.u[Roster.slot(team,role)]
    if not a.claimed and not sim.humans.has(a.id): a.lineage=int(lineup[role])
@@ -365,15 +365,15 @@ static func launch_fleet(sim,king,id):
  var fort=sim.crowns[t].fort
  var navy=sim.navy
  if sim.expeditions[t] or fort.age<2 or not fort.ready or sim.humans.has(king.id) or navy.fleet(sim,t): return
+ sim.Pop.refresh_supply(sim,t)
  if Production.recruitment_error(sim,t)!="": return
  var cost=navy.COST[Cmd.TRANSPORT-Cmd.SHIPBUILDING]
  var research=[0,0] if fort.get("naval",false) else navy.COST[0]
  for i in 2:
   if sim.banks[t][i]<cost[i]+research[i]: return
  if not fort.get("naval",false): navy.order(sim,king,Cmd.SHIPBUILDING,king.p)
- if navy.restriction(sim,t,Cmd.TRANSPORT,[])!="": return
- navy.order(sim,king,Cmd.TRANSPORT,king.p)
- var ship=navy.fleet(sim,t)[0]
+ var ship=navy.order(sim,king,Cmd.TRANSPORT,king.p)
+ if not ship: return
  var dock=ship.p+Vector2.LEFT*7.*(1-2*t)
  sim.expeditions[t]={ship=ship.id,engine=id,dock=dock,until=sim.clock+48.}
 

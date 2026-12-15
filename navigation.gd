@@ -205,6 +205,12 @@ func waypoint(sim,a,goal):
     route.best=gap
     route.until=sim.clock+.75
    elif sim.clock>=route.until:
+    # Another moving body may occupy the exact corner. Try the next
+    # segment before rebuilding the same path. Collision still applies.
+    if gap<CELL and route.next+1<route.points.size():
+     route.next+=1
+     route.best=INF
+     continue
     routes.erase(a.id)
     return goal
    return point

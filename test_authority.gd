@@ -26,7 +26,7 @@ func team_frames(team):
  enemy.hp=17
  enemy.gold=23456
  enemy.goal=Vector2(27,-39)
- enemy.items.append("Prism")
+ enemy.items.append("Combat gloves")
  host.give_order(other,0,Vector2(10,9),true)
  host.fx(enemy.p,enemy.p,Color.GOLD)
  host.fx(local.p,enemy.p,Color.CYAN)

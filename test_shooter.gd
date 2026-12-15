@@ -75,14 +75,14 @@ func _initialize():
  m.command(1,3,a.p)
  check(a.boost==4 and m.u[0].boost==4 and b.boost==0 and m.u[2].boost==0,"Rally only hastens nearby allies")
  m.command(1,8,a.p)
- check(a.items.is_empty() and a.cap==3200,"Prism requires funds")
- var before_prism=a.hp
+ check(a.items.is_empty() and a.cap==3200,"Combat gloves requires funds")
+ var before_gloves=a.hp
  a.gold=200
  for i in 2: m.command(1,8,a.p)
- check(a.cap==3400 and a.hp==before_prism+200,"Prism grants gear health exactly once")
- check(a.items==["Prism"] and a.gold==100,"Prism is unique and costs 100")
+ check(a.cap==3400 and a.hp==before_gloves+200,"Combat gloves grants gear health exactly once")
+ check(a.items==["Combat gloves"] and a.gold==100,"Combat gloves is unique and costs 100")
  volley(m,2)
- check(b.mark_end>m.clock,"Prism charges in two hits")
+ check(b.mark_end>m.clock,"Combat gloves charges in two hits")
  b.hp=1
  volley(m,1)
  check(a.gold>100 and a.level==1 and a.xp==0,"Kill grants gold without XP")
@@ -152,16 +152,16 @@ func _initialize():
  check(m.u[0].shield==0,"Haven expires")
  m=arena(2)
  a=m.u[1]
- a.gold=Shooter.PRISM_COST
- m.command(1,Cmd.PRISM,a.p)
+ a.gold=Shooter.Armor.PRICE[Shooter.Armor.GLOVES]
+ m.command(1,Cmd.GLOVES,a.p)
  volley(m,2)
- check(a.barrier==18 and a.barrier==Shooter.barrier_cap(a),"Prism refreshes a full 18 HP Stoneguard after two hits")
+ check(a.barrier==18 and a.barrier==Shooter.barrier_cap(a),"Combat gloves refreshes a full 18 HP Stoneguard after two hits")
  m.hurt(m.u[4],a,9)
  volley(m,2)
- check(a.barrier==18,"Prism refreshes rather than stacking partially spent barriers")
+ check(a.barrier==18,"Combat gloves refreshes rather than stacking partially spent barriers")
  m.clock=5.
  Shooter.tick(m,a)
- check(a.barrier==0,"Prism preserves the normal expiry")
+ check(a.barrier==0,"Combat gloves preserves the normal expiry")
  quit(1 if failures else 0)
 
 func equipment():

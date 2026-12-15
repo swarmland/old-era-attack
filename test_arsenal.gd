@@ -22,7 +22,25 @@ func arena():
  m.humans[1]=true
  return m
 
+func helmet_hit(equipped,critical):
+ var m=arena()
+ var a=m.u[1]
+ var b=m.u[5]
+ b.p=Vector2(11,0)
+ if equipped:
+  b.gold=60
+  m.command(5,Cmd.HELMET,b.p)
+ var y=Gear.HEADS[1][b.lineage]+(.1 if critical else -.55)
+ a.aim=Vector3(11,y-S.eye(a),0).normalized()
+ var hp=b.hp
+ m.shoot(a)
+ return hp-b.hp
+
 func impacts():
+ var normal=helmet_hit(false,false)
+ var bonus=helmet_hit(false,true)-normal
+ var unchanged=is_equal_approx(helmet_hit(true,false),normal)
+ check(normal>0 and bonus>0 and unchanged and is_equal_approx(helmet_hit(true,true),normal+bonus*.5),"Helmet halves only bonus headshot damage")
  var m=arena()
  var a=m.u[1]
  a.gold=Gear.PRICE[0]
@@ -102,9 +120,16 @@ func economy():
 
  check(Snapshot.valid_kit(a),"Upgraded inventory survives validation")
  var invalid=a.duplicate(true)
+ invalid.items=m.Armor.NAMES.duplicate()
+ check(Snapshot.valid_kit(invalid),"Complete armor set survives validation")
+ invalid.items[0]=invalid.items[1]
+ check(not Snapshot.valid_kit(invalid),"Reject duplicate armor")
+ invalid.items=["Power"]
+ check(not Snapshot.valid_kit(invalid),"Reject hero relics on a Shooter")
+ invalid.items=[]
  invalid.reserve[4]=-1
  check(not Snapshot.valid_kit(invalid),"Reject an invalid reserve count")
- check(is_equal_approx(Gear.multiplier(a,5),2.02) and Gear.multiplier(a,4)==1.,"Damage upgrades stay bound to their slot")
+ check(is_equal_approx(Gear.multiplier(a,5),2.63) and Gear.multiplier(a,4)==1.,"Damage upgrades stay bound to their slot")
  var funds=a.gold
  m.command(1,Cmd.SUPPLY,a.p)
  check(a.gold==funds and a.reserve[0]==0,"Base refill rejected in field")

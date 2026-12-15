@@ -62,7 +62,12 @@ func formations():
  var used=[]
  for t in 2:
   m.crowns[t].town.food=100
-  m.crowns[t].town.supplied=1
+  var supply_site=m.u.values().filter(func(b):return b.k=="water" and b.rich)[t]
+  for j in 2:
+   var carrier=m.spawn("villager",t,supply_site.p)
+   carrier.manual=true
+   carrier.job=supply_site.id
+   m.Fort.harvest(m,carrier,supply_site,1)
   m.banks[t]=[1000,1000,1000,1000]
  var mirrored=true
  for i in 10:

@@ -160,7 +160,12 @@ func clearance(t):
  check(w.p==plan.moves.get(w.id) and friend.p==plan.moves.get(friend.id) and friend.directive.p==friend.p,"Hold follows the predicted sidestep")
  var origin=m.spawn("settlement",t,m.Fort.point(t,82,18*(1-2*t)))
  for i in 16: m.spawn("soldier",t,origin.p+Vector2.from_angle(TAU*i/16)*(origin.r+1.6))
- m.crowns[t].town.supplied=1
+ var supply_site=m.u.values().filter(func(b):return b.k=="water" and b.rich)[t]
+ for j in 2:
+  var carrier=m.spawn("villager",t,supply_site.p)
+  carrier.manual=true
+  carrier.job=supply_site.id
+  m.Fort.harvest(m,carrier,supply_site,1)
  check(P.order(m,m.u[id],P.VILLAGER,Vector2.ZERO,origin) and m.u[m.serial-1].p.distance_to(origin.p)>origin.r+1.61,"Recruit beyond a crowded exit")
  m.spawn("tower",t,origin.p).r=14.
  check(not P.order(m,m.u[id],P.VILLAGER,Vector2.ZERO,origin) and m.banks[t][0]==480 and m.crowns[t].town.food==50,"Sealed exit preserves gold and food")

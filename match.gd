@@ -1,6 +1,7 @@
 extends RefCounted
 const RTS=preload("res://rts.gd")
 const Tonics=preload("res://tonics.gd")
+const Armor=preload("res://shooter_armor.gd")
 const Rescue=preload("res://resurrection.gd")
 const Production=preload("res://production.gd")
 const Roster=preload("res://roster.gd")
@@ -481,7 +482,7 @@ func hurt(a,b,d,area_risk=false,reflected=false):
  if b.k=="shooter" and b.lineage==Roster.Race.HUMAN and a.get("mark_end",0.)>clock and a.mark_team==b.t:
   d*=.8
  d*=.32 if b.shield>0 else 1.
- if b.k=="shooter" and a.k=="wizard": d*=1.-Gear.MAGIC_RESIST*b.boots
+ if b.k=="shooter" and a.k=="wizard" and Armor.NAMES[Armor.BRACELET] in b.items: d*=1.-Armor.MAGIC_RESIST
  if b.k=="shooter" and b.barrier_until>clock:
   var absorbed=minf(d,b.barrier)
   b.barrier-=absorbed
@@ -829,6 +830,9 @@ func move_order(a,p):
  return
 
 func purchase(a,i):
+ if a.role==Roster.SHOOTER:
+  if i>=Cmd.HELMET and i<=Cmd.GLOVES: return Armor.purchase(self,a,i-Cmd.HELMET)
+  return
  if i in [Cmd.POWER,Cmd.VITALITY,Cmd.BLAST]:
   if a.gold<Cmd.ITEM_COST or a.items.size()>=Cmd.ITEM_LIMIT: return note(a,"Need 60 gold and an open slot")
   a.gold-=Cmd.ITEM_COST
@@ -839,7 +843,6 @@ func purchase(a,i):
    a.cap+=gain
   Cmd.equip(a,Cmd.ITEMS[i-Cmd.POWER])
   return
- if i==Cmd.PRISM and a.role==1: return Shooter.buy_prism(self,a)
  if i in [Cmd.STRENGTH,Cmd.FORTITUDE] and a.role in [0,2] and Progress.can_train_stat(a):
   a.points-=1
   if i==Cmd.STRENGTH: a.power+=Cmd.strength_percent(a.role)*.01
@@ -934,7 +937,7 @@ func shoot(a):
   target=b
   head=critical<=entry
  var end = start+a.aim*dist
- fx(a.p,Vector2(end.x,end.z),Color.CYAN if "Power" in a.items else Color.YELLOW)
+ fx(a.p,Vector2(end.x,end.z),Color.CYAN if a.tuning[weapon]>0 else Color.YELLOW)
  if intercepted and not target:
   var defender=u[Roster.slot(1-a.t,Roster.WARRIOR)]
   defender.counter_until=clock+.25
@@ -947,6 +950,8 @@ func shoot(a):
   else:
    var before=target.hp
    var critical_bonus=1.25 if target.k in Production.TROOPS else 2.25
+   if head and target.k=="shooter" and Armor.NAMES[Armor.HELMET] in target.items:
+    critical_bonus=1.+(critical_bonus-1.)*(1.-Armor.CRITICAL_RESIST)
    hurt(a,target,Gear.DAMAGE[weapon]*Gear.multiplier(a,weapon)*a.power*(critical_bonus if head else 1.))
    # Reflection can kill the attacker and clear their streak inside hurt().
    if a.hp>0 and target.hp<before: Shooter.impact(self,a,target,before,head)
@@ -975,8 +980,13 @@ func equip_bot(a):
    return
  var build=Cmd.BOT_BUILDS[a.role]
  if a.items.size()<Cmd.ITEM_LIMIT:
-  var item=build[a.items.size()]
-  if a.gold>=(Shooter.PRISM_COST if item==Cmd.PRISM else Cmd.ITEM_COST): command(a.id,item,a.p)
+  if a.role==Roster.SHOOTER:
+   for item in build:
+    var price=Armor.price(a,item-Cmd.HELMET)
+    if price<0: continue
+    if a.gold>=price: command(a.id,item,a.p)
+    break
+  elif a.gold>=Cmd.ITEM_COST: command(a.id,build[a.items.size()],a.p)
  if Roster.click_hero(a.role): Progress.bot(self,a)
  elif a.role==Roster.SHOOTER and a.items.size()==Cmd.ITEM_LIMIT:
   var action=Cmd.TUNE if a.tuning[0]<3 else Cmd.SWIFT_ARMOR

@@ -6,18 +6,18 @@ const TRAITS=["Sunmark","Renewal","Stoneguard"]
 const POWERS=["Rally","Slipstep","Haven"]
 const COOLDOWNS=[13.,8.,16.]
 const STONEGUARD=16.
-const PRISM_GUARD=18.
+const GLOVE_GUARD=18.
 const PASSIVE_TEXT=[
  "4s mark. Team deals +12%. Target deals 20% less to you.",
  "Gain haste and 25 HP. Heal one ally within 15 m for 35 HP every 3s.",
- "Refresh a %d HP barrier for 5s. %d HP with Prism."%[int(STONEGUARD),int(PRISM_GUARD)]]
+ "Refresh a %d HP barrier for 5s. %d HP with combat gloves."%[int(STONEGUARD),int(GLOVE_GUARD)]]
 const ACTIVE_TEXT=[
  "Hasten yourself and allies within 9 m for 4s.",
  "Dash up to 7 m in your movement direction, or forward.",
  "Shield allies inside a stationary 6 m circle for 5s."]
 const RALLY_RADIUS=9.
 const RADIUS=6.
-const PRISM_COST=100
+const Armor=preload("res://shooter_armor.gd")
 const RENEW_RANGE=15.
 const RENEW_HEAL=35
 const RENEW_DELAY=3.
@@ -46,19 +46,10 @@ static func claim(a,choice):
  return true
 
 static func threshold(a):
- return 2 if "Prism" in a.items else 3
+ return 2 if Armor.NAMES[Armor.GLOVES] in a.items else 3
 
 static func barrier_cap(a):
- return PRISM_GUARD if "Prism" in a.items else STONEGUARD
-
-static func buy_prism(sim,a):
- if "Prism" in a.items: return sim.note(a,"Prism already equipped")
- if a.gold<PRISM_COST or a.items.size()>=Cmd.ITEM_LIMIT:
-  return sim.note(a,"Need 100 gold and an open slot")
- Cmd.equip(a,"Prism")
- a.gold-=PRISM_COST
- a.charge=mini(a.charge,threshold(a)-1)
- sim.note(a,"Prism equipped   ·   Two hits to charge")
+ return GLOVE_GUARD if Armor.NAMES[Armor.GLOVES] in a.items else STONEGUARD
 
 static func in_support(sim,a,b,center,radius):
  return b.t==a.t and b.hp>0 and not sim.solid(b) and center.distance_squared_to(b.p)<=radius*radius

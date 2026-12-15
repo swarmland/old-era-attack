@@ -168,7 +168,73 @@ func enclosed_goal(nav):
  grid.set_point_solid(Vector2i(2,0),false)
  check(not nav.isolated_goal(grid,start,goal) and grid.get_id_path(start,goal).size()>0,"An open route through a breach reaches A*")
 
+func occupied_waypoint():
+ # The mountain guard stands on the grid waypoint next to the mine.
+ for team in 2:
+  var m=Match.new()
+  var start=[Vector2(-22.61229,30.987),Vector2(22.00132,-34.79029)][team]
+  var goal=Vector2(-23,-14)*(1-2*team)
+  var worker=m.spawn("villager",team,start)
+  m.indexing=true
+  for b in m.u.values():
+   if b.id!=worker.id: m.index_unit(b)
+  for step in 400:
+   m.clock+=.05
+   m.navigation.begin_turn()
+   m.walk(worker,goal,.05,4.)
+   if worker.p.distance_to(goal)<m.Vale.GATHER_RANGE: break
+  check(worker.p.distance_to(goal)<m.Vale.GATHER_RANGE and m.navigation.searches<4,"Pass an occupied mountain waypoint on team "+str(team))
+  m.reset_index()
+
+# Optional exhaustive walk with stationary camp guards and no combat.
+# A detour can take a unit away from its goal for several minutes.
+# Detect local stalls by displacement instead of straight-line distance.
+func route_trial(m,worker,start,goal,speed):
+ worker.p=start
+ m.navigation.routes.clear()
+ var anchor=start
+ var last=0
+ for step in 13000:
+  m.clock+=.05
+  m.navigation.begin_turn()
+  m.walk(worker,goal,.05,speed)
+  if worker.p.distance_to(goal)<m.Vale.GATHER_RANGE: return true
+  if worker.p.distance_to(anchor)>3.:
+   anchor=worker.p
+   last=step
+  if step-last>400: break
+ return false
+
+func site_matrix():
+ var speeds=[4.,5.5,3.,4.5,6.,7.5,8.,10.]
+ for trial in speeds.size():
+  var team=trial%2
+  var speed=speeds[trial]
+  var m=Match.new()
+  var worker=m.spawn("villager",team,m.Fort.point(team,67.))
+  var sites=[]
+  m.indexing=true
+  for b in m.u.values():
+   if b.id!=worker.id: m.index_unit(b)
+   if b.k in m.SITES and b.rich: sites.append(b)
+  var total=0
+  var failed=0
+  for origin in sites:
+   var radius=origin.r+worker.r+.2
+   var start=origin.p+Vector2.from_angle(float(origin.id))*radius
+   if m.overlaps_solid(worker,start) or not m.Vale.Isles.walkable(start): start=origin.p+Vector2.DOWN*radius
+   for dest in sites:
+    if dest.id==origin.id: continue
+    total+=1
+    if route_trial(m,worker,start,dest.p,speed): continue
+    failed+=1
+    print("Stalled from ",origin.id," at ",start," toward ",dest.id," at ",dest.p," reached ",worker.p)
+  m.reset_index()
+  check(total>0 and failed==0,"Team %d at %.1f m/s, %d of %d routes failed"%[team,speed,failed,total])
+
 func _initialize():
+ if "matrix" in OS.get_cmdline_user_args(): site_matrix()
+ occupied_waypoint()
  var m=Match.new()
  enclosed_goal(m.navigation)
  var masks=m.Vale.Isles.masks

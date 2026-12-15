@@ -16,9 +16,8 @@ const RATE=[.24,1.1,0.,0.,.30,.14,0.,.17,.58]
 const RANGE=[36.,55.,0.,0.,25.,35.,0.,30.,47.]
 const SPEED=[1.,.86,1.06,1.06,1.14,.76,1.06,1.04,.9]
 const BOMBS=[2,3,6]
-const MAGIC_RESIST=.1
 const ARMOR_HP=[500,1000,1500]
-const POWER=[0,18,52,102]
+const POWER=[0,53,82,163]
 const DETECT=8.
 const HOME=15.
 const CHEST_RANGE=5.
@@ -147,8 +146,8 @@ static func landing(sim,a,short_throw):
 static func cooldown(a,i,clock):
  return maxf(0.,a.smoke_at-clock) if i==6 else a.cd[i-2]
 
-static func blast_radius(a,i):
- return [5.,6.,6.5][BOMBS.find(i)]+a.items.count("Blast")*Cmd.BLAST_RADIUS
+static func blast_radius(i):
+ return [5.,6.,6.5][BOMBS.find(i)]
 
 static func toss(sim,a,short_throw):
  var i=a.weapon
@@ -157,7 +156,7 @@ static func toss(sim,a,short_throw):
  if cooldown(a,i,sim.clock)>0: return false
  var q=landing(sim,a,short_throw)
  var duration=.78+a.p.distance_to(q)*.033
- var radius=blast_radius(a,i)
+ var radius=blast_radius(i)
  sim.interrupt(a)
  a.erase("return_until")
  a.ammo[i]-=1

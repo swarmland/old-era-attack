@@ -57,7 +57,7 @@ func layout():
  var s=hud.size
  if hud.focused() and not expanded:
   # Binary fraction keeps projected metre coordinates reversible at the screen edge.
-  scale=9./64.
+  scale=10./64.
   bounds=Rect2(Vector2(s.x-18-EXTENT.x*scale,18),EXTENT*scale)
   panel=bounds.grow(3)
   return
@@ -289,7 +289,7 @@ func fleet_target(a):
 func draw_units(a):
  var sim=game.sim
  var sailing=expanded and game.placement==game.Cmd.SAIL
- var s=.85 if expanded else (.29 if hud.focused() else .43)
+ var s=.85 if expanded else (.35 if hud.focused() else .43)
  var sites=[]
  var actors=[]
  var forts=[]
@@ -355,8 +355,8 @@ func draw_units(a):
    if empty:
     ring(p,3.,hud.TEAMS[1],1.5)
     line(p-Vector2(2,0),p+Vector2(2,0),hud.TEAMS[1],1.)
-   elif b.rich: hud.diamond(p.x,p.y,2.5,RESOURCE_COLORS[i])
-   else: disc(p,1.6,RESOURCE_COLORS[i])
+   elif b.rich: hud.diamond(p.x,p.y,3.2,RESOURCE_COLORS[i])
+   else: disc(p,1.9,RESOURCE_COLORS[i])
    if b.rich and b.claim_end>sim.clock: ring(p,3.6,hud.TEAMS[b.owner],1.4)
   else:
    if b.rich:
@@ -515,7 +515,7 @@ func draw_units(a):
    hud.box(name_pos.x-48,name_pos.y-12,96,24,Color("07151ccd"))
    hud.label(name_pos.x,name_pos.y+5,["T I D E","E M B E R"][b.t],14,hud.TEAMS[b.t],hud.bold,true)
   if b.hp>0:
-   castle(p,hud.TEAMS[b.t],s if expanded else (.6 if hud.focused() else .88))
+   castle(p,hud.TEAMS[b.t],s if expanded else (.72 if hud.focused() else .88))
    if b.hit>0: ring(p,14*s,Color.WHITE,2)
   else:
    for j in [-1,1]: line(p+Vector2(-6,j*6),p+Vector2(6,-j*6),Color("ffc6a1"),3.)
@@ -785,11 +785,11 @@ func draw():
    hud.explain(Rect2(x,y,338,42),"Tactical map   ·   M","Gold, timber, stone and water. Open the map for its full legend. L shows water supply.")
   var key=panel.end.x-(118 if expanded else 93)
   var top=y+(22 if expanded else 9)
-  hud.box(key,top,25,23,Color("35434a"))
-  hud.label(key+12,top+17,"M",15,GOLD,hud.bold,true)
-  if expanded: hud.label(key+32,top+17,"Close",14,MUTED,hud.bold)
+  hud.keycap(key,top,"M")
+  if expanded: hud.label(key+32,top+17,"Close",16,MUTED,hud.bold)
   else: hud.glyph("expand",key+60,top+11,MUTED,.85)
  hud.draw_texture_rect(terrain,bounds,false)
+ hud.draw_rect(bounds,Color(hud.BRASS,.52),false,1.5)
  if expanded:
   for i in range(1,6):
    var t=i/6.

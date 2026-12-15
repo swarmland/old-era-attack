@@ -9,7 +9,46 @@ func check(ok,message):
   failures+=1
   push_error(message)
 
+func handoff_control():
+ const Loadouts=preload("res://loadouts.gd")
+ for taunt in [true,false]:
+  var m=Match.new()
+  var hero=m.u[0]
+  m.u[4].ranks[0]=1
+  m.Warrior.control(m,m.u[4],hero,taunt)
+  var until=hero.taunt_until if taunt else hero.stun_until
+  Loadouts.take_seat(m,0,1)
+  var point=hero.p+Vector2.RIGHT
+  m.command(0,m.Cmd.MOVE,point)
+  check(m.Warrior.locked(m,hero) and hero.goal!=point,"Claiming a Warrior preserves "+("taunt" if taunt else "stun"))
+  m.clock=until
+  m.command(0,m.Cmd.MOVE,point)
+  check(hero.goal==point,"Control returns when the original effect expires")
+ var m=Match.new()
+ var mage=m.u[2]
+ mage.lineage=0
+ mage.ranks[0]=1
+ m.humans[2]=true
+ m.command(2,m.Cmd.PRIMARY,mage.p)
+ m.clock=.5
+ m.resolve_strikes()
+ m.humans.erase(2)
+ check(mage.spell.get("charge",0.)>0,"Mid-channel takeover has charge to discard")
+ mage.arcane_end=20.
+ Loadouts.take_seat(m,2,1)
+ check(not mage.spell and not mage.has("orb") and not mage.has("arcane_end"),"Changing schools drops the old Wizard's private spells")
+
+ var other=Match.new()
+ var human=other.u[2]
+ human.lineage=0
+ human.arcane_end=12.
+ human.orb=25.
+ human.orb_end=7.
+ Loadouts.take_seat(other,2,0)
+ check(human.arcane_end==12. and human.orb==25.,"A same-school takeover keeps the existing shield and orb")
+
 func _initialize():
+ handoff_control()
  var m=Match.new()
  for i in Bots.LINEUPS.size():
   Bots.draft(m,i)

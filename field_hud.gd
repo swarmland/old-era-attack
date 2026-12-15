@@ -47,9 +47,13 @@ static func header(h,sim,a):
  if a.role==h.Roster.KING: return kingdom(h,sim,a)
  plate(h,SHOP)
  h.glyph("bag",32,30,h.GOLD,.75)
- h.label(48,36,str(a.gold),12 if a.gold>=10000 else 15,h.GOLD,h.bold)
+ h.label(45,36,str(a.gold),h.fit(str(a.gold),h.bold,16,39),h.GOLD,h.bold)
  var points=a.get("points",0)
- h.label(101,36,"+%d"%points if points else "K",12,h.TEAMS[0] if points else h.FAINT,h.bold,true)
+ h.keycap(86,20,"K")
+ if points:
+  h.draw_rect(SHOP,h.GOLD,false)
+  h.draw_circle(Vector2(111,17),10,h.GOLD,true,-1,true)
+  h.label(111,22,str(points),14,h.INK,h.bold,true)
  var tip="Spend gold on equipment."
  if points:
   tip="%d points available. Choose a skill or stat."%points if h.Build.P.can_train_stat(a) else "Choose Q, E or F to start."
@@ -74,7 +78,7 @@ static func belt(h,sim,a):
 static func health(h,a,x,y,w):
  var color=LIFE if a.hp>a.cap*.25 else h.TEAMS[1]
  h.glyph("heart",x+8,y+10,color,.66)
- h.label(x+22,y+16,"%d"%ceili(a.hp),17,h.IVORY,h.bold)
+ h.label(x+22,y+16,"%d"%ceili(a.hp),19,h.IVORY,h.bold)
  h.bar(x,y+22,w,5,a.hp/a.cap,color)
 
 static func hero(h,sim,a):
@@ -88,7 +92,7 @@ static func hero(h,sim,a):
  var xp=1. if a.level==sim.MAX_LEVEL else a.xp/100.
  if xp>0: h.draw_arc(c,24,-PI*.5,TAU*xp-PI*.5,48,h.GOLD,2,true)
  h.draw_circle(c+Vector2(15,15),11,h.BASE,true,-1,true)
- h.label(c.x+15,c.y+20,str(a.level),13,h.GOLD,h.bold,true)
+ h.label(c.x+15,c.y+20,str(a.level),15,h.GOLD,h.bold,true)
  health(h,a,x,y+5,120)
  h.glyph("home",x+89,y+15,h.FAINT,.62)
  h.label(x+109,y+20,"B" if a.return_cd<=0 else str(ceili(a.return_cd)),12,h.GOLD,h.bold,true)
@@ -127,9 +131,9 @@ static func shooter(h,a):
  if a.prone: state="Prone"
  if a.loading>0: state="Reload"
  elif a.ammo[i]==0: state="Empty" if bomb or a.reserve[i]==0 else "R   Load"
- h.label(x+10,y+25,state,11 if state.length()>11 else 13,h.FAINT,h.bold)
+ h.label(x+10,y+25,state,h.fit(state,h.bold,15,78),h.FAINT,h.bold)
  var ammo=str(a.ammo[i]) if bomb else "%d/%d"%[a.ammo[i],a.reserve[i]]
- h.label(x+126,y+26,ammo,17,h.IVORY if a.ammo[i] else h.TEAMS[1],h.bold,true)
+ h.label(x+126,y+26,ammo,h.fit(ammo,h.bold,20,74),h.IVORY if a.ammo[i] else h.TEAMS[1],h.bold,true)
  h.ShooterHUD.context_hint(h,a,i,bomb,h.size.y-98)
  if a.loading>0 or a.drawing>0:
   var fill=1.-a.loading/h.S.RELOAD_TIME[i] if a.loading>0 else 1.-a.drawing/h.S.DRAW_TIME
@@ -150,9 +154,9 @@ static func kingdom(h,sim,a):
  var cap=sim.Pop.capacity(sim,a.t)
  var food=crown.town.food
  h.wheat(Vector2(32,65),h.GOLD,.85)
- h.label(47,70,str(food),14,h.IVORY if food>=sim.Production.FOOD else h.TEAMS[1],h.bold)
+ h.label(47,70,str(food),16,h.IVORY if food>=sim.Production.FOOD else h.TEAMS[1],h.bold)
  h.glyph("villager",119,65,MANA,.7)
- h.label(133,70,"%d/%d"%[n,cap],13,h.IVORY if n<cap else h.GOLD,h.bold)
+ h.label(133,70,"%d/%d"%[n,cap],15,h.IVORY if n<cap else h.GOLD,h.bold)
  h.explain(h.village_action(0),"Build farm   ·   Y",Command.farm_help(sim,a.t)+"\nEach recruit costs %d food."%sim.Production.FOOD)
  h.explain(h.village_action(1),"Water   ·   L",h.city.growth(sim,a.t,n)+"\n"+sim.Pop.spring_help(sim,a.t))
  var court=h.court()

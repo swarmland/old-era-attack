@@ -47,9 +47,9 @@ static func bank(h,a,totals):
    title=sim.Vale.RESOURCES[i].capitalize()
    info="%d stored"%bank[i]
    h.atlas.resource(p+Vector2(15,16),i,1.12)
-   h.label(p.x+29,p.y+21,str(bank[i]),14 if bank[i]<10000 else 11,h.IVORY,h.bold)
+   h.label(p.x+29,p.y+21,str(bank[i]),16 if bank[i]<1000 else 13,h.IVORY,h.bold)
    h.glyph("villager",p.x+76,p.y+16,tint,.54)
-   h.label(p.x+90,p.y+20,str(n),11,tint,h.bold,true)
+   h.label(p.x+90,p.y+20,str(n),13,tint,h.bold,true)
    if i: h.box(p.x,p.y+7,1,18,h.LINE)
   else:
    h.Field.plate(h,r)

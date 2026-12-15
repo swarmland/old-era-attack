@@ -65,8 +65,8 @@ func _init():
  m=Match.new()
  a=m.u[1]
  a.gold=300
- for i in [5,5,6,6,5]: m.command(1,i,a.p)
- check(is_equal_approx(a.power,1.30) and a.cap==4870 and a.hp==a.cap and a.gold==60 and a.items.size()==4,"Repeated gear pays diminishing returns and respects slots")
+ for i in [5,5,6,6,7,8]: m.command(1,i,a.p)
+ check(is_equal_approx(a.power,1.) and a.cap==4550 and a.hp==a.cap and a.gold==20 and a.items==m.Armor.NAMES,"Each armor piece charges once and grants HP without changing power")
  var base=m.spawn("tower",1,a.p+Vector2.RIGHT*25)
  m.hurt(a,base,100)
  check(base.hp==350,"Distant Shooter damage against buildings reduced")

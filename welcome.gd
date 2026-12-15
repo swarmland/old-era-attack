@@ -60,7 +60,7 @@ static func overview(h,x,y):
   h.draw_circle(center,16,Color(c,.1))
   h.draw_arc(center,16,0,TAU,40,Color(c,.68),1.4,true)
   h.label(center.x,center.y+6,str(i+1),16,c,h.bold,true)
-  h.label(x+407,line,actions[i][0],18,h.IVORY,h.bold)
+  h.label(x+407,line,actions[i][0],21,h.IVORY,h.title)
   h.label(x+407,line+25,actions[i][1],16,h.FAINT)
 
 static func team(h,mid):
@@ -91,7 +91,7 @@ static func sidebar(h,y):
   h.tile(Rect2(46,top,440,66),j,selected,h.GOLD)
   h.role_icon(Vector2(79,top+33),j,h.GOLD if selected else h.FAINT)
   h.label(114,top+27,h.role_names[j],23,h.IVORY,h.title)
-  h.label(231,top+26,ROLES[j][0],14,h.GOLD if selected else h.FAINT,h.bold)
+  h.label(231,top+26,ROLES[j][0],15,h.GOLD if selected else h.FAINT,h.bold)
   h.label(114,top+51,ROLES[j][1],16,h.IVORY)
  h.section(46,y+613,440,"MATCH")
  for j in 3:

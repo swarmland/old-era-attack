@@ -38,6 +38,12 @@ func check_art():
    var actions=h.Welcome.steps(job,race)
    var fits=actions.all(func(row):return h.body.get_string_size(row[1],HORIZONTAL_ALIGNMENT_LEFT,-1,16).x<=441)
    check(actions.size()==3 and fits,"Opening steps fit role %d race %d"%[job,race])
+   if h.Roster.click_hero(job):
+    for slot in 4:
+     var text=h.Loadouts.summary(job,race,slot)
+     var points=h.fit(text,h.body,15,374)
+     var width=h.body.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x
+     check(not text.is_empty() and width<=374 and points>=14,"Role guide fits %d / %d / %d"%[job,race,slot])
  check(art.symbols.texture!=null,"Skill silhouettes rasterize")
  for j in 4: check(art.symbols.TILES.has(44+j),"Alternate spell has a symbol")
  var ids={}

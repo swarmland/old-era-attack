@@ -32,7 +32,31 @@ func surface_bounds():
   else:
    check(absf(area-mesh.size.x*mesh.size.y)<1.,"Continuous coverage across the sheet")
 
+func fleet_destinations():
+ var m=M.new()
+ m.crowns[0].fort.age=2
+ m.crowns[0].fort.naval=true
+ m.banks[0]=[1500,1500,1500,1500]
+ for i in m.navy.LIMIT: m.command(3,C.TRANSPORT,Vector2.ZERO)
+ var ships=m.navy.fleet(m,0)
+ check(ships.size()==6,"Six transports available for course checks")
+ var orders=[Vector2(-500,-390),Vector2(-462,-306)]
+ for x in [-1,1]:
+  for y in [-1,1]: orders.append(A.LIMIT*Vector2(x,y))
+ for target in orders:
+  m.command(3,C.SAIL,target)
+  var anchors=[]
+  var lead=Vector2(m.navy.destination(target))*m.navy.CELL
+  var valid=true
+  for ship in ships:
+   if not m.navy.routes.has(ship.id) or ship.goal.distance_to(lead)>32. or A.region(ship.goal)>=0: valid=false
+   for anchor in anchors:
+    if anchor.distance_squared_to(ship.goal)<42.: valid=false
+   anchors.append(ship.goal)
+  check(valid,"Separate berths near the selected fleet destination "+str(target))
+
 func _initialize():
+ fleet_destinations()
  var m=M.new()
  surface_bounds()
  check(abs(A.dry_cells-291034)<2911 and A.polygons.size()==6,"Six landmasses retain the expanded headlands within one percent")

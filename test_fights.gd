@@ -38,7 +38,12 @@ func formation_checks():
  shooter.boots=3
  var before=shooter.hp
  m.hurt(a,shooter,100.)
- check(is_equal_approx(before-shooter.hp,70.),"Max armor absorbs 30% of Wizard damage")
+ check(is_equal_approx(before-shooter.hp,100.),"Boots alone give no magic resistance")
+ shooter.gold=60
+ m.command(5,m.Cmd.BRACELET,shooter.p)
+ before=shooter.hp
+ m.hurt(a,shooter,100.)
+ check(is_equal_approx(before-shooter.hp,70.),"Ward bracelet absorbs 30% of Wizard damage")
 
 func _initialize():
  formation_checks()

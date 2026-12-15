@@ -5,6 +5,7 @@ const COST=[[120,160],[100,120],[50,90]]
 const LIMIT=6
 const BERTHS=6
 const CELL=3
+const BERTH_GAP_SQUARED=42.
 const REACH=12.
 var sea:AStarGrid2D
 var coast=PackedVector2Array()
@@ -37,7 +38,7 @@ func harbor(p,occupied=[]):
  for q in coast:
   var d=q.distance_squared_to(p)
   if d<best and not Isles.bridge(q):
-   if occupied.any(func(at):return at.distance_squared_to(q)<42.): continue
+   if occupied.any(func(at):return at.distance_squared_to(q)<BERTH_GAP_SQUARED): continue
    best=d
    anchor=q
  return anchor
@@ -70,13 +71,13 @@ func order(sim,king,action,p):
  var t=king.t
  var f=sim.crowns[t].fort
  var ships=fleet(sim,t)
+ if action in [Cmd.WARSHIP,Cmd.TRANSPORT]: sim.Pop.refresh_supply(sim,t)
  var reason=restriction(sim,t,action,ships)
  if reason!="": return sim.note(king,reason)
  if action==Cmd.SAIL:
   var anchors=[]
-  for i in ships.size():
-   sail(ships[i],p+Vector2.from_angle(i*2.4)*sqrt(i)*6.,anchors)
-   anchors.append(ships[i].goal)
+  for ship in ships:
+   if sail(ship,p,anchors): anchors.append(ship.goal)
   return
  if action==Cmd.BOARD:
   var count=0
@@ -102,12 +103,31 @@ func order(sim,king,action,p):
  ship.heavy=false
  ship.face=.55 if t==0 else PI+.55
  sim.note(king,ship.k.capitalize()+" launched   ·   J to sail")
+ return ship
 
 func destination(p,anchors=[]):
  chart()
  var cell=Vector2i((p/CELL).round())
- if not sea.is_in_boundsv(cell) or sea.is_point_solid(cell): cell=Vector2i(harbor(p,anchors)/CELL)
- return cell
+ if not sea.is_in_boundsv(cell) or sea.is_point_solid(cell):
+  # Use one beach for the order. Offsetting the inland click can put
+  # following ships on the opposite side of an island.
+  return Vector2i(harbor(p if anchors.is_empty() else anchors[0],anchors)/CELL)
+ if anchors.is_empty(): return cell
+ # At map edges a formation offset can fall outside the grid. Choose
+ # the closest free water around the flagship instead of a distant port.
+ var preferred=p+Vector2.from_angle(anchors.size()*2.4)*sqrt(anchors.size())*6.
+ var best=INF
+ var chosen=cell
+ for y in range(-7,8):
+  for x in range(-7,8):
+   var candidate=cell+Vector2i(x,y)
+   if not sea.is_in_boundsv(candidate) or sea.is_point_solid(candidate): continue
+   var q=Vector2(candidate)*CELL
+   var cost=q.distance_squared_to(preferred)
+   if cost>=best or anchors.any(func(at):return at.distance_squared_to(q)<BERTH_GAP_SQUARED): continue
+   chosen=candidate
+   best=cost
+ return chosen if best<INF else Vector2i(harbor(p,anchors)/CELL)
 
 func passage(ship,cell):
  chart()
@@ -115,9 +135,10 @@ func passage(ship,cell):
 
 func sail(ship,p,anchors):
  var path=passage(ship,destination(p,anchors))
- if path.is_empty(): return
+ if path.is_empty(): return false
  ship.goal=path[-1]
  routes[ship.id]={path=path,index=0}
+ return true
 
 func transfer(sim,ship):
  if not passengers.has(ship.id): passengers[ship.id]=[]

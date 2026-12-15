@@ -87,7 +87,7 @@ func draw(h,sim,a,totals):
    h.draw_rect(r,Color(h.GOLD,.14 if active else .07))
    h.box(r.position.x,r.position.y,r.size.x,2,h.GOLD)
   h.glyph(ICONS[i],r.position.x+21,r.get_center().y,h.GOLD if active else h.Field.LIFE,.81)
-  h.label(r.position.x+41,r.position.y+23,NAMES[i],14,tint,h.bold)
+  h.label(r.position.x+41,r.position.y+23,NAMES[i],16,tint,h.bold)
   var hint="Click to locate your selection. Esc clears it." if i==ORDERS and ui.ids.size() else HELP[i]
   h.explain(r,NAMES[i],hint)
  if current(h)==ORDERS:
@@ -122,6 +122,6 @@ func draw(h,sim,a,totals):
    hint="Already deployed"
   h.draw_rect(r,Color(h.GOLD,.15 if h.hovered(r) else .05))
   h.glyph(icon,r.get_center().x,r.position.y+20,h.GOLD,.96)
-  h.label(r.position.x+8,r.position.y+14,key,11,h.GOLD,h.bold,true)
-  h.label(r.get_center().x,r.end.y-7,name,13,h.IVORY,h.bold,true)
+  h.label(r.position.x+8,r.position.y+14,key,13,h.GOLD,h.bold,true)
+  h.label(r.get_center().x,r.end.y-7,name,14,h.IVORY,h.bold,true)
   h.explain(r,name+"   ·   "+key,hint)

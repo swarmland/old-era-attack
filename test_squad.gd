@@ -61,7 +61,7 @@ func tonics():
   var item=m.Cmd.EMBER_TONIC+role
   m.command(role,item,a.p)
   check(a.gold==1000 and not a.has("tonic"),"No tonic before four items")
-  for i in 4: m.command(role,m.Cmd.POWER,a.p)
+  for i in 4: m.command(role,m.Cmd.HELMET+i if role==m.Roster.SHOOTER else m.Cmd.POWER,a.p)
   var bank=a.gold
   m.command(role,item,a.p)
   check(a.gold==bank,"Brief shop transition protects against double clicks")

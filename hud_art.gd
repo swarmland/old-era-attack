@@ -82,8 +82,8 @@ func action(h,card,id,j,ready,empowered,hue,a,duration,shifted):
   if not symbols.paint(h,card,44+j,shade): h.draw_texture_rect(spells[j],card,false,shade)
  else: icon(h,card,id,Color.WHITE if ready else Color("6a7382"))
  if wizard and not h.focused() and (j!=0 or h.Z.Arcana.human(a)):
-  h.box(x+42,card.position.y,38,17,h.BASE)
-  h.label(x+61,card.position.y+13,"Shift",12,h.GOLD if shifted else h.FAINT,h.bold,true)
+  h.box(x+1,card.position.y,38,17,h.BASE)
+  h.label(x+20,card.position.y+13,"Shift",12,h.GOLD if shifted else h.FAINT,h.bold,true)
  h.draw_rect(card,edge,false,2.)
  if remaining>0:
   h.draw_rect(card,Color("02091277"))
@@ -99,7 +99,7 @@ func action(h,card,id,j,ready,empowered,hue,a,duration,shifted):
  if h.focused(): key=Rect2(x-2,card.end.y-15,17,17)
  h.draw_rect(key,h.BASE)
  h.draw_rect(key,edge,false,1.)
- h.label(key.get_center().x,key.end.y-4,h.KEYS[j],12 if h.focused() else 16,h.IVORY,h.bold,true)
+ h.label(key.get_center().x,key.end.y-4,h.KEYS[j],14 if h.focused() else 16,h.IVORY,h.bold,true)
 
 func cast_bar(h,a,clock):
  var spell=a.spell

@@ -38,10 +38,14 @@ func button(x,y,w,h,id,txt,selected=false):
  var rect = Rect2(x,y,w,h)
  buttons.append([rect,id])
  var hover = rect.has_point(get_local_mouse_position())
- var fill = GOLD if id==6 else (Color("294354") if hover or selected else PANEL)
- box(x,y,w,h,fill.lightened(.1) if hover else fill)
- draw_rect(rect,GOLD if selected else Color("415465"),false,1)
- label(x+w/2,y+h/2+6,txt,17,INK if id==6 else (GOLD if selected else IVORY),bold,true)
+ var primary=id==6
+ var accent=TEAMS[1] if id==33 else GOLD
+ var fill=GOLD if primary else (Color("253f50") if hover or selected else PANEL)
+ gradient(rect,fill.lightened(.17 if hover else .06),fill.darkened(.07 if primary else .23))
+ draw_rect(rect,accent if selected or hover or primary else Color("456073"),false,1.5)
+ if selected: box(x+2,y+h-3,w-4,2,accent)
+ var ink=INK if primary else (accent if selected or id==33 else IVORY)
+ label(x+w/2,y+h/2+6,txt,fit(txt,bold,19 if primary else 17,w-14),ink,bold,true)
 
 func click(p):
  for b in buttons:
@@ -138,11 +142,9 @@ func ability(x,y,index,name,text,cooldown,c):
  art.icon(self,Rect2(x,y-5,48,48),art.skill_id(game.pick,game.selection(),index))
  draw_rect(Rect2(x,y-5,48,48),BRASS,false,1.)
  keycap(x+59,y-3,KEYS[index],c)
- label(x+93,y+14,name,18,IVORY,bold)
+ label(x+93,y+14,name,fit(name,title,20,210),IVORY,title)
  label(x+313,y+14,"%ss"%cooldown,15,c,bold)
- var font_size=16
- while font_size>13 and body.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x>355: font_size-=1
- label(x+59,y+40,text,font_size,FAINT)
+ label(x+59,y+40,text,fit(text,body,16,355),FAINT)
 
 func loadout():
  var r=game.pick
@@ -187,9 +189,8 @@ func loadout():
  var tip=""
  if r in [0,2]:
   var kit=W if r==0 else Z
-  var tips=kit.DETAILS[race] if r==2 else (W.SHORT_FRONT if race in [0,3] else W.SHORT_SHADE)
   for j in 4:
-   ability(x+430*(j%2),y+137+floori(j/2.)*62,j,kit.SKILLS[race][j],tips[j],kit.TIMES[race][j],accent)
+   ability(x+430*(j%2),y+137+floori(j/2.)*62,j,kit.SKILLS[race][j],Loadouts.summary(r,race,j),kit.TIMES[race][j],accent)
   tip=W.AURA_NAMES[race]+"   ·   8 m   /   "+W.AURA_TEXT[race] if r==0 else "Hold Shift for self heal, Frost pulse, Purify and Shatter. Each shares its usual key’s cooldown."
  else:
   var rows=([[S.TRAITS[race],S.PASSIVE_TEXT[race]],["E    "+S.POWERS[race],S.ACTIVE_TEXT[race]],["Charge","Land 3 hits on units. Charge fades after 4 seconds."]]
@@ -495,17 +496,17 @@ func production_tile(sim,a,j,race,bank,totals):
  draw_rect(row,GOLD if hot else LINE,false,1.)
  var key="Y" if j==Production.FARM else str((j+1)%10)
  if focused():
-  label(row.get_center().x,row.end.y-7,Production.display_name(item.kind),13,color,bold,true)
+  label(row.get_center().x,row.end.y-7,Production.display_name(item.kind),14,color,bold,true)
  if focused() and not locked:
   var tint=GOLD if enough else FAINT
-  label(row.position.x+8,row.position.y+14,key,11,tint,bold,true)
+  label(row.position.x+8,row.position.y+14,key,13,tint,bold,true)
   box(row.position.x+3,row.end.y-2,row.size.x-6,2,Color(TEAMS[0] if j<Production.ARMORY else GOLD,.66 if enough else .2))
  elif not focused(): label(row.position.x+6,row.position.y+15,key,13,GOLD if enough and not locked else FAINT,bold)
  var center=row.get_center()
  if focused(): center.y=row.position.y+20
  if j==Production.FARM: wheat(center,color,1.1)
  else: glyph(item.kind,center.x,center.y,color,1. if focused() else 1.13)
- if locked: glyph("lock",row.end.x-6,row.position.y+7,FAINT,.56)
+ if locked: glyph("lock",row.end.x-9,row.position.y+9,FAINT,.63)
  if not hovered(row): return
  var verb="Build" if item.source==Production.BUILDING else "Train"
  var price=Production.price(sim,j)
@@ -518,23 +519,21 @@ func production_tile(sim,a,j,race,bank,totals):
  if j==Production.SIEGE and title_text!="Siege": title_text+=" (Siege)"
  explain(row,verb+" "+title_text+"   ·   "+key,price+"\n"+hint)
 
-const OFFERS=["power","heart","blast","prism"]
-const OFFER_NAMES=["Ember Gauntlet","Heart of Dawn","Echo Orb","Star Prism"]
-const OFFER_STATS=["power","max HP","area radius","to charge passive"]
+const OFFERS=["power","heart","blast"]
+const OFFER_NAMES=["Ember Gauntlet","Heart of Dawn","Echo Orb"]
+const OFFER_STATS=["power","max HP","area radius"]
 
 func offer_bonus(item:int,prior:Array) -> String:
  match item:
   0: return "+%d%%"%Cmd.power_percent(prior)
   1: return "+%d"%Cmd.vitality_hp(prior)
   2: return "+%.2f m"%Cmd.BLAST_RADIUS
-  _: return "2 hits"
+  _: return ""
 
-func offer_effect(item:int,prior:Array,role:int) -> String:
- var effect=offer_bonus(item,prior)+" "+OFFER_STATS[item]
- if role==Roster.SHOOTER: effect+="   ·   +%d gear HP"%Cmd.SHOOTER_GEAR_HP
- return effect
+func offer_effect(item:int,prior:Array) -> String:
+ return offer_bonus(item,prior)+" "+OFFER_STATS[item]
 
-const OFFER_COLORS=[Color("ff985f"),Color("ff7484"),Color("77d9ff"),Color("da9aff")]
+const OFFER_COLORS=[Color("ff985f"),Color("ff7484"),Color("77d9ff")]
 
 const Tonics=preload("res://tonics.gd")
 
@@ -548,44 +547,40 @@ func draw_shop(a):
  if tonics: Tonics.draw(self,a)
  if Roster.click_hero(a.role): explain(Rect2(18,78,259,40),"Build   ·   K","Rank up skills, compare all nine items, or forge your gear.")
  else: explain(Rect2(18,78,259,40),"Shop   ·   Four item slots","Use the number keys to purchase an upgrade. Bought items fill the slots below.")
- for i in (0 if tonics else (4 if a.role==Roster.SHOOTER else 3)):
+ for i in (0 if tonics else 3):
   var tile_box=offer_box(i,a.role)
   var x=tile_box.get_center().x
-  var cost=S.PRISM_COST if i==3 else Cmd.ITEM_COST
-  var owned=i==3 and "Prism" in a.items
-  var ready=not owned and a.gold>=cost and a.items.size()<Cmd.ITEM_LIMIT
-  var hue=OFFER_COLORS[i] if ready or owned else FAINT
+  var cost=Cmd.ITEM_COST
+  var ready=a.gold>=cost and a.items.size()<Cmd.ITEM_LIMIT
+  var hue=OFFER_COLORS[i] if ready else FAINT
   gradient(tile_box,Color(hue,.18),Color(hue,.02))
   draw_rect(tile_box,Color(hue,.52),false,1.)
   var icon_rect=Rect2(x-21,120,42,42)
-  draw_texture_rect(art.relics[i],icon_rect,false,Color.WHITE if ready or owned else FAINT)
+  draw_texture_rect(art.relics[i],icon_rect,false,Color.WHITE if ready else FAINT)
   draw_rect(icon_rect,hue,false,1.)
   box(tile_box.position.x+1,120,16,18,BASE)
-  var key=str(i+(5 if a.role==Roster.SHOOTER else 1))
+  var key=str(i+1)
   label(tile_box.position.x+5,134,key,13,IVORY,bold)
   label(x,177,offer_bonus(i,a.items),14,IVORY,bold,true)
-  if owned: glyph("check",x,193,TEAMS[0],.71)
-  else:
-   atlas.resource(Vector2(x-15,194),0,.86)
-   label(x+7,199,str(cost),14,GOLD if ready else FAINT,bold,true)
+  atlas.resource(Vector2(x-15,194),0,.86)
+  label(x+7,199,str(cost),14,GOLD if ready else FAINT,bold,true)
   if hovered(tile_box):
    var requirement="%d gold"%cost
-   if owned: requirement="Equipped"
-   elif a.items.size()>=Cmd.ITEM_LIMIT: requirement="Inventory full"
+   if a.items.size()>=Cmd.ITEM_LIMIT: requirement="Inventory full"
    elif a.gold<cost: requirement="Need %d more gold"%(cost-a.gold)
-   explain(tile_box,OFFER_NAMES[i]+"   ·   "+key,offer_effect(i,a.items,a.role)+"   ·   "+requirement,art.relics[i])
+   explain(tile_box,OFFER_NAMES[i]+"   ·   "+key,offer_effect(i,a.items)+"   ·   "+requirement,art.relics[i])
  for i in (0 if a.items.is_empty() else 4):
   var x=29+i*60
   box(x,216,56,32,PANEL)
   if i>=a.items.size(): diamond(x+28,232,3,FAINT)
   else:
-   var item=3 if a.items[i]=="Prism" else Cmd.ITEMS.find(a.items[i])
+   var item=Cmd.ITEMS.find(a.items[i])
    if item>=0:
     var slot=Rect2(x,216,56,32)
     draw_texture_rect(art.relics[item],Rect2(x+13,217,30,30),false)
     draw_rect(slot,Color(OFFER_COLORS[item],.65),false,1.)
     if hovered(slot):
-     explain(slot,OFFER_NAMES[item]+"   ·   Slot %d"%(i+1),offer_effect(item,a.items.slice(0,i),a.role),art.relics[item])
+     explain(slot,OFFER_NAMES[item]+"   ·   Slot %d"%(i+1),offer_effect(item,a.items.slice(0,i)),art.relics[item])
    elif item<0 and a.items[i] in Build.P.GEAR:
     glyph(Build.P.GLYPHS[Build.P.GEAR.find(a.items[i])],x+28,232,TEAMS[0])
  Build.shortcut(self,a)
@@ -1171,9 +1166,12 @@ func draw_skills(sim,a,r,race):
   var available=Build.P.can_train(a,j)
   if not learned or available:
    var badge="+" if available else ("L6" if j==3 and a.level<6 else "–")
-   box(card.end.x-25,card.position.y,25,20,INK)
-   label(card.end.x-12,card.position.y+15,badge,16,GOLD if available else FAINT,bold,true)
-  for point in Build.P.rank(a,j): diamond(card.position.x+8+point*7,card.position.y+2,2.5,GOLD)
+   if available: draw_rect(card,GOLD,false,1.5)
+   box(card.end.x-20,card.position.y,20,18,GOLD if available else INK)
+   label(card.end.x-10,card.position.y+14,badge,18 if available else 13,INK if available else FAINT,bold,true)
+  for point in Build.P.rank(a,j):
+   if focused(): diamond(card.position.x+6+point*6,card.position.y+2,2.5,GOLD)
+   else: diamond(card.position.x+4,card.position.y+23+point*8,2.5,GOLD)
   if hovered(card):
    var help=Loadouts.description(r,race,j)
    if r==Roster.WARRIOR and j==0 and W.front(a):
@@ -1253,15 +1251,15 @@ func team_board(sim,a,team,left,y,finished):
  bar(left+91,y+68,233,10,palace,c)
  label(left+362,y+79,"%d%%"%ceili(palace*100),16,c,bold,true)
  label(left+409,y+78,"King alive" if sim.king_alive(team) else "King down",16,IVORY if sim.king_alive(team) else FAINT,bold)
- label(left+18,y+128,"ROLE",13,FAINT,bold)
- label(left+198,y+128,"PLAYER",13,FAINT,bold,true)
- label(left+252,y+128,"LINEAGE" if finished else ("STATUS" if friendly else "LAST SEEN"),13,FAINT,bold)
+ label(left+18,y+128,"ROLE",14,FAINT,bold)
+ label(left+198,y+128,"PLAYER",14,FAINT,bold,true)
+ label(left+252,y+128,"LINEAGE" if finished else ("STATUS" if friendly else "LAST SEEN"),14,FAINT,bold)
  for j in 3: label(left+426+j*51,y+128,["K","D","A"][j],15,GOLD,bold,true)
  for role in 4:
   var b=sim.u[Roster.slot(team,role)]
   var human=sim.humans.has(b.id)
   var race=Loadouts.lineage(sim,b)
-  var hero=K.SPECIALISTS[race] if role==Roster.KING else Loadouts.TITLES[role][race]
+  var hero=Loadouts.TITLES[role][race]
   var top=y+141+role*72
   var mine=b.id==a.id
   box(left,top,556,67,c.darkened(.8) if mine else Color("142838"))
@@ -1270,7 +1268,10 @@ func team_board(sim,a,team,left,y,finished):
    draw_rect(Rect2(left,top,556,67),Color(c,.52),false,1)
   role_icon(Vector2(left+31,top+34),role,c)
   var level=Roster.click_hero(role) and b.has("level") and (friendly or game.world.in_sight(b.p))
-  label(left+60,top+28,role_names[role]+("  %d"%b.level if level else ""),17,IVORY,bold)
+  label(left+60,top+28,role_names[role],18,IVORY,title)
+  if level:
+   draw_circle(Vector2(left+45,top+47),11,BASE)
+   label(left+45,top+52,str(b.level),14,GOLD,bold,true)
   label(left+60,top+51,hero,15,Roster.COLORS[race])
   box(left+165,top+21,66,25,Color(c,.14) if human else BASE)
   label(left+198,top+39,"YOU" if mine else ("PLAYER" if human else "AI"),13,c if human else FAINT,bold,true)
@@ -1313,7 +1314,8 @@ func draw_roster(sim,a,finished=false):
   label(x+798,y+57,"LIVE     "+elapsed,17,IVORY,bold)
   button(x+984,y+28,162,45,35,"Tab    Close")
  for team in 2: team_board(sim,a,team,x+24+576*team,y+99,finished)
- label(x+32,y+566,"K   Kills      D   Deaths      A   Assists",15,FAINT,bold)
+ box(x+24,y+534,1132,1,LINE)
+ label(x+32,y+566,"K   Kills      D   Deaths      A   Assists",16,FAINT,bold)
  if finished:
   var town=sim.crowns[a.t].town
   label(x+32,y+600,"Your city    ·    %d food delivered    ·    %d staffed springs"%[town.delivered,town.supplied],15,IVORY)
@@ -1394,7 +1396,7 @@ func match_options(sim,a):
  label(left,y+138,["Click to move or chase. Scroll to zoom.","WASD   ·   Ctrl crouch   ·   Shift sprint   ·   Space jump",
   "Click to move or chase. Aim spells with the cursor.","Drag to select. Right-click for orders. N finds workers."][role],16,FAINT)
  for i in 4:
-  var row=y+171+43*i
+  var row=y+165+43*i
   if role==1:
    ShooterHUD.guide(self,a,i,left,row,hue)
    continue
@@ -1405,11 +1407,11 @@ func match_options(sim,a):
    label(left+134,row+17,help[i],15,FAINT)
    continue
   keycap(left,row,KEYS[i],hue)
-  label(left+37,row+17,Loadouts.skill(role,race,i),16,IVORY,bold)
-  var text=Loadouts.description(role,race,i)
-  var font_size=15
-  while font_size>12 and body.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x>321: font_size-=1
-  label(left+134,row+17,text,font_size,FAINT)
+  var skill=Loadouts.skill(role,race,i)
+  var summary=Loadouts.summary(role,race,i)
+  label(left+37,row+5,skill,18,IVORY,title)
+  label(left+37,row+23,summary,fit(summary,body,15,374),FAINT)
+  art.icon(self,Rect2(left+420,row-6,32,32),art.skill_id(role,race,i))
  if role==1: label(left,y+341,"E   "+S.POWERS[race]+"     ·     K   Armory     ·     G   Rescue",15,GOLD,bold)
  if role==Roster.WIZARD: label(left,y+341,"Shift    Self heal   /   Frost pulse   /   Purify   /   Shatter",15,GOLD,bold)
  section(left,y+370,456,"QUICK KEYS")

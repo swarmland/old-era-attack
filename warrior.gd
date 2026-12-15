@@ -72,7 +72,7 @@ static func setup(a):
  a.merge({lineage=a.t,claimed=false})
  reset(a)
 
-static func reset(a):
+static func clear_kit(a):
  a.swift_until=0.
  a.swing_until=0.
  a.guard_until=0.
@@ -82,6 +82,9 @@ static func reset(a):
  a.beats=0
  a.shadow_until=0.
  a.echo=0.
+
+static func reset(a):
+ clear_kit(a)
  a.erase("taunter")
  a.erase("taunt_until")
  a.erase("stun_until")
@@ -90,7 +93,8 @@ static func claim(a,choice):
  if a.k!="warrior" or a.claimed or choice<0 or choice>=NAMES.size(): return false
  a.claimed=true
  a.lineage=choice
- reset(a)
+ # A new controller inherits any enemy crowd control still in effect.
+ clear_kit(a)
  for i in 4: a.cd[i]=minf(a.cd[i],TIMES[choice][i])
  return true
 

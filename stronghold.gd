@@ -76,6 +76,7 @@ static func reinforce(sim,t):
  var king=sim.u[Roster.king(t)]
  if f.reinforced: return sim.note(king,"Reserve guard already deployed")
  if sim.banks[t][0]<60 or sim.banks[t][2]<80: return sim.note(king,"Guard needs 60 gold and 80 stone")
+ sim.Pop.refresh_supply(sim,t)
  var error=sim.Production.recruitment_error(sim,t,2)
  if error!="": return sim.note(king,error)
  sim.crowns[t].town.food-=2*sim.Production.FOOD

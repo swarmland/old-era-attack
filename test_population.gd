@@ -59,6 +59,35 @@ func supply():
  P.update(m,0)
  check(P.capacity(m,0)==15,"Expired claims reduce population capacity")
 
+func live_supply(t):
+ var m=Match.new()
+ var king=m.Roster.king(t)
+ var site=springs(m)[0]
+ var worker
+ for i in P.SPRING_CREW:
+  worker=m.spawn("villager",t,site.p)
+  worker.job=site.id
+  worker.manual=true
+ m.Fort.harvest(m,worker,site,12)
+ m.banks[t]=[500,500,500,500]
+ var fort=m.crowns[t].fort
+ fort.age=2
+ fort.naval=true
+ var town=m.crowns[t].town
+ while P.census(m,t)<P.BASE_CAP: m.spawn("soldier",t,Vector2.ZERO)
+ for order in [m.Cmd.TRAIN,m.Cmd.TRANSPORT,m.Cmd.REINFORCE]:
+  worker.job=site.id
+  worker.manual=true
+  worker.erase("directive")
+  P.update(m,t)
+  check(P.capacity(m,t)==60 and m.RTS.order(m,king,[worker.id],m.RTS.HOLD,worker.p),"Reassign one spring worker before recruitment")
+  var before=m.banks[t].duplicate()
+  m.command(king,order,Vector2.ZERO)
+  check(P.census(m,t)==15 and P.capacity(m,t)==15 and m.banks[t]==before and town.food==60,"No stale water capacity or charge for order "+str(order))
+ worker.erase("directive")
+ worker.job=site.id
+ check(m.command(king,m.Cmd.TRAIN,Vector2.ZERO) and P.census(m,t)==16,"Returning workers restore capacity immediately")
+
 func delivery(t):
  var m=Match.new()
  var k=4*t+3
@@ -279,7 +308,9 @@ func farm_routes(t):
  check(field.staffed and replacement.job==field.id,"Automatic replacement after a lost farmer")
 
 func _initialize():
- for t in 2: farm_routes(t)
+ for t in 2:
+  live_supply(t)
+  farm_routes(t)
  automatic_jobs()
  special_recruits()
  full_city()

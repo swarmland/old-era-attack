@@ -22,12 +22,14 @@ static func draw(h):
    var top=y+190+role*54
    var taken=game.sim.humans.has(id)
    var mine=id==game.me
-   h.box(left,top,376,48,Color(c,.15) if taken else h.BASE)
+   var seat=Rect2(left,top,376,48)
+   h.gradient(seat,c.darkened(.76) if taken else h.PANEL,h.BASE,true)
+   h.draw_rect(seat,Color(c,.55) if taken else h.LINE,false,1.5)
    if mine: h.box(left,top,3,48,h.GOLD)
    h.role_icon(Vector2(left+30,top+24),role,c if taken else h.FAINT)
    h.label(left+60,top+32,h.role_names[role],23,h.IVORY,h.title)
    var state="Held" if lobby.held(id) else "Open"
-   h.label(left+320,top+30,"YOU" if mine else ("Joined" if taken else state),16,h.GOLD if mine else (c if taken else h.FAINT),h.bold,true)
+   h.label(left+316,top+30,"YOU" if mine else ("Joined" if taken else state),16,h.GOLD if mine else (c if taken else h.FAINT),h.bold,true)
  if host:
   h.section(x+36,y+437,772,"HOST ADDRESS    /    UDP %d"%game.PORT)
   game.share_address.position=Vector2(x+36,y+450)
@@ -81,7 +83,9 @@ static func draw_picker(h):
    h.label(left+62,top+36,h.role_names[r],23,h.IVORY if free else h.FAINT,h.title)
    var info="Held" if state==Matching.HELD else "Joined"
    if free: info="Best fit" if m.recommended==slot else "Open"
-   h.label(left+303,top+34,info,16,h.GOLD if m.recommended==slot else h.FAINT,h.bold,true)
+   var recommended=free and m.recommended==slot
+   if recommended: h.box(left+254,top+13,92,30,Color(h.GOLD,.13))
+   h.label(left+300,top+34,info,16,h.GOLD if recommended else h.FAINT,h.bold,true)
  var tip="All seats taken. Waiting for an opening…"
  if m.lost and m.recommended>=0: tip="Seat changed. Select another open role."
  if m.selected>=0:

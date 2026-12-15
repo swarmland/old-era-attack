@@ -91,9 +91,15 @@ func network_sample(extra:int) -> bool:
  return true
 
 # Exercise missed sends and recovery across a full match without opening sockets.
-func network_match() -> bool:
+func network_match(draft=0,handoffs=false,swapped=false) -> bool:
  var host=Match.new()
- host.Bots.draft(host,0)
+ if draft<0 or draft>=host.Bots.LINEUPS.size():
+  push_error("Unknown bot draft")
+  return false
+ host.Bots.draft(host,draft,swapped)
+ var first_side=int(swapped)
+ var seats=[0,4]
+ var joined=0
  var projector=TeamView.new()
  var clients=[Match.new(),Match.new()]
  var streams=[Stream.new(),Stream.new()]
@@ -102,6 +108,22 @@ func network_match() -> bool:
  var received=0
  var tick=0
  while host.winner<0 and tick<20*4500:
+  # Alternate controllers without pausing the other team. Rejoining loses
+  # the local baseline, even when the server still has a valid delta.
+  if handoffs and tick%600==0:
+   var side=(joined+first_side)%2
+   var role=(joined/2)%4
+   var slot=host.Roster.slot(side,role)
+   var choice=(draft+joined/2+1)%host.Loadouts.count(role)
+   if not host.Loadouts.take_seat(host,slot,choice):
+    push_error("Seat %d rejected at tick %d"%[slot,tick])
+    return false
+   seats[side]=slot
+   clients[side]=Match.new()
+   last[side]=-1
+   joined+=1
+  if handoffs and tick%600==60:
+   host.Bots.handoff(host,seats[(joined+first_side-1)%2],false)
   for step in 2:
    host.tick(.05)
    tick+=1
@@ -116,7 +138,7 @@ func network_match() -> bool:
     skipped+=1
     continue
    var packet=stream.frame(view,view.effects,last[side])
-   if not Stream.install(client,side*4,last[side],packet,host.rallies[side].duplicate(true)):
+   if not Stream.install(client,seats[side],last[side],packet,host.rallies[side].duplicate(true)):
     push_error("Team %d rejected frame at tick %d"%[side,tick])
     return false
    for field in Snapshot.FIELDS:
@@ -128,12 +150,17 @@ func network_match() -> bool:
    received+=1
   host.effects.clear()
   if tick%6000==0: print("Verified through %d seconds"%roundi(host.clock))
+ if handoffs: print("Takeovers ",joined)
  print("Winner %d at tick %d, verified %d frames, skipped %d"%[host.winner,tick,received,skipped])
  return host.winner>=0
 
 func run():
  if "endurance" in OS.get_cmdline_user_args():
-  quit(0 if network_match() else 1)
+  var options=OS.get_cmdline_user_args()
+  var draft=0
+  for option in options:
+   if option.is_valid_int(): draft=int(option)
+  quit(0 if network_match(draft,"handoffs" in options,"swap" in options) else 1)
   return
  if "network" in OS.get_cmdline_user_args():
   quit(0 if network_sample(0) and network_sample(260) else 1)

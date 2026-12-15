@@ -4,8 +4,8 @@ extends RefCounted
 # fragments. Limit queued updates so a slow peer never stalls the others.
 const Roster=preload("res://roster.gd")
 const Cmd=preload("res://commands.gd")
-# The fort snapshot no longer includes an automatic siege timer.
-const VERSION=24
+# Shooter purchase IDs now buy unique armor pieces.
+const VERSION=25
 # Independent budgets allow control updates during a burst of city orders.
 const ACTION_RATE=12.
 const CONTROL_RATE=30.

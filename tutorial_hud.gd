@@ -89,7 +89,6 @@ static func draw(h,sim,a):
  h.draw_rect(Rect2(x+16,y+38,88,57),color,false,1.5)
  h.label(x+60,y+74,card[0],19,color,h.bold,true)
  for i in [1,2]:
-  var font=h.bold if i==1 else h.body
-  var n=20 if i==1 else 16
-  while n>12 and font.get_string_size(card[i],HORIZONTAL_ALIGNMENT_LEFT,-1,n).x>443: n-=1
+  var font=h.title if i==1 else h.body
+  var n=h.fit(card[i],font,22 if i==1 else 16,443)
   h.label(x+123,y+(60 if i==1 else 87),card[i],n,h.IVORY if i==1 else h.FAINT,font)

@@ -139,6 +139,7 @@ func _ready():
  entry.border_color=Color("486275")
  entry.set_border_width_all(1)
  entry.content_margin_left=14
+ address.add_theme_font_override("font",hud.body)
  address.add_theme_stylebox_override("normal",entry)
  address.add_theme_color_override("font_color",Color("fff3d9"))
  address.placeholder_text="Paste invite or enter host address"
@@ -146,6 +147,7 @@ func _ready():
  address.text_changed.connect(func(value): address.secret=Lobby.is_invite(value))
  share_address=LineEdit.new()
  hud.add_child(share_address)
+ share_address.add_theme_font_override("font",hud.body)
  share_address.add_theme_stylebox_override("normal",entry)
  share_address.add_theme_font_size_override("font_size",17)
  share_address.max_length=253
