@@ -12,7 +12,20 @@ func check(ok,label):
   failed+=1
   push_error(label)
 
+func test_fang():
+ var m=Match.new()
+ var a=m.u[0]
+ a.items=["Fang"]
+ a.hp=100.
+ for kind in ["wall","tower","vine","soldier"]:
+  var victim=m.spawn(kind,1,a.p+Vector2.RIGHT)
+  victim.hp=10.
+  var hp=a.hp
+  m.basic_attack(a,victim,m.STATS.warrior,true)
+  check(victim.hp==0 and is_equal_approx(a.hp,hp+(1. if kind=="soldier" else 0.)),"Fang on final hit against "+kind)
+
 func _init():
+ test_fang()
  for role in [0,2]:
   var m=Match.new()
   var a=m.u[role]

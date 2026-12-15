@@ -94,7 +94,8 @@ vec3 stream_reflection(vec3 color,vec3 p,vec3 wp,mat4 view,mat4 proj,mat4 inv_pr
  vec3 normal=normalize(mat3(view)*vec3(wind,1.,.014*sin(drift.y*1.64+drift.x*.41)+.007*cos(drift.y*.55)));
  if(ocean){
   vec3 bands;
-  normal=mat3(view)*ocean_normal(clouds,wp.xz,TIME,true,bands);
+  vec2 caustics;
+  normal=mat3(view)*ocean_normal(clouds,wp.xz,TIME,true,bands,caustics);
  }
  vec3 incoming=ortho>.5?vec3(0.,0.,-1.):normalize(p);
  vec3 dir=reflect(incoming,normal);
@@ -198,12 +199,16 @@ void fragment(){
  }
  // Gentle highlight rolloff, cool shade and warm sunlight.
  float l=dot(col,vec3(.24,.66,.10));
- col=mix(vec3(l),col,.79);
+ // Lift the toe of the response in deep shade while retaining true black.
+ float toe=1.-smoothstep(.0,.47,l);
+ col=mix(vec3(l),col,.84);
+ col+=toe*min(col,vec3(.136))*vec3(.138,.142,.154);
  col*=mix(vec3(.94,1.01,1.09),vec3(1.06,1.014,.96),smoothstep(.16,.76,l));
- col=col*(1.12-.12*col);
+ col=col*(1.09-.09*col);
+ col-=.042*smoothstep(vec3(.72),vec3(1.),col);
  col=mix(col,smoothstep(vec3(-.045),vec3(1.055),col),.28);
  vec2 q=uv-.5;
- col*=1.-.49*pow(dot(q,q),1.38);
+ col*=1.-.35*pow(dot(q,q),1.38);
  ALBEDO=clamp(col,0.,1.);
  ALPHA=1.;
 }

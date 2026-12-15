@@ -88,6 +88,10 @@ func quality(level):
  stable_time=0.
  var low=level==0
  Surfaces.quality(low)
+ # Brood instances have private animation parameters and share one plate map.
+ for node in models.values():
+  if node is Veyra: node.skin.set_shader_parameter("carapace",scales.get_shader_parameter("carapace"))
+ for leaves_material in foliage_materials: leaves_material.set_shader_parameter("simple_mask",low)
  sun.shadow_enabled=not low
  leaves.visible=level>=2 and not wide
  daylight.visible=not low
@@ -410,13 +414,14 @@ func _ready():
  flash.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
  var canopy=ShaderMaterial.new()
  canopy.shader=preload("res://canopy.gdshader")
- canopy.set_shader_parameter("spray",preload("res://leaf_spray.gd").make())
+ Surfaces.bind(canopy,"spray","res://art/surfaces/broadleaf.png")
  var enamel=ShaderMaterial.new()
  enamel.shader=preload("res://enamel.gdshader")
  var landscape=Landscape.new()
  for shader in [canopy,enamel]: shader.set_shader_parameter("noise_map",landscape.noise_map)
  scales.shader=preload("res://wyrm.gdshader")
  scales.set_shader_parameter("noise_map",landscape.noise_map)
+ Surfaces.bind(scales,"carapace","res://art/surfaces/carapace.png")
  scales.set_shader_parameter("scutes",Surfaces.read("res://art/surfaces/wyrm_scales.png"))
  enamel.set_shader_parameter("vault",landscape.vault)
  enamel.set_shader_parameter("skyline",landscape.skyline)
@@ -424,11 +429,13 @@ func _ready():
  Surfaces.bind(enamel,"veterans","res://art/wardrobe/veterans.png")
  Surfaces.bind(enamel,"court","res://art/wardrobe/court.png")
  Surfaces.bind(enamel,"portraits","res://art/wardrobe/faces.png")
- Surfaces.bind_maps(enamel,["cliff","blocks","planks"])
+ Surfaces.bind_maps(enamel,["cliff","planks"])
+ Surfaces.bind(enamel,"blocks_diff","res://art/surfaces/ashlar.png")
+ Surfaces.bind(enamel,"blocks_nor_gl","res://art/surfaces/"+Surfaces.MAPS.blocks+"_nor_gl_1k.jpg")
  Surfaces.bind_maps(canopy,["bark"])
  var fir=canopy.duplicate()
  Surfaces.bind_maps(fir,["bark"])
- fir.set_shader_parameter("spray",Spruce.needles())
+ Surfaces.bind(fir,"spray","res://art/surfaces/needles.png")
  foliage_materials=[canopy,fir]
  kit["young_fir"]=Spruce.new().grow(fir,132,true)
  for i in 3: kit["spruce"+str(i)]=Spruce.new().grow(fir,132+i*475)
@@ -463,6 +470,7 @@ func _ready():
  pass_material.shader=preload("res://daylight.gdshader")
  pass_material.set_shader_parameter("relief_map",range_map)
  pass_material.set_shader_parameter("clouds",landscape.noise_map)
+ for surface in [ocean,pass_material]: Surfaces.bind(surface,"swell_map","res://art/surfaces/swell.png")
  pass_material.render_priority=-120
  screen.material=pass_material
  daylight=mesh_node(screen,Vector3.FORWARD,cam)
@@ -626,7 +634,7 @@ func draw_fields(sim,me):
    if slot==me or mage.hp<=0: continue
    var drain=mage.get("drain",{})
    var active_spell=mage.get("spell",{})
-   if active_spell.has("charge") and (mage.t==team or in_sight(active_spell.q)):
+   if active_spell.has("charge") and (mage.t==team or (sight.detects(mage) and in_sight(active_spell.q))):
     drain={p=active_spell.q,r=sim.Arcana.drain_radius(active_spell)}
    if drain:
     field(index,drain.p,drain.r,Color("ff5955"),.7,true)

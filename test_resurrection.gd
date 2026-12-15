@@ -20,6 +20,7 @@ func party():
  m.u[2].p=m.Fort.point(0,44.)
  m.u[2].level=7
  m.u[2].mana=5
+ m.u[2].wait=.8
  m.hurt(m.u[4],m.u[2],3*m.u[2].cap)
  return m
 
@@ -28,7 +29,10 @@ func test_timer():
  var b=m.u[2]
  check(b.respawn==24 and b.respawn_time==24,"Level seven locks a 24 second timer")
  b.level=8
- for i in 479: m.tick_unit(b,.05)
+ check(b.hit>0,"Fatal damage still gives one impact cue")
+ for i in 4: m.tick_unit(b,.05)
+ check(b.hit==0,"A body cannot sustain combat music after its hit flash expires")
+ for i in 475: m.tick_unit(b,.05)
  check(b.hp==0 and b.respawn>0,"Posthumous level change leaves deadline alone")
  m.tick_unit(b,.05)
  check(b.p==b.home and b.hp==b.cap and b.mana==100 and b.shield==3 and b.respawn==0,"Natural revival restores the hero on schedule")
@@ -68,6 +72,7 @@ func test_delivery():
  helper.p=Rescue.shrine(0)+Vector2.RIGHT*3.
  Rescue.update(m)
  check(b.hp==b.cap and b.p==b.home and b.mana==100 and b.shield==3,"Delivery immediately restores hero at own shrine")
+ check(b.hit==0 and b.wait==0,"Immediate delivery clears fatal impact and previous attack delay")
  check(b.deaths==1 and b.level==7 and b.respawn==0 and not b.has("carrier"),"Delivery preserves progression and consumes one death")
  check(not Rescue.carried(m,helper),"Carrier is released")
  check(m.Production.placement_error(m,0,m.Production.ARMORY,Rescue.shrine(0)).contains("shrine"),"Construction protects the revival area")

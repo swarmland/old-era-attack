@@ -122,12 +122,16 @@ static func bridge(p:Vector2) -> bool:
 
 # Reuse row spans across clearance classes and every geometry rebuild.
 static var masks={}
-static func block_water(grid,cell_size,sea=false):
+static func grid_bounds(cell_size):
+ var limit=Vector2i((LIMIT/cell_size).floor())
+ return Rect2i(-limit,2*limit+Vector2i.ONE)
+
+static func water_mask(cell_size,sea=false):
  if not surface: bake()
  var key=Vector2(cell_size,int(sea))
  if not masks.has(key):
   var blocks:Array[Rect2i]=[]
-  var bounds=grid.region
+  var bounds=grid_bounds(cell_size)
   for y in range(bounds.position.y,bounds.end.y):
    var start=bounds.position.x
    for x in range(bounds.position.x,bounds.end.x):
@@ -150,4 +154,7 @@ static func block_water(grid,cell_size,sea=false):
    # so a sentinel cell there would fail the land clearance check.
    if start<bounds.end.x: blocks.append(Rect2i(start,y,bounds.end.x-start,1))
   masks[key]=blocks
- for rect in masks[key]: grid.fill_solid_region(rect)
+ return masks[key]
+
+static func block_water(grid,cell_size,sea=false):
+ for rect in water_mask(cell_size,sea): grid.fill_solid_region(rect)

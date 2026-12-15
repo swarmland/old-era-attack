@@ -150,6 +150,10 @@ func workers():
   check(not travel(m,worker,m.Fort.point(1-team,81),120) and not m.Fort.inside(1-team,worker.p),"Villager cannot pass an enemy gate")
 
 func _initialize():
+ var m=Match.new()
+ var masks=m.Vale.Isles.masks
+ check(masks.has(Vector2(m.navigation.CELL,0)) and masks.has(Vector2(m.navy.CELL,1)),"Land and sea masks are ready before the first tick")
+ check(m.navigation.grids.is_empty() and not m.navy.sea,"Loading masks does not allocate full route grids")
  workers()
  budget()
  detours()

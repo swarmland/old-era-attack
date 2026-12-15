@@ -32,7 +32,7 @@ func terrain(world,sim,units,team):
  for side in 2:
   var crown=sim.crowns[side]
   var peak=crown.get("summit")
-  if not peak or team<0:
+  if not peak or team<0 or (side!=team and not world.sight.overlaps(peak.p,A.RANGE)):
    if peaks.has(side): peaks[side].visible=false
    continue
   crowns.append(crown)
@@ -84,12 +84,15 @@ func magic(world,sim,team):
  if team<0: return
  for side in 2:
   var mage=sim.u[Roster.slot(side,Roster.WIZARD)]
-  if mage.hp<=0 or not A.human(mage) or (side!=team and not world.in_sight(mage.p)): continue
+  if mage.hp<=0 or not A.human(mage) or (side!=team and not world.sight.detects(mage)): continue
   if mage.get("arcane_end",0.)>sim.clock:
    sphere(world,side,world.pos(mage.p,1.35),1.55,Color("45afff46"))
   var spell=mage.get("spell",{})
-  if spell.has("charge") or A.orb_ready(mage,sim.clock):
+  if mage.has("drain"):
+   sphere(world,2+side,world.pos(mage.drain.p,3.1+.18*sin(sim.clock*4.)),.33,Color("ac82ffe8"))
+  elif spell.has("charge") or A.orb_ready(mage,sim.clock):
    var point=spell.q if spell.has("charge") else mage.p
+   if side!=team and not world.in_sight(point): continue
    var charge=spell.get("charge",mage.get("orb",0.))
    sphere(world,2+side,world.pos(point,3.1+.18*sin(sim.clock*4.)),.33+.45*charge/A.ORB_LIMIT,Color("ac82ffe8"))
  for strike in sim.strikes:
@@ -100,7 +103,7 @@ func magic(world,sim,team):
    start=strike.fire_from
   elif strike.get("school",-1)==0:
    var caster=sim.u[strike.source]
-   if caster.t!=team and not world.in_sight(caster.p): continue
+   if caster.t!=team and not world.sight.detects(caster): continue
    side=caster.t
    start=caster.p
   else: continue

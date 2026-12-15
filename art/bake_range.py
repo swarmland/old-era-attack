@@ -71,6 +71,80 @@ def shelter(h, step):
     return (1-smooth(shadow/.68)) * (.98-.32*smooth(exposure/1.3))
 
 
+def erode(h, step, distance):
+    """Wash loose material down the fall line and deposit it at the toe."""
+    rainfall = smooth(distance/1.45)
+    flux = np.zeros_like(h)
+    directions = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, 1), (1, -1), (-1, -1)]
+    for _ in range(4):
+        # Water spreads at divides and converges in channels. Transport
+        # on the eight downhill neighbours avoids stair steps on diagonals.
+        slope = np.gradient(soften(h, 2), step)
+        velocity = np.hypot(*slope)
+        weights = []
+        total = np.full_like(h, .00001)
+        for y, x in directions:
+            drop = (h-np.roll(h, (-y,-x), (0,1)))/(step*np.hypot(x,y))
+            weight = np.maximum(0, drop).astype('f')**2
+            weights.append(weight)
+            total += weight
+        fractions = [w/total for w in weights]
+        flow = rainfall.copy()
+        for _ in range(96):
+            water = rainfall.copy()
+            for w, d in zip(fractions, directions, strict=True):
+                water += np.roll(flow*w, d, (0,1))*.973
+            flow = water
+        flux = np.log1p(flow)
+        incision = np.clip(soften(flux, 2)-1.1, 0, 6)*smooth(velocity/2.4)
+        h -= .041*incision*rainfall
+        h += .018*soften(flux, 4)*(1-smooth(velocity/1.15))*rainfall
+        h = soften(h, 1)
+    return np.maximum(h, 0), flux
+
+
+def sky_access(h, step, rays=256):
+    """Project surrounding peaks onto the sky hemisphere at each sample.
+
+    Integrate the visible part of each azimuth, weighted toward the zenith.
+    Near ridges use pixel steps, distant ones use logarithmic spacing.
+    """
+    radii = np.unique(np.rint(np.geomspace(1, h.shape[1], 196))).astype(int)
+    ambient = np.zeros_like(h)
+    for i in range(rays):
+        theta = 2*np.pi*(i+.5)/rays
+        rise = np.zeros_like(h)
+        ray = np.sin(theta), np.cos(theta)
+        for r in radii:
+            y, x = (round(a*r) for a in ray)
+            if abs(y)>=h.shape[0] or abs(x)>=h.shape[1]:
+                break
+            here = (slice(max(-y,0),h.shape[0]-max(y,0)),
+                    slice(max(-x,0),h.shape[1]-max(x,0)))
+            there = (slice(max(y,0),h.shape[0]+min(y,0)),
+                     slice(max(x,0),h.shape[1]+min(x,0)))
+            tilt = (h[there]-h[here]) / float(step*np.hypot(x,y))
+            np.maximum(rise[here], tilt, out=rise[here])
+        ambient += 1/(1+rise*rise)
+        if (i+1)%32==0:
+            print('Sky visibility', i+1, '/', rays, flush=True)
+    return ambient/rays
+
+
+def deposits(h, step, flux, direct, folds):
+    """Snow drifts, exposed sky, rockfall channels and ferric bedding."""
+    sky = sky_access(h, step)
+    trap = sum(soften(h, s)-h for s in (4, 12, 28))
+    channels = smooth((soften(flux, 2)-1.5)/3.4)
+    dz, dx = np.gradient(soften(h, 4), step)
+    bench = 1/np.sqrt(1+dz*dz+dx*dx)
+    frost = smooth((h-5.7-direct*2.3+1.16*folds)/9.2)
+    accumulation = bench+.14*channels+.24*np.clip(trap,-1,1)-.07*direct
+    drift = frost*smooth((accumulation+.21*frost-.315)/.34)
+    iron = .5+.31*np.sin(h*1.76+folds*.78)+.16*np.sin(.34*h+folds)
+    write_png('cirque.png', np.stack([drift, sky, channels, iron], axis=-1))
+
+
 def cirque():
     # Match the two spurs. The 44 x 22 m footprint is shared with reflected rays.
     step = 44/1024
@@ -89,29 +163,37 @@ def cirque():
     h = np.zeros_like(x)
     # Each summit has a distinct aspect, shoulder and fall line. The
     # lower side spurs enclose the den without narrowing its approaches.
-    crests = [(-15,-55,8,.44), (-12,-62,15,-.45), (-8,-63,17,.38),
-              (-3,-62,11,.21), (3,-64,22.4,-.69), (7,-62,14,.49),
+    crests = [(-15,-55,8,.44), (-12,-62,12,-.45), (-8,-63,15.4,.38),
+              (-3,-62,12.5,.21), (3,-64,22.4,-.69), (7,-62,16,.49),
               (13,-63,15.8,.19), (16,-56,8.8,-.48), (18,-60,7,.34)]
     for px, pz, alt, lean in crests:
         dx = u-px+(v-pz)*lean
-        slope = np.hypot(dx*1.43, (v-pz)*2.44) + .37*abs(dx)
+        slope = np.hypot(dx*1.19, (v-pz)*1.96) + .29*abs(dx)
         h = np.maximum(h, alt-slope)
     # Eroded cross-beds run through adjoining faces. Break up the straight
     # snowline and expose small ledges along diagonal fault planes.
     bed = (h+.53*u+.33*folds)*2.45
     bedding = .14*np.sin(bed) + .068*np.sin(2.04*bed+.3*folds)
-    h = h + folds*1.38 + bedding + 1.48
-    h *= smooth(distance/3.9)**1.28
-    h *= .7+.3*smooth((depth+1.)/7.)
+    h = h + folds*1.04 + bedding + 1.48
+    # Lengthen the approach to the high spine. A varying runout spreads
+    # the foreground apron over the available depth, avoiding a vertical skirt.
+    runout = 6.7+.83*np.sin(x*.66)+.28*np.sin(x*2.1)
+    ramp = smooth((toe-z)/np.maximum(4., runout))
+    h *= smooth(distance/2.7)*(.21+.79*ramp)
+    h += smooth(distance/1.9)*(.67*folds+.22*np.sin(bed*.57))
+    h *= .81+.19*smooth((depth+1.)/7.)
     h = np.clip(h, 0, 30)
     for _ in range(3):
         h = soften(h, 1)
+    h, flux = erode(h, step, distance)
     h[distance<=0] = 0
     # Store octahedral normals. Keeping both horizontal axes at full
     # precision avoids a square-root singularity on near-vertical cliffs.
     dz, dx = np.gradient(soften(h, 2), step)
     norm = 1+abs(dz)+abs(dx)
-    data = np.stack([h/30, .5-.5*dx/norm, .5-.5*dz/norm, shelter(h, step)], axis=-1)
+    direct = shelter(h, step)
+    deposits(h, step, flux, direct, folds)
+    data = np.stack([h/30, .5-.5*dx/norm, .5-.5*dz/norm, direct], axis=-1)
     write_png('vale_range.png', data)
 
 

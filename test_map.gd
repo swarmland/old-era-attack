@@ -276,6 +276,10 @@ func run():
  g._unhandled_input(e)
  mouse(e.position,MOUSE_BUTTON_MIDDLE,false)
  check(not g.following and g.focus.x<g.sim.u[0].p.x and g.sim.u[0].goal==before,"Drag the terrain without walking")
+ mouse(e.position,MOUSE_BUTTON_MIDDLE)
+ g.notification(MainLoop.NOTIFICATION_APPLICATION_FOCUS_OUT)
+ check(not g.panning,"Losing application focus cancels camera drag")
+ mouse(e.position,MOUSE_BUTTON_MIDDLE,false)
  key(KEY_SPACE)
  mouse(atlas.project(target),2)
  check(g.sim.u[0].goal.is_equal_approx(target),"Warrior movement")
@@ -300,13 +304,28 @@ func run():
  var offset=cam.position-g.world.pos(g.sim.u[0].p)
  var orientation=cam.basis
  var fov=cam.fov
+ mouse(atlas.project(target),MOUSE_BUTTON_RIGHT)
+ check(g.marker>0 and g.last_target.is_equal_approx(target),"A fresh move shows its destination")
  for role in [1,2]:
   g.reset()
+  check(g.marker==0 and g.last_target==Vector2.ZERO,"Changing roles clears the previous match's order marker")
   g.pick=role
   g.start("solo")
   g.camera(.1)
   if role==g.Roster.SHOOTER:
    check(cam.near<.1,"Leaving follow mode restores close first-person meshes")
+   var center=g.hud.size*.5
+   for action in [KEY_ESCAPE,KEY_TAB,KEY_M,KEY_F1,KEY_ENTER,KEY_K]:
+    mouse(center,MOUSE_BUTTON_LEFT)
+    mouse(center,MOUSE_BUTTON_LEFT,false)
+    check(g.tap_fire,"Brief click is buffered before a tick "+str(action))
+    key(action)
+    key(KEY_ESCAPE)
+    check(g.active_input() and not g.tap_fire,"Opening an overlay cancels the buffered shot "+str(action))
+   mouse(center,MOUSE_BUTTON_LEFT)
+   g.notification(MainLoop.NOTIFICATION_APPLICATION_FOCUS_OUT)
+   check(not g.tap_fire,"Losing application focus discards a pending shot")
+   mouse(center,MOUSE_BUTTON_LEFT,false)
    key(KEY_F)
    mouse(atlas.project(target),1)
    mouse(atlas.project(target),1,false)

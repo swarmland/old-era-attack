@@ -14,8 +14,8 @@ var passengers={}
 func chart():
  if sea: return
  sea=AStarGrid2D.new()
- var bounds=Vector2i(Isles.LIMIT/CELL)
- sea.region=Rect2i(-bounds,2*bounds+Vector2i.ONE)
+ sea.region=Isles.grid_bounds(CELL)
+ var bounds=-sea.region.position
  sea.cell_size=Vector2.ONE*CELL
  sea.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
  sea.jumping_enabled=true
@@ -80,8 +80,13 @@ func order(sim,king,action,p):
   return
  if action==Cmd.BOARD:
   var count=0
+  # Load first so a single fleet order cannot reboard the landing party.
+  var arriving=[]
   for ship in ships:
-   if ship.k=="transport": count+=transfer(sim,ship)
+   if ship.k!="transport": continue
+   if ship.get("aboard",0)>0: arriving.append(ship)
+   else: count+=transfer(sim,ship)
+  for ship in arriving: count+=transfer(sim,ship)
   return sim.note(king,"%d transferred   ·   Bring troops within 12 m of transports"%count)
  var cost=COST[action-Cmd.SHIPBUILDING]
  var bank=sim.banks[t]
@@ -148,6 +153,8 @@ func transfer(sim,ship):
     b.home=p
     b.goal=p
     b.target=-1
+    # Replace personal orders to the old shore. Automatic troops keep their AI.
+    if b.has("directive"): b.directive={verb=sim.RTS.HOLD,p=p,target=-1}
     sim.u[b.id]=b
  sync_manifest(ship,hold)
  return absi(before-ship.aboard)

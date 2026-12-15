@@ -38,6 +38,10 @@ Use the shared modules instead of adding a second role switch to the menus or ne
 
 ## Before review
 
+Run `make graphics` with a local display to exercise the real Godot renderer across all four presets. This check reads the driver log and fails on shader compilation and linking errors even when Godot returns zero. It opens a window and saves no frames. For an extended eight-bot render, use `python3 run_graphics.py --seconds 2700`. It rotates viewpoints every 30 seconds until victory or the time limit. The default 1080p window has a 60 FPS cap and the HUD and audio are disabled. Logs live under `.tmp/tests/`. Use the separate benchmark for uncapped frame timings.
+
+Use `python3 run_graphics.py --client --seconds 750` to render an accelerated bot match with the HUD and Tide's fog of war. This local test passes snapshots through the client decoder and skips three consecutive updates out of every 97. It runs at up to 4.6× match speed and stops at victory or the wall-clock limit. Check `.tmp/tests/graphics_client.log` for the final winner (-1 means the limit expired).
+
 Run `make lint` for GDLint, Ruff and launcher syntax checks. Use `make check` for the offline suites too. Run `make verify` before a playtest release or when changing gameplay or networking. See [DevOps](DEVOPS.md) for diagnostics and asset checks. Fix violations at their source and explain any necessary lint exception in review.
 
 Every PR needs a Linear issue. If one is missing, propose its title, team and description and obtain approval before creating it. Include the issue key in the branch, PR title and description. For example, use `codex/GAME-123-farm-preview` and `[GAME-123] Fix farm preview` with the actual key substituted.

@@ -76,7 +76,51 @@ func network_sample(extra:int) -> bool:
  stats("Both stream encodes",times)
  return true
 
+# Exercise missed sends and recovery across a full match without opening sockets.
+func network_match() -> bool:
+ var host=Match.new()
+ host.Bots.draft(host,0)
+ var projector=TeamView.new()
+ var clients=[Match.new(),Match.new()]
+ var streams=[Stream.new(),Stream.new()]
+ var last=[-1,-1]
+ var skipped=0
+ var received=0
+ var tick=0
+ while host.winner<0 and tick<20*4500:
+  for step in 2:
+   host.tick(.05)
+   tick+=1
+   if host.winner>=0: break
+  for side in 2:
+   var view=projector.build(host,side,host.effects)
+   var stream=streams[side]
+   var client=clients[side]
+   stream.advance(view,view.effects,tick)
+   # Drop three consecutive sends at different times for each team.
+   if host.winner<0 and (tick/2+11*side)%97<3:
+    skipped+=1
+    continue
+   var packet=stream.frame(view,view.effects,last[side])
+   if not Stream.install(client,side*4,last[side],packet,host.rallies[side].duplicate(true)):
+    push_error("Team %d rejected frame at tick %d"%[side,tick])
+    return false
+   for field in Snapshot.FIELDS:
+    if client.get(field)!=view[field]:
+     push_error("Team %d drift in %s at tick %d"%[side,field,tick])
+     return false
+   client.effects.clear()
+   last[side]=tick
+   received+=1
+  host.effects.clear()
+  if tick%6000==0: print("Verified through %d seconds"%roundi(host.clock))
+ print("Winner %d at tick %d, verified %d frames, skipped %d"%[host.winner,tick,received,skipped])
+ return host.winner>=0
+
 func run():
+ if "endurance" in OS.get_cmdline_user_args():
+  quit(0 if network_match() else 1)
+  return
  if "network" in OS.get_cmdline_user_args():
   quit(0 if network_sample(0) and network_sample(260) else 1)
   return

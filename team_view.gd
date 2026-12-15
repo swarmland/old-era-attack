@@ -26,10 +26,7 @@ func build(sim,team:int,pending:Array) -> Dictionary:
  view.crowns[1-team]={race=enemy.race,fort=fort,town={}}
  if enemy.has("summit"):
   var peak=enemy.summit
-  for observer in units:
-   if observer.t==team and observer.hp>0 and observer.p.distance_to(peak.p)<=sim.sight_radius(observer)+sim.Arcana.RANGE:
-    view.crowns[1-team].summit=peak
-    break
+  if sight.overlaps(peak.p,sim.Arcana.RANGE): view.crowns[1-team].summit=peak
  for id in sim.notices:
   if Roster.valid(id) and Roster.team(id)==team: view.notices[id]=sim.notices[id]
  for b in units:
@@ -61,7 +58,7 @@ func build(sim,team:int,pending:Array) -> Dictionary:
    if strike.has("orb"):
     warning.orb=strike.orb
     if source.t==team or sight.detects(source): warning.origin=strike.origin
-   if strike.get("school",-1)==0 and (source.t==team or sight.contains(source.p)):
+   if strike.get("school",-1)==0 and (source.t==team or sight.detects(source)):
     warning.fire_from=source.p
    view.strikes.append(warning)
  return view
@@ -83,6 +80,8 @@ func opponent(sim,b,seen:bool) -> Dictionary:
  else: unit.lineage=b.lineage
  if seen and b.role==Roster.WIZARD and b.spell:
   unit.spell={ends=b.spell.ends,duration=b.spell.duration}
+  var rain=sim.Wizard.Forest.shower(b)
+  if rain and sight.contains(rain.p): unit.shower=rain
   if b.spell.has("charge") and sight.contains(b.spell.q):
    unit.drain={p=b.spell.q,r=sim.Arcana.drain_radius(b.spell)}
  if seen and b.role==Roster.WARRIOR and maxf(b.guard_until,b.counter_until)>sim.clock:

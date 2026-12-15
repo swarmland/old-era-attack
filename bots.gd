@@ -83,6 +83,8 @@ static func handoff(sim,id,human):
  if a.role==Roster.SHOOTER:
   a.stance=0
   a.prone=false
+  a.buffer_until=-1.
+  a.release_fire=false
   if not human and a.weapon in sim.Gear.BOMBS: sim.Shooter.equip(a,0)
  a.goal=a.p
  a.target=-1

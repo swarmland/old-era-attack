@@ -8,6 +8,7 @@ const MAPS={
 }
 # A cold Potato launch uploads smaller surface maps. Bindings are restored
 # on demand when the player leaves Potato. Never resize the elevation data.
+const BAKES=["sward.png","shingle.png","ashlar.png","carapace.png","swell.png"]
 static var compact="potato" in OS.get_cmdline_user_args() or "fast" in OS.get_cmdline_user_args()
 static var bindings=[]
 static var loaded={}
@@ -41,7 +42,11 @@ static func quality(low):
   apply_map(material,item[1],item[2])
 
 static func read(path):
- var downsample=compact and (path.ends_with(".jpg") or path.begins_with("res://art/wardrobe/"))
+ # Potato uses the inexpensive RG masks without decoding the Cycles bakes.
+ if compact and path.ends_with("/broadleaf.png"): return preload("res://leaf_spray.gd").make()
+ if compact and path.ends_with("/needles.png"): return preload("res://spruce.gd").needles()
+ var field=path.get_file() in ["watershed.png","cirque.png"]
+ var downsample=compact and (field or path.get_file() in BAKES or path.ends_with(".jpg") or path.begins_with("res://art/wardrobe/"))
  var image=Image.new()
  if ResourceLoader.exists(path) and not FileAccess.file_exists(path):
   var texture=load(path)
@@ -51,6 +56,8 @@ static func read(path):
  elif image.load(path)!=OK:
   push_error("Unavailable surface "+path)
   return null
- if downsample: image.resize(256,256,Image.INTERPOLATE_BILINEAR)
+ if downsample:
+  if field: image.resize(image.get_width()/4,image.get_height()/4,Image.INTERPOLATE_BILINEAR)
+  else: image.resize(256,256,Image.INTERPOLATE_BILINEAR)
  if not path.ends_with("vale_range.png"): image.generate_mipmaps()
  return ImageTexture.create_from_image(image)

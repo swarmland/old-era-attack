@@ -86,6 +86,12 @@ static func valid_units(units:Dictionary,slot:int) -> bool:
    if not hero.get("lineage") is int or hero.lineage<0 or hero.lineage>=Loadouts.count(hero.role): return false
   if not valid_progress(hero): return false
   if hero.has("spell") and not valid_spell(hero,Roster.allies(slot,id)): return false
+  if hero.has("shower") or hero.has("drain"):
+   if Roster.allies(slot,id) or not hero.get("spell",{}): return false
+   if hero.has("shower") and (hero.has("drain") or not hero.shower is Dictionary or not hero.shower.get("rest") is bool): return false
+   var area=hero.get("shower",hero.get("drain"))
+   if not area is Dictionary or not area.get("p") is Vector2 or not area.p.is_finite(): return false
+   if not number(area.get("r")) or area.r<=0: return false
   if Roster.allies(slot,id) and hero.role==Roster.WIZARD and not hero.has("spell"): return false
   if hero.has("carrier"):
    var helper=hero.carrier

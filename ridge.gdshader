@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded, fog_disabled, cull_disabled;
 #include "res://range.gdshaderinc"
+uniform sampler2D deposits : repeat_disable,filter_linear_mipmap;
 uniform sampler2D noise_map : repeat_enable,filter_linear_mipmap;
 uniform sampler2D cliff_diff : repeat_enable,filter_linear_mipmap;
 uniform sampler2D cliff_nor_gl : repeat_enable,filter_linear_mipmap;
@@ -26,7 +27,16 @@ void fragment(){
  vec3 base=range_normal(s);
  vec3 normal=normalize(base+(perturb-base*dot(base,perturb))*.38);
  float strata=texture(noise_map,vec2(point.x*.018,point.y*.219+point.x*.067+point.z*.092+grain*.22)).r;
- vec3 rock=alpine_face(point,normal,s.a,(.32+detail*1.38)*(.73+.58*strata),grain,CAMERA_POSITION_WORLD);
+ vec4 sediment=texture(deposits,range_uv(point.xz));
+ float snow=smoothstep(.19,.81,sediment.r+.48*(grain-.5)+.22*(detail.g-.4));
+ float shadow=mix(.42,1.09,smoothstep(.05,.78,sediment.g));
+ float talus=sediment.b*(1.-smoothstep(2.,10.,point.y));
+ vec3 vein=mix(vec3(.81,.885,.95),vec3(1.07,.94,.81),sediment.a);
+ vec3 cliff=(.32+detail*1.38)*(.73+.58*strata)*vein;
+ cliff*=1.-.24*sediment.b;
+ cliff=mix(cliff,vec3(.77,.71,.64)*(.47+grain),talus*.65);
+ normal=normalize(mix(normal,base,snow*.76));
+ vec3 rock=alpine_face(point,normal,s.a,cliff,grain,CAMERA_POSITION_WORLD,snow,shadow);
  float cloud=texture(noise_map,point.xz*.012+vec2(TIME*.002,.0)).r;
  float mist=smoothstep(.27,.74,cloud)*(1.-smoothstep(1.,14.,abs(point.y-5.-grain*4.)));
  ALBEDO=mix(rock,vec3(.79,.83,.87),mist*.074);

@@ -1,8 +1,10 @@
 shader_type spatial;
 #include "res://sky_light.gdshaderinc"
 #include "res://citadel.gdshaderinc"
+uniform sampler2D watershed : repeat_disable,filter_linear_mipmap;
 uniform sampler2D trails : repeat_disable,filter_linear;
 varying vec2 p;
+uniform sampler2D sward : repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D turf_diff : repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D turf_nor_gl : repeat_enable,filter_linear_mipmap;
 uniform sampler2D soil_diff : repeat_enable,filter_linear_mipmap_anisotropic;
@@ -14,7 +16,10 @@ float noise(vec2 uv){return texture(noise_map,uv).r;}
 void vertex(){p=(MODEL_MATRIX*vec4(VERTEX,1.)).xz;}
 void fragment(){
  vec2 q=abs(p);
- float trail_dist=4.*(1.-texture(trails,p/vec2(textureSize(trails,0))+.5).r);
+ vec2 atlas=p/vec2(textureSize(trails,0))+.5;
+ vec4 basin_map=texture(watershed,atlas);
+ float shore_m=(basin_map.r-.5)*36.;
+ float trail_dist=4.*(1.-texture(trails,atlas).r);
  float n=noise(p*.045);
  float grain=noise(p*.34);
  float fine=noise(p*1.2);
@@ -28,12 +33,22 @@ void fragment(){
  vec2 soil_uv=p*.285;
  vec2 street_uv=p*.211+(vec2(n,grain)-.5)*.012;
  vec3 turf=texture(turf_diff,turf_uv).rgb;
- vec3 tuft=texture(turf_diff,vec2(p.x+p.y,p.y-p.x)*.092).rgb;
+ // Blender's 4.8 m patch carries leaf shadows down to the overhead mips.
+ vec2 sward_uv=(p+.27*(basin_map.gb-.5))/4.8;
+ vec3 tuft=min(texture(sward,sward_uv).rgb*vec3(2.32,2.22,2.47),vec3(.87));
  // Pasture, dry thatch and richer low patches on island scale.
- float wild=smoothstep(.31,.68,.64*noise(p*.0047)+.22*n+.14*grain);
- vec3 grass=mix(turf,tuft,.42)*mix(vec3(.55,.765,.62),vec3(.91,.844,.603),wild);
- grass=mix(grass,texture(soil_diff,soil_uv*1.09).rgb*.78,smoothstep(.56,.77,split*.42+n*.29+wild*.29)*.53);
- grass*=mix(vec3(.71,.82,.79),vec3(1.17,1.145,.97),smoothstep(.13,.89,.32*n+.68*noise(p*.0127)));
+ float wet_soil=smoothstep(.045,.96,basin_map.a+(grain-.5)*.31);
+ float wild=smoothstep(.05,.97,.46*(1.-wet_soil)+.33*noise(p*.0047)+.21*n);
+ vec3 grass=mix(turf,tuft,.48+.22*wet_soil)*mix(vec3(.50,.736,.70),vec3(.956,.883,.758),wild);
+ grass=mix(grass,texture(soil_diff,soil_uv*1.09).rgb*.78,smoothstep(.56,.77,split*.42+n*.29+wild*.29)*.38);
+ float cushion=smoothstep(.19,.79,.32*n+.68*noise(p*.0127));
+ grass*=mix(vec3(.84,.87,.83),vec3(1.11,1.115,1.05),cushion);
+ // Pebbly strands interrupted by small pockets of salt-tolerant grass.
+ float spray=1.-smoothstep(.35,3.4,shore_m+edge*2.6+1.22*(split-.5));
+ float strand=spray*(1.-smoothstep(.35,.65,n*.6+.4*grain)*smoothstep(.2,2.2,shore_m));
+ vec3 shingle=texture(soil_diff,vec2(p.x-p.y,p.x+p.y)*.37).rgb;
+ shingle*=mix(vec3(.74,.69,.615),vec3(1.38,1.245,1.07),smoothstep(-.15,1.35,shore_m+edge));
+ grass=mix(grass,shingle,strand);
  vec3 stone=texture(pavers_diff,street_uv).rgb*vec3(1.19,1.1,.97);
  float paving=1.-smoothstep(-.95,.12,min(city+edge,dist+1.35+1.7*(n-.5)));
  vec3 earth=texture(soil_diff,soil_uv).rgb*vec3(1.28,1.12,.97);
@@ -45,7 +60,8 @@ void fragment(){
  float river=length(vec2(p.x-1.45*sin(p.y*.24),p.y-clamp(p.y,-32.,60.)));
  float shore=river+edge*.26;
  float ford=1.-smoothstep(2.9,3.35,abs(q.y-15.));
- float track=1.-smoothstep(.09,.37,abs(trail-.78+.29*(grain-.5)+.38*(n-.5)));
+ float ruts=trail-.78+.29*(grain-.5)+.38*(n-.5);
+ float track=1.-smoothstep(.06,.37,abs(ruts));
  float rut=abs(q.y-1.08+.19*(grain-.5)+.32*(n-.5));
  float wheel=(1.-smoothstep(.054,.279,rut))*(1.-smoothstep(61.,68.,q.x));
  float shoulder=smoothstep(-.30,.27,dist+.59*(fine-.5));
@@ -59,17 +75,28 @@ void fragment(){
  land=courtyard(p,land,stone,yard_cover);
  float moss=smoothstep(.39,.71,n*.42+grain*.35+split*.23);
  land=mix(land,grass*.78,moss*fork*(1.-track)*.47);
- land*=1.-.09*track*fork;
+ float damp_track=track*fork*wet_soil;
+ land*=1.-(.05*track+.16*damp_track)*fork;
+ // Grass colonises the raised crown between the compressed wheel tracks.
+ float crown=(1.-smoothstep(.03,.68,trail+.31*(grain-.5)))*fork;
+ land=mix(land,grass*.87,crown*smoothstep(.26,.66,wet_soil*.48+n*.52)*.81*(1.-yard_cover));
  float cloud=noise(p*.009+TIME*vec2(.003,.001));
  land*=mix(vec3(.77,.84,.91),vec3(1.,1.,.97),smoothstep(.21,.62,cloud));
  float basin=1.-smoothstep(9.,15.,length(p-vec2(0.,-46.))+edge*2.);
- land=mix(land,earth*vec3(.53,.45,.47)+stone*.19+vec3(.15,.065,.01)*smoothstep(.61,.81,grain),basin);
+ // Scorched earth and gravel fans washed down from the cirque.
+ float cinder=smoothstep(.29,.72,grain*.57+split*.28+fine*.15);
+ vec3 ash=mix(vec3(.54,.432,.33),vec3(.32,.315,.331),cinder);
+ vec3 scree=mix(earth,shingle,.42+.29*cinder)*ash;
+ land=mix(land,scree+vec3(.146,.069,.021)*smoothstep(.53,.76,grain),basin);
  float wet=1.-smoothstep(2.29,2.46,shore);
  // Map the OpenGL tangent frame to the horizontal game plane.
  vec2 grass_n=texture(turf_nor_gl,turf_uv).rg*2.-1.;
  vec2 dirt_n=texture(soil_nor_gl,soil_uv).rg*2.-1.;
  vec2 rock_n=texture(pavers_nor_gl,street_uv).rg*2.-1.;
  vec2 slope=(grass_n*turf_weight*.55+rock_n*stone_weight*.85+dirt_n*(1.-turf_weight-stone_weight)*.71)*vec2(-1.,1.);
+ // Bind the broad catchment to the same sun as the fine surface normals.
+ vec2 drainage=(basin_map.gb-.5)*1.16;
+ slope+=drainage*(.96*turf_weight+.28*fork);
  slope=mix(slope,rock_n*vec2(-.67,.67),yard_cover);
  slope=mix(slope,dirt_n*.33,basin);
  vec2 dpdx=dFdx(p),dpdy=dFdy(p);
@@ -112,6 +139,6 @@ void fragment(){
 
  ALBEDO=mix(land*(.93+.07*n),stream*(1.-fresnel),wet);
  EMISSION=wet*(stream*.06+fresnel*sky);
- ROUGHNESS=mix(.96,.29,wet);
+ ROUGHNESS=mix(.94-.28*damp_track-.10*strand,.29,wet);
  SPECULAR=mix(.15,.46,wet);
 }

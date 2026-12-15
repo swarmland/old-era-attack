@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley;
 uniform sampler2D noise_map : repeat_enable,filter_linear_mipmap;
+uniform sampler2D carapace : repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D scutes : repeat_enable,filter_linear_mipmap;
 uniform float breath=0.;
 uniform float fury=0.;
@@ -206,12 +207,21 @@ void fragment(){
   polish=.3;
  }else{
   // Project the relief in bind space so it follows moving joints.
-  float density=UV2.y<-.5?2.02:(type==10.?1.64:1.14);
+  float density=UV2.y<-.5?1.56:(type==10.?1.29:.91);
   vec3 q=p*density*vec3(.46,.479,.398)+.006*grain;
   q+=.009*sin(p.yzx*4.+p*.8);
   vec3 scale_map=weights.x*texture(scutes,q.zy).rgb
                 +weights.y*texture(scutes,q.xz).rgb
                 +weights.z*texture(scutes,q.xy).rgb;
+  // The larger keeled plates overlap toward the tail. Their contact
+  // shadows are independent of the fine skin in the folds.
+  vec3 tile=q*vec3(.73,-.83,.79);
+  tile.z+=.045*sin(2.8*p.y+.8*p.z);
+  tile.y+=.087*sin(p.z*1.77+abs(p.x));
+  vec3 plate=weights.x*texture(carapace,tile.zy).rgb
+            +weights.y*texture(carapace,vec2(tile.x,-tile.z)).rgb
+            +weights.z*texture(carapace,tile.xy).rgb;
+  float armor=smoothstep(.19,.53,plate.g);
   float relief=scale_map.r-.46;
   // Small scales in the folds catch a narrow highlight over the dark seam.
   vec3 fine=texture(scutes,flow*.931+.018*grain).rgb;
@@ -227,15 +237,20 @@ void fragment(){
   float band=p.y*4.6-1.09*abs(p.x)+.38*grain+.09*dust;
   float rib=smoothstep(.04,.44,fract(band))*(1.-smoothstep(.68,1.,fract(band)));
   c=mix(c,vec3(.42,.24,.12)*(.64+.4*rib),breast);
-  c*=vec3(.93,.95,.93)*(.24+.26*scale_map.g+.27*scale_map.b+.51*grain+.37*mottling);
+  c*=vec3(.93,.95,.93)*(.52+.16*scale_map.g+.16*scale_map.b+.34*grain+.31*mottling);
   c*=mix(vec3(.68,.72,.77),vec3(1.07,.96,.84),smoothstep(.21,.74,mottling));
   // Oxblood ridges over charcoal scales, with heat visible in the seams.
   float fired=smoothstep(.28,.76,mottling*.57+grain*.24+scale_map.g*.31);
   c*=mix(vec3(.56,.53,.55),vec3(1.49,.71,.56),fired);
   float hot=(1.-smoothstep(.13,.39,scale_map.r))*smoothstep(.46,.74,mottling);
-  glow+=vec3(1.,.147,.023)*hot*(.17+.68*breath+.36*fury);
+  glow+=vec3(1.,.147,.023)*hot*(.035+.68*breath+.36*fury);
   c*=.86+.214*scale_map.b;
-  h+=.033*relief/density+.003*mottling+.006*rib*breast;
+  float hard=(1.-breast)*smoothstep(.44,1.58,p.y);
+  vec3 hide=mix(vec3(.065,.047,.048),vec3(.28,.194,.148),.21+.63*mottling);
+  hide*=vec3(.33,.36,.42)+plate*vec3(1.46,1.51,1.63);
+  hide*=.49+.71*armor;
+  c=mix(c,hide+.16*c,.69*hard);
+  h+=(.017*relief*(1.-.57*hard)+.021*hard*armor)/density+.003*mottling+.006*rib*breast;
   // Soft pigment at the carved nostril follows the depression instead
   // of the remesher's triangle edges.
   if(UV2.y<-.5 && p.y>4.225 && p.z>3.43){
@@ -255,13 +270,19 @@ void fragment(){
   float fissure=smoothstep(.57,.77,grain*.71+.41*dust);
   glow+=vec3(1.,.177,.009)*(breath*heat*.32+fury*.041+.008)*fissure*(1.-.76*groove);
   glow+=vec3(1.,.23,.046)*breast*(.024+.24*breath)*(1.-.82*rib);
-  polish=clamp(.526-.46*relief+.16*(grain-.53)-.096*raised,.28,.73);
+  polish=clamp(.56-.34*relief+.12*(grain-.53)-.071*raised,.36,.74);
  }
  vec3 dx=dFdx(VERTEX),dy=dFdy(VERTEX);
  vec3 a=cross(dy,n),b=cross(n,dx);
  float det=dot(dx,a);
  vec3 gradient=(a*dFdx(h)+b*dFdy(h))*sign(det)/max(.000001,abs(det));
- NORMAL=normalize(n-gradient/(1.+.79*length(gradient)));
+ // Preserve the silhouette normal when scales shrink below a pixel.
+ float footprint=max(length(dx),length(dy));
+ float clarity=1.-smoothstep(.016,.095,footprint);
+ NORMAL=normalize(n-gradient*(.34+.66*clarity)/(1.+.94*length(gradient)));
+ vec3 mx=dFdx(NORMAL),my=dFdy(NORMAL);
+ float sparkle=min(.24,.23*(dot(mx,mx)+dot(my,my)));
+ polish=min(.92,polish+sparkle);
  // Bronze countershading wraps from the throat onto the belly.
  if(type==5. && UV2.y>.5){
   float underside=1.-smoothstep(1.,1.85,abs(p.x)+.13*grain);
@@ -279,7 +300,7 @@ void fragment(){
   float luma=dot(c,vec3(.35,.53,.12));
   vec3 iron=vec3(.935,.962,1.015)*luma+vec3(.037,.043,.046);
   float copper=smoothstep(.26,.85,patina+.15*up);
-  c=mix(iron,c*vec3(.846,.89,.69)+vec3(.056,.038,.021),.06+.18*copper);
+  c=mix(iron,c*vec3(.846,.89,.69)+vec3(.056,.038,.021),.11+.22*copper);
   if(type==10. && COLOR.g>COLOR.r*.516){
    c*=vec3(1.096,1.02,.901);
    c+=vec3(.038,.024,.011)*smoothstep(.42,.93,grain+.14*dust);
@@ -292,7 +313,7 @@ void fragment(){
   glow+=vec3(.038,.066,.096)*(.22+.78*up)*(.35+rim)*cavity;
   // Cool highlights across raised scales, ochre in the folded throat.
   float glint=pow(max(0.,dot(sky,normalize(vec3(.39,.83,.22)))),18.);
-  glow+=vec3(.383,.362,.337)*glint*(1.-polish)*cavity;
+  glow+=vec3(.21,.203,.195)*glint*(1.-polish)*cavity*(.44+.56*clarity);
   polish=clamp(polish+.08*patina,.31,.78);
  }
  if(type==5. || type==10.){

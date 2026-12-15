@@ -2,16 +2,18 @@ shader_type spatial;
 #include "res://sky_light.gdshaderinc"
 #include "res://swell.gdshaderinc"
 uniform sampler2D noise_map : repeat_enable,filter_linear_mipmap;
-uniform sampler2D land : filter_linear,repeat_disable;
+uniform sampler2D watershed : filter_linear_mipmap,repeat_disable;
+uniform vec2 map_extent;
 uniform bool chop=true;
 varying vec2 point;
 void vertex(){point=(MODEL_MATRIX*vec4(VERTEX,1.)).xz;}
 void fragment(){
  vec2 p=point;
- vec2 coast_uv=p/vec2(textureSize(land,0))+.5;
- float depth=17.*(1.-texture(land,coast_uv).r);
+ vec4 habitat=texture(watershed,p/map_extent+.5);
+ float depth=max(0.,(.5-habitat.r)*36.);
  vec3 bands;
- vec3 up=ocean_normal(noise_map,p,TIME,chop,bands);
+ vec2 caustics;
+ vec3 up=ocean_normal(noise_map,p,TIME,chop,bands,caustics);
  float swell=bands.x;
  float eddy=bands.y;
  float detail=bands.z;
@@ -22,17 +24,24 @@ void fragment(){
  // A static submerged shelf under the moving wave field. The sand
  // edge is broken by outcrops that stay still as the water passes.
  float floor_noise=texture(noise_map,p*.013).r;
- float d=depth+3.9*(floor_noise-.5)+1.37*(swell-.5)+.45*(eddy-.5);
+ float d=depth+2.4*(floor_noise-.5)+1.25*(swell-.5)+.31*(eddy-.5)+2.*(habitat.a-.5);
  float shoal=1.-smoothstep(1.,16.,d);
- vec3 body=mix(vec3(.029,.132,.196),vec3(.094,.396,.393),shoal);
+ vec3 body=mix(vec3(.044,.174,.226),vec3(.10,.41,.407),shoal);
  body=mix(body,vec3(.41,.51,.385),.76*(1.-smoothstep(.6,5.4,d)));
  body*=.9+.61*(swell-.5)+.22*(eddy-.5)+.38*(floor_noise-.5);
  // Arcs of white water break in shallow water and disperse seaward.
  float breaker=.5+.5*sin(2.62*d+TIME*1.69+detail*2.2);
  float lace=smoothstep(.33,.69,detail*.54+eddy*.46);
- float foam=(.24+.76*lace)*(1.-smoothstep(1.09,2.93,d));
- foam+=smoothstep(.77,1.,breaker)*lace*(1.-smoothstep(1.4,6.8,d));
+ float foam=(.14+.84*lace)*(1.-smoothstep(1.09,2.93,d));
+ float comb=smoothstep(.64,.94,breaker)*smoothstep(.25,.68,lace);
+ float surf=smoothstep(.24,.76,.62*floor_noise+.38*eddy);
+ foam+=comb*(.39+.58*surf)*(1.-smoothstep(1.4,6.8,d));
+ foam*=.54+.46*surf;
  if(chop){
+  float focus=mix(caustics.x,caustics.y,smoothstep(1.,6.,d));
+  float clarity=mu*mu*(1.-smoothstep(3.,10.,d));
+  body*=1.+clamp(1.63*(focus-.39),-.27,.91)*clarity;
+  body+=vec3(.13,.17,.125)*smoothstep(.47,.81,focus)*clarity;
   float crests=abs(.5-swell);
   foam+=.38*smoothstep(.206,.39,crests)*smoothstep(.5,.78,detail);
   body+=vec3(.067,.098,.092)*smoothstep(.5,.81,eddy)*shoal;

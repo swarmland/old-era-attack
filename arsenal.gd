@@ -40,6 +40,9 @@ static func setup(a):
 static func owned(a,i):
  return i>=0 and i<NAMES.size() and (a.owned & (1<<i))!=0
 
+static func selectable(a,i):
+ return owned(a,i) and (not i in BOMBS or a.ammo[i]>0)
+
 static func home(a):
  return a.p.distance_to(a.home)<=HOME or Fort.inside(a.t,a.p)
 

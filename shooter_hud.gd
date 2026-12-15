@@ -63,7 +63,7 @@ static func belt(h,sim,a):
  h.glyph("heart",46,y+22,life)
  h.label(68,y+32,str(ceili(a.hp)),27,h.IVORY,h.bold)
  h.bar(35,y+42,271,6,a.hp/a.cap,life)
- if a.barrier>0: h.bar(35,y+50,271,3,a.barrier/S.STONEGUARD,h.GOLD)
+ if a.barrier>0: h.bar(35,y+50,271,3,a.barrier/S.barrier_cap(a),h.GOLD)
  h.explain(Rect2(18,y,306,48),"%d / %d HP"%[ceili(a.hp),a.cap],S.TRAITS[a.lineage]+"   ·   "+S.PASSIVE_TEXT[a.lineage])
  h.art.aura_badge(h,sim,a,Vector2(194,y-9))
  h.label(35,y+71,"B   "+("Home" if a.return_cd<=0 else "%ds"%ceili(a.return_cd)),14,h.FAINT,h.bold)
@@ -150,7 +150,9 @@ static func option(a,i,j):
   var can=a.items.size()<4 and (j!=4 or not "Prism" in a.items)
   return [cmd,cost if can else -1,""]
  if j==0 and i!=9:
-  if A.owned(a,i): return [cmd,0,"In hand" if a.weapon==i else "Equip"]
+  if A.owned(a,i):
+   if not A.selectable(a,i): return [cmd,-1,"Empty"]
+   return [cmd,0,"In hand" if a.weapon==i else "Equip"]
   cmd=Cmd.BUY_GUN+i
   return [cmd,A.PRICE[i],"Buy"]
  var cost=A.price(a,cmd)

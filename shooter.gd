@@ -6,10 +6,11 @@ const TRAITS=["Sunmark","Renewal","Stoneguard"]
 const POWERS=["Rally","Slipstep","Haven"]
 const COOLDOWNS=[13.,8.,16.]
 const STONEGUARD=16.
+const PRISM_GUARD=18.
 const PASSIVE_TEXT=[
  "4s mark. Team deals +12%. Target deals 20% less to you.",
  "Gain haste and 25 HP. Heal one ally within 15 m for 35 HP every 3s.",
- "Gain a %d HP barrier for 5s. Refreshes without stacking."%int(STONEGUARD)]
+ "Refresh a %d HP barrier for 5s. %d HP with Prism."%[int(STONEGUARD),int(PRISM_GUARD)]]
 const ACTIVE_TEXT=[
  "Hasten yourself and allies within 9 m for 4s.",
  "Dash up to 7 m in your movement direction, or forward.",
@@ -46,6 +47,9 @@ static func claim(a,choice):
 
 static func threshold(a):
  return 2 if "Prism" in a.items else 3
+
+static func barrier_cap(a):
+ return PRISM_GUARD if "Prism" in a.items else STONEGUARD
 
 static func buy_prism(sim,a):
  if "Prism" in a.items: return sim.note(a,"Prism already equipped")
@@ -116,7 +120,7 @@ static func impact(sim,a,b,before,critical):
      sim.fx(ally.p,ally.p,Roster.COLORS[1],1.4)
      a.renew_at=sim.clock+RENEW_DELAY
   Roster.Race.DWARF:
-   a.barrier=STONEGUARD
+   a.barrier=barrier_cap(a)
    a.barrier_until=sim.clock+5.
  sim.fx(point,point,Roster.COLORS[a.lineage],1.7)
 
@@ -189,8 +193,9 @@ static func reset_kit(a):
  a.scope=false
 
 static func equip(a,index):
- if not Gear.owned(a,index) or a.weapon==index: return
- a.previous=a.weapon
+ if not Gear.selectable(a,index) or a.weapon==index: return
+ # Keep quick switch useful when the last throwable leaves the hand.
+ a.previous=a.weapon if Gear.selectable(a,a.weapon) else (4 if index==0 else 0)
  a.weapon=index
  a.scope=false
  a.loading=0.
@@ -223,7 +228,7 @@ static func order(sim,a,action):
  elif action in [Cmd.NEXT_WEAPON,Cmd.PREV_WEAPON]:
   for offset in range(1,NAMES.size()+1):
    var i=posmod(a.weapon+(offset if action==Cmd.NEXT_WEAPON else -offset),NAMES.size())
-   if Gear.owned(a,i) and (not i in Gear.BOMBS or a.ammo[i]>0):
+   if Gear.selectable(a,i):
     equip(a,i)
     break
  elif action>=Cmd.SELECT: equip(a,action-Cmd.SELECT)

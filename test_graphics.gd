@@ -126,6 +126,7 @@ func run():
  for patch in world.ranges: dense+=patch.mesh.get_faces().size()
  for patch in world.low_ranges: coarse+=patch.mesh.get_faces().size()
  check(world.low_ranges.size()==world.ranges.size() and coarse>0 and coarse*5<dense,"Potato skyline keeps coverage under a fifth of the triangle count")
+ check_magic_sight(world,m)
  var ShipModel=preload("res://ship_model.gd")
  var hull=ShipModel.build(world,{k="transport",t=0,p=Vector2.ZERO})
  var second=ShipModel.build(world,{k="transport",t=0,p=Vector2.ONE})
@@ -201,6 +202,18 @@ func run():
    var atlas=world.kit.king0.surface_get_material(0).get_shader_parameter(slot)
    check(atlas.get_width()==256 if level==0 else atlas.get_width()>=1024,slot+" resolution matches tier")
   check(world.meadow.get_shader_parameter("turf_diff").get_width()==(256 if level==0 else 1024),"Surface resolution matches tier")
+  var field=world.meadow.get_shader_parameter("watershed")
+  check(field==world.ocean.get_shader_parameter("watershed"),"Shallows and strand use the same coast")
+  var waves=world.ocean.get_shader_parameter("swell_map")
+  check(waves==world.daylight.mesh.material.get_shader_parameter("swell_map"),"Water and reflection rays share wave slopes")
+  check(waves.get_width()==(256 if level==0 else 1024),"Wave field follows quality")
+  var stonework=world.kit.king0.surface_get_material(0).get_shader_parameter("blocks_diff")
+  check(stonework.get_width()==(256 if level==0 else 2048),"Masonry detail follows quality")
+  check(field.get_size()==(Vector2(576,420) if level==0 else Vector2(2304,1680)),"Catchment preserves the map aspect")
+  check(world.meadow.get_shader_parameter("sward").get_width()==(256 if level==0 else 2048),"Meadow shadows follow quality")
+  for tree in world.foliage_materials:
+   check(tree.get_shader_parameter("simple_mask")== (level==0),"Canopy coverage channel follows tier")
+   check(tree.get_shader_parameter("spray").get_width()==(256 if level==0 else 1024),"Leaf detail follows quality")
   var sunlight=world.daylight.mesh.material
   check(world.water_sites.size()==20 and sunlight.get_shader_parameter("springs")==world.water_sites,"All twenty water sites reach the shader")
   check(sunlight.get_shader_parameter("terrain_rays")== (level==3),"Tier-specific ray settings")
@@ -281,6 +294,10 @@ func run():
  check(brood.skin.get_shader_parameter("flying") and not rig.skin.get_shader_parameter("flying"),"Only hatchlings tuck the legs in flight")
  check(is_zero_approx(brood.skin.get_shader_parameter("settled")) and brood.contact==null,"Hatchlings retain flight pose without ground contact")
  check_veyra(rig,m,boss)
+ for tier in [0,3]:
+  g.set_graphics(tier)
+  var armor=rig.skin.get_shader_parameter("carapace")
+  check(armor==brood.skin.get_shader_parameter("carapace") and armor.get_width()==(256 if tier==0 else 2048),"Living dragons share plate detail after switching presets")
  check_particles(world,m)
  var mouth=world.dragon_mouth
  boss.wait=0.
@@ -290,6 +307,49 @@ func run():
  await process_frame
  quit(failures)
 
+
+func check_magic_sight(world,m):
+ var point=Vector2.ZERO
+ var units=m.u.values()
+ var observer=m.u[0]
+ var saved=observer.p
+ var view=preload("res://team_view.gd").new()
+ m.crowns[1].summit={p=point,ends=30.}
+ for near in [true,false]:
+  observer.p=point+Vector2.RIGHT*(m.sight_radius(observer)+m.Arcana.RANGE+(0. if near else 1.))
+  world.sight.rebuild(m,units,0)
+  world.arcana.terrain(world,m,units,0)
+  var projected=view.build(m,0,[]).crowns[1].has("summit")
+  check(projected==near and world.arcana.peaks[1].visible==projected,"Summit visibility agrees at the fog boundary "+str(near))
+  check((world.arcana.height(point)>0.)==near,"Hidden summits do not affect local map picking "+str(near))
+ m.crowns[1].erase("summit")
+ observer.p=point
+ var enemy=m.u[6]
+ var original=enemy.duplicate(true)
+ enemy.p=point+Vector2.RIGHT
+ enemy.lineage=m.Roster.Race.ELF
+ enemy.spell={slot=0,ends=4.,duration=4.,pulses=1,rad=1.,q=point}
+ world.sight.rebuild(m,units,0)
+ var client=view.build(m,0,[])
+ world.forest_art.weather(world,client,0,false)
+ var shower=world.forest_art.showers.get(1)
+ check(shower!=null and shower.emitting and shower.get_node("Mist").visible and shower.scale.x==8.,"Visible remote rain draws at the advertised radius")
+ enemy.spell.q=Vector2(59.,0.)
+ client=view.build(m,0,[])
+ world.forest_art.weather(world,client,0,false)
+ check(shower!=null and not shower.emitting and not shower.get_node("Mist").visible,"Rain stops when the target leaves team vision")
+ enemy.lineage=m.Roster.Race.HUMAN
+ enemy.spell={slot=0,ends=20.,duration=20.,charge=5.,ticks=1,rad=0.,q=point}
+ client=view.build(m,0,[])
+ world.arcana.magic(world,client,0)
+ var orb=world.arcana.spheres.get(3)
+ check(orb!=null and orb.visible,"Visible drain draws a remote orb")
+ enemy.spell.q=Vector2(59.,0.)
+ world.arcana.magic(world,m,0)
+ check(orb!=null and not orb.visible,"Host cannot see a drain orb beyond team vision")
+ m.u[6]=original
+ observer.p=saved
+ world.arcana.terrain(world,m,units,0)
 
 func check_particles(world,m):
  var fx=world.impacts

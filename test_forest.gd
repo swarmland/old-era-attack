@@ -98,6 +98,10 @@ func grove():
  m.clock+=2.
  m.tick_unit(vine,2.)
  check(b.hp==b.cap-10 and b.slow_until<m.clock,"Outside the polygon is safe")
+ m.hurt(b,vine,1.)
+ check(vine.hit>0,"Damaged root heart briefly signals combat")
+ m.tick_unit(vine,.2)
+ check(vine.hit==0,"Persistent vines cannot sustain combat music after one hit")
  var view=View.new().build(m,1,[])
  var raw=Snapshot.encode(view,[])
  var state=Snapshot.decode(raw.compress(Snapshot.COMPRESSION),raw.size())
@@ -137,7 +141,42 @@ func grove():
  m.command(2,3,q)
  check(not a.spell and a.mana==60,"No empty recast")
 
+func rain_visibility():
+ var m=arena()
+ var caster=m.u[2]
+ var victim=m.u[4]
+ for slot in range(4,8): m.u[slot].p=Vector2(110.,30.)
+ victim.p=Vector2(12.,0.)
+ m.command(2,0,Vector2(5.,0.))
+ var view=View.new()
+ var raw=Snapshot.encode(view.build(m,1,[]),[])
+ var state=Snapshot.decode(raw.compress(Snapshot.COMPRESSION),raw.size())
+ var client=Match.new()
+ check(Snapshot.install(client,state,4,{}),"Remote team can receive a healing cloud")
+ var remote=client.u[2]
+ var cue=remote.get("shower",{})
+ check(cue=={p=caster.spell.q,r=Forest.RAIN+caster.spell.rad,rest=false},"Visible enemy rain has a matching centre and radius")
+ check(remote.spell.size()==2 and not remote.spell.has("pulses"),"Public weather does not expose private channel state")
+ var malformed=client.u.duplicate(true)
+ malformed[2].shower.p=Vector2.INF
+ check(not Snapshot.valid_units(malformed,4),"Invalid weather coordinates never reach the renderer")
+ malformed[2].shower=cue
+ malformed[2].drain=cue
+ check(not Snapshot.valid_units(malformed,4),"A channel cannot show opposing area effects at once")
+ victim.p=Vector2(-16.,0.)
+ var enemy=view.build(m,1,[]).u[2]
+ check(enemy.has("spell") and not enemy.has("shower"),"A visible caster cannot disclose an unseen cloud")
+ victim.p=Vector2(80.,0.)
+ check(not view.build(m,1,[]).u[2].has("shower"),"Fog conceals the cloud")
+ victim.p=Vector2(4.,0.)
+ m.command(2,m.Cmd.CANCEL_CAST,Vector2.ZERO)
+ check(not view.build(m,1,[]).u[2].has("shower"),"Cancellation removes public weather")
+ m.spawn("tree",2,Vector2(1.,0.))
+ m.command(2,2,caster.p)
+ check(view.build(m,1,[]).u[2].get("shower",{})=={p=caster.p,r=Forest.REST,rest=true},"Visible meditation uses its smaller aura")
+
 func _initialize():
+ rain_visibility()
  channels()
  grove()
  quit(failures)

@@ -211,8 +211,10 @@ static func step(sim,b,dt,speed,stats):
   plan.destination=b.p
   enemy=sim.select_target(b,stats,plan,false,false)
  if enemy:
+  var assault=b.k=="siege" and enemy.k=="palace"
+  if assault: enemy=sim.siege_target(b,enemy,stats[2])
   var gap=b.p.distance_to(enemy.p)-enemy.r
-  if gap<=stats[2] and not sim.Gear.concealed(enemy,gap+enemy.r) and not sim.Gear.obscured(sim.strikes,b.p,enemy.p) and (stats[2]<=6 or not sim.blocked(b,enemy)):
+  if gap<=stats[2] and not sim.Gear.concealed(enemy,gap+enemy.r) and not sim.Gear.obscured(sim.strikes,b.p,enemy.p) and (assault or stats[2]<=6 or not sim.blocked(b,enemy)):
    if b.wait<=0: sim.basic_attack(b,enemy,stats,false)
   elif d.verb!=HOLD: sim.walk(b,enemy.p,dt,speed)
  elif d.verb!=HOLD:

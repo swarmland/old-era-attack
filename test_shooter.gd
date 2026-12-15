@@ -23,7 +23,21 @@ func arena(race):
 func volley(m,n=3):
  for i in n: m.shoot(m.u[1])
 
+func reflected_hit():
+ var m=arena(1)
+ var a=m.u[1]
+ var mage=m.u[6]
+ m.u[4].p=Vector2(-40,20)
+ mage.p=Vector2.RIGHT*10
+ mage.arcane_end=30.
+ a.hp=1.
+ a.charge=2
+ m.shoot(a)
+ check(mage.hp<mage.cap and a.hp==0. and a.respawn>0.,"Reflected damage can end a Shooter streak")
+ check(a.charge==0 and a.hit_until==0. and a.charge_until==0.,"A fatal reflection cannot restart a streak while down")
+
 func _initialize():
+ reflected_hit()
  tower_rules()
  equipment()
  var m=arena(0)
@@ -136,6 +150,18 @@ func _initialize():
  m.u[0].shield=0
  Shooter.tick(m,a)
  check(m.u[0].shield==0,"Haven expires")
+ m=arena(2)
+ a=m.u[1]
+ a.gold=Shooter.PRISM_COST
+ m.command(1,Cmd.PRISM,a.p)
+ volley(m,2)
+ check(a.barrier==18 and a.barrier==Shooter.barrier_cap(a),"Prism refreshes a full 18 HP Stoneguard after two hits")
+ m.hurt(m.u[4],a,9)
+ volley(m,2)
+ check(a.barrier==18,"Prism refreshes rather than stacking partially spent barriers")
+ m.clock=5.
+ Shooter.tick(m,a)
+ check(a.barrier==0,"Prism preserves the normal expiry")
  quit(1 if failures else 0)
 
 func equipment():

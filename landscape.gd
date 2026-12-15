@@ -24,7 +24,9 @@ func material(path):
  var m=ShaderMaterial.new()
  m.shader=load("res://"+path+".gdshader")
  if path=="riverstone": Surfaces.bind_maps(m,["cliff"])
- if path=="meadow": Surfaces.bind_maps(m,["turf","soil","pavers"])
+ if path=="meadow":
+  Surfaces.bind_maps(m,["turf","soil","pavers"])
+  Surfaces.bind(m,"sward","res://art/surfaces/sward.png")
  if path in ["meadow","horizon","water"]:
   m.set_shader_parameter("vault",vault)
   m.set_shader_parameter("skyline",skyline)
@@ -47,7 +49,7 @@ func setup(world):
  env.sky.sky_material=material("horizon")
  env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
  env.ambient_light_color=Color("b7c8e2")
- env.ambient_light_energy=.49
+ env.ambient_light_energy=.535
  env.reflected_light_source=Environment.REFLECTION_SOURCE_DISABLED
  env.fog_enabled=true
  env.fog_light_color=Color("a0b8cc")
@@ -61,7 +63,7 @@ func setup(world):
  world.add_child(sun)
  world.sun=sun
  sun.rotation_degrees=Vector3(-29,-50,0)
- sun.light_color=Color("ffe1bb")
+ sun.light_color=Color("ffe4c8")
  sun.light_energy=.78
  sun.shadow_enabled=true
  sun.shadow_bias=.045
@@ -86,7 +88,9 @@ func setup(world):
  var sea=world.mesh_node(sheet(Vale.EXTENT+Vector2.ONE*720.),Vector3.DOWN*.75)
  sea.material_override=material("water")
  world.ocean=sea.material_override
- sea.material_override.set_shader_parameter("land",ImageTexture.create_from_image(Vale.Isles.shallows()))
+ world.ocean.set_shader_parameter("map_extent",Vale.EXTENT)
+ for paint in [world.meadow,world.ocean]:
+  Surfaces.bind(paint,"watershed","res://art/surfaces/watershed.png")
  sea.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  ground.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  var scenery={}
@@ -159,6 +163,7 @@ func setup(world):
  tussocks(world)
  undergrowth(world)
  waysides(world)
+ preload("res://verge.gd").new().build(world,self)
 
 # Avoid sending map-wide triangles through the near plane on the GL renderer.
 # Keep each sheet indexed in one draw, including the continuous fog UVs.
@@ -247,6 +252,7 @@ func highlands(world):
  world.range_map=Surfaces.read("res://art/surfaces/vale_range.png")
  rock.set_shader_parameter("relief_map",world.range_map)
  Surfaces.bind_maps(rock,["cliff"])
+ Surfaces.bind(rock,"deposits","res://art/surfaces/cirque.png")
  var distant=ShaderMaterial.new()
  distant.shader=preload("res://ridge_low.gdshader")
  distant.set_shader_parameter("relief_map",world.range_map)

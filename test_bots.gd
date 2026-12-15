@@ -61,6 +61,17 @@ func _initialize():
  check(warrior.hp==hp and warrior.items==["Power"] and warrior.lineage==3,"Health, equipment and race survive takeover")
  for id in 8: Bots.handoff(m,id,true)
  m.clock=30.
+ var shooter=m.u[1]
+ m.Shooter.equip(shooter,4)
+ m.Shooter.trigger(m,shooter)
+ var ammo=shooter.ammo[4]
+ check(shooter.buffer_until>m.clock,"Draw animation buffers a shot")
+ Bots.handoff(m,1,false)
+ Bots.handoff(m,1,true)
+ for i in 5:
+  m.clock+=.05
+  m.tick_unit(shooter,.05)
+ check(shooter.ammo[4]==ammo and shooter.buffer_until<0,"A new player cannot inherit a queued shot")
  m.command(0,Bots.CALL,Vector2.ZERO)
  check(warrior.call_ready==15. and m.humans.size()==8,"Full human lobby spends no cooldown")
  Bots.handoff(m,2,false)

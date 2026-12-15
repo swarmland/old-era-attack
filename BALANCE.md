@@ -9,10 +9,10 @@ Run `godot --headless --script fight_times.gd -- matrix` to reproduce the curren
 | Wins in 40 duels per lineage | Before | After |
 | --- | ---: | ---: |
 | Vanguard, each lineage | 18 | 24 |
-| Shade, each lineage | 30 | 24 |
+| Shade, each lineage | 30 | 22 |
 | Sunwatch | 4 | 20 |
 | Windrunner | 23 | 17 |
-| Runekeeper | 34 | 20 |
+| Runekeeper | 34 | 24 |
 | Arcanist | 26 | 24 |
 | Wildkeeper | 20 | 15 |
 | Geomancer | 8 | 12 |
@@ -22,11 +22,11 @@ Median time rose from 59.85 to 60.40 seconds. The 30–90 second window covered 
 
 Vanguard bots now hold Stomp and Axe Dance during Dark Side. Shade keeps its movement speed with a shorter invulnerability window and less attack speed. Geomancer and Stormbinder have faster offensive spell cycles. All three nonhuman Wizards gain basic damage against units while structure damage stays unchanged. Wildkeeper gains that bonus gradually.
 
-Sunmark protects its owner against the marked target. Stoneguard refreshes a smaller barrier. Shooters start with 350 less HP and gain 100 more HP per passive item, finishing 50 HP ahead at four slots. Opening Shooter wins against Warriors fell from 16 to 12 of 24. Opening Wizards won only 2 of 24 against Shooters, down from 6. Geared Warriors beat stationary Shooters in all 24 duels, while geared Warriors and Wizards split their 32 duels evenly.
+Sunmark protects its owner against the marked target. Stoneguard refreshes a smaller barrier. Shooters start with 350 less HP and gain 100 more HP per passive item, finishing 50 HP ahead at four slots. Opening Shooter wins against Warriors fell from 16 to 12 of 24. Opening Wizards won only 2 of 24 against Shooters, down from 6. With Prism raising the Runekeeper barrier from 16 to 18 HP, geared Warriors beat stationary Shooters in 20 of 24 duels, while geared Warriors and Wizards split their 32 duels evenly.
 
 Run `godot --headless --script fight_times.gd -- shooter` for the separate 2,400-gold test against level 30 heroes. Starting 28 m away and retreating for up to 20 seconds, Shooters won 4 of 24 against Warriors with body aim and 16 with periodic critical aim. Against Wizards those counts were 11 and 20. Stationary Shooters won zero against Warriors at both distances. The value of mobility is substantial.
 
-The 14 m King army regression still passes all 132 cases. The other distances and mastery comparisons below are historical. Full match length remains unmeasured for this pass.
+The 14 m King army regression still passes all 132 cases. The other distances and mastery comparisons below are historical. In the [December 15 QA run](QA-2026-12-15.md), all 12 side-swapped bot matches finished. They averaged 49:31 against the 45-minute target. Ember won 10, and all 12 ended by regicide. Only one match registered keep damage. Retest how bots escort and intercept paid siege engines before adjusting the cost or durability of the engines.
 
 ## A 40-unit army against one hero
 

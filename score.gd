@@ -2,10 +2,13 @@ extends Node
 const Isles=preload("res://archipelago.gd")
 const Dragon=preload("res://dragon.gd")
 const Roster=preload("res://roster.gd")
-enum { CROWN, VALE, SEA, ISLES, DEN, PURSUIT, SIEGE }
-const PARTS=["crown","vale","sea","isles","den","pursuit","siege"]
+enum { CROWN, VALE, SEA, ISLES, DEN, STILLWATER, PURSUIT, SIEGE }
+const PARTS=["crown","vale","sea","isles","den","stillwater","pursuit","siege"]
 const LEVELS=[0.,.17,.32,.5]
-const PERIOD=96.
+const PERIOD=192.
+# A 160-second cycle shifts the interlude by 16 bars each time.
+const REST_AFTER=112.
+const REST_LENGTH=48.
 const SAMPLE=.1
 var level=2
 var zone=CROWN
@@ -19,6 +22,9 @@ var players=[]
 var gains=[]
 var bank={}
 var anchor=-1
+var fade_in=0.
+var settled_zone=CROWN
+var settled=0.
 
 func _ready():
  for part in PARTS:
@@ -104,31 +110,54 @@ func silence():
   players[i].stop()
   gains[i]=0.
  anchor=-1
+ fade_in=0.
+ settled=0.
 
 func mix_layers(dt,volume):
  var chase=smoothstep(1.,5.,pressure)
  var battle=smoothstep(5.,11.,pressure)
- # Start incoming players at the current musical position before retiring
- # the outgoing theme. A quiet journey decodes only one stream.
- var phase=0.
- if anchor>=0: phase=fposmod(players[anchor].get_playback_position(),PERIOD)
+ # Interpolate the regional mix separately from the combat arrangement.
+ # Equal-power crossfades keep the melody audible halfway across a border.
+ if zone!=settled_zone or zone==DEN or pressure>0.:
+  settled_zone=zone
+  settled=0.
+ else:
+  settled=fposmod(settled+dt,REST_AFTER+REST_LENGTH)
+ var theme=STILLWATER if settled>=REST_AFTER else zone
+ # Take six seconds to settle into the interlude. A border crossing or
+ # combat brings the local music back at the usual speed.
+ var speed=1./6. if theme==STILLWATER else .42
+ var power=0.
+ fade_in=move_toward(fade_in,1.,.42*dt)
+ for i in PURSUIT:
+  gains[i]=move_toward(gains[i],1. if i==theme else 0.,speed*dt)
+  power+=gains[i]*gains[i]
+ var bed=(1.-.14*chase-.15*battle)*fade_in/maxf(sqrt(power),.0001)
+ for i in range(PURSUIT,players.size()):
+  var target=.72*(chase if i==PURSUIT else battle)
+  gains[i]=move_toward(gains[i],target,(1.25 if target>gains[i] else .32)*dt)
+
+ # Load first. Disk I/O can take longer than a mix buffer on a cold start.
+ # Keep the previous anchor playing until all incoming parts have joined.
  var loudest=0.
- anchor=-1
+ var next=-1
  for i in players.size():
-  var target=0.
-  if i==zone: target=1.-.14*chase-.15*battle
-  elif i==PURSUIT: target=.72*chase
-  elif i==SIEGE: target=.72*battle
-  var speed=.42 if i<PURSUIT else (1.25 if target>gains[i] else .32)
-  gains[i]=move_toward(gains[i],target,speed*dt)
+  if gains[i]<=0.: continue
   var voice=players[i]
-  if gains[i]<=0.:
-   if voice.playing: voice.stop()
-   continue
-  voice.volume_linear=volume*gains[i]
+  var gain=gains[i]*(bed if i<PURSUIT else 1.)
+  voice.volume_linear=volume*gain
   if not voice.playing:
-   voice.stream=stream(i)
-   if voice.stream: voice.play(phase)
-  if voice.playing and gains[i]>loudest:
-   anchor=i
-   loudest=gains[i]
+   if not voice.stream: voice.stream=stream(i)
+   if not voice.stream: continue
+   # The driver can advance a whole buffer between reading and starting.
+   AudioServer.lock()
+   var phase=players[anchor].get_playback_position() if anchor>=0 else 0.
+   voice.play(fposmod(phase,PERIOD))
+   AudioServer.unlock()
+   if anchor<0: anchor=i
+  if voice.playing and gain>loudest:
+   next=i
+   loudest=gain
+ anchor=next
+ for i in players.size():
+  if gains[i]<=0. and players[i].playing: players[i].stop()

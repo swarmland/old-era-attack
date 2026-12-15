@@ -392,6 +392,10 @@ func spawn(k,t,p):
  return a
 
 func _init():
+ # Bake shared row spans once on first load. Keep the large, mutable
+ # routing grids lazy so clients and idle matches never allocate them.
+ Vale.Isles.water_mask(navigation.CELL)
+ Vale.Isles.water_mask(navy.CELL,true)
  for t in 2:
   var sign_x = 1-t*2
   for i in Roster.TEAM_SIZE:
@@ -938,7 +942,8 @@ func shoot(a):
   else:
    var before=target.hp
    hurt(a,target,Gear.DAMAGE[weapon]*Gear.multiplier(a,weapon)*a.power*(2.25 if head else 1.))
-   if target.hp<before: Shooter.impact(self,a,target,before,head)
+   # Reflection can kill the attacker and clear their streak inside hurt().
+   if a.hp>0 and target.hp<before: Shooter.impact(self,a,target,before,head)
    if post and target.hp<=0:
     post.erase("crew")
     note(u[Roster.king(post.t)],"Tower empty   ·   Send an archer")
@@ -1043,6 +1048,8 @@ func update_hero(a,dt):
  return channel(a,dt)
 
 func tick_unit(a,dt):
+ # Fallen heroes and persistent vines return before normal combat timers.
+ if a.hit>0: a.hit=maxf(0.,a.hit-dt)
  if a.life>0:
   a.life-=dt
   if a.life<=0: a.hp=0
@@ -1064,7 +1071,7 @@ func tick_unit(a,dt):
  if a.k in SITES:
   Vale.refresh(self,a)
   return
- for key in ["wait","shield","blind","boost","hit"]: a[key]=maxf(0,a[key]-dt)
+ for key in ["wait","shield","blind","boost"]: a[key]=maxf(0,a[key]-dt)
  if a.k=="tower":
   if not Garrison.staffed(a): return
   a.crew.hit=maxf(0.,a.crew.hit-dt)
@@ -1281,11 +1288,16 @@ func select_target(a,stats,plan:TurnPlan,hero:bool,player:bool):
    best=score
    enemy=b
  if a.k=="siege" and crowns[a.t].fort.ready and not plan.guarding and (not plan.directed or plan.destination.distance_to(Fort.point(1-a.t,Fort.KEEP))<5):
-  enemy=palaces[1-a.t]
-  if enemy and a.p.distance_to(enemy.p)<stats[2]+enemy.r+30.:
-   var obstruction=RTS.Wall.obstruction(self,a,enemy)
-   if obstruction: return obstruction
+  return siege_target(a,palaces[1-a.t],stats[2])
  return enemy
+
+# Both group and individual orders breach ramparts first. The gate itself
+# absorbs its share through Fort.intercept when damage reaches the keep.
+func siege_target(engine,keep,reach):
+ if keep and engine.p.distance_to(keep.p)<reach+keep.r+30.:
+  var obstruction=RTS.Wall.obstruction(self,engine,keep)
+  if obstruction: return obstruction
+ return keep
 
 func approach_gate(a,plan:TurnPlan,enemy):
  if not Fort.inside(1-a.t,a.p):
@@ -1354,6 +1366,8 @@ func basic_attack(a,enemy,stats,hero:bool):
  if a.k=="wizard" and not solid(enemy) and a.mana<100:
   a.mana=minf(100,a.mana+Wizard.REFUND)
   a.refund_until=clock+.45
+ # A demolished building ceases to be solid during hurt(). Classify it first.
+ var steal=hero and "Fang" in a.items and not solid(enemy) and enemy.k not in ["vine","king"]
  var previous_hp=enemy.hp
  var multiplier=a.power if hero else (Cmd.Invest.attack(crowns[a.t].fort,a) if a.t in [0,1] else 1.)
  var base=stats[3]
@@ -1362,7 +1376,7 @@ func basic_attack(a,enemy,stats,hero:bool):
  hurt(a,enemy,base*multiplier*(4 if a.k=="siege" and enemy.k in BASES else 1))
  a.wait=stats[4]
  if hero and "Quicksilver" in a.items: a.wait/=1.18
- if hero and "Fang" in a.items and a.hp>0 and not solid(enemy):
+ if steal and a.hp>0:
   a.hp=minf(a.cap,a.hp+maxf(0.,previous_hp-enemy.hp)*.1)
  if a.k=="warrior":
   a.swing_until=clock+.27

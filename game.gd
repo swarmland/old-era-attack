@@ -257,7 +257,16 @@ func look_at_map(p):
  focus=p.clamp(-sim.Vale.LIMIT,sim.Vale.LIMIT)
  following=false
 
+func _notification(what):
+ if what==NOTIFICATION_APPLICATION_FOCUS_OUT and not dedicated:
+  # The release can be delivered to another window during an app switch.
+  _cancel_pointer_gestures()
+  suppress_fire=Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+ elif what==NOTIFICATION_APPLICATION_FOCUS_IN and not dedicated:
+  suppress_fire=Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+
 func _cancel_pointer_gestures():
+ tap_fire=false
  squad_ui.drag=false
  panning=false
  dragging_map=false
@@ -267,7 +276,6 @@ func set_eagle(open):
  eagle=open
  world.eagle=open
  _cancel_pointer_gestures()
- tap_fire=false
  suppress_fire=Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
  focus=sim.u[me].p
  following=false
@@ -277,7 +285,6 @@ func set_build(open):
  build_open=open
  _cancel_pointer_gestures()
  if player_role==Roster.SHOOTER:
-  tap_fire=false
   suppress_fire=Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
   Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if open or eagle else Input.MOUSE_MODE_CAPTURED
 
@@ -333,8 +340,8 @@ func set_options(open):
 func reset(msg=""):
  eagle=false
  if world: world.eagle=false
- stroke.clear()
- tap_fire=false
+ marker=0.
+ last_target=Vector2.ZERO
  comms.reset()
  tutorial=null
  set_options(false)

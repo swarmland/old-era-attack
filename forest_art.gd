@@ -51,14 +51,14 @@ static func vines(world,b):
 func weather(world,sim,team,menu):
  for side in 2:
   var mage=sim.u[Roster.slot(side,Roster.WIZARD)]
-  var spell=mage.get("spell",{})
-  var visible=not menu and mage.hp>0 and spell.has("pulses") and (side==team or world.in_sight(spell.q))
+  var cue=Forest.shower(mage)
+  var visible=not menu and cue and (side==team or (world.sight.detects(mage) and world.in_sight(cue.p)))
   if not visible:
    if showers.has(side):
     showers[side].emitting=false
     showers[side].get_node("Mist").visible=false
    continue
-  var rest=spell.slot==2
+  var rest=cue.rest
   if not showers.has(side):
    var rain=CPUParticles3D.new()
    rain.emission_shape=CPUParticles3D.EMISSION_SHAPE_SPHERE
@@ -87,8 +87,8 @@ func weather(world,sim,team,menu):
   var cloud=showers[side]
   var count=70 if world.detail==0 else 240
   if cloud.amount!=count: cloud.amount=count
-  var radius=Forest.REST if rest else Forest.RAIN+spell.rad
-  cloud.position=world.pos(spell.q,.18 if rest else 4.6)
+  var radius=cue.r
+  cloud.position=world.pos(cue.p,.18 if rest else 4.6)
   cloud.scale=Vector3(radius,.4,radius)
   cloud.emission_sphere_radius=1.
   cloud.get_node("Mist").visible=not rest

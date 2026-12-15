@@ -3,7 +3,7 @@ render_mode cull_disabled, diffuse_burley;
 #include "res://sky_light.gdshaderinc"
 uniform sampler2D cliff_diff : repeat_enable,filter_linear_mipmap;
 uniform sampler2D cliff_nor_gl : repeat_enable,filter_linear_mipmap;
-uniform sampler2D blocks_diff : repeat_enable,filter_linear_mipmap;
+uniform sampler2D blocks_diff : repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D blocks_nor_gl : repeat_enable,filter_linear_mipmap;
 uniform sampler2D planks_diff : repeat_enable,filter_linear_mipmap;
 uniform sampler2D planks_nor_gl : repeat_enable,filter_linear_mipmap;
@@ -123,11 +123,24 @@ void fragment(){
   vec2 ground=(MODEL_MATRIX*vec4(p,1.)).xz;
   bool paving=bridge && n.y>.8 && p.y<.11;
   if(paving) map_uv=ground*.292;
-  vec3 rock=texture(blocks_diff,map_uv).rgb;
+  vec3 rock=texture(cliff_diff,map_uv).rgb;
   bump=texture(blocks_nor_gl,map_uv).rg*2.-1.;
   // Rain streaks, darkened mortar and algae collect at footing level.
   float stain=texture(noise_map,vec2((p.x+p.z)*.67,p.y*.067)).r;
   float lichen=1.-smoothstep(.05,1.25,p.y+.92*(grain-.48)+.48*(stain-.5));
+  if(paving) rock=texture(blocks_diff,map_uv).rgb;
+  else if(n.y<.78){
+   // A continuous course at returns, with finer grain from the slate.
+   vec2 joint=vec2(n.x>n.z?p.z:p.x,-p.y)/4.8;
+   joint.x+=fract(dot(MODEL_MATRIX[3].xz,vec2(.158,.376)));
+   vec3 cut=texture(blocks_diff,joint).rgb;
+   float crest=smoothstep(.22,.46,cut.g);
+   rock=mix(cut*(1.07+.56*rock),rock,.19);
+   bump*=.42;
+   height+=.079*(crest-.5);
+   lichen=max(lichen,.41*(1.-crest)*smoothstep(.35,.74,stain));
+   rough+=.17*(1.-crest)-.26*lichen;
+  }
   base*=.31+1.43*rock;
   if(bridge){
    // Damp, sheltered stone darkens next to parapets. The tracks vary
@@ -149,7 +162,7 @@ void fragment(){
   }
   base*=mix(vec3(.68,.719,.55),vec3(1.),1.-lichen);
   if(!paving) base*=.81+.33*stain+.14*(grain-.5);
-  height*=.26;
+  height*=.39;
  }else if(pool){
   vec2 q=p.xz;
   float spring=step(.107,COLOR.a);
@@ -255,7 +268,10 @@ void fragment(){
  float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
  float lamp=step(.99,COLOR.r)*step(.88,COLOR.g)*step(.46,COLOR.b)*step(COLOR.b,.56);
  ALBEDO=base*(bridge?1.:mix(.69,1.,smoothstep(0.,.78,p.y)));
- ROUGHNESS=clamp(mix(.84,.36,metal)+rough*.31,.23,1.);
+ // Broaden highlights when several surface normals fall in one pixel.
+ vec3 mx=dFdx(NORMAL),my=dFdy(NORMAL);
+ float variance=min(.16,.17*(dot(mx,mx)+dot(my,my)));
+ ROUGHNESS=clamp(mix(.84,.36,metal)+rough*.31+metal*variance,.23,1.);
  SPECULAR=.16+metal*.45;
  METALLIC=.53*metal;
  vec3 r=mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL);
@@ -264,7 +280,7 @@ void fragment(){
   vec3 sky=sky_light(r,3.+rough*1.8);
   light=mix(vec3(.19,.143,.095)+.17*grain,sky,smoothstep(.009,.28,r.y+.103*rough));
  }
- EMISSION=base*metal*light*(.39+.37*rim)+vec3(.86,.91,1.)*rim*.013+lamp*vec3(.5,.28,.092);
+ EMISSION=base*metal*light*(.36+.29*rim)+vec3(.86,.91,1.)*rim*.013+lamp*vec3(.5,.28,.092);
  if(swatch>=10.){
   // Preserve embroidery and etched detail on the unlit side of a unit.
   EMISSION+=base*(.13+.12*rim);
@@ -273,6 +289,11 @@ void fragment(){
   ROUGHNESS=.23;
   SPECULAR=.52;
   EMISSION=light*(.24+.54*rim)+base*.41;
+ }
+ // Stone receives sky fill from above and earth bounce below.
+ if(kind==2.){
+  vec3 skylight=mix(vec3(.086,.067,.042),vec3(.104,.137,.176),smoothstep(-.85,.79,world_n.y));
+  EMISSION+=ALBEDO*skylight*smoothstep(-.3,.92,p.y);
  }
  // Skylight catches raised folds and polished edges even inside a shadow.
  if(kind==5. || metal>.05){

@@ -118,6 +118,8 @@ The bots use rule-based decisions on the host. No external AI service is require
 
 ## Performance
 
+The coast, mountain slopes and shallow water share terrain and lighting data across views. Blender supplies meadow, stone, leaf and dragon textures. See [surface generation](art/surfaces/README.md) for the offline recipes. Run `make graphics` on a machine with a display to check all four presets and catch graphics driver errors.
+
 Use **F8** or the Graphics button in the hall or pause menu to cycle through the four presets. Ultra is the default. For a low-end machine, double-click **Play Old Era Attack - Potato.command** or start Godot with `-- potato`. You can also use `-- balanced`, `-- high` or `-- ultra`. Switching to or from Potato reloads textures and can cause a short pause. Settings last until quit.
 
 | Preset | Requested 3D scale | Water reflections | Scenery and shadows | Burst / trail / wake cap |
@@ -575,7 +577,7 @@ Land three direct hits on enemy units or guardians to trigger your trait. Each h
 | --- | --- | --- |
 | Human Sunwatch | **Sunmark** makes the target take 12% extra damage from your team for 4 seconds. The marked target also deals 20% less damage to you during that time. A finishing hit leaves you one hit from marking the next enemy. | **Rally** speeds up you and allies within 9 m for 4 seconds. Recharges in 13 seconds. |
 | [Elf Windrunner](art/windrunner.png) | **Renewal** restores 25 HP and grants a short burst of speed. Once every 3 seconds it also restores 35 HP to the allied hero with the lowest health percentage within 15 m. | **Slipstep** dashes up to 7 m in your movement direction or forward if stationary. Solid terrain stops you. Recharges in 8 seconds. |
-| [Dwarf Runekeeper](art/haven.png) | **Stoneguard** refreshes a 16 HP barrier lasting up to 5 seconds. | **Haven** protects allies inside a stationary 6 m radius for 5 seconds. Recharges in 16 seconds. |
+| [Dwarf Runekeeper](art/haven.png) | **Stoneguard** refreshes a 16 HP barrier lasting up to 5 seconds. With Prism, each refresh grants 18 HP. | **Haven** protects allies inside a stationary 6 m radius for 5 seconds. Recharges in 16 seconds. |
 
 When Rally or Haven is ready, the [number beside E](art/skills/rally.webp) counts other allies in range. For example, **+4** means the cast can cover you and four others. Haven stays where you cast it.
 

@@ -111,7 +111,7 @@ static func shooter(h,a):
  var bomb=i in h.ShooterHUD.A.BOMBS
  plate(h,Rect2(16,y,169,40))
  health(h,a,27,y+6,104)
- if a.barrier>0: h.bar(27,y+35,104,3,a.barrier/h.S.STONEGUARD,h.GOLD)
+ if a.barrier>0: h.bar(27,y+35,104,3,a.barrier/h.S.barrier_cap(a),h.GOLD)
  var power=Rect2(144,y+2,36,36)
  h.art.icon(h,power,h.art.skill_id(a.role,a.lineage,3),h.FAINT if a.cd[3]>0 else Color.WHITE)
  h.explain(power,"E   "+h.S.POWERS[a.lineage],h.S.ACTIVE_TEXT[a.lineage])

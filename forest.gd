@@ -72,9 +72,19 @@ static func prepare(sim,a,spell,path):
    if not forest(sim,spell.q): return sim.note(a,"Aim at unguarded trees")
  return true
 
+static func channel_radius(spell):
+ return REST if spell.slot==Cmd.THIRD else RAIN+spell.rad
+
+# The public effect is independent of private pulse counts and cast targets.
+static func shower(mage):
+ if mage.has("shower"): return mage.shower
+ var spell=mage.get("spell",{})
+ if mage.hp<=0 or not spell.has("pulses"): return {}
+ return {p=spell.q,r=channel_radius(spell),rest=spell.slot==Cmd.THIRD}
+
 static func pulse(sim,a,s):
  var rest=s.slot==Cmd.THIRD
- var radius=REST if rest else RAIN+s.rad
+ var radius=channel_radius(s)
  for b in sim.u.values():
   if b.t!=a.t or not sim.active(b) or sim.solid(b) or b.k=="vine" or s.q.distance_squared_to(b.p)>radius*radius: continue
   var amount=24. if b.id>=Roster.SIZE or b.id==a.id else 48.

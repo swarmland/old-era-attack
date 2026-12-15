@@ -129,6 +129,8 @@ func voyage(t):
  check(A.region(ship.p)<0 and ship.p.distance_to(war.p)>5.,"Launch at separate sea berths")
  var troop=m.spawn("archer",t,ship.p+Vector2.LEFT*7*(1-2*t))
  check(A.region(troop.p)==t+1,"Embark troops on home soil")
+ # Board a unit while it is still approaching its original rally point.
+ m.RTS.assign(m,m.u[king],troop,m.RTS.MARCH,troop.p+Vector2.UP*4.,-1)
  var count=m.Pop.census(m,t)
  m.command(king,C.BOARD,p)
  check(ship.aboard>=1 and not m.u.has(troop.id) and m.Pop.census(m,t)==count,"Boarding preserves census and removes targets")
@@ -142,8 +144,13 @@ func voyage(t):
   m.navy.tick(m,ship,.05)
   if A.region(ship.p)>=0: wet=false
   if not m.navy.routes.has(ship.id): break
+ # Place an empty transport in reach of the same beach.
+ var spare=m.spawn("transport",t,m.navy.harbor(ship.p,[ship.p]))
+ spare.aboard=0
  m.command(king,C.BOARD,p)
+ check(spare.aboard==0,"A second transport cannot reboard troops in the same order")
  check(wet and m.u.has(troop.id) and A.region(troop.p)==5 and ship.aboard==0,"Sea-only voyage and landing on Eldergold")
+ check(troop.directive.verb==m.RTS.HOLD and troop.directive.p==troop.p,"Landed troops discard the march to their original dock")
 
 func invasion(t):
  var m=M.new()

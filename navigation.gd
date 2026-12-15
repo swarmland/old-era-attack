@@ -5,7 +5,6 @@ const Isles=preload("res://archipelago.gd")
 # across movers with the same clearance and gate permissions.
 const Roster=preload("res://roster.gd")
 const Fort=preload("res://stronghold.gd")
-const Vale=preload("res://vale.gd")
 const SEARCH_BUDGET=6
 const CELL=1.5
 const PAD=.09
@@ -32,8 +31,7 @@ func cell(p):
 
 func terrain_grid(sim,radius,mask):
  var grid=AStarGrid2D.new()
- var limit=Vector2i((Vale.LIMIT/CELL).floor())
- grid.region=Rect2i(-limit,2*limit+Vector2i.ONE)
+ grid.region=Isles.grid_bounds(CELL)
  grid.cell_size=Vector2.ONE*CELL
  grid.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
  grid.default_compute_heuristic=AStarGrid2D.HEURISTIC_OCTILE

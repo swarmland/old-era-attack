@@ -25,7 +25,7 @@ for name in CommandLine.arguments.dropFirst() {
     let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 2048)!
     let file = try AVAudioFile(forWriting: folder.appendingPathComponent(name + ".caf"), settings: format.settings)
     var pos = 0, i = 0
-    let end = 101 * 44100
+    let end = (192 + 5) * 44100
     while pos < end {
         while i < events.count && events[i][0] <= pos {
             let e = events[i], voice = parts[e[1]]!, key = UInt8(e[2])

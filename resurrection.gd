@@ -63,6 +63,8 @@ static func die(sim,b):
 static func revive(sim,b):
  b.erase("carrier")
  b.respawn=0.
+ b.hit=0.
+ b.wait=0.
  b.hp=b.cap
  b.mana=100.
  b.p=sim.arrival_position(b,b.home)

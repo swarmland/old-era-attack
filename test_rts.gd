@@ -12,10 +12,44 @@ func check(ok,msg):
 
 func _init():
  for team in 2: exercise(team)
+ for team in 2: siege_order(team)
  for team in 2: garrison(team)
  for team in 2: clearance(team)
  for team in 2: contested_farm(team)
  quit(int(errors>0))
+
+func siege_order(t):
+ var m=Match.new()
+ var king=m.Roster.king(t)
+ m.Loadouts.take_seat(m,king,t)
+ var fort=m.crowns[1-t].fort
+ var keep=m.u[fort.keep]
+ var gate=m.u[fort.gate]
+ var engine=m.spawn("siege",t,m.Fort.point(1-t,71.))
+ m.crowns[t].fort.ready=true
+ check(RTS.order(m,king,[engine.id],RTS.ATTACK,keep.p,keep.id),"Can order a visible keep attack")
+ m.tick_unit(engine,.05)
+ check(keep.hp<keep.cap and gate.hp<gate.cap,"Individual siege attacks split damage with the intact gate")
+ # Approach from the flank with a scout spotting the keep.
+ engine.p=m.Fort.point(1-t,70.,7.)
+ m.spawn("scout",t,m.Fort.point(1-t,68.,1.))
+ var wall=RTS.Wall.obstruction(m,engine,keep)
+ check(wall!=null,"The existing gate flank covers the angled approach")
+ if not wall: return
+ var hp=keep.hp
+ engine.wait=0.
+ m.tick_unit(engine,.05)
+ check(wall.hp<wall.cap and keep.hp==hp and engine.directive.target==keep.id,"Individual siege breaches a blocking wall without losing the keep order")
+ wall.hp=0
+ engine.wait=0.
+ m.tick_unit(engine,.05)
+ check(keep.hp<hp,"Individual siege resumes the keep attack after the breach")
+ # Isolate one uncontested order from defender AI and use real attack timers.
+ for step in 1800:
+  if m.winner>=0: break
+  m.clock+=.05
+  m.tick_unit(engine,.05)
+ check(m.winner==t and keep.hp==0 and m.u[m.Roster.king(1-t)].hp>0,"The original order can win by siege with the enemy King alive")
 
 func exercise(t):
  var m=Match.new()

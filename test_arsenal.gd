@@ -4,6 +4,7 @@ const Match=preload("res://match.gd")
 const Cmd=preload("res://commands.gd")
 const Gear=preload("res://arsenal.gd")
 const View=preload("res://team_view.gd")
+const Shop=preload("res://shooter_hud.gd")
 const S=preload("res://shooter.gd")
 var failures=0
 
@@ -157,7 +158,31 @@ func utility():
    m.resolve_strikes()
    check(m.visible_to(b,0) and not view.build(m,0,[]).u[5].get("hidden",false),"Smoke fades and restores sight")
 
+func spent_throwables():
+ var m=arena()
+ var a=m.u[1]
+ a.gold=300
+ for slot in Gear.BOMBS:
+  if not Gear.owned(a,slot): m.command(1,Cmd.BUY_GUN+slot,a.p)
+  m.command(1,Cmd.SELECT+4,a.p)
+  m.command(1,Cmd.SELECT+slot,a.p)
+  S.step(a,.3,m.clock)
+  a.ammo[slot]=1
+  S.throw_orb(m,a,slot==3)
+  check(a.weapon==4 and a.ammo[slot]==0,"Last charge returns to the selected pistol %d"%slot)
+  S.step(a,.3,m.clock)
+  m.command(1,Cmd.LAST_WEAPON,a.p)
+  check(a.weapon==0,"Quick switch returns to a usable slot after the last throw %d"%slot)
+  m.command(1,Cmd.SELECT+slot,a.p)
+  check(a.weapon==0,"Number key cannot draw a spent throwable %d"%slot)
+  check(Shop.option(a,slot,0)[1]==-1,"Shop disables spent throwable %d"%slot)
+  a.p=a.home
+  m.command(1,Cmd.SUPPLY+slot,a.p)
+  m.command(1,Cmd.SELECT+slot,a.p)
+  check(a.weapon==slot,"Refilled throwable can be drawn again %d"%slot)
+
 func _init():
+ spent_throwables()
  impacts()
  economy()
  utility()

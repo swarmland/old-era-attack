@@ -4,6 +4,7 @@ uniform sampler2D bark_diff : repeat_enable,filter_linear_mipmap;
 uniform sampler2D bark_nor_gl : repeat_enable,filter_linear_mipmap;
 uniform sampler2D noise_map : repeat_enable,filter_linear_mipmap;
 uniform sampler2D spray : repeat_disable,filter_linear_mipmap;
+uniform bool simple_mask=false;
 uniform float hero_depth=0.;
 varying vec3 point;
 varying vec3 local_axis;
@@ -31,14 +32,17 @@ void fragment(){
  }
  vec3 c=COLOR.rgb;
  if(UV.x>=0.){
-  vec2 leaf=texture(spray,UV,-.48).rg;
-  if(leaf.r<.41) discard;
-  float value=leaf.g/max(leaf.r,.01);
+  vec4 leaf=texture(spray,UV,-.48);
+  float cover=simple_mask?leaf.r:leaf.a;
+  if(cover<(simple_mask?.41:.355)) discard;
+  float value=simple_mask?leaf.g/cover:clamp(leaf.g/max(.65,cover),.17,.94);
+  float stem=simple_mask?0.:smoothstep(.04,.115,leaf.r-leaf.g);
   vec3 up=mat3(VIEW_MATRIX)*vec3(0.,1.,0.);
   // Keep both sides lit by skylight while retaining the bend of the leaf.
   NORMAL=normalize(NORMAL*sign(dot(NORMAL,up)+.0001)+.48*up);
   float openness=smoothstep(.25,2.4,length(point.xz)*.85+height*.83);
   vec3 pigment=mix(c,vec3(dot(c,vec3(.28,.62,.1))),.21)*(.46+.83*value)*(.69+.39*openness);
+  pigment=mix(pigment,vec3(.21,.156,.092)*(.69+value),stem);
   float veins=texture(noise_map,point.xz*.94+point.y*.29).r;
   pigment*=mix(vec3(.73,.79,.82),vec3(1.23,1.12,.76),smoothstep(.22,.85,UV.y*.56+.44*veins));
   ALBEDO=pigment*(.69+.42*veins)*mix(vec3(.72,.81,.86),vec3(1.06,.99,.9),openness);

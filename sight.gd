@@ -29,6 +29,13 @@ func rebuild(sim,units,team:int):
     if not cells.has(key): cells[key]=[]
     cells[key].append(index)
 
+# A large terrain feature becomes visible as soon as either edge touches sight.
+func overlaps(p:Vector2,radius:float) -> bool:
+ for i in observers.size():
+  var reach=sqrt(radii[i])+radius
+  if p.distance_squared_to(observers[i])<=reach*reach: return true
+ return false
+
 func detects(unit):
  if not unit.get("prone",false) and smoke.is_empty(): return contains(unit.p)
  for i in cells.get(Vector2i(floori(unit.p.x/CELL),floori(unit.p.y/CELL)),[]):
