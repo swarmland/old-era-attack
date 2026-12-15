@@ -285,6 +285,7 @@ func set_build(open):
  build_open=open
  _cancel_pointer_gestures()
  if player_role==Roster.SHOOTER:
+  if open: hud.armory_slot=sim.u[me].weapon
   suppress_fire=Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
   Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if open or eagle else Input.MOUSE_MODE_CAPTURED
 
@@ -845,6 +846,11 @@ func field_click(e:InputEventMouseButton) -> bool:
    return true
   return false
  if hud.action_bounds().has_point(e.position):
+  if e.button_index==1 and Roster.click_hero(player_role):
+   for slot in 4:
+    if hud.skill_box(slot).has_point(e.position) and Match.Progress.can_train(sim.u[me],slot):
+     issue(Cmd.TRAIN_SKILL+slot)
+     return true
   if e.button_index==1 and hud.layout_button().has_point(e.position): hud.compact=not hud.compact
   return true
  if e.button_index==1 and hud.sidebar_click(e.position,player_role): return true
@@ -1053,6 +1059,8 @@ func _unhandled_input(e):
   if e is InputEventMouseButton and e.pressed and e.button_index==1: hud.click(e.position)
   return
  if build_open and not (e is InputEventKey and e.keycode in [KEY_K,KEY_TAB,KEY_M]):
+  if player_role==Roster.SHOOTER and e is InputEventKey and e.pressed and not e.echo:
+   hud.ShooterHUD.key(hud,e.keycode)
   if e is InputEventMouseButton and e.pressed and e.button_index==1:
    if player_role==Roster.SHOOTER: hud.ShooterHUD.click(hud,e.position)
    else: hud.Build.click(hud,e.position)
@@ -1157,6 +1165,11 @@ func hero_key(e):
  if i>=0 and e.ctrl_pressed:
   issue(Cmd.TRAIN_SKILL+i)
   return
+ if i>=0 and Roster.click_hero(player_role) and not Match.Progress.rank(sim.u[me],i):
+  var a=sim.u[me]
+  var tip="Ultimate requires level 6" if i==3 and a.level<6 else ("Ctrl + "+hud.KEYS[i]+" to learn" if a.points else "Skill not learned   ·   K")
+  sim.note(a,tip)
+  return
  var trace_blade=player_role==Roster.WARRIOR and not Match.Warrior.front(sim.u[me])
  var trace_roots=player_role==Roster.WIZARD and not e.shift_pressed and sim.Wizard.Forest.elf(sim.u[me])
  if i==Cmd.SECONDARY and (trace_blade or trace_roots):
@@ -1252,6 +1265,7 @@ func step_match():
   var hero=sim.u[me]
   if spell and not hero.spell: tutorial.released(hero,spell)
   tutorial.movement(hero,focus)
+  tutorial.prepare(sim,hero)
   tutorial.shot(hero,fire,previous_wait)
  queue_effects(first)
  seq+=1
@@ -1287,18 +1301,20 @@ func preview_spell():
    var sections=sim.Wizard.layout(sim,caster,spell.q,true) if spell.action==Cmd.ULTIMATE and not sim.Wizard.Forest.elf(caster) and not sim.Arcana.human(caster) else []
    world.spell_preview={q=spell.q,walls=sections,site={},casting=true,aim=sim.Wizard.aim(sim,caster,aim_point())}
    return
+  if caster.ranks.max()==0: return
   var q=sim.Wizard.aim(sim,caster,aim_point())
+  var raising=caster.ranks[3]>0 and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
   if Input.is_key_pressed(KEY_SHIFT):
    world.spell_preview={q=q,walls=[],site={},shift=true}
    return
   if sim.Arcana.human(caster):
-   world.spell_preview={q=q,walls=[],site={},arcana=true,raising=Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)}
+   world.spell_preview={q=q,walls=[],site={},arcana=true,raising=raising}
    return
   if sim.Wizard.Forest.elf(caster):
-   world.spell_preview={q=q,walls=[],site={},forest=true,raising=Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)}
+   world.spell_preview={q=q,walls=[],site={},forest=true,raising=raising}
    return
-  var walls=sim.Wizard.layout(sim,caster,q,true) if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) else []
-  world.spell_preview={q=q,walls=walls,site=sim.Wizard.summon_site(sim,caster,q)}
+  var walls=sim.Wizard.layout(sim,caster,q,true) if raising else []
+  world.spell_preview={q=q,walls=walls,site=sim.Wizard.summon_site(sim,caster,q) if caster.ranks[2]>0 else {}}
 
 func advance_match(dt):
  var previous_tick=seq

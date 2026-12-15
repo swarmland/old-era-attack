@@ -68,7 +68,9 @@ func run():
   var mat=model.mesh.material_override
   check(mat.get_shader_parameter("ember")==bool(team),"Correct faction dye")
   for slot in ["dye","tooling","finish"]:
-   check(mat.get_shader_parameter(slot).get_width()>=2048,"PBR map "+slot)
+   var tex=mat.get_shader_parameter(slot)
+   check(tex.get_width()>=2048,"PBR map "+slot)
+   check(tex.get_image().has_mipmaps(),"Distance filtering for "+slot)
   var unit={k="warrior",hit=0.,wait=0.,cd=[0.,0.,0.,0.]}
   var knee=model.bones.LeftLeg
   var initial=model.rig.get_bone_pose_rotation(knee)
@@ -85,6 +87,18 @@ func run():
  if not failed:
   check(actors[0].body.mesh==actors[1].body.mesh,"Both banners share the heavy mesh")
   check(actors[0].champion_rig.rig!=actors[1].champion_rig.rig,"Separate skeletons")
+ var maps=world.character_maps
+ var textures=actors[0].body.material_override
+ var color_map=textures.get_shader_parameter("dye")
+ var original=color_map.get_width()
+ for low in [true,false]:
+  maps.quality(low)
+  var deadline=Time.get_ticks_msec()+15000
+  while (maps.task>=0 or maps.pending) and Time.get_ticks_msec()<deadline:
+   maps.pump()
+   await process_frame
+  check(color_map==textures.get_shader_parameter("dye"),"Tier change keeps the shared binding")
+  check(color_map.get_width()==(maps.SMALL if low else original),"Texture size restored from original source")
  for group in preload("res://render_cast.gd").GROUPS.values():
   for key in group:
    var actor=world.Gait.new()

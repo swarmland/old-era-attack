@@ -3,6 +3,7 @@ extends RefCounted
 const Roster=preload("res://roster.gd")
 # Base sheets follow Roster order. Relics and alternate spells share a separate sheet.
 var views=[]
+var armory=sheet("res://ui/armory.webp")
 var portraits=sheet("res://ui/portraits.webp")
 var skills=[sheet("res://ui/abilities.webp"),sheet("res://ui/martial.webp"),sheet("res://ui/arcane.webp")]
 
@@ -88,7 +89,7 @@ func action(h,card,id,j,ready,empowered,hue,a,duration,shifted):
   h.draw_rect(card,Color("02091277"))
   h.draw_arc(p,card.size.x*.37,-PI/2,-PI/2+TAU*fraction,48,hue,3.,true)
   h.label(p.x,p.y+5,"%.1f"%remaining,16 if h.focused() else 21,h.IVORY,h.bold,true)
- elif not ready:
+ elif wizard and not ready and h.Build.P.rank(a,j)>0:
   h.box(card.end.x-29,card.end.y-20,28,19,h.BASE)
   h.label(card.end.x-15,card.end.y-5,str(cost if shifted else h.Z.cost(a,j)),14,Color("93d8ff") if ready else h.TEAMS[1],h.bold,true)
  if empowered:

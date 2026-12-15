@@ -13,7 +13,7 @@ void fragment(){
  float depth=max(0.,(.5-habitat.r)*36.);
  vec3 bands;
  vec2 caustics;
- vec3 up=ocean_normal(noise_map,p,TIME,chop,bands,caustics);
+ vec3 up=ocean_normal(noise_map,p,TIME,chop,length(fwidth(p)),bands,caustics);
  float swell=bands.x;
  float eddy=bands.y;
  float detail=bands.z;
@@ -38,6 +38,16 @@ void fragment(){
  foam+=comb*(.39+.58*surf)*(1.-smoothstep(1.4,6.8,d));
  foam*=.54+.46*surf;
  if(chop){
+  // Refraction shifts the bed under ripples while the intertidal
+  // rocks stay anchored to the same coastline as the beach shader.
+  vec2 bed=p+up.xz*min(3.,depth)*.52;
+  float pebble=texture(noise_map,bed*.37).r;
+  float reef=smoothstep(.41,.68,pebble*.63+floor_noise*.37);
+  float shelf=mu*(1.-smoothstep(.5,6.7,depth));
+  vec3 sand=mix(vec3(.65,.573,.406),vec3(.139,.23,.181),reef);
+  body=mix(body,sand*(.76+.42*pebble),.69*shelf);
+  float wash=depth+.45*(pebble-.5)+.26*sin(TIME*1.69+detail*2.2);
+  foam+=.58*(1.-smoothstep(.025,.31,abs(wash-.36)))*(.28+.72*lace);
   float focus=mix(caustics.x,caustics.y,smoothstep(1.,6.,d));
   float clarity=mu*mu*(1.-smoothstep(3.,10.,d));
   body*=1.+clamp(1.63*(focus-.39),-.27,.91)*clarity;

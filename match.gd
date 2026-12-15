@@ -30,6 +30,10 @@ func claim_crown(team,race):
  return true
 
 func troop_stats(a):
+ if a.k=="shooter" and a.id<Roster.SIZE:
+  var stats=STATS.shooter.duplicate()
+  stats[2]=Gear.RANGE[a.weapon]
+  return stats
  if a.t>=2: return STATS[a.k]
  return Kingdoms.stats(a,crowns[a.t].race,STATS[a.k])
 
@@ -69,8 +73,8 @@ const FORT_PRESSURE=10.
 const ARMY_PRESSURE=3.
 const TOWER_SIGHT=60
 const STATS = { # hp, speed, reach, power, attack delay, radius
- "warrior":[3950,6,2.6,33,.64,.6],"shooter":[3200,6,Gear.RANGE[Gear.CARBINE],21,.24,.48],
- "wizard":[3400,5.6,15,28,.73,.5],"king":[3600,0,5,85,1,.66],
+ "warrior":[4400,6,2.6,33,.64,.6],"shooter":[3200,6,Gear.RANGE[Gear.CARBINE],21,.24,.48],
+ "wizard":[4030,5.6,15,28,.73,.5],"king":[3600,0,5,85,1,.66],
  "palace":[3600,0,14,14,1,3.7],"tower":[380,0,Gear.RANGE[Gear.CARBINE],23,1,1.2],
  "warship":[620,9,18,38,1.5,1.6],"transport":[440,10,0,0,1,1.5],
  "rampart":[RTS.Wall.HEALTH,0,0,0,1,RTS.Wall.RADIUS],
@@ -374,7 +378,7 @@ func spawn(k,t,p):
   a.merge({task=Bots.Task.GOVERN if Roster.role(serial)==Roster.KING else Bots.Task.ADVANCE,
    escort=-1,escort_end=0.,call_ready=0.,role=Roster.role(serial),kills=0,deaths=0,assists=0,captures=0,
    streak=0,cd=[0.,0.,0.,0.],gold=80,xp=0,level=1,mana=100.,power=1.,items=[],scope=false,move=Vector2.ZERO,aim=Vector3.RIGHT,fire=false,stamp=0.,respawn=0.,
-   points=0,recall=0.,return_cd=0.})
+   points=1 if Roster.click_hero(Roster.role(serial)) else 0,recall=0.,return_cd=0.})
  if serial<Roster.SIZE and Roster.click_hero(a.role): a.merge({ranks=[0,0,0,0],forged=0})
  if t in [0,1] and k in Production.TROOPS and Cmd.Invest.PLATE in crowns[t].fort.picks:
   a.cap*=1.2
@@ -440,7 +444,7 @@ func heavy_armor(unit):
 func army_pressure(unit,hero):
  if unit.k not in Production.TROOPS or heavy_armor(unit): return ARMY_PRESSURE
  var experience=clampf(inverse_lerp(15.,float(MAX_LEVEL),float(hero.level)),0.,1.)
- return lerpf(ARMY_PRESSURE,1.,experience)
+ return lerpf(ARMY_PRESSURE,2.5 if hero.role==Roster.WARRIOR else 1.,experience)
 
 func hurt(a,b,d,area_risk=false,reflected=false):
  if winner>=0 or not active(b) or (a.t==b.t and not area_risk) or b.get("shadow_until",0.)>clock: return
@@ -477,6 +481,7 @@ func hurt(a,b,d,area_risk=false,reflected=false):
  if b.k=="shooter" and b.lineage==Roster.Race.HUMAN and a.get("mark_end",0.)>clock and a.mark_team==b.t:
   d*=.8
  d*=.32 if b.shield>0 else 1.
+ if b.k=="shooter" and a.k=="wizard": d*=1.-Gear.MAGIC_RESIST*b.boots
  if b.k=="shooter" and b.barrier_until>clock:
   var absorbed=minf(d,b.barrier)
   b.barrier-=absorbed
@@ -744,8 +749,7 @@ func command(id:int,action:int,p:Vector2,path=PackedVector2Array()):
   if a.role==Roster.KING: return Cmd.Invest.buy(self,a,action)
   return
  if (action>=Cmd.EQUIP and action<=Cmd.JUMP) or action>=Cmd.SELECT:
-  if a.role==Roster.SHOOTER: Shooter.order(self,a,action)
-  return
+  return Shooter.order(self,a,action) if a.role==Roster.SHOOTER else null
  match action:
   Cmd.RALLY: return Bots.rally(self,a,p)
   Cmd.BACKUP: return Bots.assist(self,a)
@@ -836,7 +840,7 @@ func purchase(a,i):
   Cmd.equip(a,Cmd.ITEMS[i-Cmd.POWER])
   return
  if i==Cmd.PRISM and a.role==1: return Shooter.buy_prism(self,a)
- if i in [Cmd.STRENGTH,Cmd.FORTITUDE] and a.role in [0,2] and a.points>0:
+ if i in [Cmd.STRENGTH,Cmd.FORTITUDE] and a.role in [0,2] and Progress.can_train_stat(a):
   a.points-=1
   if i==Cmd.STRENGTH: a.power+=Cmd.strength_percent(a.role)*.01
   else:
@@ -846,6 +850,7 @@ func purchase(a,i):
 
 func cast(a,i,p,path=PackedVector2Array()):
  if a.role==Roster.KING or i<0 or i>3: return
+ if Roster.click_hero(a.role) and Progress.rank(a,i)==0: return
  if a.role!=Roster.SHOOTER or i!=2: a.erase("return_until")
  if a.role==Roster.WIZARD: return Wizard.begin(self,a,i,p,path)
  if a.cd[i]>0 or a.blind>0: return
@@ -941,7 +946,8 @@ func shoot(a):
    note(a,"Aim at the archer" if Garrison.staffed(target) else "Empty tower")
   else:
    var before=target.hp
-   hurt(a,target,Gear.DAMAGE[weapon]*Gear.multiplier(a,weapon)*a.power*(2.25 if head else 1.))
+   var critical_bonus=1.25 if target.k in Production.TROOPS else 2.25
+   hurt(a,target,Gear.DAMAGE[weapon]*Gear.multiplier(a,weapon)*a.power*(critical_bonus if head else 1.))
    # Reflection can kill the attacker and clear their streak inside hurt().
    if a.hp>0 and target.hp<before: Shooter.impact(self,a,target,before,head)
    if post and target.hp<=0:
@@ -956,6 +962,17 @@ func govern(t):
 # Buy with earned gold only. Leave a player's inventory alone on disconnect.
 func equip_bot(a):
  if a.claimed or a.hp<=0: return
+ if a.role==Roster.SHOOTER:
+  if not Gear.owned(a,Gear.CARBINE):
+   if a.gold>=Gear.PRICE[Gear.CARBINE] and command(a.id,Cmd.BUY_GUN+Gear.CARBINE,a.p):
+    Shooter.equip(a,Gear.CARBINE)
+   return
+  if a.items.size()>=2 and a.tuning[0]==0 and a.gold>=Gear.price(a,Cmd.TUNE)+Gear.COST[0]:
+   command(a.id,Cmd.TUNE,a.p)
+   return
+  if not Gear.owned(a,2) and a.gold>=Gear.PRICE[2]:
+   command(a.id,Cmd.BUY_GUN+2,a.p)
+   return
  var build=Cmd.BOT_BUILDS[a.role]
  if a.items.size()<Cmd.ITEM_LIMIT:
   var item=build[a.items.size()]
@@ -1135,10 +1152,10 @@ func tick_unit(a,dt):
  if a.k=="villager":
   Vale.work(self,a,dt,speed)
   return
- if hero and not player and a.role==2 and Wizard.Forest.elf(a) and a.cd[2]<=0 and a.mana<20 and clock>=a.get("recover_at",0.) and Wizard.Forest.sanctuary(self,a.p):
+ if hero and not player and a.role==2 and Wizard.Forest.elf(a) and Progress.ready(a,2) and a.mana<20 and clock>=a.get("recover_at",0.) and Wizard.Forest.sanctuary(self,a.p):
   command(a.id,2,a.p)
   if a.spell: return
- if hero and not player and a.role==2 and a.cd[0]<=0 and a.mana>=Wizard.COST:
+ if hero and not player and a.role==2 and Progress.ready(a,0) and a.mana>=Wizard.COST:
   heal_lowest_ally(a)
   if a.spell: return
  var plan=plan_turn(a,hero,player)
@@ -1323,15 +1340,15 @@ func use_bot_skills(a,enemy,gap,plan:TurnPlan):
     if enemy.get("shadow_until",0.)>clock:
      if gap<15: command(a.id,2,enemy.p)
      return gap
-    if gap<Warrior.CRY_RANGE[Warrior.rank(a)] and gap>3: command(a.id,0,enemy.p)
+    if gap<Warrior.CRY_RANGE[Warrior.cry_index(a)] and gap>3: command(a.id,0,enemy.p)
     if gap<4.5 and not Warrior.locked(self,enemy): command(a.id,1,enemy.p)
     if gap<4 and a.guard_until<=clock: command(a.id,3,enemy.p)
     if gap<15 and a.dance_until<=clock: command(a.id,2,enemy.p)
    else:
-    if gap<8: command(a.id,0,enemy.p)
-    if gap<6 and enemy.id<Roster.SIZE: command(a.id,3,enemy.p)
+    if gap<(30 if enemy.k=="shooter" else 8): command(a.id,0,enemy.p)
+    if gap<(14 if enemy.k=="shooter" else 6) and enemy.id<Roster.SIZE: command(a.id,3,enemy.p)
     if gap<19: command(a.id,1,enemy.p)
-    if enemy.hp>0 and not plan.runner and not plan.rallying and gap>5 and gap<10:
+    if enemy.hp>0 and not plan.runner and not plan.rallying and gap>5 and gap<(20 if enemy.k=="shooter" else 10):
      command(a.id,2,enemy.p)
      gap=a.p.distance_to(enemy.p)-enemy.r
  if enemy.hp<=0: return gap
@@ -1349,6 +1366,16 @@ func use_bot_skills(a,enemy,gap,plan:TurnPlan):
   if a.cd[3]<=0 and gap<12 and a.hp<a.cap*.65:
    command(a.id,3,a.p+(a.p-enemy.p).normalized()*7.)
  return gap
+
+# A veteran Wizard's bolt splashes through packed ranks, never across cover.
+func formation_strike(a,enemy,damage):
+ if a.level<=10 or enemy.k not in Production.TROOPS or enemy.t!=1-a.t: return
+ var radius=6.
+ var extra=damage*.55*inverse_lerp(10.,float(MAX_LEVEL),float(a.level))
+ for b in opponents_of(a.t,enemy.p,radius+.01):
+  if b.t!=enemy.t or b.id==enemy.id or b.hp<=0 or b.k not in Production.TROOPS: continue
+  if b.p.distance_squared_to(enemy.p)>radius*radius or heavy_armor(b) or blocked(enemy,b): continue
+  hurt(a,b,extra)
 
 func basic_attack(a,enemy,stats,hero:bool):
  var dir = enemy.p-a.p
@@ -1373,7 +1400,12 @@ func basic_attack(a,enemy,stats,hero:bool):
  var base=stats[3]
  if a.k=="wizard" and not solid(enemy): base+=Wizard.bolt_bonus(a)
  if a.k=="warrior" and Warrior.front(a) and not solid(enemy): base+=2
- hurt(a,enemy,base*multiplier*(4 if a.k=="siege" and enemy.k in BASES else 1))
+ var damage=base*multiplier
+ if hero and Roster.click_hero(a.role) and not solid(enemy): damage+=Progress.opening_damage(a)
+ if hero and a.role==Roster.WIZARD:
+  if enemy.k in ["shooter","warrior"]: damage*=.8
+  else: formation_strike(a,enemy,damage)
+ hurt(a,enemy,damage*(4 if a.k=="siege" and enemy.k in BASES else 1))
  a.wait=stats[4]
  if hero and "Quicksilver" in a.items: a.wait/=1.18
  if steal and a.hp>0:

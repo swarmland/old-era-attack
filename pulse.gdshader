@@ -106,17 +106,23 @@ void fragment(){
  float fade=smoothstep(.0,.095,life)*(1.-smoothstep(.59,1.,life));
  if(kind<.5){
   float wave=1.-pow(1.-age,5.);
-  float edge=abs(r-wave*.936);
+  float edge;
   float noise=texture(noise_map,q*.145+seed).r;
+  // A shock front breaks up inside the fixed telegraph. Dissolve the
+  // inner glow before it obscures troops standing in overlapping casts.
+  edge=abs(r-wave*.927+(noise-.5)*wave*.086);
+  edge=max(0.,edge-.18*min(fwidth(r),.055));
   float core=exp(-edge*63.);
   float halo=exp(-edge*11.);
   float bloom=1.-smoothstep(.02,.95,r);
-  a=(.75*core+.64*noise*halo+.19*bloom)*heat;
+  a=(.75*core+.64*noise*halo+.14*bloom)*heat;
   c=mix(tint,white,core*.82);
   if(style==FIRE){
    float burn=smoothstep(.21,.82,noise+.38*bloom-age*.6);
    c=mix(vec3(.92,.102,.006),vec3(1.,.79,.16),max(core,burn));
-   a+=.44*burn*bloom*heat;
+   float embers=smoothstep(.62,.83,noise)*(1.-smoothstep(.14,.81,r));
+   a+=.31*burn*bloom*heat+.23*embers*heat;
+   c=mix(c,vec3(.58,.074,.013),age*(1.-core));
   }else{
    // A second wave travels inwards for renewal and outwards for attacks.
    float inner=style==RENEWAL?.82*(1.-age):.76*wave;

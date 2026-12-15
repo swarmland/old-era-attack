@@ -73,6 +73,10 @@ func practice(role,lineage):
  Input.flush_buffered_events()
  await refresh()
  check(g.tutorial.step==g.Tutorial.FIRST,"Movement")
+ if g.Roster.click_hero(role):
+  key(KEY_E)
+  check(g.stroke.is_empty() and not a.get("spell",{}) and a.cd[1]==0,"Unlearned E cannot draw or cast")
+  mouse_skill(1)
  var practice_action=func():
   if role!=1:
    key([KEY_E,KEY_F,KEY_E,KEY_G][role])
@@ -94,6 +98,7 @@ func practice(role,lineage):
   for j in (56 if lineage==1 else 12): g._process(.1)
  await refresh()
  check(g.tutorial.step==g.Tutorial.SECOND,"First role action")
+ if g.Roster.click_hero(role): mouse_skill(0)
  match role:
   0: key(KEY_Q)
   1:
@@ -119,9 +124,12 @@ func practice(role,lineage):
  await refresh()
  check(g.tutorial.step==g.Tutorial.SPECIAL,"Second role action")
  match role:
-  0: key(KEY_F)
+  0:
+   mouse_skill(2)
+   key(KEY_F)
   1: key(KEY_R)
   2:
+   mouse_skill(3)
    var target=a.p+Vector2(10 if a.t==0 else -10,0)
    for plant in g.sim.u.values():
     if plant.has("sapling"): target=plant.p
@@ -150,3 +158,12 @@ func practice(role,lineage):
  key(KEY_ENTER)
  check(g.tutorial==null and g.sim==match_before,"Continue match")
  g.reset()
+
+func mouse_skill(i):
+ g._process(.05)
+ var e=InputEventMouseButton.new()
+ e.pressed=true
+ e.button_index=MOUSE_BUTTON_LEFT
+ e.position=g.hud.skill_box(i).get_center()
+ g._unhandled_input(e)
+ check(g.sim.u[g.me].ranks[i]==1,"Learn practice skill "+str(i))

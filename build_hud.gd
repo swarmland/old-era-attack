@@ -13,8 +13,8 @@ static func tile(i):
  return Rect2(506+(i-15)*119,449,112,58)
 
 static func enabled(a,i):
- if i<4: return a.points>0 and P.gate(a,i)>0 and a.level>=P.gate(a,i)
- if i<6: return a.points>0
+ if i<4: return P.can_train(a,i)
+ if i<6: return P.can_train_stat(a)
  if i<9: return a.items.size()<4 and a.gold>=Cmd.ITEM_COST
  if i<15: return a.items.size()<4 and a.gold>=P.COST[i-9] and not P.GEAR[i-9] in a.items
  return i-15<a.items.size() and not a.get("forged",0) & (1<<(i-15)) and a.gold>=P.UPGRADE
@@ -49,7 +49,7 @@ static func draw(h,a):
  h.atlas.resource(Vector2(x+793,y+37),0,1.)
  h.label(x+812,y+44,str(a.gold),18,h.GOLD,h.bold)
  h.label(x+961,y+44,"×",26,h.FAINT,h.bold,true)
- h.label(x+24,y+80,"Choose a rank or a permanent stat each level",15,h.FAINT)
+ h.label(x+24,y+80,"Learn Q, E or F to begin" if a.ranks.max()==0 else "Learn a skill, upgrade a rank or boost a stat",15,h.FAINT)
  h.label(x+506,y+80,"Permanent   ·   %d / 4 equipped   ·   Bottom two rows are unique"%a.items.size(),14,h.FAINT)
  for i in 19:
   var rect=tile(i)
@@ -68,10 +68,10 @@ static func draw(h,a):
    h.art.icon(h,Rect2(left+10,top+10,56,56),h.art.skill_id(a.role,a.lineage,i))
    h.label(left+78,top+28,h.KEYS[i]+"   "+Loadouts.skill(a.role,a.lineage,i),16,h.IVORY,h.bold)
    var cd=h.W.cooldown(a,i) if a.role==0 else P.cooldown(a,i,Loadouts.cooldown(a.role,a.lineage,i))
-   h.label(left+78,top+57,"%.1fs   ·   −%d%% per rank"%[cd,8 if i==3 else 6],14,h.FAINT)
+   h.label(left+78,top+57,"%.1fs   ·   −%d%% per upgrade"%[cd,12 if i==3 else 8],14,h.FAINT)
    for j in P.GATES[i].size():
     h.box(left+297+j*31,top+48,27,6,h.TEAMS[0] if j<rank else h.LINE)
-   var status="MAX" if not gate else ("+ Rank" if ready else ("Lv %d"%gate if a.level<gate else "1 point"))
+   var status="MAX" if not gate else (("+ Rank" if rank else "Learn") if ready else ("Lv %d"%gate if a.level<gate else "1 point"))
    h.label(left+355,top+29,status,16,ink,h.bold,true)
   elif i<6:
    var stat="+%d%% power"%Cmd.strength_percent(a.role) if i==4 else "+%d health"%Cmd.FORTITUDE_HP
@@ -119,6 +119,9 @@ static func shortcut(h,a):
  if a.points>0:
   h.frame(18,270,259,72)
   h.label(147,293,"+%d    K   Skills"%a.points,17,h.GOLD,h.bold,true)
+  if not P.can_train_stat(a):
+   h.label(147,323,"Click + to learn a skill",16,h.IVORY,h.bold,true)
+   return
   for i in 2:
    var x=29+119*i
    h.keycap(x,307,str(4+i))

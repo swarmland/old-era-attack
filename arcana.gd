@@ -131,12 +131,12 @@ static func bot(sim,a,b,gap):
  var peak=sim.crowns[a.t].get("summit")
  if peak and peak.ends-sim.clock<28 and b.p.distance_to(peak.p)<6. and a.p.distance_to(peak.p)>8.:
   sim.command(a.id,3,b.p)
- elif a.cd[2]<=0 and b.id<Roster.SIZE:
+ elif Progress.ready(a,2) and b.id<Roster.SIZE:
   sim.command(a.id,2,a.p)
- elif a.cd[1]<=0: sim.command(a.id,1,b.p)
- elif gap>8. and gap<17. and a.cd[3]<=0 and b.id<Roster.SIZE:
+ elif Progress.ready(a,1): sim.command(a.id,1,b.p)
+ elif gap>8. and gap<17. and Progress.ready(a,3) and b.id<Roster.SIZE:
   sim.command(a.id,3,b.p)
- elif gap>5. and gap<17. and a.cd[0]<=0 and eligible(sim,b):
+ elif gap>5. and gap<17. and Progress.ready(a,0) and eligible(sim,b):
   for id in Roster.heroes(a.t):
    if sim.u[id].p.distance_to(b.p)<5.: return
   sim.command(a.id,0,b.p)

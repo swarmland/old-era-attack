@@ -171,6 +171,11 @@ func equipment():
  check(Shooter.binding(KEY_1)==Cmd.EQUIP and Shooter.binding(KEY_5)==Cmd.SELECT+4 and Shooter.binding(KEY_8)==Cmd.SELECT+7,"Equipment keys cannot spend gold")
  check(Shooter.binding(KEY_Q)==Cmd.LAST_WEAPON and Shooter.binding(KEY_E)==Cmd.ULTIMATE and Shooter.binding(KEY_R)==Cmd.RELOAD,"FPS key bindings")
  check(not Cmd.allowed(2,Cmd.JUMP) and not Cmd.allowed(0,Cmd.RELOAD) and not Cmd.allowed(1,Cmd.PRIMARY),"Only the Shooter has equipment commands and no direct throw RPC")
+ a.gold=300
+ m.command(1,Cmd.BUY_GUN,a.p)
+ m.command(1,Cmd.BUY_GUN+2,a.p)
+ m.command(1,Cmd.EQUIP,a.p)
+ Shooter.step(a,.3,m.clock)
  var total=a.ammo[0]
  Shooter.trigger(m,a)
  Shooter.trigger(m,a)
@@ -240,11 +245,14 @@ func equipment():
 func tower_rules():
  var m=arena(0)
  var a=m.u[1]
+ a.gold=300
+ m.command(1,Cmd.BUY_GUN,a.p)
+ m.command(1,Cmd.BUY_GUN+1,a.p)
  var behind=m.u[4]
  var tower=m.spawn("tower",1,Vector2(24,0))
  m.Garrison.station(m,tower,m.spawn("archer",1,tower.p))
  var radius=m.Gear.RANGE[m.Gear.CARBINE]
- check(m.STATS.tower[2]==radius and m.sight_radius(tower)>radius,"Tower fire matches starter rifle with wider scouting")
+ check(m.STATS.tower[2]==radius and m.sight_radius(tower)>radius,"Tower fire matches carbine with wider scouting")
  var view=TeamView.new()
  a.p=tower.p+Vector2.RIGHT*59.
  check(m.visible_to(a,1) and not view.build(m,1,[]).u[a.id].get("hidden",false),"Tower spots distant enemies in team snapshots")
@@ -276,7 +284,7 @@ func tower_rules():
  check(gate.hp==gate.cap and a.ammo[sniper]==0,"Gate stays immune after assault unlock")
  a.weapon=m.Gear.CARBINE
  m.shoot(a)
- check(gate.hp<gate.cap,"Starter rifle still damages the gate")
+ check(gate.hp<gate.cap,"Carbine still damages the gate")
  behind.p=Vector2(-40,20)
  gate.crew.p=gate.p
  var visible=view.build(m,0,[]).u[gate.id]

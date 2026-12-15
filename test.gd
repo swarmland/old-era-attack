@@ -46,12 +46,14 @@ func mechanics():
  m.u[2].p=Vector2(-30,3)
  var victim=m.u[4]
  victim.p=Vector2(-18,0)
+ m.command(1,m.Cmd.BUY_GUN+2,victim.p)
  m.command(1,0,victim.p)
  check(m.strikes.size()==1 and victim.hp==victim.cap,"Area damage starts with a warning")
  victim.p=Vector2(-18,9)
  m.clock=1.
  m.resolve_strikes()
  check(victim.hp==victim.cap and m.strikes.is_empty(),"Leaving warning avoids damage")
+ m.command(2,m.Cmd.TRAIN_SKILL+1,victim.p)
  m.command(2,1,victim.p)
  m.clock=2.
  m.resolve_strikes()
@@ -59,6 +61,7 @@ func mechanics():
  m=Match.new()
  m.u[0].hp-=50
  m.u[2].lineage=3
+ m.command(2,m.Cmd.TRAIN_SKILL,m.u[0].p)
  m.command(2,0,m.u[0].p)
  m.clock=m.u[2].spell.ends
  m.resolve_strikes()
@@ -88,6 +91,7 @@ func mechanics():
   if b.k=="villager" and b.job>=0 and m.u[b.job].p==site: assigned+=1
  check(assigned==2,"Gather all still works")
  m.u[2].lineage=2
+ m.u[2].ranks[3]=1
  m.command(2,3,m.u[2].p)
  check(m.u[2].mana==100 and m.u[2].cd[3]==0,"Invalid rampart costs no mana or cooldown")
 
@@ -121,6 +125,7 @@ func _init():
  check(m.has(0,"cavalry"),"University unlocks cavalry")
  m.u[2].lineage=3
  m.u[2].p=Vector2(-36,4)
+ m.u[2].ranks=[1,1,1,1]
  m.command(2,2,Vector2(-39,16))
  m.clock=m.u[2].spell.ends
  m.resolve_strikes()
@@ -134,6 +139,7 @@ func _init():
  m.clock=m.u[2].spell.ends
  m.resolve_strikes()
  check(m.u[2].hp==150,"Surge heal")
+ m.command(0,m.Cmd.TRAIN_SKILL+1,Vector2.ZERO)
  m.command(0,1,Vector2.ZERO)
  check(m.u[0].cd[1]==14 and m.u[0].mana==100,"Stomp spends no mana")
  m=Match.new()

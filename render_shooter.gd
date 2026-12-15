@@ -46,6 +46,9 @@ func run():
  game.pitch=-.085
  game.hud.visible=false
  game.sim.clock=10.
+ for slot in 9:
+  a.owned|=1<<slot
+  game.sim.Gear.fill(a,slot)
  for i in 9:
   a.weapon=i
   for j in 6:
@@ -58,6 +61,10 @@ func run():
  w.render(game.sim,1,.016)
  await capture("burst")
  game.hud.visible=false
+ for stage in ["recover","settled"]:
+  game.sim.clock+=.14
+  w.render(game.sim,1,.016)
+  await capture(stage)
  a.shot_at=0.
  a.loading=game.FPS.RELOAD_TIME[0]*.5
  for j in 16: w.render(game.sim,1,.016)
@@ -96,6 +103,15 @@ func run():
   w.cam.position=focus+Vector3(1.86,.07,2.42)
   w.cam.look_at(focus)
   await capture("lineage%d"%i)
+  if i==0:
+   a.shot_at=game.sim.clock
+   model.pose(a,Vector3.ZERO,.016,null,game.sim.clock+.03)
+   await capture("shoulder")
+   a.loading=game.FPS.RELOAD_TIME[0]*.5
+   model.pose(a,Vector3.ZERO,.016,null,game.sim.clock+.55)
+   await capture("support")
+   a.loading=0.
+   a.shot_at=-10.
   for slot in [1,2,4,5,7,8]:
    a.weapon=slot
    model.pose(a,Vector3.ZERO,.016,null)

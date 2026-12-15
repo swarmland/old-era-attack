@@ -2,9 +2,70 @@
 
 Siege now requires a paid training order for every engine. Earlier match results and launch timings below describe the builds tested at the time.
 
+## Role matchups
+
+The default eight-bot match finished in **44:34**. This is a single run against a 45-minute target. The duel and army results below measure controlled scenarios, not player win rates.
+
+The table counts wins for the first role. Both sides play every opposing lineage. The opening uses one selected ability or the starting pistol. The next two columns give each side 400 or 3,000 gold and use bot purchases. Only Warriors and Wizards level up. Reproduce the first two columns with `godot --headless --script fight_times.gd -- matrix` and the last with `godot --headless --script test_matchups.gd`.
+
+| Starting 2.8 m apart | Opening | Level 10 | Level 30 |
+| --- | ---: | ---: | ---: |
+| Warrior vs Shooter | 14/24 | 20/24 | 24/24 |
+| Warrior vs Wizard | 24/32 | 20/32 | 24/32 |
+| Shooter vs Wizard | 14/24 | 17/24 | 18/24 |
+
+**Starting 48 m apart**, endgame Warriors won 39 of 72 duels. Vanguards won 24/36 and Shades won 15/36. Shield has an 18-second base cooldown and Poof has a 9-second base cooldown. The aggregate is close to even, with an advantage for the shield build. The Shooter opens with an upgraded Star rifle, switches to a carbine inside 20 m and aims high every third round. The Shooter backs away inside 25 m for the first 15, 20 or 25 seconds. The Warrior knows where to chase. The close tests use level aim and no deliberate retreat. These cases compare two styles of play, so distance alone does not explain the difference.
+
+Across the 220 opening and level 10 duels including mirrors, the median duration was 62.9 seconds. 215 finished in 30–90 seconds. Two Vanguard mirrors lasted about 100 seconds, two opening Shooter vs Wizard fights lasted 90.6 seconds, and one geared Windrunner vs Wildkeeper duel timed out at 120 seconds. The timeout counts as a win for neither role.
+
+### Field armies
+
+Each [field test](test_matchups.gd) pits one fully equipped hero against five rows. Cavalry leads two rows of soldiers, a row of archers and a final row alternating archers and siege engines. Kings use Siege works, all three races and either Plate or Field drills. A distant formation marches into sight. Closer formations immediately focus the hero. The hero attacks the nearest troop and uses skills without retreating or resupplying. Distances are measured to the front rank.
+
+| Hero | Units | Start | Hero wins |
+| --- | ---: | ---: | ---: |
+| Warrior | 35 | 14 m | 24/24 |
+| Warrior | 45 | 14 m | 12/24 |
+| Shooter | 25 | 2.8 m | 18/18 |
+| Shooter | 40 | 2.8 m | 6/18 |
+| Shooter | 40 | 48 m | 18/18 |
+| Wizard | 45 | 14 m | 24/24 |
+
+The 45-unit Warrior case is an additional size check. These are scripted open-field trials. Unit composition matters. In the separate [elite test](test_king_army.gd), 16 cavalry, eight archers and 16 siege engines won all 66 encounters at 14 m, while 16 soldiers and 24 archers lost all 66.
+
+## Earlier skill unlocks and pistol starts
+
+Warriors and Wizards start with one point. Rank one unlocks the ability. Basic skills can reach ranks two, three and four at levels 3, 5 and 7. Ultimates require a point at each of 6, 12 and 18 or later. Basic attacks and innate auras remain available while a player decides. The Wizard's alternate spells share their main slots. A fully trained level 30 hero has spent 15 points on skills and can spend 15 on stats.
+
+To keep a single-skill opener viable, Warriors start with 4,400 HP and Wizards with 4,030. Level 10 still gives 5,750 and 4,750 base HP respectively. The early bonus on basic attacks against units fades as power grows. Tests check that damage rises every level and that the bonus ends at level 10. Fully upgraded cooldown reductions still cap at 24% before Hourglass.
+
+Shooters open with only a Swift pistol and 80 gold. A carbine costs 90 and an explosive orb pack costs 18. The first purchase now matters. The 400-gold bot build can afford a carbine, explosives, two Power items, Vitality and the first carbine upgrade. The remaining gold covers a carbine refill. A fully equipped Shooter has the same gear health as before.
+
+### Scripted duels
+
+Run `godot --headless --script fight_times.gd -- matrix`. The [220 results](skill-balance.csv) pair each duel with its result before these changes at 7eda3e8. The opening uses one bot-selected skill or the pistol. The second stage uses 400 gold and level 10 for leveling roles. Fighters start 2.8 m apart. Both sides play every matchup. These tests measure close-range pressure without retreats, terrain or support.
+
+| Matchup | Opening wins | Second-stage wins |
+| --- | --- | --- |
+| Warrior vs Shooter | 14–10 | 20–4 |
+| Warrior vs Wizard | 14–18 | 10–22 |
+| Shooter vs Wizard | 8–16 | 11–12, one timeout |
+
+Median duration moved from 60.4 to 61.8 seconds. 217 of 220 duels ended in the 30–90 second window. Every opening finished within it. Two geared Vanguard mirrors took 100.8 and 106.05 seconds. One Windrunner vs Wildkeeper fight reached the 120-second cutoff. The strongest remaining close-range skew favors geared Warriors against Shooters. The stationary test excludes the Shooter's ability to maintain distance.
+
+### Match check
+
+The default eight-bot match with the 18-gold explosive pack finished in **45:11**. The earlier 30-gold trial lasted 57:10. These are individual runs. More drafts are needed to estimate average length.
+
+A blocked camp occasionally left a Wizard and a Shooter trying to reach a small isolated patch of walkable ground. A bounded connectivity check now rejects a destination only when it has explored the entire pocket without finding the start. In the fifth simulated minute of the default match, path planning fell from 12,241 ms to 24 ms across 109 requests, including 72 unsuccessful ones. Counts of actors, hero levels, Shooter ownership and fortress readiness matched at five-minute intervals through 30 minutes. This measures a local test case on macOS, not a universal frame-rate improvement.
+
+## Earlier tests
+
+The remaining sections describe the builds tested at the time.
+
 ## Hero balance after the rename
 
-Run `godot --headless --script fight_times.gd -- matrix` to reproduce the current columns of [the 220-duel comparison](lineage-balance.csv). The baseline is commit 4ffe58c. Each lineage faces ten other lineages twice per side, once at the opening and once with a 400-gold budget and level 10 for leveling heroes. The fighters start 2.8 m apart. This isolates sustained pressure and leaves out terrain, rotations and support. The sample measures scripted matchups, not live win rates.
+The [earlier 220-duel comparison](lineage-balance.csv) records the previous builds. The baseline is commit 4ffe58c. Each lineage faces ten other lineages twice per side, once at the opening and once with a 400-gold budget and level 10 for leveling heroes. The fighters start 2.8 m apart. This isolates sustained pressure and leaves out terrain, rotations and support. The sample measures scripted matchups, not live win rates.
 
 | Wins in 40 duels per lineage | Before | After |
 | --- | ---: | ---: |

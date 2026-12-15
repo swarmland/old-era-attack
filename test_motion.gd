@@ -21,6 +21,9 @@ func run():
  game.camera(.016)
  world.render(sim,2,.016)
  var actor=world.models[2]
+ check(actor.ground_shadow!=null and actor.ground_shadow!=world.models[0].ground_shadow,"Each hero has independent foot contacts")
+ var contact=actor.ground_shadow.get_shader_parameter("left_ankle")
+ check(contact.is_finite() and contact.length()<1.,"Foot shadows follow the local rig at the ford")
  for material in world.foliage_materials:
   check(material.get_shader_parameter("hero_depth")>0.,"Foliage clears the follow camera")
  var tree=sim.spawn("tree",2,mage.p+Vector2.DOWN*2.)
@@ -141,6 +144,7 @@ func run():
  var back=mount.rig.get_bone_global_pose(mount.joints["rearFoot.L"]).origin.z-mount.rig.get_bone_global_rest(mount.joints["rearFoot.L"]).origin.z
  check(front*back<0.,"Horse legs trot in diagonal pairs")
  check(horse.rider!=null and horse.rider.rotation.x>.02,"Rider leans with the trot")
+ check_channels(world)
  check_shooter(world)
  var clearance=INF
  for v in world.kit.bridge2.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
@@ -200,3 +204,31 @@ func swing(model,key):
 
 func twist(model):
  return (model.rig.get_bone_global_pose(model.bones.Spine2).basis*model.bind.Spine2.transposed()).get_euler().y
+
+func check_channels(world):
+ var rig=world.Gait.new()
+ world.add_child(rig)
+ rig.assemble(world,"wizard0",2)
+ var state={k="wizard",hit=0.,wait=0.,spell={slot=3,duration=2.,ends=4.}}
+ rig.pose(state,Vector3.ZERO,.016,null,2.)
+ var start=rig.windup
+ rig.pose(state,Vector3.ZERO,.016,null,3.)
+ check(start<.35 and rig.windup>.8 and rig.strike==0.,"Mage lifts into a sustained cast")
+ state.spell={}
+ for i in 24: rig.pose(state,Vector3.ZERO,.016,null,3.1+i*.016)
+ check(rig.windup<.01 and rig.strike==0.,"Canceled spells settle without an attack")
+ state.spell={slot=0,duration=1.,ends=5.}
+ rig.pose(state,Vector3.ZERO,.016,null,4.8)
+ state.spell={}
+ for i in 9: rig.pose(state,Vector3.ZERO,.016,null,5.+i*.016)
+ check(rig.strike>.8 and not rig.channeling,"Completed spells release from the hold")
+ rig.queue_free()
+ var guard=world.Gait.new()
+ world.add_child(guard)
+ guard.assemble(world,"warrior0",0)
+ state={k="warrior",hit=0.,wait=0.,guard_until=3.}
+ for i in 12: guard.pose(state,Vector3.ZERO,.016,null,1.+i*.016)
+ check(guard.guard_weight>.95,"Warrior braces behind a raised shield")
+ for i in 20: guard.pose(state,Vector3.ZERO,.016,null,3.+i*.016)
+ check(guard.guard_weight<.01,"Warrior releases the brace after guard expires")
+ guard.queue_free()

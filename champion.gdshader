@@ -11,6 +11,10 @@ void fragment(){
  vec3 pigment=texture(dye,UV).rgb;
  vec3 detail=texture(tooling,UV).rgb;
  vec3 surface=texture(finish,UV).rgb;
+ // Reduce distant specular crawl on engraved edges. Work in UV
+ // normal space so silhouette discontinuities do not flatten all metal.
+ vec3 dx=dFdx(detail),dy=dFdy(detail);
+ float variance=min(.18,(dot(dx,dx)+dot(dy,dy))*.43);
  float metal=surface.b;
  float rough=clamp(surface.g,.27,.94);
  // Dye the blue-green sash and skirts, leaving the gilded relief untouched.
@@ -26,9 +30,9 @@ void fragment(){
  AO=.35+.65*openness;
  AO_LIGHT_AFFECT=.14;
  NORMAL_MAP=detail;
- NORMAL_MAP_DEPTH=.84;
+ NORMAL_MAP_DEPTH=.84-variance;
  METALLIC=metal;
- ROUGHNESS=min(.98,rough+.09*cavity);
+ ROUGHNESS=min(.98,rough+.09*cavity+variance);
  // The valley uses a hand-lit sky with scene reflections disabled.
  // Reflect the same valley panorama as the buildings and river.
  vec2 slope=detail.xy*2.-1.;
@@ -40,5 +44,9 @@ void fragment(){
  // Cloth catches a broad grazing highlight, polished metal a sharper one.
  float nap=smoothstep(.54,.88,rough)*(1.-metal)*rim;
  vec3 sky_fill=paint*(.12+.64*metal*bounce)+bounce*(.035+.13*metal)*rim;
+ vec3 world_normal=mat3(INV_VIEW_MATRIX)*bevel;
+ float horizon=1.-abs(world_normal.y);
+ vec3 wrap=vec3(.15,.186,.225)*horizon+vec3(.147,.093,.057)*max(0.,-world_normal.y);
+ sky_fill+=paint*wrap*(1.-.74*metal);
  EMISSION=(sky_fill+sqrt(max(paint,vec3(0.)))*nap*.19)*(.24+.76*openness);
 }

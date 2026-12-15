@@ -23,6 +23,7 @@ var props=[]
 var carried=[]
 var vertex_count=0
 var grip_start=0
+var grip_end=0
 var surf:SurfaceTool
 var paint=ShaderMaterial.new()
 var phase=0.
@@ -33,7 +34,7 @@ var low_stance=0.
 var last_lift=0.
 var settle=0.
 var recharge=0.
-var previous_slot=-1
+var motion=preload("res://shooter_motion.gd").new()
 var halo=MeshInstance3D.new()
 var glow=ShaderMaterial.new()
 var inertia=Vector2.ZERO
@@ -183,6 +184,7 @@ func gun(index):
   shell(Vector3(side*.081,0,0),[[.398,.004,.004,-.038],[.288,.009,.004,.005],[.222,.01,.004,.031]],BRASS)
  grip_start=vertex_count
  gauntlet()
+ grip_end=vertex_count
  # Small shards of light bloom and collapse in the same surface as the prop.
  for i in 9:
   var dir=Vector2.from_angle(i*TAU/9)
@@ -348,6 +350,14 @@ func _ready():
    else:
     push_warning("Stale first-person shading. Run bake_arc.gd.")
     bake=null
+  # Move the support glove independently without splitting the draw call.
+  var weights=PackedVector2Array()
+  weights.resize(pigment.size())
+  if index!=FPS.Gear.PISTOL and index not in FPS.Gear.BOMBS:
+   var indices=data[Mesh.ARRAY_INDEX]
+   for i in range(grip_start,grip_end):
+    weights[indices[i]]=Vector2.RIGHT
+  data[Mesh.ARRAY_TEX_UV2]=weights
   prop.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)
   carried.append(carried_mesh(data))
   prop.material_override=paint
@@ -379,24 +389,21 @@ func look_offset(dt):
  return Vector3(-inertia.x,-inertia.y,0.)*(1.-.78*focus)
 
 func style(a,clock,dt):
- var progress=1.-a.drawing/FPS.DRAW_TIME
- var outgoing=progress<.43 and previous_slot>=0
- var held=previous_slot if outgoing else a.weapon
+ var previous_slot=motion.held
+ motion.sample(a,clock,dt)
+ var held=motion.held
  for i in props.size(): props[i].visible=i==held
  var speed=a.move.length()*FPS.pace(a)
  var blend=1.-exp(-18.*dt)
- if not outgoing and previous_slot!=a.weapon:
-  previous_slot=a.weapon
+ if previous_slot!=held:
   focus=0.
   recharge=0.
- var change=smoothstep(0.,.43,progress) if outgoing else 1.-smoothstep(.43,1.,progress)
+ var change=motion.change
  var release=1.-smoothstep(0.,.16,clock-a.get("throw_at",-1.))
  var gun_equipped=not held in FPS.Gear.BOMBS
- var duration=FPS.RELOAD_TIME[a.weapon]
- var refill_time=clampf(1.-a.loading/duration,0.,1.) if duration>0. else 1.
- var refill=smoothstep(.0,.29,refill_time)*(1.-smoothstep(.62,.97,refill_time))
- paint.set_shader_parameter("refill",refill_time)
- recharge=lerpf(recharge,refill,blend)
+ paint.set_shader_parameter("refill",motion.reload_phase)
+ paint.set_shader_parameter("glove_offset",Vector3(-.085,-.105,.198)*motion.hand)
+ recharge=lerpf(recharge,motion.tilt,blend)
  focus=lerpf(focus,float(a.scope),blend)
  if a.lift<=0. and last_lift>0.: settle=.25
  else: settle=maxf(0.,settle-dt)
@@ -408,10 +415,8 @@ func style(a,clock,dt):
  var sprint=a.stance==FPS.RUN and not a.scope and not a.prone
  running=lerpf(running,minf(1.,speed) if sprint else 0.,1.-exp(-10.*dt))
  low_stance=lerpf(low_stance,.38*a.duck+.62*a.crawl,blend)
- var age=clock-a.shot_at
- var impulse=1.-smoothstep(.0,.16,age) if gun_equipped and age>=0. and a.drawing<=0. else 0.
- # Secondary motion belongs to the prop. The camera stays anchored.
- var follow=sin(PI*smoothstep(.065,.242,age)) if gun_equipped and a.drawing<=0. else 0.
+ var age=motion.age
+ var brace=1.-.48*focus-.16*low_stance
  var offset=Vector3(.322,-.277,-.798) if gun_equipped else Vector3(.29,-.24,-.61)
  if held==4: offset=Vector3(.21,-.2,-.58)
  if not gun_equipped: offset+=Vector3(-.12,.18,-.25)*release
@@ -419,15 +424,15 @@ func style(a,clock,dt):
  offset+=Vector3(.016*sin(phase),.011*cos(phase*2.),.008*sin(phase*2.))*sway
  offset+=Vector3(-.058,-.052,.017)*running
  offset+=Vector3(-.019,.012,-.031)*low_stance*(1.-focus)
- offset+=Vector3(.008,-.007,-.018)*follow
- offset+=Vector3(-.09*recharge,-.38*change-.086*recharge-.037*a.lift-.055*landing,.072*impulse)
+ offset+=Vector3(.007*motion.kick,.012*motion.seat,-.024*motion.seat)
+ offset+=Vector3(-.09*recharge,-.38*change-.086*recharge-.037*a.lift-.055*landing,motion.travel*brace)
  var breath=sin(clock*1.85)*(.0035-.003*focus)*(1.-minf(stride,1.))
  position=offset+Vector3(0.,breath,0.)+look_offset(dt)
- rotation=Vector3(.078+.09*impulse-.46*change-.087*landing-.024*follow-.08*running,
+ rotation=Vector3(.078+motion.pitch*brace-.46*change-.087*landing-.027*motion.seat-.08*running,
   lerpf(.19,.024,focus)+.19*running-.092*recharge+.013*sin(phase-.63)*sway,
   -.056-.69*recharge+.27*change+.031*sin(phase)*sway-.23*running+.076*low_stance)
- rotation.z+=.043*impulse-.018*follow
- var intensity=impulse*impulse
+ rotation.z+=motion.roll*brace-.08*motion.hand
+ var intensity=motion.flash
  halo.visible=detailed and gun_equipped and a.drawing<=0. and age>=0. and age<.2
  if halo.visible:
   halo.position=Vector3(0,.019,TIPS[held]-.074)
@@ -439,4 +444,4 @@ func style(a,clock,dt):
  paint.set_shader_parameter("charge",float(a.charge)/FPS.threshold(a))
  paint.set_shader_parameter("lineage",a.lineage)
  paint.set_shader_parameter("rune",COLORS[a.lineage])
- paint.set_shader_parameter("pulse",maxf(impulse,float(a.proc_until>clock)))
+ paint.set_shader_parameter("pulse",maxf(motion.flash,float(a.proc_until>clock)))

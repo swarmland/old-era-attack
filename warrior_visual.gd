@@ -2,6 +2,7 @@ extends Node3D
 
 const W=preload("res://warrior.gd")
 var barrier=Node3D.new()
+var ward=ShaderMaterial.new()
 var axes=Node3D.new()
 var ghost=StandardMaterial3D.new()
 var parts=[]
@@ -40,7 +41,6 @@ func setup(actor):
  add_child(axes)
  var pane=QuadMesh.new()
  pane.size=Vector2(W.WIDTH*2.,2.9)
- var ward=ShaderMaterial.new()
  ward.shader=preload("res://ward.gdshader")
  shape(barrier,pane,Vector3.ZERO,ward)
  for side in [-1,1]: axe(side)
@@ -73,6 +73,8 @@ func update(actor,b,now):
  var alive=b.hp>0
  barrier.visible=alive and b.get("guard_until",0.)>now
  if barrier.visible:
+  ward.set_shader_parameter("remaining",clampf((b.guard_until-now)/W.GUARD_TIME,0.,1.))
+  ward.set_shader_parameter("impact",clampf(b.get("hit",0.)/.13,0.,1.))
   var dir=b.guard_dir
   barrier.rotation.y=atan2(dir.x,dir.y)-actor.rotation.y
   barrier.position=Vector3(0,1.45,.85).rotated(Vector3.UP,barrier.rotation.y)

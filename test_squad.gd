@@ -116,4 +116,9 @@ func agent_input():
   m.tick(.05)
   m.effects.clear()
  check(m.u[1].p.x>-310 and m.u[1].p.y<215,"Shooter crosses the initial mainland waypoint without oscillating")
+ var shooter=m.u[1]
+ check(shooter.weapon==m.Gear.PISTOL and shooter.gold==80,"Agent saves for the requested weapon while using the pistol")
+ shooter.gold=m.Gear.PRICE[1]
+ pilot.update(m,380)
+ check(shooter.weapon==1 and shooter.gold==0,"Agent equips its requested weapon once affordable")
  check(m.humans.size()==4 and pilot.counters.min()>0,"All allied roles occupy player slots and receive orders")

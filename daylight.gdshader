@@ -67,7 +67,16 @@ float occlusion(vec3 p,vec2 uv,mat4 inv_proj,vec2 scale,vec2 pixel){
   if(i>=samples) break;
   float t=(float(i)+1.)/float(samples);
   vec2 offset=dir*scale*(.065+.92*t*t);
-  vec3 delta=reconstruct(uv+offset,inv_proj)-p;
+  vec3 delta;
+  if(inv_proj[3][3]==1. && inv_proj[2][3]==0.){
+   // Orthographic camera. The same screen offset spans a fixed
+   // distance at any depth. Only the height difference needs a lookup.
+   float z=textureLod(depth,uv+offset,0.).r;
+   #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+   z=z*2.-1.;
+   #endif
+   delta=vec3(offset*2.*vec2(inv_proj[0][0],inv_proj[1][1]),z*inv_proj[2][2]+inv_proj[3][2]-p.z);
+  }else delta=reconstruct(uv+offset,inv_proj)-p;
   float r2=dot(delta,delta);
   float facing=max(0.,dot(normal,delta)*inversesqrt(.0002+r2)-.135);
   sum+=facing*max(0.,1.-r2*.85);
@@ -78,6 +87,7 @@ float occlusion(vec3 p,vec2 uv,mat4 inv_proj,vec2 scale,vec2 pixel){
 // Trace river, spring and near-ocean pixels. Reject surfaces behind the camera and fade to
 // the sky already drawn by meadow when a reflection leaves the viewport.
 vec3 stream_reflection(vec3 color,vec3 p,vec3 wp,mat4 view,mat4 proj,mat4 inv_proj,mat4 inv_view,float ortho){
+ float footprint=length(fwidth(wp.xz));
  bool ocean=terrain_rays && abs(wp.y+.75)<.035 && -p.z<100.;
  if(!ocean && abs(wp.y)>.048) return color;
  float bank=abs(wp.x-1.45*sin(.24*wp.z));
@@ -95,7 +105,7 @@ vec3 stream_reflection(vec3 color,vec3 p,vec3 wp,mat4 view,mat4 proj,mat4 inv_pr
  if(ocean){
   vec3 bands;
   vec2 caustics;
-  normal=mat3(view)*ocean_normal(clouds,wp.xz,TIME,true,bands,caustics);
+  normal=mat3(view)*ocean_normal(clouds,wp.xz,TIME,true,footprint,bands,caustics);
  }
  vec3 incoming=ortho>.5?vec3(0.,0.,-1.):normalize(p);
  vec3 dir=reflect(incoming,normal);
@@ -116,19 +126,24 @@ vec3 stream_reflection(vec3 color,vec3 p,vec3 wp,mat4 view,mat4 proj,mat4 inv_pr
   vec2 edge=min(uv,1.-uv);
   float fade=smoothstep(.005,.085,min(edge.x,edge.y));
   if(fade<=0.) break;
-  float gap=reconstruct(uv,inv_proj).z-sample_pos.z;
+  float contact=reconstruct(uv,inv_proj).z;
+  float gap=contact-sample_pos.z;
   if(gap>=0.){
    if(gap>.51+.17*t || (ocean && t<.24)) break;
-   // Bisect the segment to recover thin contacts along the bank.
+   // Keep the last confirmed hit. The final midpoint may be on the
+   // empty side, especially at thin silhouettes and along the bank.
    for(int j=0;j<4;j++){
     float mid=(last+t)*.5;
     vec3 q=p+dir*mid;
     clip=proj*vec4(q,1.);
-    uv=clip.xy/clip.w*.5+.5;
-    if(reconstruct(uv,inv_proj).z>q.z) t=mid;
-    else last=mid;
+    vec2 candidate=clip.xy/clip.w*.5+.5;
+    float surface=reconstruct(candidate,inv_proj).z;
+    if(surface>q.z){
+     t=mid;
+     uv=candidate;
+     contact=surface;
+    }else last=mid;
    }
-   float contact=reconstruct(uv,inv_proj).z;
    float error=abs(contact-(p.z+dir.z*t));
    hit=fade*(1.-smoothstep(.12,.42,error))*smoothstep(1.,1.8,-contact);
    reflected=textureLod(scene,uv,0.).rgb*vec3(.78,.91,.95);

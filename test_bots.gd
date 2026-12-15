@@ -47,6 +47,7 @@ func _initialize():
  warrior.hp=50
  Bots.plan(m,0,false)
  check(m.u[2].escort==0,"Wounded player attracts nearby Wizard")
+ check(m.u[2].ranks==[1,0,0,0] and m.u[2].points==0,"Support bot invests its point in healing")
  m.tick(.05)
  check(m.u[2].spell and warrior.hp<75,"AI begins healing without an instant effect")
  for j in 11: m.tick(.05)
@@ -62,16 +63,18 @@ func _initialize():
  for id in 8: Bots.handoff(m,id,true)
  m.clock=30.
  var shooter=m.u[1]
- m.Shooter.equip(shooter,4)
+ shooter.gold=m.Gear.PRICE[0]
+ m.command(1,m.Cmd.BUY_GUN,shooter.p)
+ m.Shooter.equip(shooter,0)
  m.Shooter.trigger(m,shooter)
- var ammo=shooter.ammo[4]
+ var ammo=shooter.ammo[0]
  check(shooter.buffer_until>m.clock,"Draw animation buffers a shot")
  Bots.handoff(m,1,false)
  Bots.handoff(m,1,true)
  for i in 5:
   m.clock+=.05
   m.tick_unit(shooter,.05)
- check(shooter.ammo[4]==ammo and shooter.buffer_until<0,"A new player cannot inherit a queued shot")
+ check(shooter.ammo[0]==ammo and shooter.buffer_until<0,"A new player cannot inherit a queued shot")
  m.command(0,Bots.CALL,Vector2.ZERO)
  check(warrior.call_ready==15. and m.humans.size()==8,"Full human lobby spends no cooldown")
  Bots.handoff(m,2,false)

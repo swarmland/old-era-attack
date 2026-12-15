@@ -8,7 +8,7 @@ const MAPS={
 }
 # A cold Potato launch uploads smaller surface maps. Bindings are restored
 # on demand when the player leaves Potato. Never resize the elevation data.
-const BAKES=["sward.png","shingle.png","ashlar.png","carapace.png","swell.png"]
+const BAKES=["sward.png","shingle.png","ashlar.png","limestone.png","carapace.png","swell.png"]
 static var compact="potato" in OS.get_cmdline_user_args() or "fast" in OS.get_cmdline_user_args()
 static var bindings=[]
 static var loaded={}

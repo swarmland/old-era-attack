@@ -11,6 +11,7 @@ uniform float pulse;
 uniform float flare;
 uniform float charge;
 uniform float refill=1.;
+uniform vec3 glove_offset;
 uniform bool detailed = true;
 varying vec3 local;
 
@@ -20,6 +21,7 @@ void vertex(){
   VERTEX=mix(center,VERTEX,smoothstep(.06,.91,flare));
  }
  local=VERTEX;
+ VERTEX+=UV2.x*glove_offset;
  // Compress only depth toward the near plane. Keep perspective and
  // self-occlusion intact when scenery intersects the held model.
  POSITION=PROJECTION_MATRIX*MODELVIEW_MATRIX*vec4(VERTEX,1.);
@@ -125,7 +127,11 @@ void fragment(){
    c*=.22+.78*step((.114-local.z)/.225,max(max(charge,pulse),refill<1.?refill:0.));
   }
  }else if(leather){
-  c=dye*(.49+.42*hide+.7*light+.085*grain)*wear;
+  // Burnished ridges and dark creases in the glove catch the sky
+  // as the wrist turns, with a flat fallback for compact materials.
+  float crease=detailed?smoothstep(.24,.76,texture_set.a):.5;
+  c=dye*(.43+.42*hide+.7*light+.085*grain+.15*crease)*wear;
+  c+=vec3(.14,.125,.104)*pow(1.-clamp(abs(dot(n,VIEW)),0.,1.),3.)*(.4+.6*crease);
   c+=vec3(.49,.336,.213)*(.37*edge+.35*gleam+.16*light)*hide;
  }else if(kind==6){
   vec2 p=(local.xy-vec2(0.,.181))/.069;

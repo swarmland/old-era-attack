@@ -31,25 +31,30 @@ func supply():
    worker.manual=true
   m.Fort.harvest(m,first,site,12)
   P.update(m,0)
-  check(P.capacity(m,0)==[15,60,105][i] and town.staffing[site.id]==1,"Distant workers do not count until arrival")
+  check(P.capacity(m,0)==[15,60,90][i] and town.staffing[site.id]==1,"Distant workers do not count until arrival")
   second.p=site.p
   P.update(m,0)
-  check(P.capacity(m,0)==[60,105,120][i],"Pair of villagers supplies spring %d"%(i+1))
+  check(P.capacity(m,0)==[60,90,90][i],"Pair of villagers supplies spring %d"%(i+1))
  var site=sites[0]
  var crew=m.u.values().filter(func(b):return b.k=="villager" and b.job==site.id)
  crew[0].hp=0
  P.update(m,0)
- check(P.capacity(m,0)==105,"Losing a spring worker reduces capacity")
+ check(P.capacity(m,0)==90 and P.spring_bonus(m,0)==0,"A third spring covers a missing worker")
+ m.Fort.harvest(m,{t=1},sites[2],12)
+ P.update(m,0)
+ check(P.capacity(m,0)==60 and P.spring_bonus(m,0)==30,"One remaining spring supports 60 residents")
  var replacement=m.spawn("villager",0,site.p)
  replacement.job=site.id
  replacement.manual=true
  P.update(m,0)
- check(P.capacity(m,0)==120,"A replacement restores the supply")
- while P.census(m,0)<120: m.spawn("soldier",0,Vector2.ZERO)
- check(not m.command(3,20,Vector2.ZERO) and town.food==60,"No purchases beyond 120")
+ check(P.capacity(m,0)==90,"A replacement restores the supply")
+ while P.census(m,0)<89: m.spawn("soldier",0,Vector2.ZERO)
+ check(m.Production.recruitment_error(m,0,2)=="Population full","Reserve guards cannot exceed the last slot")
+ check(m.command(3,20,Vector2.ZERO) and P.census(m,0)==90,"Recruit the ninetieth resident")
+ check(not m.command(3,20,Vector2.ZERO) and town.food==50,"No purchases beyond 90")
  m.Fort.harvest(m,{t=1},site,12)
  P.update(m,0)
- check(P.capacity(m,0)==105 and P.census(m,0)==120 and not m.command(3,20,Vector2.ZERO),"Claim loss pauses recruitment and preserves troops")
+ check(P.capacity(m,0)==60 and P.census(m,0)==90 and not m.command(3,20,Vector2.ZERO),"Claim loss pauses recruitment and preserves troops")
  m.clock=m.Fort.LEASE+1.
  P.update(m,0)
  check(P.capacity(m,0)==15,"Expired claims reduce population capacity")
@@ -202,7 +207,7 @@ func full_city():
     worker.manual=true
     worker.job=b.id
  m.banks[0]=[3000,5000,600,0]
- while P.census(m,0)<113: m.spawn("soldier",0,Vector2.ZERO)
+ while P.census(m,0)<P.LIMIT-5: m.spawn("soldier",0,Vector2.ZERO)
  m.Pop.update(m,0)
  for i in 9:
   if not m.Pop.govern(m,0): break
@@ -215,7 +220,7 @@ func full_city():
  var fields=[]
  for b in m.u.values():
   if b.k=="farm" and b.t==0: fields.append(b)
- check(fields.size()==7,"Seven harvest routes cover 120 residents and a surplus")
+ check(fields.size()==5,"Five harvest routes cover 90 residents and a surplus")
  var workers=[]
  for field in fields:
   var a=m.spawn("villager",0,m.Fort.point(0,68,0))
@@ -227,8 +232,8 @@ func full_city():
   m.clock+=.05
   if step%20==0: m.Pop.update(m,0)
   for a in workers: m.Vale.work(m,a,.05,4.)
- check(m.banks[0][3]==0,"Seven farms operate without stored water")
- check(town.delivered>=7*120 and town.food==600+town.delivered and P.census(m,0)==120,"Staffed farms store every delivery without automatic spending")
+ check(m.banks[0][3]==0,"Five farms operate without stored water")
+ check(town.delivered>=fields.size()*120 and town.food==600+town.delivered and P.census(m,0)==P.LIMIT,"Staffed farms store every delivery without automatic spending")
 
 func farm_routes(t):
  var m=Match.new()

@@ -100,8 +100,11 @@ func update(m,tick):
   if a.hp<=0 or a.recall>0: continue
   var o=orders[id]
   if tick%20==0:
-   if a.points and id!=1: issue(m,id,int(o.talent))
-   if a.gold>=60 and a.items.size()<mini(4,o.items.size()): issue(m,id,int(o.items[a.items.size()]))
+   if a.points and id!=1:
+    var choice=m.Progress.bot_talent(a)
+    issue(m,id,choice if choice>=C.TRAIN_SKILL else int(o.talent))
+   var saving=id==1 and not m.Gear.owned(a,int(o.weapon))
+   if not saving and a.gold>=60 and a.items.size()<mini(4,o.items.size()): issue(m,id,int(o.items[a.items.size()]))
    if o.has("tonic") and m.Tonics.unlocked(a) and m.clock>=a.tonic_ready and a.gold>=m.Tonics.PRICE:
     issue(m,id,C.EMBER_TONIC+int(o.tonic))
   if id==2 and a.spell:
@@ -118,6 +121,7 @@ func update(m,tick):
   if id==1:
    var slot=int(o.weapon)
    if not m.Gear.owned(a,slot) and a.gold>=m.Gear.PRICE[slot]: issue(m,id,C.BUY_GUN+slot)
+   if not m.Gear.owned(a,slot): slot=m.Gear.PISTOL
    if m.Gear.home(a):
     for i in [4,0,1]:
      var cost=m.Gear.price(a,C.SUPPLY+i)
@@ -174,15 +178,16 @@ func pick(m,a,o,visible,goal):
 
 func skill(m,a,slot,o,enemy,gap):
  var index=slot-16 if slot>=17 else slot
+ if index<0 or index>3 or not m.Progress.rank(a,index): return false
  if a.id==2 and m.Arcana.human(a) and slot in [0,2,3]:
   if slot==0 and m.Arcana.orb_ready(a,m.clock): issue(m,2,0,a.p)
   elif enemy and gap<=18. and a.cd[slot]<=0 and (slot!=0 or gap>6.): issue(m,2,slot,enemy.p)
   return not a.spell.is_empty()
- if index<0 or index>3 or a.cd[index]>0: return false
+ if a.cd[index]>0: return false
  if a.id==0:
   if m.solid(enemy) or a.dance_until>m.clock: return false
   if m.Warrior.front(a):
-   if gap>[m.Warrior.CRY_RANGE[m.Warrior.rank(a)],5.,15.,4.][slot]: return false
+   if gap>[m.Warrior.CRY_RANGE[m.Warrior.cry_index(a)],5.,15.,4.][slot]: return false
   elif gap>[9.,20.,10.,6.][slot] or (slot==2 and gap<4.): return false
   issue(m,0,slot,enemy.p)
   return true

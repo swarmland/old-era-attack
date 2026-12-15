@@ -14,6 +14,11 @@ void vertex(){
  local_axis=NORMAL;
  height=smoothstep(1.6,6.3,VERTEX.y);
  vec3 root=MODEL_MATRIX[3].xyz;
+ // Swell the trunk at the soil line. Restrict to the central shaft,
+ // so fallen limbs, seasonal litter and cards keep their anchors.
+ float trunk=(1.-smoothstep(.39,.88,length(point.xz)))*(1.-smoothstep(.02,1.33,point.y));
+ float spur=.5+.5*sin(atan(point.z,point.x+.00001)*5.+root.x*.42);
+ VERTEX.xz*=1.+trunk*(.24+.53*spur*spur);
  float gust=.6+.55*sin(TIME*.79+root.x*.23-root.z*.17);
  float wind=TIME*1.35+root.x*.42+root.z*.17;
  float flutter=max(UV.y,0.)*.041*gust*sin(wind*3.6+VERTEX.z*3.);
@@ -41,6 +46,8 @@ void fragment(){
   // Keep both sides lit by skylight while retaining the bend of the leaf.
   NORMAL=normalize(NORMAL*sign(dot(NORMAL,up)+.0001)+.48*up);
   float openness=smoothstep(.25,2.4,length(point.xz)*.85+height*.83);
+  float grove=sin(MODEL_MATRIX[3].x*.71+MODEL_MATRIX[3].z*.29);
+  c*=mix(vec3(.86,.94,1.02),vec3(1.15,1.04,.78),.5+.5*grove);
   vec3 pigment=mix(c,vec3(dot(c,vec3(.28,.62,.1))),.21)*(.46+.83*value)*(.69+.39*openness);
   pigment=mix(pigment,vec3(.21,.156,.092)*(.69+value),stem);
   float veins=texture(noise_map,point.xz*.94+point.y*.29).r;
@@ -61,7 +68,9 @@ void fragment(){
   NORMAL=normalize(NORMAL+.69*(bump.x*cross(up,NORMAL)+bump.y*up));
   float moss=texture(noise_map,point.xz*.91+point.y*.42).r;
   float base=1.-smoothstep(.06,.96,point.y+.87*(moss-.5));
-  ALBEDO=mix(wood*.82+c*.29,wood*vec3(.61,.91,.31),base*smoothstep(.29,.58,moss))*(1.-base*.29);
+  float damp=1.-smoothstep(.0,.46,point.y+.31*(moss-.5));
+  float lichens=smoothstep(.49,.64,moss)*(.36+.64*base);
+  ALBEDO=mix(wood*.77+c*.21,wood*vec3(.57,.79,.34),lichens)*(1.-base*.24-damp*.27);
  }
  ROUGHNESS=.95;
  SPECULAR=.09;

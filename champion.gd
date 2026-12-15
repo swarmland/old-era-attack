@@ -17,6 +17,7 @@ static func load_actor(world,model):
   var doc=GLTFDocument.new()
   var state=GLTFState.new()
   if doc.append_from_file("res://art/champions/"+model+".glb",state)!=OK: return null
+  world.character_maps.register(state,model)
   var root=doc.generate_scene(state)
   if not root: return null
   preload("res://cast_shading.gd").apply(root,model)
@@ -173,7 +174,7 @@ func animate(actor,distance,overlay,impact,duck=0.,air=0.,settle=0.,seated=false
  var breath=.014*sin(actor.breath_time)
  var drive=0. if role=="shooter" else actor.strike
  var wind=0. if role=="shooter" else actor.windup
- var recover=actor.follow
+ var recover=0. if role=="shooter" else actor.follow
  # Read the animated thigh so counter-swing follows either source clip.
  var thigh=rig.get_bone_global_pose(bones.RightUpLeg).basis*bind.RightUpLeg.transposed()
  var swing=clampf(-thigh.get_euler().x*1.65,-1.,1.)
@@ -211,11 +212,19 @@ func animate(actor,distance,overlay,impact,duck=0.,air=0.,settle=0.,seated=false
   rotation.x=1.44*crawl
   position=Vector3.UP*lerpf(pivot.y,.22,crawl)-basis*pivot
   lean-=crawl*.38
+  lean-=.064*actor.recoil+.29*actor.aim_pitch
+  twist+=actor.shooting.roll+.095*actor.shooting.tilt
   if crawl>0.:
    for side in ["Left","Right"]:
     var step=sin(actor.phase)*(1. if side=="Left" else -1.)
     rotate_joint(side+"UpLeg",Vector3(-.12*actor.pace*(1.+step),0.,(.2 if side=="Left" else -.2))*crawl)
     rotate_joint(side+"Leg",Vector3(.16+.3*actor.pace*(1.+step),0,0)*crawl)
+ var brace=actor.guard_weight
+ lean+=.16*brace
+ twist-=.29*brace
+ if role in CASTERS and not seated:
+  lean+=.19*drive-.11*wind-.055*recover
+  twist+=.076*wind*sin(actor.breath_time*1.73)
  rotate_joint("Spine",Vector3(lean*.6,twist*.52,-actor.turn*.27))
  rotate_joint("Spine2",Vector3(lean*.4,twist*.48,.032+breath))
  rotate_joint("Head",Vector3(-lean*.64-crawl*.9,actor.turn-.76*twist+.055*sin(actor.breath_time*.49),-.025))
@@ -227,10 +236,15 @@ func animate(actor,distance,overlay,impact,duck=0.,air=0.,settle=0.,seated=false
   var heavy=role in ["stonewarden","reaver"] or style=="king_dwarf"
   rotate_joint("LeftArm",Vector3(.11-.39*swing-.53*wind,.04,-.32 if heavy else -.49))
   rotate_joint("LeftForeArm",Vector3(-.29-breath-.53*wind,-.05,-.1))
+ if brace>.001:
+  rotate_joint("LeftArm",Vector3(-.24-.59*brace,.1+.23*brace,-.28+.17*brace))
+  rotate_joint("LeftForeArm",Vector3(-.68-.47*brace,-.17-.24*brace,-.19))
  if role in CASTERS:
-  rotate_joint("RightArm",Vector3(-.14+.36*swing-.49*wind,-.12,.17))
+  var lift=actor.gesture if actor.cast_slot==3 else 0.
+  var circle=.14*actor.gesture*sin(actor.breath_time*2.1)
+  rotate_joint("RightArm",Vector3(-.14+.36*swing-.49*wind-.36*lift,-.12,.17+circle*.6))
   rotate_joint("RightForeArm",Vector3(-.88+.18*drive,.05,.08))
-  rotate_joint("LeftArm",Vector3(-.31-.24*swing-1.18*drive,.2,-.32+.42*wind))
+  rotate_joint("LeftArm",Vector3(-.31-.24*swing-1.18*drive-.42*lift,.2+circle,-.32+.42*wind+circle))
   rotate_joint("LeftForeArm",Vector3(-.48-1.02*wind+.28*drive,-.18,-.2))
  elif role in UNARMED:
   rotate_joint("LeftArm",Vector3(-.13-.45*swing-.75*drive,0,-.43))
@@ -243,8 +257,12 @@ func animate(actor,distance,overlay,impact,duck=0.,air=0.,settle=0.,seated=false
   rotate_joint("LeftArm",Vector3(-.89+actor.recoil*.18,-.32,-.57))
   rotate_joint("LeftForeArm",Vector3(-.95-actor.recoil*.23,-.37,-.5))
   var shoulder=rig.get_bone_global_pose(bones.RightArm).origin
-  var anchor=shoulder+Vector3(.118,-.233+.04*actor.recoil,.36-.09*actor.recoil)
-  var frame=Basis.from_euler(Vector3(.16*actor.recoil,PI+.46-.39*actor.action,.04))
+  var shot=actor.shooting
+  var dip=.19*shot.change+.075*shot.tilt
+  var aim=actor.aim_pitch*(1.-shot.tilt)*(1.-shot.change)
+  var anchor=shoulder+Vector3(.118+.06*shot.tilt,-.233+.04*actor.recoil+.23*aim-dip,.36-shot.travel-.065*shot.change)
+  var frame=Basis.from_euler(Vector3(shot.pitch+aim-1.6*dip-.03*shot.seat,
+   PI+.12+.08*shot.tilt,.04+shot.roll+.52*shot.tilt+.24*shot.change))
   if held_slot in preload("res://arsenal.gd").BOMBS:
    anchor+=Vector3(.1,.048,-.11)
    reach("Right",anchor+frame*Vector3(.024,-.095,.027))
@@ -254,7 +272,8 @@ func animate(actor,distance,overlay,impact,duck=0.,air=0.,settle=0.,seated=false
    reach("Left",anchor+frame*Vector3(-.044,-.132,.021))
   else:
    reach("Right",anchor+frame*Vector3(.052,-.147,.146))
-   reach("Left",anchor+frame*Vector3(-.073,-.138,-.16))
+   var glove=Vector3(-.073,-.138,-.16)+Vector3(-.1,-.105,.2)*shot.hand
+   reach("Left",anchor+frame*glove)
   equipment[0].transform=Transform3D(frame.scaled_local(Vector3.ONE*.81),anchor)
   return
  for prop in equipment: prop.visible=not seated
@@ -275,6 +294,7 @@ func animate(actor,distance,overlay,impact,duck=0.,air=0.,settle=0.,seated=false
   if i==0:
    angle=Vector3(.68+.18*swing-.85*wind+1.02*drive+.42*recover,-.18+arc*(.44*wind-.82*drive),.32+.19*wind)
   if i==0 and role=="warrior": angle.z=.08+.19*wind
+  if i==1 and brace>0.: angle=angle.lerp(Vector3(.025,.03,-.09),brace)
   var size=Vector3.ONE
   if role in CASTERS:
    angle=Vector3(.04+.45*drive+.09*swing,.15,.07)

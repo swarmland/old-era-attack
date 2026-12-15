@@ -68,11 +68,12 @@ static func bolt_bonus(a):
 static func begin(sim,a,action,p,path=PackedVector2Array()):
  if a.hp<=0 or a.blind>0: return
  var human=Arcana.human(a)
- if human and Arcana.reissue(sim,a,action,p): return true
  if action==Cmd.MEND and not human: return
  var shifted=action>=Cmd.FROST
  var slot=action-Cmd.FROST+1 if shifted else action
  if action==Cmd.MEND: slot=0
+ if Progress.rank(a,slot)==0: return
+ if human and Arcana.reissue(sim,a,action,p): return true
  if a.cd[slot]>0 or a.spell: return
  if a.mana<cost(a,action): return sim.note(a,"Need 20 mana")
  var q=a.p if action in [Cmd.FROST,Cmd.MEND] else aim(sim,a,p)
@@ -169,16 +170,16 @@ static func release_alternate(sim,a,action,q):
 
 static func bot_response(sim,a,enemy,gap):
  if a.mana<2*COST: return
- if a.cd[2]<=0:
+ if Progress.ready(a,2):
   for id in Roster.members(a.t):
    var ally=sim.u[id]
    if ally.hp>0 and afflicted(sim,ally) and a.p.distance_to(ally.p)<=REACH:
     sim.command(a.id,Cmd.PURIFY,ally.p)
     return
- if enemy.k=="wall" and enemy.has("summoner") and a.cd[3]<=0 and gap<REACH:
+ if enemy.k=="wall" and enemy.has("summoner") and Progress.ready(a,3) and gap<REACH:
   sim.command(a.id,Cmd.SHATTER,enemy.p)
  # Slow an approaching melee unit before it reaches striking distance.
- elif a.hp<a.cap*.4 and a.cd[1]<=0 and enemy.t!=2 and not sim.solid(enemy) and a.p.distance_to(enemy.p)<=SHIFT_RADIUS[1]:
+ elif a.hp<a.cap*.4 and Progress.ready(a,1) and enemy.t!=2 and not sim.solid(enemy) and a.p.distance_to(enemy.p)<=SHIFT_RADIUS[1]:
   var reach=sim.troop_stats(enemy)[2]
   if gap<=reach or enemy.get("slow_until",0.)>sim.clock: return
   sim.command(a.id,Cmd.FROST,a.p)

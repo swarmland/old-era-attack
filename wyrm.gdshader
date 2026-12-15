@@ -87,6 +87,12 @@ void vertex(){
   VERTEX.y-=fold*weight*(.23+.51*span);
   VERTEX.z-=fold*weight*1.23;
   VERTEX.z+=sin(local.x*8.3+local.y*1.64)*weight*fold*.063;
+  // A travelling pressure wave lags behind the wrist. Deform all
+  // matching bone and skin vertices together to keep the web closed.
+  float slack=span*smoothstep(.47,3.7,trail)*(1.-settled);
+  float billow=sin(beat*1.46-trail*1.73-span*3.8);
+  VERTEX.y+=slack*(.142*billow-.18);
+  VERTEX.z+=slack*(.094*billow+.076*sin(3.3*abs(local.x)+local.y));
   // Let front and back lighting follow the swept membrane.
   NORMAL.xz=mat2(vec2(cos(arc),-sign(local.x)*sin(arc)),vec2(sign(local.x)*sin(arc),cos(arc)))*NORMAL.xz;
   VERTEX.z+=(1.-settled)*span*(.28*sin(beat-1.4*span+.54*local.z)+.11*cos(local.y*1.5+beat));
@@ -288,7 +294,10 @@ void fragment(){
   float underside=1.-smoothstep(1.,1.85,abs(p.x)+.13*grain);
   float bib=smoothstep(.89,1.62,p.z)*(1.-smoothstep(3.4,4.3,p.y));
   underside*=max(bib,1.-smoothstep(.73,1.68,p.y))*smoothstep(-3.,-.95,p.z);
-  c+=vec3(.43,.287,.15)*underside*(.43+.55*grain);
+  // Broken, burnished keratin wraps around the neck. A single broad
+  // tint keeps the sternum and flank plates in the same value range.
+  vec3 horn=vec3(.35,.222,.127)*(.61+.51*grain+.23*mottling);
+  c=mix(c,horn,.48*underside);
  }
  float cavity=1.-.51*UV2.x;
  // Pigment pools at the scale roots. Cool skylight separates the
@@ -322,7 +331,9 @@ void fragment(){
   float throat=smoothstep(.9,1.95,p.z)*(1.-smoothstep(3.65,4.26,p.y));
   float pale=UV2.y<-.5?jawline:max(belly,throat*(1.-smoothstep(.49,1.3,abs(p.x))));
   float folds=sin((p.y-.44*p.z)*49.+grain*3.+mottling*3.);
-  c+=pale*vec3(.281,.195,.103)*(.51+.68*grain+.14*folds);
+  float heat_band=smoothstep(1.34,3.57,p.y)*throat;
+  c+=pale*vec3(.117,.083,.052)*(.51+.68*grain+.14*folds);
+  glow+=vec3(.59,.097,.012)*heat_band*breath*pale*(.61-.38*folds);
   c*=vec3(.948,.941,.91)+vec3(.103,.072,.044)*smoothstep(.41,.66,mottling);
   if(UV2.y>.5 && abs(p.x)>1.76){
    float band=p.y+.26*p.z+.028*grain;

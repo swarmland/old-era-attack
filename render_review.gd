@@ -1,6 +1,28 @@
 extends SceneTree
 var g
 var result=0
+const ROUTE=[
+ ["play-warrior",0,Vector2(-389.,239.),-.1],
+ ["play-king",3,Vector2(-408,240),-.1,-PI/2,37.],
+ ["play-shooter",1,Vector2(-392,244),.06,1.35],
+ ["play-storm",2,Vector2(-16.,-10.),-.24,-.95],
+ ["city",3,Vector2(-408,240),-.1,-PI/2,37.],
+ ["forest",2,Vector2(-16.,-10.),-.24,-.95],
+ ["field",0,Vector2(-397.,238.),-.1],
+ ["plain",2,Vector2(92.,48.),-.15,-1.8],
+ ["river",1,Vector2(-3.7,-8.),-.15,-.49],
+ ["shore",2,Vector2(-352,244),0.],
+ ["fleet",2,Vector2(-359.,237.),0.],
+ ["knight",0,Vector2(-389.,239.),0.],
+ ["portrait",2,Vector2(-389.,239.),0.],
+ ["coast",3,Vector2(-357,241),-.1,0.,49.],
+ ["ridge",1,Vector2(1,-24),.18,0.],
+ ["pine",1,Vector2(-23.,-5.),.24,-1.34],
+ ["gate",1,Vector2(-392,244),.06,1.35],
+ ["dragon-mage",2,Vector2(2,-39),0.],
+ ["dragon-ranger",1,Vector2(2,-39),.20,.25],
+ ["dragon-detail",2,Vector2(0,-39),0.]]
+
 
 func save_frame(key):
  if root.get_texture().get_image().save_png("res://.tmp/review/"+key+".png")!=OK:
@@ -15,6 +37,7 @@ func shot(k,role,p,pitch,yaw=-PI/2,zoom=33.):
   g.hud.compact=k=="play-compact"
   g.choose_lineage({"play-warrior":1,"play-shooter":2,"play-king":2,"play-storm":3}.get(k,0))
  g.start("solo",false)
+ g.address.hide()
  if k=="play-storm":
   var hero=g.sim.u[role]
   hero.hp=roundf(hero.cap*.19)
@@ -53,7 +76,7 @@ func shot(k,role,p,pitch,yaw=-PI/2,zoom=33.):
   g.sim.shrine.opens=g.sim.clock+20.
  if k=="fleet":
   for j in 2:
-   var boat=g.sim.spawn(["transport","warship"][j],0,Vector2(-357.+4*j,229.-6*j))
+   var boat=g.sim.spawn(["transport","warship"][j],0,Vector2(-351.+6*j,251.-3*j))
    boat.face=.55
  if k in ["portrait","knight"]: g.sim.u[role].face=0.
  g.pitch=pitch
@@ -76,7 +99,7 @@ func shot(k,role,p,pitch,yaw=-PI/2,zoom=33.):
   g.camera(.016)
   if "hud" in OS.get_cmdline_user_args(): g.preview_spell()
   g.world.render(g.sim,g.me,.016)
-  if k in ["fleet","portrait","knight","dragon-detail"]:
+  if k in ["shore","fleet","portrait","knight","dragon-detail"]:
    var cam=g.world.cam
    cam.projection=Camera3D.PROJECTION_PERSPECTIVE
    cam.fov=43
@@ -86,8 +109,11 @@ func shot(k,role,p,pitch,yaw=-PI/2,zoom=33.):
     aim.y=1.48
     delta=Vector3(-1.67,.28,4.26)
    if k=="fleet":
-    aim=Vector3(-355,1.,226)
-    delta=Vector3(-3,4,12)
+    aim=Vector3(-348,0.,249)
+    delta=Vector3(-3,5,13)
+   elif k=="shore":
+    aim=Vector3(-350,0.,244)
+    delta=Vector3(7,4,8)
    elif k=="dragon-detail":
     aim=g.world.pos(g.sim.Dragon.DEN,3.3)
     delta=Vector3(4.,.54,9.)
@@ -106,6 +132,15 @@ func play():
  root.add_child(g)
  g.set_process(false)
  g.set_process_unhandled_input(false)
+ if "route" in OS.get_cmdline_user_args():
+  g.graphics_notice=0
+  for scene in ROUTE:
+   await shot.callv(scene)
+   print("Review ",scene[0]," tier ",g.world.detail," camera ",g.world.cam.transform)
+  g.queue_free()
+  await create_timer(.3).timeout
+  quit(result)
+  return
  for j in 6:
   g._process(.016)
   await process_frame

@@ -131,6 +131,27 @@ func corners(grid,path):
   start=end
  return points
 
+# A blocked camp can leave the nearest free goal in a tiny enclosed pocket.
+# Starting A* outside would exhaust the entire continent for each retry.
+# With corner cutting disabled every legal diagonal also has a cardinal path.
+# Only reject a fully explored component. Larger regions go to A* as usual.
+func isolated_goal(grid,start,finish):
+ if start==finish: return false
+ var seen={finish:true}
+ var queue:Array[Vector2i]=[finish]
+ var index=0
+ while index<queue.size():
+  if queue.size()>=64: return false
+  var point=queue[index]
+  index+=1
+  for offset in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+   var neighbor=point+offset
+   if neighbor==start: return false
+   if neighbor in seen or not grid.is_in_boundsv(neighbor) or grid.is_point_solid(neighbor): continue
+   seen[neighbor]=true
+   queue.append(neighbor)
+ return true
+
 func plan(sim,a,goal):
  if remaining<=0 and sim.indexing: return
  remaining-=1
@@ -149,7 +170,7 @@ func plan(sim,a,goal):
  var finish=nearest(grid,target,a.p)
  var points=PackedVector2Array()
  if start!=null and finish!=null and (start!=finish or target!=goal):
-  points=corners(grid,grid.get_id_path(start,finish))
+  if not isolated_goal(grid,start,finish): points=corners(grid,grid.get_id_path(start,finish))
  routes[a.id]={goal=goal,points=points,next=0,hold=target!=goal,last=a.p,best=INF,mask=mask,until=sim.clock+.75}
 
 func waypoint(sim,a,goal):

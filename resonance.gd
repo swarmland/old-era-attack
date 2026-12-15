@@ -1,4 +1,5 @@
 extends RefCounted
+const Progress=preload("res://progression.gd")
 const Roster=preload("res://roster.gd")
 const STONE=Color("ffb369")
 const BOLT=Color("ae7aff")
@@ -89,17 +90,17 @@ static func thunder(sim,a,strike):
 
 static func bot(sim,a,enemy,gap):
  if a.spell or enemy.hp<=0: return
- if a.hp<a.cap*.55 and a.cd[0]<=0:
+ if a.hp<a.cap*.55 and Progress.ready(a,0):
   sim.command(a.id,0,a.p)
   return
- if a.cd[3]<=0 and a.mana>=60 and enemy.id<Roster.SIZE and gap<14.:
+ if Progress.ready(a,3) and a.mana>=60 and enemy.id<Roster.SIZE and gap<14.:
   # Put the V just behind the enemy so the follow-up Rift hits its runes.
   var point=enemy.p
   if a.lineage==Roster.Race.DWARF: point+=a.p.direction_to(point)*3.
   sim.command(a.id,3,point)
   if a.spell: return
- if a.cd[1]<=0 and gap<=18.:
+ if Progress.ready(a,1) and gap<=18.:
   sim.command(a.id,1,enemy.p)
- elif a.cd[2]<=0 and a.mana>=40 and enemy.id<Roster.SIZE:
+ elif Progress.ready(a,2) and a.mana>=40 and enemy.id<Roster.SIZE:
   var site=sim.Wizard.bot_site(sim,a,enemy)
   if site: sim.command(a.id,2,site.p)

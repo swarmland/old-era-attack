@@ -53,6 +53,13 @@ func slot(role):
  if step<FIRST or step>SPECIAL: return -1
  return SKILLS[role][step-FIRST]
 
+# Practice grants just enough XP to teach each required unlock.
+func prepare(sim,a):
+ var i=slot(a.role)
+ if not Roster.click_hero(a.role) or i<0 or a.ranks[i]>0: return
+ var needed=maxi(sim.Progress.gate(a,i),a.level+int(a.points==0))
+ if needed>a.level: sim.reward(a,0,(needed-a.level)*100-a.xp)
+
 func shot(a,fire,previous_wait):
  if step==SECOND and a.role==Roster.SHOOTER and fire and a.wait>previous_wait:
   step=SPECIAL
@@ -122,13 +129,15 @@ func role_prompt(a,sim):
   if not farm(sim,a.t): return ["Y","Place a farm beside the castle","Choose open ground outside the walls."]
   if not sim.has(a.t,"villager"): return ["1","Train a villager","A farmer carries grain back to the castle."]
   return ["Q","Check the marked farm with Q","One farmer delivers automatically. Q fills an empty job."]
- if role==Roster.SHOOTER and a.weapon in sim.Gear.BOMBS: return ["1","Equip the carbine","Switch with 1–9, the wheel or Q."]
+ if role==Roster.SHOOTER and a.weapon in sim.Gear.BOMBS: return ["5","Equip the Swift pistol","Switch with 1–9, the wheel or Q."]
  if role==Roster.SHOOTER and step==SPECIAL:
   if a.ammo[a.weapon]==sim.Shooter.CAPACITY[a.weapon]: return ["LMB","Fire a practice shot","Then press R to recharge."]
   return ["R","Reload your weapon","Switch with 1–9 or the wheel. Q returns to the last slot."]
  if i<0: return ["LMB","Hold left click for a practice shot","Aim down the road. Right click switches zoom."]
  var key="RMB" if role==Roster.SHOOTER else ["Q","E","F","R"][i]
  var name=Loadouts.skill(role,a.lineage,i)
+ if Roster.click_hero(role) and not a.ranks[i]:
+  return ["Ctrl+"+key,"Learn "+name,"Click the + on the skill or press Ctrl + "+key+". Practice grants XP for each lesson."]
  var detail=Loadouts.description(role,a.lineage,i)
  if a.cd[i]>0: return [key,"%s ready in %.1fs"%[name,a.cd[i]],detail]
  if role==Roster.WIZARD and a.spell:

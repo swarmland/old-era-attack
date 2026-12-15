@@ -153,15 +153,15 @@ static func raise_forest(sim,a,s):
 
 static func bot(sim,a,enemy,gap):
  if a.spell: return
- if a.hp<a.cap*.55 and a.cd[0]<=0 and a.mana>=20:
+ if a.hp<a.cap*.55 and Progress.ready(a,0) and a.mana>=20:
   sim.command(a.id,0,a.p)
   return
- if a.cd[3]<=0 and a.mana>=20 and a.get("forest_check",0.)<=sim.clock:
+ if Progress.ready(a,3) and a.mana>=20 and a.get("forest_check",0.)<=sim.clock:
   a.forest_check=sim.clock+1.
   var q=sim.Wizard.aim(sim,a,enemy.p)
   if forest(sim,q).size()>=2:
    sim.command(a.id,3,q)
    return
- if a.cd[1]<=0 and a.mana>=20 and gap<17 and not sim.solid(enemy) and a.get("root_check",0.)<=sim.clock:
+ if Progress.ready(a,1) and a.mana>=20 and gap<17 and not sim.solid(enemy) and a.get("root_check",0.)<=sim.clock:
   a.root_check=sim.clock+2.
-  sim.command(a.id,1,enemy.p)
+  sim.command(a.id,1,a.p.lerp(enemy.p,.25) if enemy.k in ["soldier","cavalry","scout"] else enemy.p)

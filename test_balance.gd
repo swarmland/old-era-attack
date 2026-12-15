@@ -12,17 +12,19 @@ func _init():
  var m=Match.new()
  var a=m.u[0]
  var enemy=m.u[4]
+ m.command(0,m.Cmd.TRAIN_SKILL,a.p)
  m.hurt(a,m.spawn("wall",1,Vector2.ZERO),1000)
  check(a.gold==80 and a.xp==0 and m.banks[0][0]==140,"Walls cannot be farmed for rewards")
  for i in 5: m.hurt(a,m.spawn("soldier",1,Vector2.ZERO),500)
- check(a.level==2 and a.xp==0 and a.points==1 and a.cap==4150 and is_equal_approx(a.power,1.02),"Five troops per level")
+ check(a.level==2 and a.xp==0 and a.points==1 and a.cap==4550 and is_equal_approx(a.power,1.02),"Five troops per level")
  check(a.gold==190 and m.banks[0][0]==180,"Trained soldiers pay full personal and city gold")
  m.command(0,8,a.p)
  check(a.points==0 and is_equal_approx(a.power,1.07),"Warrior Strength adds five percent of base power")
  var wizard=m.u[2]
+ m.command(2,m.Cmd.TRAIN_SKILL,wizard.p)
  m.reward(wizard,0,100)
  m.command(2,8,wizard.p)
- check(wizard.cap==3550 and is_equal_approx(wizard.power,1.14),"Wizard level and Strength each grant seven percent")
+ check(wizard.cap==4110 and is_equal_approx(wizard.power,1.14),"Wizard level and Strength each grant seven percent")
  m.reward(wizard,0,800)
  check(wizard.level==10 and wizard.cap==4750,"Early Wizard durability converges at level ten")
  for i in 56: m.reward(a,0,50)
@@ -95,7 +97,7 @@ func _init():
  m=Match.new()
  var shooter=m.u[1]
  shooter.gold=400
- for i in 5: m.equip_bot(shooter)
+ for i in 7: m.equip_bot(shooter)
  check(shooter.tuning[0]==1 and shooter.gold>=m.Gear.COST[0],"Bot can tune with 400 gold and still afford a refill")
  var caster=m.u[2]
  caster.lineage=3

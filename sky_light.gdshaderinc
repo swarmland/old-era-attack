@@ -11,9 +11,10 @@ vec3 sky_light(vec3 d,float lod){
  sky=mix(sky,vec3(.924,.854,.786),haze*.44);
  // Distant ranges are a cylindrical projection shared with water and metals.
  float elevation=d.y/max(.001,length(d.xz));
- if(elevation<.32){
-  vec4 peaks=textureLod(skyline,vec2(u-.2127,clamp(1.-elevation/.32,.002,.998)),lod+.35);
-  float air=.29+.53*(1.-smoothstep(.0,.075,elevation));
+ const float slope=.42;
+ if(elevation<slope){
+  vec4 peaks=textureLod(skyline,vec2(u-.2127,clamp(1.-elevation/slope,.002,.998)),lod+.35);
+  float air=.225+.59*(1.-smoothstep(.0,.075,elevation));
   sky=mix(sky,peaks.rgb,peaks.a*(1.-air));
  }
  return sky;

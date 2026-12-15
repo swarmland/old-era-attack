@@ -25,6 +25,10 @@ func arena():
 func impacts():
  var m=arena()
  var a=m.u[1]
+ a.gold=Gear.PRICE[0]
+ m.command(1,Cmd.BUY_GUN,a.p)
+ m.command(1,Cmd.EQUIP,a.p)
+ S.step(a,.3,m.clock)
  for role in [0,1,2]:
   var b=m.u[4+role]
   b.p=Vector2(11,0)
@@ -69,8 +73,9 @@ func economy():
  a.home=Vector2(50,12)
  m.command(1,Cmd.SELECT+5,a.p)
  m.command(1,Cmd.BUY_GUN+5,a.p)
- check(a.gold==80 and not Gear.owned(a,5) and a.weapon==0,"Locked slot cannot be selected or bought on credit")
- a.gold=1500
+ check(a.gold==80 and not Gear.owned(a,5) and a.weapon==Gear.PISTOL,"Locked slot cannot be selected or bought on credit")
+ a.gold=1500+Gear.PRICE[0]
+ m.command(1,Cmd.BUY_GUN,a.p)
  for i in 2: m.command(1,Cmd.BUY_GUN+5,a.p)
  check(a.gold==1320 and Gear.full(a,5),"Owned weapon cannot be bought twice")
  for j in 4: m.command(1,Cmd.TUNE+5,a.p)
@@ -162,6 +167,7 @@ func spent_throwables():
  var m=arena()
  var a=m.u[1]
  a.gold=300
+ m.command(1,Cmd.BUY_GUN,a.p)
  for slot in Gear.BOMBS:
   if not Gear.owned(a,slot): m.command(1,Cmd.BUY_GUN+slot,a.p)
   m.command(1,Cmd.SELECT+4,a.p)
@@ -181,7 +187,33 @@ func spent_throwables():
   m.command(1,Cmd.SELECT+slot,a.p)
   check(a.weapon==slot,"Refilled throwable can be drawn again %d"%slot)
 
+func pistol_start():
+ for race in 3:
+  var m=Match.new()
+  var a=m.u[1]
+  S.claim(a,race)
+  check(a.weapon==Gear.PISTOL and a.owned==1<<Gear.PISTOL and Gear.full(a,Gear.PISTOL),"Only the Swift pistol starts unlocked "+str(race))
+  for i in Gear.NAMES.size():
+   if i==Gear.PISTOL: continue
+   m.command(1,Cmd.SELECT+i,a.p)
+   m.command(1,Cmd.SUPPLY+i,a.p)
+   check(Gear.stock(a,i)==0 and a.weapon==Gear.PISTOL,"Cannot equip or refill locked slot "+str(i))
+  for action in [Cmd.LAST_WEAPON,Cmd.PREV_WEAPON,Cmd.NEXT_WEAPON,Cmd.PRIMARY]:
+   m.command(1,action,a.p)
+  check(a.weapon==Gear.PISTOL and not a.drawing and m.strikes.is_empty(),"No free explosives or phantom weapon switch")
+  check(m.troop_stats(a)[2]==Gear.RANGE[Gear.PISTOL],"Pistol users approach to the correct range")
+  m.command(1,Cmd.BUY_GUN+2,a.p)
+  m.command(1,Cmd.BUY_GUN+3,a.p)
+  for i in [2,3]: m.command(1,Cmd.SELECT+i,a.p)
+  S.step(a,.3,m.clock)
+  S.throw_orb(m,a,false)
+  check(a.weapon==Gear.PISTOL and not Gear.owned(a,0),"Consecutive utility selections return to the pistol")
+  a.ammo[4]=3
+  S.reset_kit(a)
+  check(a.weapon==4 and a.ammo[4]==3 and a.ammo[0]==0,"Reset preserves limited inventory")
+
 func _init():
+ pistol_start()
  spent_throwables()
  impacts()
  economy()

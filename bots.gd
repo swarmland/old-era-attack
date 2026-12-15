@@ -85,7 +85,7 @@ static func handoff(sim,id,human):
   a.prone=false
   a.buffer_until=-1.
   a.release_fire=false
-  if not human and a.weapon in sim.Gear.BOMBS: sim.Shooter.equip(a,0)
+  if not human and a.weapon in sim.Gear.BOMBS: sim.Shooter.equip(a,sim.Shooter.default_gun(a))
  a.goal=a.p
  a.target=-1
  a.recall=0.
@@ -283,6 +283,10 @@ static func plan(sim,team,shrine_due):
    companion.escort=slot
    companion.escort_end=sim.clock+4.
    companion.task=Task.ESCORT
+   # A support bot can spend its opening point to save the player. A
+   # disconnected player's build stays untouched.
+   if companion.role==Roster.WIZARD and not companion.claimed and companion.points>0 and not companion.ranks[0] and not sim.Arcana.human(companion):
+    sim.command(companion.id,sim.Cmd.TRAIN_SKILL,companion.p)
    return
 
 # Recover interrupted work before spending on a new building. A foundation

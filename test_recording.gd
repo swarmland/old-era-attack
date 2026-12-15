@@ -44,18 +44,18 @@ func combat():
  var b=m.u[5]
  a.p=Vector2(-8,0)
  b.p=Vector2(8,0)
- a.ammo[0]=1
+ a.ammo[m.Gear.PISTOL]=1
  m.clock=15.
  var hp=b.hp
  m.tick_unit(a,.05)
- check(a.ammo[0]==0 and a.shot_at==m.clock and b.hp<hp,"Bot spends its last round through the normal hit path")
+ check(a.ammo[m.Gear.PISTOL]==0 and a.shot_at==m.clock and b.hp<hp,"Bot spends its last round through the normal hit path")
  a.wait=0.
  m.tick_unit(a,.05)
- check(a.loading>0. and a.ammo[0]==0,"Bot starts a reload when empty")
+ check(a.loading>0. and a.ammo[m.Gear.PISTOL]==0,"Bot starts a reload when empty")
  for i in 60:
   m.clock+=.05
   m.tick_unit(a,.05)
- check(a.shot_at>15. and a.ammo[0]>0,"Bot finishes reloading and resumes play")
+ check(a.shot_at>15. and a.ammo[m.Gear.PISTOL]>0,"Bot finishes reloading and resumes play")
  var plan=Match.TurnPlan.new()
  plan.hunting=true
  check(m.select_target(a,m.STATS.shooter,plan,true,false)==null,"A dragon call breaks a lane duel")

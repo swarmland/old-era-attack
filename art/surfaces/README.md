@@ -17,7 +17,7 @@ Each material uses the 1K diffuse and OpenGL normal JPEG pair. The panorama is t
 
 Run `python3 art/bake_range.py` with NumPy to regenerate both local landscapes. The game ships the generated PNGs and runs without Python. The 1024 × 512 `vale_range.png` stores height, slope normal X/Z and sun visibility in linear RGBA. The mountain mesh and the water reflection pass both sample this field across the den from (−22, −68) to (22, −46). Keep its bounds and height scale in sync with `range.gdshaderinc` and `landscape.gd`.
 
-The 4096 × 384 `horizon.png` stores distant terrain projected onto a cylinder with alpha coverage at the skyline. The sky, water and metal shaders share it. This layer has no collision or sight data.
+The 6144 × 576 `horizon.png` stores distant terrain projected onto a cylinder with alpha coverage at the skyline. The sky, water and metal shaders share it. This layer has no collision or sight data.
 
 ## Original terrain and creature materials
 
@@ -38,9 +38,10 @@ blender -b --factory-startup -P art/bake_sward.py
 blender -b --factory-startup -P art/bake_shingle.py
 blender -b --factory-startup -P art/bake_boughs.py
 blender -b --factory-startup -P art/bake_ashlar.py
+blender -b --factory-startup -P art/bake_ashlar.py -- art/surfaces/limestone.png 1024 32 relief
 blender -b --factory-startup -P art/bake_carapace.py
 ```
 
-The meadow and limestone tiles cover 4.8 m and the gravel covers 3.8 m. The leaf masks place the stem at the top of the texture. Potato uses procedural branch masks with coverage in red, while higher presets read the baked alpha. The overlapping plates share one texture across the dragon and hatchlings. Their animation parameters remain independent.
+The linear limestone relief stores XY normals in RG and height over mortar in B. The meadow and limestone tiles cover 4.8 m and the gravel covers 3.8 m. The leaf masks place the stem at the top of the texture. Potato uses procedural branch masks with coverage in red, while higher presets read the baked alpha. The overlapping plates share one texture across the dragon and hatchlings. Their animation parameters remain independent.
 
 Run `make graphics` on a machine with a display after changing shader inputs. A material can link on one graphics driver and exceed the texture limit on another. The Compatibility renderer also reserves slots for engine textures.

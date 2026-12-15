@@ -86,6 +86,7 @@ func changes():
  a.p=Vector2(-4,0)
  barrier(m)
  m.Warrior.claim(a,1)
+ m.command(0,m.Cmd.TRAIN_SKILL+2,a.p)
  m.command(0,2,Vector2.RIGHT*10)
  check(a.p.x<0 and m.navigation.searches==0,"Poof still collides without automatic detours")
  for i in 40: m.direct_step(a,a.p+Vector2.RIGHT,.05,6.)
@@ -149,8 +150,27 @@ func workers():
   worker.p=m.Fort.point(1-team,65)
   check(not travel(m,worker,m.Fort.point(1-team,81),120) and not m.Fort.inside(1-team,worker.p),"Villager cannot pass an enemy gate")
 
+func enclosed_goal(nav):
+ var grid=AStarGrid2D.new()
+ grid.region=Rect2i(-12,-12,25,25)
+ grid.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+ grid.update()
+ var goal=Vector2i.ZERO
+ var start=Vector2i(10,0)
+ for i in range(-2,3):
+  for sign_dir in [-2,2]:
+   grid.set_point_solid(Vector2i(i,sign_dir))
+   grid.set_point_solid(Vector2i(sign_dir,i))
+ check(nav.isolated_goal(grid,start,goal) and grid.get_id_path(start,goal).is_empty(),"Enclosed camp rejects outside routes")
+ check(not nav.isolated_goal(grid,Vector2i.RIGHT,goal),"A unit inside the pocket can still move")
+ grid.set_point_solid(Vector2i(2,2),false)
+ check(nav.isolated_goal(grid,start,goal),"Diagonal gap cannot cut wall corners")
+ grid.set_point_solid(Vector2i(2,0),false)
+ check(not nav.isolated_goal(grid,start,goal) and grid.get_id_path(start,goal).size()>0,"An open route through a breach reaches A*")
+
 func _initialize():
  var m=Match.new()
+ enclosed_goal(m.navigation)
  var masks=m.Vale.Isles.masks
  check(masks.has(Vector2(m.navigation.CELL,0)) and masks.has(Vector2(m.navy.CELL,1)),"Land and sea masks are ready before the first tick")
  check(m.navigation.grids.is_empty() and not m.navy.sea,"Loading masks does not allocate full route grids")

@@ -387,6 +387,9 @@ func sidebar_click(p,role):
     game.issue(Cmd.POWER+i)
     return true
   var hero=game.sim.u[game.me]
+  if hero.points>0 and not Build.P.can_train_stat(hero) and Rect2(18,270,259,72).has_point(p):
+   game.set_build(true)
+   return true
   if hero.points>0 and Rect2(29,302,236,35).has_point(p):
    game.issue(Cmd.STRENGTH if p.x<147 else Cmd.FORTITUDE)
    return true
@@ -596,12 +599,12 @@ func wizard_display(a,sim):
   return
  if a.spell: return
  if preview.get("shift",false):
-  if a.cd[2]<=0 and a.mana>=Z.COST and a.blind<=0:
+  if Build.P.ready(a,2) and a.mana>=Z.COST and a.blind<=0:
    art.cleanse_targets(self,sim,a,preview.q)
   return
  var race=a.lineage
  var col=Roster.COLORS[race]
- if not focused():
+ if not focused() and a.ranks[2]>0:
   var y=passive_y(a)
   var hint="Open ground" if race==Roster.Race.DWARF else "Tree in reach"
   if not preview.site: hint="Ground blocked" if race==Roster.Race.DWARF else "Aim closer to a tree"
@@ -640,6 +643,7 @@ func warrior_display(a,sim):
   label(148,y+18,"%s   %.1fs"%[buff,seconds],15,col,bold,true)
 
 const S=preload("res://shooter.gd")
+var armory_slot=0
 const ShooterHUD=preload("res://shooter_hud.gd")
 var chat_top=375
 
@@ -1158,17 +1162,27 @@ func draw_skills(sim,a,r,race):
   var card=skill_box(j)
   var hue=[Color("5ce0be"),Color("ff9b53"),Color("6cceff"),Color("eab4ff")][j]
   var shifted=r==Roster.WIZARD and Input.is_key_pressed(KEY_SHIFT) and (j!=0 or Z.Arcana.human(a))
-  var ready=a.cd[j]<=0 and (r!=2 or a.mana>=(Z.COST if shifted else Z.cost(a,j)))
+  var ready=Build.P.ready(a,j) and (r!=2 or a.mana>=(Z.COST if shifted else Z.cost(a,j)))
   var empowered=r==0 and j==3 and maxf(a.get("dance_until",0.),a.get("shadow_until",0.))>sim.clock
   if empowered: hue=Roster.COLORS[race]
   var duration=W.cooldown(a,j) if r==0 else Build.P.cooldown(a,j,Loadouts.cooldown(r,race,j))
   art.action(self,card,art.skill_id(r,race,j),j,ready,empowered,hue,a,duration,shifted)
+  var learned=Build.P.rank(a,j)>0
+  var available=Build.P.can_train(a,j)
+  if not learned or available:
+   var badge="+" if available else ("L6" if j==3 and a.level<6 else "–")
+   box(card.end.x-25,card.position.y,25,20,INK)
+   label(card.end.x-12,card.position.y+15,badge,16,GOLD if available else FAINT,bold,true)
   for point in Build.P.rank(a,j): diamond(card.position.x+8+point*7,card.position.y+2,2.5,GOLD)
   if hovered(card):
    var help=Loadouts.description(r,race,j)
    if r==Roster.WARRIOR and j==0 and W.front(a):
-    help+="   %d m  ·  %.1fs"%[W.CRY_RANGE[W.rank(a)],W.CRY_TIME[W.rank(a)]]
+    help+="   %d m  ·  %.1fs"%[W.CRY_RANGE[W.cry_index(a)],W.CRY_TIME[W.cry_index(a)]]
    if r==2: help=art.wizard_tip(self,j,shifted,help)
+   if available:
+    help=("Click or Ctrl + "+KEYS[j]+(" to upgrade. " if learned else " to learn. "))+help
+   elif not learned:
+    help=("Requires level 6. " if j==3 and a.level<6 else "Unlearned. Spend a skill point in K. ")+help
    var spell=Z.SHIFT_NAMES[j] if shifted else Loadouts.skill(r,race,j)
    explain(card,"%s   ·   %s   ·   %.1fs cooldown"%[("Shift + " if shifted else "")+KEYS[j],spell,duration],help)
 

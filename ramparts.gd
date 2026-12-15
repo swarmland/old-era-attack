@@ -27,12 +27,63 @@ func build(world,side):
   for x in [77.,83.,89.,95.]:
    var base=Vector3(x*side,0,9.*sign_z)
    ivy(base,Vector3.BACK*sign_z,Vector3.RIGHT)
+   for end in [-1.,1.]:
+    arcade(base+Vector3.RIGHT*end*1.71,Vector3.FORWARD*sign_z)
    spill(base-Vector3.BACK*sign_z*1.09+Vector3.UP*3.78+Vector3.RIGHT*rng.randf_range(1.3,2.55),Vector3.FORWARD*sign_z,Vector3.RIGHT,1.7)
  var trim=world.mesh_node(roofs.commit(),-world.Isles.CITY_SHIFT*side)
  trim.visibility_range_end=145.
  var leaves=world.mesh_node(vines.commit(),-world.Isles.CITY_SHIFT*side,world.extras)
  leaves.visibility_range_end=70.
  leaves.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+# The blind arches face into the courtyard and project no farther than
+# the existing footing. The dark reveal and glass sit behind the masonry.
+func face(a,b,c,d,color):
+ var points=[a,b,c,d]
+ roofs.set_color(color)
+ roofs.set_normal((b-a).cross(c-a).normalized())
+ for index in ([0,2,1] if d==a else FACE): roofs.add_vertex(points[index])
+
+func course(a,b,c,d,out,depth,color):
+ var inset=out*depth
+ face(a,b,c,d,color)
+ face(a,a-inset,b-inset,b,color.darkened(.12))
+ face(c,c-inset,d-inset,d,color.darkened(.19))
+ face(b,b-inset,c-inset,c,color)
+ face(d,d-inset,a-inset,a,color)
+
+func arcade(base,out):
+ var up=Vector3.UP
+ var right=up.cross(out)
+ var center=base+out*1.09
+ var dark=Color(.28,.247,.217,.4)
+ var origin=center+up*2.02
+ var recess=origin-out*.28
+ var lamp=recess+out*.046
+ var slit=right*.064
+ var sill=lamp-up*.95
+ face(recess-right*.48-up*1.88,recess+right*.48-up*1.88,recess+right*.48,recess-right*.48,dark)
+ for i in 3:
+  var line=sill+right*(i-1)*.184
+  var top=line+up*(1.23-.185*abs(i-1))
+  face(line-slit,line+slit,top+slit,top-slit,GLASS)
+ for i in 9:
+  var a=PI*i/9.
+  var b=PI*(i+1)/9.
+  var u=right*cos(a)+up*sin(a)
+  var v=right*cos(b)+up*sin(b)
+  var keystone=i==4
+  var r=.84 if keystone else .74
+  var t=.41 if keystone else .48
+  face(recess,recess+u*.51,recess+v*.51,recess,dark)
+  course(origin+u*t,origin+u*r,origin+v*r,origin+v*t,out,.31,STONE.darkened(.038*(i%3)))
+ for sign_x in [-1.,1.]:
+  var pier=center+right*(.609*sign_x)
+  for interval in [[.44,1.86,.117],[1.86,2.02,.177],[.05,.44,.19]]:
+   var w=right*interval[2]
+   var a=pier+up*interval[0]+out*(interval[2]-.11)
+   var b=a+up*(interval[1]-interval[0])
+   course(a-w,a+w,b+w,b,out,.39,STONE if interval[0]>=1. else STONE.darkened(.16))
 
 func band(center,y,r,top,r2,color,panels=false):
  for i in 8:
@@ -46,7 +97,22 @@ func band(center,y,r,top,r2,color,panels=false):
   for j in FACE: roofs.add_vertex(center+points[j])
 
 func lantern(center):
- band(center,3.66,1.03,4.98,1.03,STONE)
+ # Battered foot, projecting string courses and a flared corbel table.
+ # Stay within the existing buttresses. All four turrets share one draw.
+ var granite=Color(.57,.52,.46,.4)
+ band(center,-.24,1.57,.59,1.49,granite)
+ band(center,.59,1.49,.83,1.34,STONE)
+ band(center,.83,1.34,.96,1.34,granite)
+ band(center,.96,1.34,1.03,1.24,STONE)
+ band(center,1.03,1.24,3.18,1.21,STONE)
+ band(center,3.18,1.21,3.31,1.39,granite)
+ band(center,3.31,1.39,3.42,1.39,STONE)
+ band(center,3.42,1.39,3.68,1.51,granite)
+ band(center,3.68,1.51,3.89,1.51,STONE)
+ band(center,3.89,1.51,4.06,1.34,STONE)
+ band(center,4.06,1.34,4.16,1.34,granite)
+ band(center,4.16,1.34,4.16,1.03,STONE)
+ band(center,4.16,1.03,4.98,1.03,STONE)
  band(center,4.98,1.03,5.13,1.21,BRASS)
  band(center,5.13,1.21,5.24,1.21,IRON)
  band(center,5.24,1.21,5.24,1.35,IRON)

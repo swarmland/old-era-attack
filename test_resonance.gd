@@ -84,7 +84,7 @@ func bolts():
   for target in [troop,wall]:
    var before=target.hp
    m.basic_attack(a,target,m.troop_stats(a),true)
-   var expected=28 if target==wall else [28,28,36,38][race]
+   var expected=28 if target==wall else [28,28,36,38][race]+15.75
    check(before-target.hp==expected,"Wizard bolt damage against %s for lineage %d"%[target.k,race])
 
 func blast():

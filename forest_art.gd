@@ -114,15 +114,15 @@ static func preview(h,sim,a):
   points.append(points[0])
   h.draw_polyline(points,tint,2.,true)
   return
- if spell or h.focused(): return
- var nearby=Forest.sanctuary(sim,a.p)
- var trees=Forest.forest(sim,view.q)
+ if spell or h.focused() or (not a.ranks[2] and not a.ranks[3]): return
+ var nearby=a.ranks[2]>0 and Forest.sanctuary(sim,a.p)
+ var trees=Forest.forest(sim,view.q) if a.ranks[3]>0 else []
  var y=h.passive_y(a)
  h.frame(18,y,259,41)
  h.keycap(28,y+10,"F")
  h.glyph("check" if nearby else "lock",71,y+20,h.GOLD if nearby else h.FAINT,.8)
  h.keycap(115,y+10,"R")
- h.glyph("tree",159,y+20,Color("a4e48a"),.85)
+ h.glyph("tree" if a.ranks[3] else "lock",159,y+20,Color("a4e48a"),.85)
  h.label(188,y+27,str(trees.size()),16,h.IVORY,h.bold)
  h.explain(Rect2(18,y,259,41),"Forest magic","F needs a tree or water within 6 m. Hold right click to preview the trees R will awaken.")
  if view.get("raising",false):

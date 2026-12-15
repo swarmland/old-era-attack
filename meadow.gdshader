@@ -64,7 +64,13 @@ void fragment(){
  float track=1.-smoothstep(.06,.37,abs(ruts));
  float rut=abs(q.y-1.08+.19*(grain-.5)+.32*(n-.5));
  float wheel=(1.-smoothstep(.054,.279,rut))*(1.-smoothstep(61.,68.,q.x));
- float shoulder=smoothstep(-.30,.27,dist+.59*(fine-.5));
+ // Ragged encroachment of turf varies with drainage. Preserve the road
+ // centre from overhead while breaking up the border in low views.
+ float intrusion=(split-.5)*.76+(fine-.5)*.61+(dust-.5)*.23;
+ float shoulder=smoothstep(-.62,.57,dist+intrusion);
+ float verge_band=4.*shoulder*(1.-shoulder);
+ shoulder=mix(shoulder,smoothstep(.26,.69,.5+intrusion),.44*verge_band);
+ fork=clamp(fork+fork*(1.-fork)*intrusion*1.86,0.,1.);
  float turf_weight=shoulder*(1.-fork);
  float stone_weight=(1.-shoulder)*paving;
  vec3 soil=earth*(.91+.21*split-.28*track*fork)+.084*(dust-.5);
@@ -75,7 +81,12 @@ void fragment(){
  land=courtyard(p,land,stone,yard_cover);
  float moss=smoothstep(.39,.71,n*.42+grain*.35+split*.23);
  land=mix(land,grass*.78,moss*fork*(1.-track)*.47);
- float damp_track=track*fork*wet_soil;
+ float damp_track=track*fork*wet_soil*(1.-yard_cover);
+ float churn=smoothstep(.24,.66,.64*grain+.36*split);
+ float hollow=smoothstep(.41,.68,.49*n+.36*split+.15*grain);
+ float puddle=smoothstep(.29,.56,damp_track*(.16+churn)*hollow);
+ land*=1.-.24*puddle;
+ land=mix(land,shingle*.86,verge_band*churn*.26*(1.-yard_cover));
  land*=1.-(.05*track+.16*damp_track)*fork;
  // Grass colonises the raised crown between the compressed wheel tracks.
  float crown=(1.-smoothstep(.03,.68,trail+.31*(grain-.5)))*fork;
@@ -99,6 +110,7 @@ void fragment(){
  slope+=drainage*(.96*turf_weight+.28*fork);
  slope=mix(slope,rock_n*vec2(-.67,.67),yard_cover);
  slope=mix(slope,dirt_n*.33,basin);
+ slope*=1.-puddle*.87;
  vec2 dpdx=dFdx(p),dpdy=dFdy(p);
  vec3 stream=vec3(0.);
  float ripple=.5,drift=.5;
@@ -138,7 +150,7 @@ void fragment(){
  }
 
  ALBEDO=mix(land*(.93+.07*n),stream*(1.-fresnel),wet);
- EMISSION=wet*(stream*.06+fresnel*sky);
- ROUGHNESS=mix(.94-.28*damp_track-.10*strand,.29,wet);
+ EMISSION=wet*(stream*.06+fresnel*sky)+vec3(.47,.58,.68)*puddle*fresnel*.56*(1.-wet);
+ ROUGHNESS=mix(.94-.28*damp_track-.10*strand-.38*puddle,.29,wet);
  SPECULAR=mix(.15,.46,wet);
 }

@@ -11,13 +11,27 @@ func stats(label,samples):
  var total=0.
  for sample in samples: total+=sample
  samples.sort()
- print("%s mean %.3f ms, p95 %.3f ms"%[label,total/samples.size()/1000.,samples[ceili(.95*samples.size())-1]/1000.])
+ print("%s mean %.3f ms, p95 %.3f ms, p99 %.3f ms"%[label,total/samples.size()/1000.,samples[ceili(.95*samples.size())-1]/1000.,samples[ceili(.99*samples.size())-1]/1000.])
 
 func populate(m):
  for side in 2:
   for i in 32:
    var p=Vector2(7+i%4*1.5,(i/4-4)*1.5)
    m.spawn(["soldier","archer","cavalry","scout"][i%4],side,p*(1-2*side))
+
+# Crowded river crossing, both rosters present. Count starting workers and garrisons.
+func muster(m):
+ const Residents=preload("res://population.gd")
+ for side in 2:
+  var sign_x=1-2*side
+  for slot in 4:
+   var hero=m.u[side*4+slot]
+   hero.p=Vector2(sign_x*(4+slot),-slot)
+   hero.goal=hero.p
+  for i in (Residents.LIMIT-Residents.census(m,side)):
+   var p=Vector2(sign_x*(3.5+i%9*1.55),(i/9-4)*1.7)
+   m.spawn(["soldier","archer","cavalry","scout","siege"][i%5],side,p)
+  assert(Residents.census(m,side)==Residents.LIMIT)
 
 func battle(m,extra:int):
  for i in extra:
@@ -127,7 +141,8 @@ func run():
  if DisplayServer.get_name()=="headless":
   for scenario in ["Opening","Army","Battle (+260)"]:
    var m=Match.new()
-   if scenario=="Army": populate(m)
+   if scenario=="Army" and "muster" in OS.get_cmdline_user_args(): muster(m)
+   elif scenario=="Army": populate(m)
    elif scenario=="Battle (+260)": battle(m,260)
    var samples=[]
    for step in 300:
@@ -149,7 +164,9 @@ func run():
  print("Scene setup ms ",(Time.get_ticks_usec()-start)/1000.)
  var args=OS.get_cmdline_user_args()
  # Explicit presentation keeps covered benchmark windows from skipping draws.
- var explicit="capture" in args
+ var explicit="capture" in args or "review" in args
+ var warmup=90 if "review" in args else 30
+ var count=300 if "review" in args else 120
  if explicit: RenderingServer.render_loop_enabled=false
  for role in [2,3]:
   if g.me>=0: g.reset()
@@ -157,7 +174,8 @@ func run():
   g.start("solo",false)
   Input.mouse_mode=Input.MOUSE_MODE_HIDDEN
   if role==3:
-   populate(g.sim)
+   if "muster" in args: muster(g.sim)
+   else: populate(g.sim)
    g.zoom=45
    g.focus=Vector2.ZERO
   else:
@@ -165,9 +183,12 @@ func run():
    g.pitch=-.32
   var frames=[]
   var cpu=[]
+  var ticks=[]
+  var presentation=[]
   var calls=[]
   var triangles=[]
-  for i in 150:
+  var switches=0
+  for i in (warmup+count):
    start=Time.get_ticks_usec()
    if "pan" in args:
     if role==3: g.focus.x=7.*sin(i*.028)
@@ -177,25 +198,41 @@ func run():
      var pt=Vector2.from_angle(j*2.4+i*.21)*(2.+j%11)
      g.sim.fx(pt,pt,Color.ORANGE if j%2 else Color.CYAN,3.+j%4)
      g.sim.fx(-pt,pt,Color.GOLD)
+   var detail=g.world.detail
+   var clock=g.sim.clock
    g._process(1./60.)
+   if detail!=g.world.detail: switches+=1
    var processing=Time.get_ticks_usec()-start
    if explicit:
     await process_frame
     RenderingServer.force_draw(true,1./60.)
    else: await RenderingServer.frame_post_draw
-   if i<30: continue
+   if i<warmup: continue
    frames.append(Time.get_ticks_usec()-start)
    cpu.append(processing)
+   if clock==g.sim.clock: presentation.append(processing)
+   else: ticks.append(processing)
    calls.append(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
    triangles.append(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
   stats("Wizard frame" if role==2 else "Army frame",frames)
   stats("Main update",cpu)
-  if explicit:
+  if "review" in args and ticks and presentation:
+   stats("Update including tick",ticks)
+   stats("Update between ticks",presentation)
+  if "capture" in args:
    DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.tmp/bench"))
    root.get_texture().get_image().save_png("res://.tmp/bench/%s-%d.png"%[g.GRAPHICS[g.graphics],role])
   calls.sort()
   triangles.sort()
-  print("Median draws ",calls[60]," primitives ",triangles[60])
+  print("Median draws ",calls[count/2]," primitives ",triangles[count/2])
+  print("Tier ",g.world.detail," switches ",switches," VRAM MB ",Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)/1048576.)
+  if "review" in args: print("State ",hash([g.sim.u,g.sim.banks,g.sim.shrine,g.sim.strikes]))
+ # Let the audio mixer release in-flight Ogg playbacks after the last
+ # sample. Fixed-fps process frames alone do not advance the audio clock.
+ g.sound.muted=true
+ for i in 8:
+  OS.delay_msec(16)
+  await process_frame
  g.queue_free()
  await process_frame
  quit()

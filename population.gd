@@ -4,7 +4,9 @@ const Production=preload("res://production.gd")
 const Roster=preload("res://roster.gd")
 const Cmd=preload("res://commands.gd")
 
-const LIMIT=120
+const LIMIT=90
+const BASE_CAP=15
+const PER_SPRING=45
 const PERIOD=12.
 const SPRING_CREW=2
 const HARVEST=20
@@ -30,7 +32,15 @@ static func census(sim,t):
  return n
 
 static func capacity(sim,t):
- return mini(LIMIT,15+45*sim.crowns[t].town.supplied)
+ return mini(LIMIT,BASE_CAP+PER_SPRING*sim.crowns[t].town.supplied)
+
+static func spring_bonus(sim,t):
+ return mini(PER_SPRING,LIMIT-capacity(sim,t))
+
+static func spring_help(sim,t):
+ var gain=spring_bonus(sim,t)
+ if gain==0: return "Extra springs back up your water supply."
+ return "Staff another spring with %d villagers for +%d capacity."%[SPRING_CREW,gain]
 
 # Only count workers who have arrived. A deposit resting between harvests
 # keeps supplying the city as long as the crew and claim remain in place.

@@ -4,7 +4,7 @@ render_mode cull_disabled, diffuse_burley;
 uniform sampler2D cliff_diff : repeat_enable,filter_linear_mipmap;
 uniform sampler2D cliff_nor_gl : repeat_enable,filter_linear_mipmap;
 uniform sampler2D blocks_diff : repeat_enable,filter_linear_mipmap_anisotropic;
-uniform sampler2D blocks_nor_gl : repeat_enable,filter_linear_mipmap;
+uniform sampler2D blocks_nor_gl : repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D planks_diff : repeat_enable,filter_linear_mipmap;
 uniform sampler2D planks_nor_gl : repeat_enable,filter_linear_mipmap;
 uniform sampler2D noise_map : repeat_enable,filter_linear_mipmap;
@@ -124,20 +124,32 @@ void fragment(){
   bool paving=bridge && n.y>.8 && p.y<.11;
   if(paving) map_uv=ground*.292;
   vec3 rock=texture(cliff_diff,map_uv).rgb;
-  bump=texture(blocks_nor_gl,map_uv).rg*2.-1.;
+  bump=texture(cliff_nor_gl,map_uv).rg*2.-1.;
   // Rain streaks, darkened mortar and algae collect at footing level.
   float stain=texture(noise_map,vec2((p.x+p.z)*.67,p.y*.067)).r;
   float lichen=1.-smoothstep(.05,1.25,p.y+.92*(grain-.48)+.48*(stain-.5));
-  if(paving) rock=texture(blocks_diff,map_uv).rgb;
+  if(paving){
+   rock=texture(blocks_diff,map_uv).rgb;
+   bump=texture(blocks_nor_gl,map_uv).rg*2.-1.;
+  }
   else if(n.y<.78){
    // A continuous course at returns, with finer grain from the slate.
    vec2 joint=vec2(n.x>n.z?p.z:p.x,-p.y)/4.8;
    joint.x+=fract(dot(MODEL_MATRIX[3].xz,vec2(.158,.376)));
    vec3 cut=texture(blocks_diff,joint).rgb;
-   float crest=smoothstep(.22,.46,cut.g);
-   rock=mix(cut*(1.07+.56*rock),rock,.19);
-   bump*=.42;
-   height+=.079*(crest-.5);
+   // Linear XY normals and depth baked from the very same stone faces.
+   // Fade the mortar at distance to avoid sparkling along thin joints.
+   vec3 bed=texture(blocks_nor_gl,joint).rgb;
+   float crest=smoothstep(.018,.32,bed.b);
+   float close_view=1.-smoothstep(.008,.038,length(fwidth(joint)));
+   float cavity=(1.-crest)*close_view;
+   float salt=smoothstep(.54,.76,stain*.56+grain*.44);
+   rock=mix(cut*(1.24+.32*rock),rock,.105);
+   rock*=mix(vec3(1.),vec3(.86,.91,.79),salt);
+   rock*=1.-.28*cavity;
+   bump=(bed.rg*2.-1.)*(.58+.31*close_view);
+   height+=.018*(bed.b-.5)*close_view;
+   rough+=.11*cavity-.13*bed.b;
    lichen=max(lichen,.41*(1.-crest)*smoothstep(.35,.74,stain));
    rough+=.17*(1.-crest)-.26*lichen;
   }

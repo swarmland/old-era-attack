@@ -43,6 +43,7 @@ func team_frames(team):
  check(Stream.install(client,player,-1,wire.frame(view,view.effects,-1),{}),name+"filtered full snapshot")
  var mask=client.u[enemy.id]
  check(mask.hidden and mask.p!=enemy.p and mask.hp==0 and not client.u.has(hidden.id),name+"hidden actors absent")
+ check(not mask.has("weapon") and not mask.has("shot_at"),name+"hidden Shooter pose is private")
  check(not mask.has("gold") and not mask.has("items") and not mask.has("aim") and not mask.has("goal"),name+"no hidden actor secrets")
  check(client.banks[other]==[0,0,0,0] and not client.crowns[other].has("orders") and client.crowns[other].town.is_empty(),name+"enemy economy and plans private")
  check(client.banks[team]==host.banks[team] and client.crowns[team]==host.crowns[team],name+"friendly economy retained")
@@ -55,6 +56,7 @@ func team_frames(team):
  fighter.lineage=Roster.Race.ORC
  var home=fighter.p
  fighter.p=local.p+Vector2.RIGHT*3
+ host.command(fighter.id,Cmd.TRAIN_SKILL+2,local.p)
  host.command(fighter.id,Cmd.THIRD,local.p)
  var origin=enemy.p
  enemy.p=local.p+Vector2.ONE
@@ -70,6 +72,7 @@ func team_frames(team):
  fighter.counter_until=host.clock+.2
  var visible=client.u[enemy.id]
  check(visible.p==enemy.p and visible.hp==17 and client.u.has(hidden.id),name+"visible enemy can be rendered")
+ check(visible.weapon==enemy.weapon and visible.loading==enemy.loading and not visible.has("ammo") and not visible.has("aim"),name+"visible Shooter pose omits ammo and aim")
  check(not visible.has("items") and not visible.has("cd") and not visible.has("goal") and not visible.has("gold"),name+"visible opponents still keep private stats")
  enemy.p=origin
  hidden.p=origin
@@ -107,6 +110,7 @@ func requests():
 func spell_frames():
  var host=Match.new()
  var mage=host.u[2]
+ host.command(2,Cmd.TRAIN_SKILL,mage.p)
  host.command(2,Cmd.PRIMARY,mage.p)
  var view=View.new()
  var stream=Stream.new()

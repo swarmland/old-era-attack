@@ -1,9 +1,11 @@
 extends SceneTree
 
 const Match=preload("res://match.gd")
+const Arena=preload("res://fight_times.gd")
 const R=preload("res://roster.gd")
 const DT=.05
 const LINES={
+ "field":["cavalry","soldier","soldier","archer","archer"],
  "heavy":["cavalry","cavalry","archer","siege","siege"],
  "levy":["soldier","soldier","archer","archer","archer"]
 }
@@ -18,7 +20,7 @@ func check(ok,label):
 
 # Open field. No towers, economy, reinforcements or allied heroes in range.
 # Both sides use live orders, collision, cooldowns and damage at 20 Hz.
-func duel(role,lineage,race,army,spacing,drill,mastery):
+func duel(role,lineage,race,army,spacing,drill,mastery,count=40):
  var m=Match.new()
  for id in m.u.keys():
   if id>=R.SIZE: m.u.erase(id)
@@ -32,8 +34,9 @@ func duel(role,lineage,race,army,spacing,drill,mastery):
  a.lineage=lineage
  a.gold=10000
  if role==R.SHOOTER:
-  for i in 10: m.equip_bot(a)
+  for i in 12: m.equip_bot(a)
   for i in 3: m.command(a.id,m.Cmd.TUNE+2,a.p)
+  if spacing>m.Gear.RANGE[0]: Arena.sniper_loadout(m,a)
   if a.boots!=3 or a.tuning[0]!=3 or a.tuning[2]!=3: return {}
  else:
   m.reward(a,0,100*(m.MAX_LEVEL-1))
@@ -52,16 +55,20 @@ func duel(role,lineage,race,army,spacing,drill,mastery):
  m.crowns[0].race=race
  var troops=[]
  var ids=[]
+ # Five equal rows with alternating archers and siege in the field rear.
+ var width=count/5
  for row in LINES[army].size():
-  for col in 8:
-   var pos=Vector2(-spacing-2.1*row,(col-3.5)*2.)
-   var b=m.spawn(LINES[army][row],0,pos)
+  for col in width:
+   var pos=Vector2(-spacing-2.1*row,(col-(width-1)*.5)*2.)
+   var kind=LINES[army][row]
+   if army=="field" and row==4 and col%2==1: kind="siege"
+   var b=m.spawn(kind,0,pos)
    troops.append(b)
    ids.append(b.id)
- if ids.size()!=40 or not m.RTS.order(m,R.king(0),ids,m.RTS.ATTACK,a.p,a.id): return {}
+ if ids.size()!=count or not m.RTS.order(m,R.king(0),ids,m.RTS.MARCH if spacing>36. else m.RTS.ATTACK,a.p,a.id): return {}
  var plan=m.TurnPlan.new()
- var alive=40
- for step in 1200:
+ var alive=count
+ for step in 1800:
   var nearest=null
   alive=0
   for b in troops:
@@ -75,7 +82,7 @@ func duel(role,lineage,race,army,spacing,drill,mastery):
    a.aim=Vector3(nearest.p.x-a.p.x,1.36-m.Shooter.eye(a) if role==R.SHOOTER else 0.,nearest.p.y-a.p.y).normalized()
    a.stamp=m.clock
    a.fire=true
-   if role==R.SHOOTER: m.Shooter.ensure_stock(a)
+   if role==R.SHOOTER: Arena.select_gun(m,a,nearest)
    if role==R.WARRIOR and not m.Warrior.front(a) and a.cd[3]<=0 and a.p.distance_to(nearest.p)<6.:
     m.command(a.id,3,nearest.p)
    if step%4==0: m.use_bot_skills(a,nearest,a.p.distance_to(nearest.p)-nearest.r,plan)
@@ -89,7 +96,7 @@ func _initialize():
  # defensive upgrade are exploratory runs, where counterplay is expected.
  var spacing=14. if args.is_empty() else float(args[0])
  var mastery=Match.Cmd.Invest.WATCH if "watch" in args else Match.Cmd.Invest.ENGINES
- for kind in LINES:
+ for kind in ["heavy","levy"]:
   for race in 3:
    for drill in [false,true]:
     for role in 3:

@@ -21,6 +21,7 @@ var forest_art=preload("res://forest_art.gd").new()
 var inspect_aura=false
 var wall_ghosts=[]
 var champion
+var character_maps=preload("res://character_maps.gd").new()
 var champion_scenes={}
 var champion_materials={}
 var regalia={}
@@ -78,16 +79,21 @@ var extras=Node3D.new()
 var requested=3
 var slow_time=0.
 var stable_time=0.
+var recovery_goal=4.
+var restored_for=0.
 var reduced=false
 var wide=false
 
 func quality(level):
  requested=level
+ restored_for=0.
+ recovery_goal=4.
  reduced=false
  slow_time=0.
  stable_time=0.
  var low=level==0
  Surfaces.quality(low)
+ character_maps.quality(low)
  # Brood instances have private animation parameters and share one plate map.
  for node in models.values():
   if node is Veyra: node.skin.set_shader_parameter("carapace",scales.get_shader_parameter("carapace"))
@@ -130,15 +136,27 @@ func adapt(dt):
  if requested<2 or dt<=0.: return
  dt=minf(.1,dt)
  slow_time=clampf(slow_time+(dt if dt>.025 else -dt*.7),0.,1.)
- stable_time=stable_time+dt if dt<.020 else 0.
- if not reduced and slow_time>.56:
+ if reduced:
+  # A single late simulation tick should not lock the renderer in Balanced.
+  # Require three seconds of fast frames for each second over budget.
+  stable_time=maxf(0.,stable_time+(dt if dt<.020 else -3.*dt))
+  if stable_time>=recovery_goal:
+   reduced=false
+   slow_time=0.
+   restored_for=0.
+   apply_budget(requested)
+ elif slow_time>.56:
+  # Back off if the higher preset proved unsustainable on this device.
+  if restored_for>0. and restored_for<12.: recovery_goal=minf(32.,recovery_goal*2.)
   reduced=true
   stable_time=0.
   apply_budget(1)
- elif reduced and stable_time>4.:
-  reduced=false
-  slow_time=0.
-  apply_budget(requested)
+ elif stable_time>0.:
+  restored_for+=dt
+  if restored_for>=12.:
+   recovery_goal=4.
+   stable_time=0.
+   restored_for=0.
 
 func mat(c):
  var m = StandardMaterial3D.new()
@@ -431,7 +449,7 @@ func _ready():
  Surfaces.bind(enamel,"portraits","res://art/wardrobe/faces.png")
  Surfaces.bind_maps(enamel,["cliff","planks"])
  Surfaces.bind(enamel,"blocks_diff","res://art/surfaces/ashlar.png")
- Surfaces.bind(enamel,"blocks_nor_gl","res://art/surfaces/"+Surfaces.MAPS.blocks+"_nor_gl_1k.jpg")
+ Surfaces.bind(enamel,"blocks_nor_gl","res://art/surfaces/limestone.png")
  Surfaces.bind_maps(canopy,["bark"])
  var fir=canopy.duplicate()
  Surfaces.bind_maps(fir,["bark"])
@@ -609,7 +627,8 @@ func draw_fields(sim,me):
      field(index,spell.q,radius,tint,sim.Wizard.progress(spell,sim.clock),true)
      index+=1
    elif preview.get("shift",false):
-    for slot in [1,2]:
+    for slot in [1,2,3]:
+     if not user.ranks[slot]: continue
      field(index,sim.u[me].p if slot==1 else preview.q,sim.Wizard.SHIFT_RADIUS[slot],sim.Wizard.SHIFT_COLOR[slot],.32,true)
      index+=1
    elif preview.get("arcana",false):
@@ -707,6 +726,7 @@ func reveal_disk(center:Vector2i,r:int):
  fog.blit_rect_mask(stamp[0],stamp[1],Rect2i(Vector2i.ZERO,stamp[0].get_size()),center-Vector2i(r,r))
 
 func render(sim,me,dt):
+ character_maps.pump()
  label_units.clear()
  var units=sim.u.values()
  if water_sites.is_empty():
@@ -799,7 +819,10 @@ func render(sim,me,dt):
    if b.k in ["warrior","wizard"]:
     model_key=(MAGES if b.k=="wizard" else FIGHTERS)[b.lineage]+str(b.t)
    if b.k=="tree":
-    var autumn=b.id%5<2
+    # Coherent stands of trees, with a few younger trees at each edge.
+    # Sample once per model. Keep species stable across detail changes.
+    var stand=sin(b.p.x*.164+b.p.y*.097)+cos(b.p.y*.248-b.p.x*.051)
+    var autumn=stand+.16*(b.id%5)>.89
     if b.id%3==0: model_key="copper2" if autumn else "coppice2"
     elif autumn: model_key="maple2"
    var node
@@ -830,8 +853,13 @@ func render(sim,me,dt):
     lilies.rotation.y=b.id*2.4
     lilies.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
    if b.k=="tree":
-    if b.id%4==1 or (absf(b.p.y)>26. and b.id%2==0): model_key="spruce"+str(b.id%3)
-    var plants=mesh_node(litter[int(b.id%5<2 and not model_key.begins_with("spruce"))],Vector3.ZERO,node)
+    var conifer=cos(.129*b.p.x-.195*b.p.y)+sin(.085*b.p.y+.119*b.p.x)
+    if conifer+.23*(b.id%4)>(.59 if absf(b.p.y)>26. else 1.1): model_key="spruce"+str(b.id%3)
+    var russet=model_key in ["maple2","copper2"]
+    node.set_meta("distant_tree","young_fir" if model_key.begins_with("spruce") else ("autumn2" if russet else "grove2"))
+    var height=.94+.13*sin(b.p.x*.27-b.p.y*.11)+.044*(b.id%4)
+    node.set_meta("growth",Vector3(1.,height,1.)*(.79+.065*(b.id%7)))
+    var plants=mesh_node(litter[int(russet)],Vector3.ZERO,node)
     plants.name="Woodland"
     plants.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     plants.visibility_range_end=25.
@@ -845,6 +873,8 @@ func render(sim,me,dt):
    shadow.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
    if b.k=="dragon":
     node.ground_contact(shadow)
+   elif b.id<Roster.SIZE and node is Gait and node.champion_rig:
+    node.bind_shadow(shadow)
    else:
     shadow.scale*=maxf(.69,b.r*1.53)
    if b.k=="tree": node.scale*=.79+.065*(b.id%7)
@@ -912,14 +942,12 @@ func render(sim,me,dt):
    var far=detail==0 or wide or (not overhead and tree_focus.distance_squared_to(n.position)>tree_range)
    n.get_node("Woodland").visible=detail>=2 and not overhead and not far
    var key=n.get_meta("tree_mesh")
-   if far:
-    if key.begins_with("spruce"): key="young_fir"
-    else: key="autumn2" if b.id%5<2 else "grove2"
+   if far: key=n.get_meta("distant_tree")
    if n.mesh!=kit[key]: n.mesh=kit[key]
    # Keep full-size trees in hero views. Only the strategy camera compresses them.
    var blocked=cutaway and (obscures(b.p,hero_points,2.5,4.2) or (absf(b.p.x)>55. and obscures(b.p,worker_points,2.7)))
    var target_scale=Vector3(.45,.12,.45) if blocked else Vector3.ONE
-   target_scale*=.79+.065*(b.id%7)
+   target_scale*=n.get_meta("growth")
    if not n.scale.is_equal_approx(target_scale): n.scale=n.scale.lerp(target_scale,minf(1.,dt*16.))
   if b.k=="foundation":
    var footprint=.69 if b.blueprint=="settlement" else 1.
@@ -977,7 +1005,7 @@ func render(sim,me,dt):
      continue
     n.visible=true
     if n.has_meta("instanced"): n.remove_meta("instanced")
-   var footfall=n.pose(b,n.position-previous,dt,overlay)
+   var footfall=n.pose(b,n.position-previous,dt,overlay,sim.clock)
    if b.k=="warrior": n.get_meta("martial").update(n,b,sim.clock)
    if footfall and not menu and sim.Vale.submerged(b.p):
     impacts.splash(n.contact_point(),detail)
@@ -1046,3 +1074,6 @@ func point(pixel):
  var origin = cam.project_ray_origin(pixel)
  var ray = cam.project_ray_normal(pixel)
  return arcana.ground(origin,ray)
+
+func _exit_tree():
+ character_maps.close()

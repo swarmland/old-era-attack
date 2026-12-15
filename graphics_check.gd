@@ -14,8 +14,8 @@ class ClientReplay:
  var tick=0
  var delivered=-1
 
- func _init():
-  host.Bots.draft(host,0)
+ func _init(index=0):
+  host.Bots.draft(host,index%host.Bots.LINEUPS.size())
 
  func advance(sim,slot):
   for i in 2:
@@ -35,6 +35,23 @@ class ClientReplay:
 
 var game
 var failed=false
+const Gait=preload("res://gait.gd")
+var cycle=false
+var frame_number=0
+
+# Catch runaway transforms during long sessions without reading back the GPU.
+func check_poses():
+ for id in game.world.models:
+  var actor=game.world.models[id]
+  if not actor.visible or not (actor is Gait): continue
+  if not actor.champion_rig: continue
+  for socket in actor.arms+actor.feet:
+   var relative=socket.global_position-actor.global_position
+   if relative.is_finite() and relative.length_squared()<64.: continue
+   push_error("Pose out of bounds: frame %d actor %s socket %s stride %f camera %s tier %d offset %s"%[
+    frame_number,id,socket.name,actor.phase,game.world.cam.global_transform,game.world.detail,relative])
+   failed=true
+   return
 
 func _initialize():
  run.call_deferred()
@@ -49,10 +66,17 @@ func draw(slot,dt):
  g.yaw=actor.face+PI if slot==1 else 0.
  g.pitch=-.08
  g.following=true
+ if cycle:
+  g.hero_zoom=22.+13.*sin(g.elapsed*1.7)
+  g.zoom=50.+33.*sin(g.elapsed*.97)
+  g.yaw+=.82*sin(g.elapsed*.69)
+  g.pitch+=.22*cos(g.elapsed*.41)
  g.camera(dt)
  if g.hud.visible: g.preview_spell()
  g.world.render(g.sim,slot,dt)
  if g.hud.visible: g.hud.refresh_frame()
+ frame_number+=1
+ if cycle and frame_number%30==0: check_poses()
  await process_frame
  RenderingServer.force_draw(true,dt)
  if not g.world.cam.global_transform.is_finite() or Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)<1:
@@ -76,7 +100,8 @@ func smoke():
 func soak(seconds,client):
  var replay=ClientReplay.new() if client else null
  var g=game
- g.set_graphics(3)
+ var adaptive=not cycle or "adaptive" in OS.get_cmdline_user_args()
+ var matches=0
  var begin=Time.get_ticks_usec()
  var last=begin
  var report=30.
@@ -86,7 +111,21 @@ func soak(seconds,client):
  while not failed:
   var now=Time.get_ticks_usec()
   var elapsed=(now-begin)*.000001
-  if elapsed>=seconds or g.sim.winner>=0: break
+  if elapsed>=seconds: break
+  if g.sim.winner>=0:
+   if not cycle: break
+   matches+=1
+   print("Complete match ",matches," winner ",g.sim.winner," sim time ",g.sim.clock)
+   g.reset()
+   g.pick=0
+   g.start("solo",false)
+   g.sim.humans.clear()
+   g.sim.Bots.draft(g.sim,matches%g.sim.Bots.LINEUPS.size())
+   g.world.showcase(-1,0,0.,0)
+   if client: replay=ClientReplay.new(matches)
+   acc=0.
+   last=Time.get_ticks_usec()
+   continue
   var dt=clampf((now-last)*.000001,.001,.1)
   last=now
   var slot=(int(report/30.)-1)%4
@@ -103,7 +142,7 @@ func soak(seconds,client):
     acc-=g.TICK_SECONDS
     g.sim.tick(g.TICK_SECONDS)
   g.elapsed=elapsed
-  g.world.adapt(dt)
+  if adaptive: g.world.adapt(dt)
   await draw(slot,dt)
   g.sim.effects.clear()
   times.append((Time.get_ticks_usec()-now)*.001)
@@ -118,6 +157,70 @@ func soak(seconds,client):
    times.clear()
  print("Rendered ",frames," frames through match second ",int(g.sim.clock)," winner ",g.sim.winner)
 
+# Deterministic presentation stress. These actor transforms and event times
+# are confined to this fixture, never used to drive an online match.
+func route(seconds):
+ var g=game
+ var sim=g.sim
+ var points=[Vector2(-389,239),Vector2(-353,244),Vector2(-16,-10),
+  Vector2(-3.7,-8),Vector2(0,-37),Vector2(389,-239)]
+ sim.clock=sim.Dragon.WAKE
+ sim.Dragon.update(sim)
+ sim.Dragon.provoke(sim)
+ var guard=sim.u[0]
+ var scout=sim.u[1]
+ var mage=sim.u[2]
+ var begin=Time.get_ticks_msec()
+ var last=begin
+ var segment=-1
+ var beat=-1
+ while not failed:
+  var now=Time.get_ticks_msec()
+  var t=(now-begin)*.001
+  if t>=seconds: break
+  var dt=clampf((now-last)*.001,.001,.1)
+  last=now
+  var index=int(t/12.)
+  var phase=fmod(t,12.)
+  var point=points[index%points.size()]
+  if index!=segment:
+   segment=index
+   if index%points.size()==0:
+    var lap=index/points.size()
+    var tier=[2,0,1,3][lap%4]
+    g.set_graphics(tier)
+    # Shift each preset cycle so every hero appearance meets every tier.
+    var rotation=lap+int(lap/4)
+    guard.lineage=rotation%4
+    scout.lineage=lap%3
+    mage.lineage=(rotation+1)%4
+    print("Route ",lap," frames ",frame_number," tier ",tier," VRAM MB ",
+     Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)/1048576.," nodes ",get_node_count()," orphan ",Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+  sim.clock=sim.Dragon.WAKE+t
+  g.elapsed=t
+  guard.p=point+Vector2(-1.35,1.05*sin(t*1.82))
+  guard.face=0.
+  guard.guard_dir=Vector2.DOWN
+  guard.guard_until=sim.clock+4.-phase if phase<4. else 0.
+  guard.dance_until=sim.clock+9.-phase if phase>=5. and phase<9. else 0.
+  mage.p=point+Vector2(1.35,.27*cos(t))
+  mage.face=0.
+  var end=3. if phase<5. else 9.
+  var casting=phase<3. or (phase>=6. and phase<7.5)
+  mage.spell={slot=3,action=3,q=point,duration=3.,ends=sim.Dragon.WAKE+index*12.+end,rad=0.} if casting else {}
+  scout.p=point+Vector2(1.15*cos(t),5.1+.42*sin(t))
+  scout.face=-PI
+  scout.weapon=int(t/2.)%9
+  scout.drawing=maxf(0.,.29-fmod(t,2.))
+  scout.shot_at=sim.clock-fmod(t,.78)
+  if int(t)!=beat:
+   beat=int(t)
+   sim.fx(point,point,[Color.ORANGE,Color.AQUAMARINE,Color("ae7aff")][beat%3],2.3)
+   if index%points.size()==4: sim.fx(sim.Dragon.DEN,point,sim.Dragon.FIRE)
+  await draw([1,0,2,3][int(phase/3.)],dt)
+  sim.effects.clear()
+ print("Route frames ",frame_number)
+
 func run():
  if DisplayServer.get_name()=="headless":
   push_error("A display driver is required")
@@ -129,14 +232,19 @@ func run():
  game.set_process_unhandled_input(false)
  game.pick=0
  game.start("solo",false)
+ game.address.hide()
  game.sim.humans.clear()
  game.world.showcase(-1,0,0.,0)
  game.hud.visible=false
  RenderingServer.render_loop_enabled=false
  var args=OS.get_cmdline_user_args()
  if not args.is_empty() and int(args[0])>0:
-  game.hud.visible="--client" in args
-  await soak(int(args[0]),game.hud.visible)
+  cycle="cycle" in args or "route" in args
+  game.hud.visible=cycle or "--client" in args
+  if "route" in args:
+   game.sound.muted=true
+   await route(int(args[0]))
+  else: await soak(int(args[0]),"--client" in args)
  else:
   await smoke()
  RenderingServer.render_loop_enabled=true

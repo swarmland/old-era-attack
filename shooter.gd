@@ -174,9 +174,12 @@ const AIR_TIME=.65
 const RUN=1
 const CROUCH=2
 
+static func default_gun(a):
+ return Gear.CARBINE if Gear.owned(a,Gear.CARBINE) and Gear.stock(a,Gear.CARBINE)>0 else Gear.PISTOL
+
 static func reset_kit(a):
- a.weapon=0 if Gear.stock(a,0)>0 else 4
- a.previous=4 if a.weapon==0 else 0
+ a.weapon=default_gun(a)
+ a.previous=Gear.PISTOL
  a.loading=0.
  a.drawing=0.
  a.stance=0
@@ -195,7 +198,7 @@ static func reset_kit(a):
 static func equip(a,index):
  if not Gear.selectable(a,index) or a.weapon==index: return
  # Keep quick switch useful when the last throwable leaves the hand.
- a.previous=a.weapon if Gear.selectable(a,a.weapon) else (4 if index==0 else 0)
+ a.previous=a.weapon if Gear.selectable(a,a.weapon) else (Gear.PISTOL if index==Gear.CARBINE else default_gun(a))
  a.weapon=index
  a.scope=false
  a.loading=0.
@@ -261,7 +264,7 @@ static func pace(a):
 static func throw_orb(sim,a,short_throw):
  if Gear.toss(sim,a,short_throw):
   a.release_fire=not short_throw
-  equip(a,a.previous if not a.previous in Gear.BOMBS else 0)
+  equip(a,a.previous if not a.previous in Gear.BOMBS and Gear.owned(a,a.previous) else default_gun(a))
 
 static func trigger(sim,a):
  if a.loading>0: return

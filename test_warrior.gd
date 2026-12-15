@@ -15,6 +15,7 @@ func arena(race):
   if id>=8: m.u.erase(id)
   else:
    m.humans[id]=true
+   if m.u[id].has("ranks"): m.u[id].ranks=[1,1,1,1]
    m.u[id].p=Vector2(-40+id*3,22)
  m.u[0].p=Vector2.ZERO
  m.u[4].p=Vector2(2,0)
@@ -39,7 +40,7 @@ func _initialize():
  var guard=world.u[0]
  var shade=world.u[4]
  world.basic_attack(guard,shade,world.troop_stats(guard),true)
- check(shade.hp==shade.cap-35,"Vanguard deals 35 base damage to units")
+ check(shade.hp==shade.cap-39.5,"Vanguard deals 35 base plus opening damage to units")
  shade.shadow_until=W.SHADOW
  world.use_bot_skills(guard,shade,1.,world.TurnPlan.new())
  check(guard.guard_until>0 and guard.cd[1]==0 and guard.cd[3]==0,"Vanguard saves Stomp and Axe Dance against invulnerability")
@@ -53,6 +54,7 @@ func frontline(race):
   var m=arena(race)
   var a=m.u[0]
   a.level=1+i*3
+  a.ranks[0]=i+1
   var b=m.u[5]
   b.p=Vector2.RIGHT*(6+i)
   var ally=m.u[2]
@@ -68,7 +70,7 @@ func frontline(race):
   check(ally.hp==hp-100,"Out of aura")
   m.u[4].p=b.p+Vector2.RIGHT*2
   m.command(0,0,b.p)
-  check(a.cd[0]==18-i and b.taunt_until==2.+i*.5 and not W.forced(m,m.u[4]),"Cry reach, duration and cooldown")
+  check(is_equal_approx(a.cd[0],(18-i)*(1.-.08*i)) and b.taunt_until==2.+i*.5 and not W.forced(m,m.u[4]),"Cry reach, duration and cooldown")
   m.command(5,0,a.p)
   check(b.cd[0]==0,"Cannot throw during taunt")
   var initial=b.p

@@ -25,3 +25,7 @@ godot --resolution 1440x900 --script render_shooter.gd -- shooter_low potato
 ```
 
 Review the PNGs in `.tmp/visual/shooter_ultra` and `.tmp/visual/shooter_low`. The script stages the same game scene with all nine slots, match HUD, sprint, focus and recharge poses, three lineages, and a sample of equipment changes on a third-person rig. Water, wind and cloud motion use live shader time.
+
+## Armory thumbnails
+
+Run `godot --script bake_armory.gd` from the repository root with a display after changing the carried models. This renders the nine game meshes into `ui/armory.webp` in slot order. The shop reuses the same sheet for the item cards and the larger inspection panel. No additional 3D cameras run in a match.

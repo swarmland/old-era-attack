@@ -85,6 +85,10 @@ static func valid_units(units:Dictionary,slot:int) -> bool:
   if hero.role!=Roster.KING:
    if not hero.get("lineage") is int or hero.lineage<0 or hero.lineage>=Loadouts.count(hero.role): return false
   if not valid_progress(hero): return false
+  if hero.role==Roster.SHOOTER and hero.has("weapon"):
+   if not hero.weapon is int or hero.weapon<0 or hero.weapon>=Gear.NAMES.size(): return false
+   for key in ["drawing","loading","shot_at"]:
+    if not number(hero.get(key)): return false
   if hero.has("spell") and not valid_spell(hero,Roster.allies(slot,id)): return false
   if hero.has("shower") or hero.has("drain"):
    if Roster.allies(slot,id) or not hero.get("spell",{}): return false

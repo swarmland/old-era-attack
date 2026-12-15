@@ -11,8 +11,8 @@ const CRY_RANGE=[6.,7.,8.,9.]
 const CRY_TIME=[2.,2.5,3.,3.5]
 const CRY_CD=[18,17,16,15]
 const PROTECTION=[.10,.15,.25,.35]
-const FRONT_CD=[18,14,15,42]
-const SHADE_CD=[16,10,11,60]
+const FRONT_CD=[18,14,18,42]
+const SHADE_CD=[16,10,9,60]
 const TIMES=[FRONT_CD,SHADE_CD,SHADE_CD,FRONT_CD]
 const SHORT_FRONT=["Draw foes into melee for 2–3.5s within 6–9 m.","Stun for 1.5s within 5 m. Deal 55 damage.",
  "Block shots and resist 65% frontal damage for 4s.","Spin for 4s. Eight hits ramp up to 420 total."]
@@ -50,8 +50,11 @@ static func front(a):
 static func rank(a):
  return clampi((a.level-1)/3,0,3)
 
+static func cry_index(a):
+ return maxi(0,Progress.rank(a,0)-1)
+
 static func cooldown(a,i):
- return Progress.cooldown(a,i,CRY_CD[rank(a)] if i==0 and front(a) else TIMES[a.lineage][i])
+ return Progress.cooldown(a,i,CRY_CD[cry_index(a)] if i==0 and front(a) else TIMES[a.lineage][i])
 
 static func covers(leader,unit) -> bool:
  return leader.hp>0 and unit.hp>0 and unit.t==leader.t and unit.id!=leader.id and unit.k in [
@@ -141,7 +144,7 @@ static func control(sim,a,b,taunt):
  if b.has("camp"): sim.Guardians.cancel(sim,b)
  if taunt:
   b.taunter=a.id
-  b.taunt_until=sim.clock+CRY_TIME[rank(a)]
+  b.taunt_until=sim.clock+CRY_TIME[cry_index(a)]
  else: b.stun_until=sim.clock+1.5
 
 static func forced(sim,a):
@@ -231,7 +234,7 @@ static func cast(sim,a,i,q,rad,path=PackedVector2Array()):
  a.cd[i]=cooldown(a,i)
  if front(a):
   match i:
-   0: area(sim,a,CRY_RANGE[rank(a)]+rad,0,0)
+   0: area(sim,a,CRY_RANGE[cry_index(a)]+rad,0,0)
    1: area(sim,a,5.+rad,55,1)
    2:
     a.guard_dir=dir

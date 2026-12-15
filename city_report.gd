@@ -257,7 +257,7 @@ func water_summary(h,sim,a):
  h.label(p.x+111,p.y+22,"%d staffed springs"%town.supplied,13,h.IVORY,h.bold)
  h.label(p.x+294,p.y+22,"Water map  ›",13,h.GOLD,h.bold,true)
  h.bar(p.x+6,p.y+33,364,3,float(n)/cap,c)
- h.explain(r,"Population   ·   L",growth(sim,a.t,n)+"\nAssign two villagers per captured spring to raise the cap.")
+ h.explain(r,"Population   ·   L",growth(sim,a.t,n)+"\n"+sim.Pop.spring_help(sim,a.t))
 
 static func population(h,sim,a,x,y):
  var town=sim.crowns[a.t].town
@@ -266,9 +266,9 @@ static func population(h,sim,a,x,y):
  h.label(x+14,y+335,"Population   %d / %d"%[n,cap],16,h.GOLD,h.bold)
  h.label(x+222,y+335,"%d castle food"%town.food,14,SEA,h.bold)
  h.label(x+14,y+357,"Springs   %d staffed   ·   %d held"%[town.supplied,town.claims],14,h.IVORY,h.bold)
- h.label(x+14,y+379,"Send two villagers to each captured spring.",13,h.IVORY)
+ h.label(x+14,y+379,"Extra springs provide backup." if cap==sim.Pop.LIMIT else "Send two villagers to a captured spring.",13,h.IVORY)
  h.bar(x+14,y+390,372,5,float(n)/cap,SEA)
  h.label(x+14,y+416,growth(sim,a.t,n),14,h.GOLD if n>=cap or town.food<P.FOOD else SEA,h.bold)
  h.label(x+14,y+435,"Y   Farm      L   Water map      1   Recruit villager",12,h.FAINT)
- var help="Two workers at a spring raise the cap. One, two and three staffed springs support 60, 105 and 120 people."
+ var help="Maximum population   %d\n"%sim.Pop.LIMIT+sim.Pop.spring_help(sim,a.t)
  h.explain(Rect2(x+10,y+316,380,105),"Population and recruitment",help)

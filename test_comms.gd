@@ -83,6 +83,7 @@ func run():
  check(ally.sim.u[4].get("hidden",false) and rival.sim.u[1].get("hidden",false),"Both teams receive masked opposing seats")
  check(not ally.sim.crowns[1].has("orders") and rival.sim.banks[0]==[0,0,0,0],"Opposing orders and funds stay on the host")
  var start=rival.sim.u[4].p
+ rival.issue(rival.Cmd.TRAIN_SKILL+1,start)
  rival.issue(1,start,PackedVector2Array([start+Vector2.LEFT,start+Vector2.UP]))
  for i in 100:
   await process_frame
@@ -249,6 +250,7 @@ func server_session(ally,rival):
  check(not rival.comms.history.is_empty() and server.comms.history.is_empty(),"Server relays chat without local playback")
  var hero=server.sim.u[0]
  var helper=server.sim.u[1]
+ helper.gold=server.sim.Gear.PRICE[1]
  rival.issue(rival.Cmd.BUY_GUN+1,Vector2.ZERO)
  rival.issue(rival.Cmd.EQUIP+1,Vector2.ZERO)
  for i in 180:

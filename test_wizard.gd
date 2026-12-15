@@ -17,6 +17,7 @@ func arena(race):
   if id>=8: m.u.erase(id)
   else:
    m.humans[id]=true
+   if m.u[id].has("ranks"): m.u[id].ranks=[1,1,1,1]
    m.u[id].p=Vector2(-40+id*3,22)
  m.u[2].p=Vector2.ZERO
  for b in m.u.values(): b.goal=b.p

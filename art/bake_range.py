@@ -163,28 +163,42 @@ def cirque():
     h = np.zeros_like(x)
     # Each summit has a distinct aspect, shoulder and fall line. The
     # lower side spurs enclose the den without narrowing its approaches.
-    crests = [(-15,-55,8,.44), (-12,-62,12,-.45), (-8,-63,15.4,.38),
-              (-3,-62,12.5,.21), (3,-64,22.4,-.69), (7,-62,16,.49),
-              (13,-63,15.8,.19), (16,-56,8.8,-.48), (18,-60,7,.34)]
-    for px, pz, alt, lean in crests:
-        dx = u-px+(v-pz)*lean
-        slope = np.hypot(dx*1.19, (v-pz)*1.96) + .29*abs(dx)
-        h = np.maximum(h, alt-slope)
-    # Eroded cross-beds run through adjoining faces. Break up the straight
-    # snowline and expose small ledges along diagonal fault planes.
-    bed = (h+.53*u+.33*folds)*2.45
-    bedding = .14*np.sin(bed) + .068*np.sin(2.04*bed+.3*folds)
-    h = h + folds*1.04 + bedding + 1.48
-    # Lengthen the approach to the high spine. A varying runout spreads
-    # the foreground apron over the available depth, avoiding a vertical skirt.
-    runout = 6.7+.83*np.sin(x*.66)+.28*np.sin(x*2.1)
-    ramp = smooth((toe-z)/np.maximum(4., runout))
-    h *= smooth(distance/2.7)*(.21+.79*ramp)
-    h += smooth(distance/1.9)*(.67*folds+.22*np.sin(bed*.57))
-    h *= .81+.19*smooth((depth+1.)/7.)
+    # Truncated elliptical ridges. A long west shoulder leads into a
+    # saddle, then a high east face, with steeper cliffs on the lee side.
+    crests = [(-15,-56,5.6,3.1,5.4,.31), (-10,-62,12.8,7.3,5.1,-.54),
+              (-4,-61,8.4,6.4,4.1,.24), (5,-63,18.6,8.5,5.6,-.52),
+              (12,-62,11.4,6.2,4.9,.21), (16,-56,6.9,3.9,6.3,-.37)]
+    for px, pz, alt, width, length, lean in crests:
+        dx = (u-px+(v-pz)*lean)/width
+        dz = (v-pz)/length
+        radius = np.hypot(dx, dz)
+        relief = alt*(1.-.78*np.maximum(radius-.19,0)**1.36)
+        # Smooth the intersection of two alluvial fans at the foot.
+        h = np.maximum(h,relief)+.21*np.maximum(1.-abs(relief-h)/.84,0.)**2
+    # Inclined beds break into narrow scarps above broader shelves.
+    datum = .33*u+.17*v+.14*folds
+    bed = (h+datum)*2.15
+    bedding = .36*np.arctan(2.1*np.sin(bed))+.072*np.sin(bed*2.03)
+    h += bedding + .58*folds + 1.23
+    apron = smooth((toe-z)/6.4)
+    h *= smooth(distance/3.1)*(.26+.74*apron)
+    h += smooth(distance/2.4)*(.18*folds+.09*np.sin(.66*bed))
+    # Preserve broad silhouettes when sampled by the coarse mesh.
+    for radius in (6,4,3,2):
+        h = soften(h, radius)
     h = np.clip(h, 0, 30)
     for _ in range(3):
         h = soften(h, 1)
+    # Break the steep lower faces into inclined strata with fractured
+    # sills. Vary the spacing across a fold, keeping the crown intact.
+    joints = noise(x*.91+.25*z, z-.13*x, 1.06)
+    split = noise(x+.25*z, z, .39)
+    face = smooth(distance/2.3)*smooth(h/2)*(1-smooth((h-10)/7))
+    cut = h + .44*u+.11*v+.31*joints
+    step_phase = (cut*.81 + .12*np.sin(cut*2.2)) % 1
+    terrace = smooth((step_phase-.47)/.29)-step_phase
+    crag = np.maximum(0,abs(joints+.22*split)-.17)
+    h += face*(terrace*.78+.73*crag+.17*split)
     h, flux = erode(h, step, distance)
     h[distance<=0] = 0
     # Store octahedral normals. Keeping both horizontal axes at full
@@ -200,14 +214,24 @@ def cirque():
 def horizon():
     # Project concentric ridges into a seamless cylinder. Each azimuth uses
     # a running elevation maximum, so foreground crests hide the valleys.
-    width, height = 4096, 384
+    width, height = 6144, 576
+    # Share the vertical slope with sky_light.gdshaderinc. Sample the
+    # faces in depth so successive rows do not form stripes at low angles.
+    global rng
+    rng = np.random.default_rng(79284)
     angle = (np.arange(width, dtype='f')+.5)*2*np.pi/width
-    radius = np.linspace(88, 249, 448, dtype='f')[:, None]
+    radius = np.linspace(88, 249, 672, dtype='f')[:, None]
     x, z = np.cos(angle)*radius, np.sin(angle)*radius
-    h = ridges(x, z, 36, 7)*.92+noise(x, z, 77)*19+15
+    mass = noise(x, z, 72)
+    ribs = ridges(x+.31*z, z, 39, 8)
+    h = ribs*.76 + mass*16 + 18
+    h += 8*smooth((radius-168)/54)*smooth((mass+.76)/1.4)
+    h += 1.51*np.tanh(1.44*np.sin(h*.54+x*.32+z*.19))
     h *= smooth((radius-89)/96)
     h += 2+noise(x, z, 7)*1.6
-    h = np.maximum(h, 0)
+    h = np.clip(h, 0, radius*.412)
+    # Keep the skyline continuous across the cylindrical wrap.
+    h = soften(soften(h, 2), 1)
     rise = np.gradient(h, axis=0)/(radius[1]-radius[0])
     slope = (np.roll(h, -1, 1)-np.roll(h, 1, 1))/(radius*4*np.pi/width)
     nx = -rise*np.cos(angle)+slope*np.sin(angle)
@@ -215,17 +239,28 @@ def horizon():
     ny = 1/np.sqrt(1+nx*nx+nz*nz)
     sun = np.clip((-.67*nx+.49+.56*nz)*ny, 0, 1)
     ice = smooth((h+ny*9-sun*3-22)/7)*smooth((ny-.23)/.41)
-    light = .18+sun*.42+ny*.1+ice*(.21+.16*sun)
+    # Alpine timber line fades with altitude. A warm reflected light
+    # picks out ridges against the cooler shaded slopes.
+    ridge = np.clip(.5+(h-soften(h, 9))*.41,0.,1.)
+    light = .147+sun*.37+ny*.095+ice*(.26+.22*sun)+.084*ridge
     haze = .36+smooth((radius-98)/180)*.34+.25*smooth((18-h)/19)
     color = np.stack([light*.92, light, light*1.06], axis=-1)
-    color = color*(1-haze[..., None])+np.array([.67,.75,.84])*haze[..., None]
+    forest = smooth((17-h)/10)*smooth((ny-.21)/.66)
+    color *= 1-forest[..., None]*np.array([.34,.19,.31],dtype='f')
+    color += (sun*ridge)[..., None]*np.array([.106,.056,.013],dtype='f')
+    color = color*(1-haze[..., None])+np.array([.631,.713,.82],dtype='f')*haze[..., None]
     cover = np.maximum.accumulate(h/radius, axis=0)
     image = np.zeros((height, width, 4), dtype='f')
     y = (np.arange(height)[::-1]+.5)*.42/height
     for i in range(width):
         index = np.searchsorted(cover[:, i], y)
-        image[:, i, :3] = color[np.minimum(index, len(radius)-1), i]
-        image[:, i, 3] = index < len(radius)
+        hi = np.minimum(index,len(radius)-1)
+        lo = np.maximum(hi-1,0)
+        low = h[lo,i]/radius[lo,0]
+        high = h[hi,i]/radius[hi,0]
+        t = np.clip((y-low)/np.maximum(1e-6,high-low),0,1)[:,None]
+        image[:, i, :3] = color[lo,i]*(1-t)+color[hi,i]*t
+        image[:, i, 3] = smooth(.5+(cover[-1,i]-y)*height/.42)
     write_png('horizon.png', image)
 
 

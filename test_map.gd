@@ -262,6 +262,12 @@ func run():
  check(g.comms.voice.muted!=muted,"Warrior retains J for voice")
  key(KEY_J)
  var before=g.sim.u[0].goal
+ var learn=InputEventKey.new()
+ learn.ctrl_pressed=true
+ learn.keycode=KEY_E
+ learn.pressed=true
+ g._unhandled_input(learn)
+ check(g.sim.u[0].ranks==[0,1,0,0] and g.sim.u[0].cd[1]==0,"Ctrl E learns without casting")
  mouse(g.hud.objective_rect.get_center(),1)
  check(atlas.expanded and g.sim.u[0].goal==before,"Warrior opens the checklist without moving")
  key(KEY_M)
@@ -342,10 +348,34 @@ func run():
    await process_frame
    var market=g.hud.ShooterHUD
    var corner=market.panel(g.hud).position
+   var shooter=g.sim.u[1]
+   check(g.hud.armory_slot==shooter.weapon,"Armory opens on the current slot")
+   key(KEY_9)
+   check(g.hud.armory_slot==8 and shooter.gold==500,"Armory number keys only inspect")
+   shooter.gold=0
+   key(KEY_ENTER)
+   check(shooter.gold==0 and not g.sim.Gear.owned(shooter,8),"No unaffordable purchase")
+   shooter.gold=500
+   mouse(corner+market.tile(5).get_center(),1)
+   check(g.hud.armory_slot==5 and g.sim.u[1].gold==500,"Inspect a weapon without spending gold")
    mouse(corner+market.button(5,0).get_center(),1)
    mouse(corner+market.button(5,2).get_center(),1)
    mouse(corner+market.button(5,0).get_center(),1)
    check(not g.build_open and g.sim.u[1].weapon==5 and g.sim.u[1].tuning[5]==1,"Armory buys, tunes and equips one weapon")
+   key(KEY_K)
+   key(KEY_5)
+   shooter.p=shooter.home
+   shooter.ammo[4]=0
+   var balance=shooter.gold
+   key(KEY_R)
+   check(shooter.ammo[4]==g.sim.Gear.CAPACITY[4] and shooter.gold==balance,"R refills inspected pistol for free at home")
+   key(KEY_3)
+   key(KEY_ENTER)
+   check(g.build_open and g.sim.Gear.owned(shooter,2) and shooter.weapon==5,"Enter purchases without swapping")
+   key(KEY_U)
+   check(shooter.tuning[2]==1 and shooter.tuning[5]==1,"U upgrades only the inspected item")
+   key(KEY_ENTER)
+   check(not g.build_open and shooter.weapon==2,"Enter equips and closes")
    key(KEY_1)
   if role==g.Roster.WIZARD:
    var hero=g.sim.u[g.me]
@@ -410,6 +440,11 @@ func run():
  check(not ally.has("carrier") and ally.p==mage.p,"G drops the teammate at the current position")
  g.sim.Rescue.revive(g.sim,ally)
  mage.p=mage.home
+ g.preview_spell()
+ check(g.world.spell_preview.is_empty(),"Fresh wizard has no targeting rings")
+ g.sim.reward(mage,0,500)
+ for slot in 4: g.issue(g.Cmd.TRAIN_SKILL+slot)
+ check(mage.ranks==[1,1,1,1],"All four spells can be learned by level six")
  mage.hp=80
  var heal=InputEventKey.new()
  heal.keycode=KEY_Q
@@ -476,6 +511,8 @@ func run():
  g.side=1
  g.choose_lineage(2)
  g.start("solo")
+ g.sim.reward(g.sim.u[g.me],0,500)
+ g.issue(g.Cmd.TRAIN_SKILL+3)
  g.issue(3,Vector2(24,0))
  g.sim.clock=g.sim.u[g.me].spell.ends
  g.sim.resolve_strikes()

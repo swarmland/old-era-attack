@@ -1,7 +1,7 @@
 """Tileable chipped limestone courses, lit with an overcast sky in Blender.
 
 blender -b --factory-startup -P art/bake_ashlar.py
-Optional arguments after -- are path, side length and samples.
+Optional arguments after -- are path, side length, samples and relief (for packed data).
 """
 import random
 import sys
@@ -66,7 +66,31 @@ def build(x, y, width, height):
                     faces.append((k,k+1,k+n+2,k+n+1))
 
 
-def bake(file, pixels, samples):
+def encode_relief(material, normal=None):
+    """Project world-space XY normals and height above mortar into one linear RGB tile."""
+    tree = material.node_tree
+    geometry = tree.nodes.new("ShaderNodeNewGeometry")
+    remap = tree.nodes.new("ShaderNodeVectorMath")
+    remap.operation = "MULTIPLY_ADD"
+    remap.inputs[1].default_value = (.5,.5,.5)
+    remap.inputs[2].default_value = (.5,.5,.5)
+    tree.links.new(normal if normal is not None else geometry.outputs["Normal"],remap.inputs[0])
+    xy = tree.nodes.new("ShaderNodeSeparateXYZ")
+    tree.links.new(remap.outputs[0],xy.inputs[0])
+    height = tree.nodes.new("ShaderNodeVectorMath")
+    height.operation = "DOT_PRODUCT"
+    height.inputs[1].default_value = (0.,0.,11.)
+    tree.links.new(geometry.outputs["Position"],height.inputs[0])
+    packed = tree.nodes.new("ShaderNodeCombineXYZ")
+    for channel in range(2):
+        tree.links.new(xy.outputs[channel],packed.inputs[channel])
+    tree.links.new(height.outputs["Value"],packed.inputs[2])
+    emission = tree.nodes.new("ShaderNodeEmission")
+    tree.links.new(packed.outputs[0],emission.inputs[0])
+    tree.links.new(emission.outputs[0],tree.nodes.get("Material Output").inputs["Surface"])
+
+
+def bake(file, pixels, samples, relief=False):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     noise.seed_set(1492)
     scene = bpy.context.scene
@@ -133,10 +157,15 @@ def bake(file, pixels, samples):
     mesh.materials.append(mat)
     scene.collection.objects.link(bpy.data.objects.new("Ashlar",mesh))
     print(len(faces),"faces",flush=True)
+    if relief:
+        scene.view_settings.view_transform = "Raw"
+        scene.render.dither_intensity = 0
+        encode_relief(mat,bump.outputs["Normal"])
+        encode_relief(mortar)
     bpy.ops.render.render(write_still=True)
 
 
 if __name__=='__main__':
     args = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
     output = Path(args[0]).resolve() if args else Path(__file__).parent/'surfaces'/'ashlar.png'
-    bake(output,int(args[1]) if len(args)>1 else 2048,int(args[2]) if len(args)>2 else 384)
+    bake(output,int(args[1]) if len(args)>1 else 2048,int(args[2]) if len(args)>2 else 384,args[3:]==["relief"])

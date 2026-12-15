@@ -1,9 +1,11 @@
 extends Node3D
 const Champion=preload("res://champion.gd")
+const ShooterMotion=preload("res://shooter_motion.gd")
 
 # All motion is local to the renderer. Keep the root at ground level for
 # selection, shadows and the guardian's orbit.
 var champion_rig
+var ground_shadow:ShaderMaterial
 var torso:Node3D
 var legs=[]
 var arms=[]
@@ -17,7 +19,14 @@ var previous_height=0.
 var duration=.5
 var reverse=false
 var recoil=0.
+var shooting
+var aim_pitch=0.
 var windup=0.
+var guard_weight=0.
+var gesture=0.
+var channeling=false
+var last_cast_end=-1.
+var cast_slot=-1
 var follow=0.
 var strike=0.
 var turn=0.
@@ -48,6 +57,7 @@ func assemble(world,key,id):
   champion_rig=Champion.new()
   add_child(champion_rig)
   if champion_rig.mount(world,self,key):
+   if champion_rig.role=="shooter": shooting=ShooterMotion.new()
    champion_rig.animate(self,0.,null,0.)
    return
   champion_rig.queue_free()
@@ -114,7 +124,7 @@ func advance_stride(distance,dt):
 func pulse(t,start,peak,end):
  return smoothstep(start,peak,t)*(1.-smoothstep(peak,end,t))
 
-func update_action(unit,dt):
+func update_action(unit,dt,clock):
  var swing=unit.get("swing_until",0.)
  var acting=unit.wait>previous_wait+.035 or swing>previous_swing
  if unit.has("cd") and not arms.is_empty() and unit.k!="shooter":
@@ -136,14 +146,43 @@ func update_action(unit,dt):
  windup=pulse(t,0.,.22,.48)
  strike=pulse(t,.16,.46,.89)
  follow=pulse(t,.37,.62,1.)
- if unit.k=="wizard" and unit.get("spell"):
-  windup=1.
+ if unit.k=="warrior":
+  var raised=clock>=0. and unit.get("guard_until",0.)>clock and unit.get("hp",1)>0
+  guard_weight=lerpf(guard_weight,float(raised),1.-exp(-18.*dt))
+ if unit.k!="wizard": return
+ var spell=unit.get("spell",{})
+ if spell:
+  # Rise into the hold, then breathe through long channels. The torso
+  # and wrist use the same clock, even when a remote cast begins mid-way.
+  var seconds=spell.get("duration",1.)
+  last_cast_end=spell.get("ends",-1.)
+  var elapsed=seconds-(last_cast_end-clock) if last_cast_end>=0. and clock>=0. else 0.
+  if not channeling: gesture=0.
+  channeling=true
+  cast_slot=spell.get("slot",-1)
+  gesture=maxf(lerpf(gesture,1.,1.-exp(-12.*dt)),smoothstep(.0,.29,elapsed))
+  windup=gesture*(.91+.065*sin(4.1*elapsed))
   strike=0.
   follow=0.
- # A new shot may interrupt recovery. Preserve its remaining displacement.
- recoil=1. if acting and initialized and unit.k=="shooter" else recoil*exp(-21.*dt)
+ elif channeling:
+  # A complete cast launches straight from the held pose. An interrupt
+  # lowers the hand without a spurious second windup or attack.
+  channeling=false
+  var complete=last_cast_end>=0. and clock>=last_cast_end-.001
+  if complete and unit.get("hp",1)>0:
+   duration=.59
+   action=.78
+   windup=gesture
+  else:
+   action=0.
+   windup=gesture
+  strike=0.
+  follow=0.
+ elif gesture>.001:
+  gesture*=exp(-14.*dt)
+  if action<=0.: windup=gesture
 
-func pose(unit,delta_pos:Vector3,dt:float,overlay):
+func pose(unit,delta_pos:Vector3,dt:float,overlay,clock=-1.):
  var stride_scale=maxf(.65,scale.y)
  var distance=delta_pos.length()/stride_scale
  var blend=1.-exp(-13.*dt)
@@ -153,7 +192,13 @@ func pose(unit,delta_pos:Vector3,dt:float,overlay):
  turn=lerpf(turn,clampf(yaw/maxf(.001,dt)*.065,-.33,.33),blend)
  previous_yaw=rotation.y
  var footfall=advance_stride(distance,dt)
- update_action(unit,dt)
+ update_action(unit,dt,clock)
+ if unit.k=="shooter":
+  if not shooting: shooting=ShooterMotion.new()
+  shooting.sample(unit,clock if clock>=0. else breath_time/2.35,dt)
+  recoil=shooting.kick
+  var pitch=asin(clampf(unit.get("aim",Vector3.ZERO).y,-.7,.7))
+  aim_pitch=lerpf(aim_pitch,pitch,blend)
  initialized=true
  breath_time+=dt*2.35
  var step=sin(phase)
@@ -166,10 +211,11 @@ func pose(unit,delta_pos:Vector3,dt:float,overlay):
  var settle=pulse(.24-landing,0.,.064,.24)
  var tuck=smoothstep(0.,.58,air)
  if champion_rig:
-  if unit.k=="shooter": champion_rig.equip(unit.get("weapon",0))
+  if unit.k=="shooter": champion_rig.equip(shooting.held)
   var spell=unit.get("spell",{})
   var seated=unit.k=="wizard" and spell.has("pulses") and spell.get("slot")==2
   champion_rig.animate(self,distance,overlay,clampf(unit.hit/.13,0.,1.),duck,air,settle,seated,unit.get("crawl",0.))
+  if ground_shadow: update_shadow(unit)
   return (footfall and air<=0.) or landed
  var ground=1.-tuck
  var breath=sin(breath_time)*.012*(1.-pace)
@@ -247,6 +293,22 @@ func pose(unit,delta_pos:Vector3,dt:float,overlay):
    if not knees.is_empty(): knees[i].rotation.x=2.42
    if not arms.is_empty(): arms[i].rotation=Vector3(-.68,side*.34,side*.2)
  return (footfall and air<=0.) or landed
+
+func bind_shadow(node):
+ if not champion_rig or feet.size()!=2: return
+ ground_shadow=ShaderMaterial.new()
+ ground_shadow.shader=preload("res://hero_contact.gdshader")
+ node.material_override=ground_shadow
+ node.scale=Vector3.ONE*1.24
+ node.position.y=.014
+
+func update_shadow(unit):
+ var root=global_transform.affine_inverse()*champion_rig.rig.global_transform
+ for i in 2:
+  var joint=champion_rig.rig.get_bone_global_pose(feet[i].bone_idx)
+  var ankle=root*joint.origin
+  ground_shadow.set_shader_parameter("left_ankle" if i else "right_ankle",ankle)
+ ground_shadow.set_shader_parameter("prone",unit.get("crawl",0.))
 
 func contact_point():
  # The phase crosses a quarter turn as the recovering foot plants.

@@ -89,6 +89,12 @@ func opponent(sim,b,seen:bool) -> Dictionary:
   unit.guard_until=b.guard_until
   unit.counter_until=b.counter_until
  if b.role==Roster.SHOOTER:
+  if seen:
+   # Only the visible prop and active animation, never inventory or aim.
+   unit.weapon=b.weapon
+   unit.drawing=b.drawing
+   unit.loading=b.loading
+   unit.shot_at=b.shot_at if sim.clock-b.shot_at<.45 else -10.
   unit.haven_until=0.
   if b.haven_until>sim.clock and sight.contains(b.haven):
    unit.haven=b.haven

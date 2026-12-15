@@ -3,18 +3,20 @@ const Fort=preload("res://stronghold.gd")
 const Cmd=preload("res://commands.gd")
 const CARBINE=0
 const SNIPER=1
+const PISTOL=4
 const NAMES=["Arc carbine","Star rifle","Ember orb","Stun prism","Swift pistol","Storm cannon","Smoke orb","Sun repeater","Frost lance"]
 const INFO=["Balanced rifle","Scoped sniper","Explosive blast","Disorient foes","Fastest travel","Machine gun","Break sight","Rapid rifle","Heavy marksman"]
 const CAPACITY=[24,6,2,2,16,72,2,32,10]
-const RESERVE=[168,24,0,0,80,216,0,128,40]
-const PRICE=[0,60,0,30,0,180,50,120,155]
+const RESERVE=[168,24,0,0,176,216,0,128,40]
+const PRICE=[90,110,18,30,0,180,50,120,155]
 const COST=[12,15,18,14,0,24,12,15,18]
 const RELOAD=[1.,1.55,0.,0.,.8,2.8,0.,1.2,1.6]
-const DAMAGE=[24,81,155,0,20,17,0,19,57]
-const RATE=[.24,1.1,0.,0.,.33,.14,0.,.17,.58]
+const DAMAGE=[24,81,155,0,25,17,0,19,57]
+const RATE=[.24,1.1,0.,0.,.30,.14,0.,.17,.58]
 const RANGE=[36.,55.,0.,0.,25.,35.,0.,30.,47.]
 const SPEED=[1.,.86,1.06,1.06,1.14,.76,1.06,1.04,.9]
 const BOMBS=[2,3,6]
+const MAGIC_RESIST=.1
 const ARMOR_HP=[500,1000,1500]
 const POWER=[0,18,52,102]
 const DETECT=8.
@@ -32,7 +34,7 @@ static func setup(a):
  a.caches={}
  for i in NAMES.size():
   a.tuning.append(0)
-  if PRICE[i]==0: a.owned|=1<<i
+  if i==PISTOL: a.owned|=1<<i
   else:
    a.ammo[i]=0
    a.reserve[i]=0
@@ -145,14 +147,17 @@ static func landing(sim,a,short_throw):
 static func cooldown(a,i,clock):
  return maxf(0.,a.smoke_at-clock) if i==6 else a.cd[i-2]
 
+static func blast_radius(a,i):
+ return [5.,6.,6.5][BOMBS.find(i)]+a.items.count("Blast")*Cmd.BLAST_RADIUS
+
 static func toss(sim,a,short_throw):
  var i=a.weapon
- if not i in BOMBS or a.ammo[i]<=0 or a.drawing>0 or a.wait>0 or a.blind>0: return false
  var slot=BOMBS.find(i)
+ if not i in BOMBS or a.ammo[i]<=0 or a.drawing>0 or a.wait>0 or a.blind>0: return false
  if cooldown(a,i,sim.clock)>0: return false
  var q=landing(sim,a,short_throw)
  var duration=.78+a.p.distance_to(q)*.033
- var radius=[5.,6.,6.5][slot]+a.items.count("Blast")*Cmd.BLAST_RADIUS
+ var radius=blast_radius(a,i)
  sim.interrupt(a)
  a.erase("return_until")
  a.ammo[i]-=1

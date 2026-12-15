@@ -50,7 +50,10 @@ static func header(h,sim,a):
  h.label(48,36,str(a.gold),12 if a.gold>=10000 else 15,h.GOLD,h.bold)
  var points=a.get("points",0)
  h.label(101,36,"+%d"%points if points else "K",12,h.TEAMS[0] if points else h.FAINT,h.bold,true)
- h.explain(SHOP,"Shop   ·   K","Spend gold on equipment." if not points else "%d points available. Choose a skill or stat."%points)
+ var tip="Spend gold on equipment."
+ if points:
+  tip="%d points available. Choose a skill or stat."%points if h.Build.P.can_train_stat(a) else "Choose Q, E or F to start."
+ h.explain(SHOP,"Shop   ·   K",tip)
  if a.role==h.Roster.SHOOTER: return
  plate(h,LAYOUT)
  plate(h,MENU)
@@ -151,7 +154,7 @@ static func kingdom(h,sim,a):
  h.glyph("villager",119,65,MANA,.7)
  h.label(133,70,"%d/%d"%[n,cap],13,h.IVORY if n<cap else h.GOLD,h.bold)
  h.explain(h.village_action(0),"Build farm   ·   Y",Command.farm_help(sim,a.t)+"\nEach recruit costs %d food."%sim.Production.FOOD)
- h.explain(h.village_action(1),"Water   ·   L",h.city.growth(sim,a.t,n)+"\nTwo villagers per spring raise the cap. F2 for details.")
+ h.explain(h.village_action(1),"Water   ·   L",h.city.growth(sim,a.t,n)+"\n"+sim.Pop.spring_help(sim,a.t))
  var court=h.court()
  plate(h,court)
  h.art.portrait(h,court.get_center(),15,a.role,crown.race,h.BRASS,a.hp<=0)

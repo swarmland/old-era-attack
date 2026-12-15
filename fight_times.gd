@@ -7,6 +7,17 @@ const Roster=preload("res://roster.gd")
 const DT=.05
 const LIMIT=120.
 
+static func sniper_loadout(m,a):
+ var slot=m.Gear.SNIPER
+ m.command(a.id,m.Cmd.BUY_GUN+slot,a.p)
+ for i in 3: m.command(a.id,m.Cmd.TUNE+slot,a.p)
+ m.Shooter.equip(a,slot)
+ a.scope=true
+
+static func select_gun(m,a,target):
+ if a.weapon==m.Gear.SNIPER and a.p.distance_to(target.p)<20.: m.Shooter.equip(a,m.Gear.CARBINE)
+ m.Shooter.ensure_stock(a)
+
 static func fight(roles,opposition,seed_index,late,lineups=[],levels=[10,10],budget=400,spacing=2.8,critical_every=0,retreat=0.):
  var m=Match.new()
  for id in m.u.keys():
@@ -21,6 +32,7 @@ static func fight(roles,opposition,seed_index,late,lineups=[],levels=[10,10],bud
   if lineups: a.lineage=lineups[a.t]
   a.p=Vector2(spacing*(a.t-.5),2.6*a.role if roles.size()>1 else 0.)
   a.goal=a.p
+  if Roster.click_hero(a.role): m.command(id,m.Progress.bot_talent(a),a.p)
   if late:
    a.gold=budget
    var level=levels[a.t]
@@ -28,6 +40,8 @@ static func fight(roles,opposition,seed_index,late,lineups=[],levels=[10,10],bud
     m.reward(a,0,100)
     m.equip_bot(a)
    for j in (10 if budget>400 else maxi(0,11-level)): m.equip_bot(a)
+   if spacing>m.Gear.RANGE[0] and a.role==Roster.SHOOTER:
+    sniper_loadout(m,a)
  m.next_wave=INF
  m.development=INF
  m.shrine.opens=INF
@@ -48,7 +62,7 @@ static func fight(roles,opposition,seed_index,late,lineups=[],levels=[10,10],bud
    var dir=a.p.direction_to(target.p)
    if a.role==1 and retreat>0.: a.move=-dir if m.clock<retreat and a.p.distance_to(target.p)<25. else Vector2.ZERO
    a.aim=Vector3(dir.x,0,dir.y)
-   if a.role==Roster.SHOOTER: m.Shooter.ensure_stock(a)
+   if a.role==Roster.SHOOTER: select_gun(m,a,target)
    if critical_every and a.role==Roster.SHOOTER and a.ammo[a.weapon]%critical_every==0:
     a.aim.y=(m.Gear.head_height(target)+.1-m.Shooter.eye(a))/maxf(.1,a.p.distance_to(target.p))
     a.aim=a.aim.normalized()

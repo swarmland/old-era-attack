@@ -381,7 +381,9 @@ func draw_units(a):
    if b.rich and b.k=="water":
     if b.claim_end>sim.clock:
      caption+="   ·   %s %ds"%[Roster.TEAMS[b.owner],ceili(b.claim_end-sim.clock)]
-    else: caption+="   ·   +45 capacity, +3 farms"
+    else:
+     var gain=sim.Pop.spring_bonus(sim,a.t)
+     caption+=("   ·   +%d capacity"%gain if gain else "   ·   Backup supply")
    hover_text=caption
    hover_distance=0.
  if picked:
@@ -760,7 +762,7 @@ func water_layer(a):
    ring(p,21,GOLD,2.)
    hud.draw_rect(r,GOLD,false,1.5)
    hover_text=Vale.description(sim,b,a.t,workers.get(b.id,0),known)
- hud.label(x+4,y+560,"Up to +45 population per pair",15,WATER,hud.bold)
+ hud.label(x+4,y+560,"Max population   %d"%sim.Pop.LIMIT,15,WATER,hud.bold)
  var action="Shift+Q   Send one worker" if a.role==3 else "Hover and press Z to rally"
  hud.label(x+4,y+586,"Hover a spring for details" if game.tutorial_paused() else action,15,GOLD,hud.bold)
 

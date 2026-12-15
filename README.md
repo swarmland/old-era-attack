@@ -6,7 +6,7 @@ An original 4v4 fantasy strategy and action prototype for Godot 4.7.2. The Sunde
 
 [![Watch the Old Era Attack gameplay demo featuring Veyra](recordings/promo/dragon.jpg)][demo]
 
-**[▶ Watch the 60-second player POV trailer][demo]** · [Download the MP4](recordings/promo/Old-Era-Attack-Gameplay.mp4) · [Run a headless agent match](playtest/README.md)
+**[▶ Watch the 60-second Ultra gameplay trailer][demo]** · [Download the MP4](recordings/promo/Old-Era-Attack-Gameplay.mp4) · [Run a headless agent match](playtest/README.md)
 
 [demo]: https://github.com/swarmland/old-era-attack/raw/refs/heads/main/recordings/promo/Old-Era-Attack-Gameplay.mp4
 
@@ -34,7 +34,7 @@ On this Mac double-click **Play Old Era Attack.command**, or import **project.go
 
 1. Press **M** to find the enemy keep. Press **L** to see the [nearest rich spring](art/tutorial-water.png). Staff captured springs to raise the population cap.
 2. Close the map with **M**. Hold **F1** and move the pointer over any highlighted ability. Release **F1** to start the clock. If F1 is unavailable, press **N** to continue.
-3. Follow the gold highlights to move and practice three actions. The Warrior practices E, Q and F. The Shooter zooms, takes a practice shot and reloads. The Wizard practices E, Q and R. Elves plant a grove and awaken it. The King starts gathering, sends the army and [checks the farm](art/tutorial-farm.png). During that lesson, **Space** returns the camera to the farm.
+3. Follow the gold highlights to move and practice three actions. For Warriors and Wizards, learn each highlighted skill by clicking its gold **+** before casting. The Warrior practices E, Q and F. The Shooter zooms, takes a practice shot and reloads. The Wizard practices E, Q and R. Elves plant a grove and awaken it. The King starts gathering, sends the army and [checks the farm](art/tutorial-farm.png). During that lesson, **Space** returns the camera to the farm.
 4. Press **V** to call an AI escort. If you recently rallied, wait for the shared cooldown. Press **Enter** to dismiss the final card and continue playing.
 
 ![King role with gameplay preview and first steps](art/royal/first-match.webp)
@@ -117,6 +117,8 @@ Every match has one Warrior, Shooter, Wizard and King on each side. Start solo f
 The bots use rule-based decisions on the host. No external AI service is required. The [latest balance tests](BALANCE.md) include backup and shrine rotations.
 
 ## Performance
+
+See the [graphics review](GRAPHICS_REVIEW.md) for the current comparison route, full-population stress test and performance measurements.
 
 The coast, mountain slopes and shallow water share terrain and lighting data across views. Blender supplies meadow, stone, leaf and dragon textures. See [surface generation](art/surfaces/README.md) for the offline recipes. Run `make graphics` on a machine with a display to check all four presets and catch graphics driver errors.
 
@@ -395,7 +397,7 @@ Each live rich claim cuts **10% off the gold cost**, up to 30%. Holding three cl
 
 Choose **Siege works** at the University. Lead with **16 cavalry**, put **8 archers** behind them and keep **16 trained siege engines** in the rear. Select the formation and right-click the hero to focus attacks. This uses 40 of your 120 residents. The training orders cost 2,520 gold, 320 stone and 400 food. Close the distance before committing against a Wizard who can hit the whole formation.
 
-Siege works gives cavalry and trained siege **55% protection against hero damage**. These units retain their full damage bonus against high-level heroes. Other trained troops deal triple base damage against Warriors and Wizards through level 15. That multiplier falls gradually to normal damage at level 30. Shooters have no levels, so their equipment provides their defense.
+Siege works gives cavalry and trained siege **55% protection against hero damage**. These units retain their full damage bonus against high-level heroes. Other trained troops deal triple base damage against Warriors and Wizards through level 15. By level 30 that multiplier falls to 2.5× against Warriors and 1× against Wizards. Shooters have no levels, so their equipment provides their defense.
 
 ### Choose a victory route
 
@@ -455,7 +457,12 @@ Wizard spells [take time to cast](#wizard-cast-times) and usually cost 20 mana. 
 
 ## Surviving a fight
 
-The Warrior starts with 3,950 HP, the Shooter with 3,200 and the Wizard with 3,400. Plan for multiple rounds of abilities. The [fight timing report](BALANCE.md) measures close-range fights from engagement to defeat. Focus fire can drop one hero much earlier.
+- **Warrior** — Close the gap against a Shooter. Face them with Shield or use Swift of Grace and Poof together. Once in reach, stay close.
+- **Shooter** — Start at range and leave yourself room to retreat. Critical hits deal 2.25× damage against heroes and 1.25× against army troops.
+- **Wizard** — Fight from behind your team. Basic bolts deal 20% less damage to Warriors and Shooters. From level 11 they splash onto other enemy troops within 6 m of the target, reaching 55% secondary damage at level 30.
+- **King** — Spread troops beyond the splash radius or use cover. Cavalry and siege engines protected by Siege works ignore the secondary hits. A single formation of unprotected soldiers and archers is vulnerable even with superior numbers.
+
+The Warrior starts with 4,400 HP, the Shooter with 3,200 and the Wizard with 4,030. Plan for multiple rounds of abilities. The [fight timing report](BALANCE.md) measures close-range fights from engagement to defeat. Focus fire can drop one hero much earlier.
 
 - **Disengage to recover.** After seven seconds without dealing or taking damage, you recover 1.8% of maximum HP per second in the field and 6% near home. A pale segment previews the next second of healing. Inspect the health bar for the countdown. Recall and active heals still work during the delay.
 - **Protect teammates.** Wizard Q restores twice the listed healing to other friendly heroes, including the King. Self-healing and healing for troops and buildings use the listed value.
@@ -465,16 +472,18 @@ The Warrior starts with 3,950 HP, the Shooter with 3,200 and the Wizard with 3,4
 
 [Open the skill and item panel](art/progression/build.webp) or [see a two-level kill reward](art/progression/rewards.webp). These are staged in-game examples. A level 12 Wizard with 90 XP defeats a level 15 Warrior, earns 119 XP and reaches level 14 with 9 XP left over.
 
-**Warriors and Wizards** earn a point every 100 XP through level 30. Spend it in **K** or save it for later. All four abilities start usable.
+**Warriors and Wizards start with one point and no active skills.** Click a gold **+** on the skill bar, press **Ctrl + Q**, **Ctrl + E** or **Ctrl + F**, or open **K** to learn your first skill. Then press its plain key to cast. Basic attacks and Warrior auras work immediately. Wizard Shift spells unlock with the corresponding main skill and share its cooldown.
+
+Earn another point every 100 XP through level 30. Learn a second skill at level 2, save the point, or spend it on a stat once you have learned a skill. From level 3 you can specialize instead of learning the third basic skill. The ultimate costs a point even at level 6. A fully trained kit costs 15 of your 30 points. The solo tutorial grants practice XP to reach its lessons.
 
 | Choice | Shortcut | Effect |
 | --- | --- | --- |
-| Basic ability rank | Ctrl + Q, E or F | Each rank removes 6% of base cooldown. Available at levels 2, 4, 7 and 10. |
-| Ultimate rank | Ctrl + R | Each rank removes 8% of base cooldown. Available at levels 6, 12 and 18. |
+| Basic ability rank | Ctrl + Q, E or F | Learn at level 1 or later. Upgrades at levels 3, 5 and 7 each remove 8% of base cooldown. |
+| Ultimate rank | Ctrl + R | Learn at level 6 or later. Upgrades at levels 12 and 18 each remove 12% of base cooldown. |
 | Strength | 4 | +5% base power for Warriors or +7% for Wizards |
 | Fortitude | 5 | +260 maximum and current HP |
 
-Each level through 10 automatically grants Warriors 200 HP and 2% base power. Wizards gain 150 HP and 7% base power. Levels 11–30 each grant 135 HP and 7.5% base power for Warriors or 6.5% for Wizards.
+Through level 10, Warriors gain 150 HP and 2% base power per level. Wizards gain 80 HP and 7% base power. Basic attacks against units start with an extra 4.5 damage for Warriors and 15.75 for Wizards. This bonus falls by 0.5 and 1.75 respectively each level as power grows, reaching zero at level 10. Levels 11–30 each grant 135 HP and 7.5% base power for Warriors or 6.5% for Wizards.
 
 **Comebacks.** A level 5 hero earns 62 XP against another level 5, or 122 XP against a level 10. Hero kills pay between 20 and 240 XP. Each opponent level above 1 adds 3 XP to the base 50. Each level you trail adds 9 more, and each level you lead subtracts 3. Enemy Shooters and Kings use a rating of 1 plus twice their equipped item count. A Shooter also counts two levels per armor rank and two per rank on their most upgraded weapon. Only the strongest weapon counts, even when another is equipped. This rating affects the XP payout only. Camp guards pay 35 XP and ordinary troops pay 20. Gold keeps accumulating at level 30.
 
@@ -519,9 +528,9 @@ Basic attacks deal 35 base damage against units and 33 against structures. Time 
 
 | Key | Skill | Effect | Cooldown |
 | --- | --- | --- | --- |
-| Q | Battle Cry | Enemies close to melee range and attack you. Levels 1/4/7/10 give 6/7/8/9 m reach and 2/2.5/3/3.5 seconds of control. | 18/17/16/15 s |
+| Q | Battle Cry | Enemies close to melee range and attack you. Skill ranks 1/2/3/4 give 6/7/8/9 m reach and 2/2.5/3/3.5 seconds of control. | 18/15.64/13.44/11.4 s |
 | E | Stomp | 55 damage within 5 m. Stun for 1.5 seconds and interrupt casts. | 14 s |
-| F | [Shield](art/warrior-kits/barrier.webp) | Aim toward the threat. For 4 seconds the barrier intercepts incoming shots, including shots passing beside you. Other hits from the front 120° deal 65% less damage. | 15 s |
+| F | [Shield](art/warrior-kits/barrier.webp) | Aim toward the threat. For 4 seconds the barrier intercepts incoming shots, including shots passing beside you. Other hits from the front 120° deal 65% less damage. | 18 s |
 | R | [Axe Dance](art/warrior-kits/spin.webp) | Channel for 4 seconds at 30% speed. Eight half-second strikes within 5 m grow from 21 to 84 damage, 420 total. Replaces attacks and lowers Shield. | 42 s |
 
 **Shield Wall** protects other allied field heroes and land troops within 8 m, including workers and siege. At levels 1/4/7/10 it prevents 10/15/25/35% plus 8 per hit. This aura alone can prevent at most 55% of any hit.
@@ -534,7 +543,7 @@ Save Stomp for the end of Battle Cry. An enemy Wizard outside the pull can free 
 | --- | --- | --- | --- |
 | Q | Swift of Grace | Gain 55% movement speed and 55% attack speed for 4 seconds. | 16 s |
 | E | [Knife Motion](art/warrior-kits/path.webp) | Hold E, trace with the cursor and release. Tap for a straight cut. The path starts at your feet and runs up to 20 m. Each enemy takes 100 damage once, even if the line doubles back. | 10 s |
-| F | Poof | Blink up to 8 m. Walls, coastlines and sealed castle entrances stop the blink. | 11 s |
+| F | Poof | Blink up to 8 m. Walls, coastlines and sealed castle entrances stop the blink. | 9 s |
 | R | [Dark Side](art/warrior-kits/shade.webp) | Become invulnerable for 5 seconds. Store actual HP removed from enemy units, up to 450. On expiry each foe in the 90° cone up to 9 m ahead takes the stored amount before its own defenses. | 60 s |
 
 **Light Step** grants other allied field heroes and land troops within 8 m an 8% movement bonus. Use Poof to line up the cone. Opponents can split up and leave the projected area before the echo.
@@ -547,15 +556,19 @@ The first player to take each Shooter slot picks a race independently of the Kin
 
 ![Shooter armory with purchases and upgrades](art/armory/armory.webp)
 
-**K** opens the armory. Start with 80 gold, a carbine, a pistol and two explosive orbs. Number keys only equip owned gear. Scroll to cycle or press **Q** to swap back. Right-click a gun to focus. **R** transfers rounds from reserve into the current magazine. Switching cancels reload without spending rounds.
+**K** opens the armory. Start with **only the Swift pistol** equipped on **5** and 80 gold. Save another 10 gold for a carbine or spend some of that gold on utility.
+
+Inside the armory, click a card or press **1–9** to inspect it for free. The teal bars show the selected item. Gold ticks mark the gun currently in hand. Press **Enter** to buy the selection or equip it if already owned. Buying keeps the armory open. Press **U** to upgrade the selected slot or **R** to refill it at base. The bottom row buys armor and passive gear directly. Press **K** or **Esc** to close.
+
+In play, number keys equip owned gear. Scroll to cycle or press **Q** to swap back. Right-click a gun to focus. **R** transfers rounds from reserve into the current magazine. Switching cancels reload without spending rounds.
 
 | Key | Equipment | Purchase | Loaded + reserve | Full refill |
 | --- | --- | ---: | ---: | ---: |
-| 1 | Arc carbine | Starter | 24 + 168 | 12 |
-| 2 | Star rifle, scoped sniper | 60 | 6 + 24 | 15 |
-| 3 | Ember orb, explosion | Starter | 2 | 18 |
+| 1 | Arc carbine | 90 | 24 + 168 | 12 |
+| 2 | Star rifle, scoped sniper | 110 | 6 + 24 | 15 |
+| 3 | Ember orb, explosion | 18 | 2 | 18 |
 | 4 | Stun prism | 30 | 2 | 14 |
-| 5 | Swift pistol | Starter | 16 + 80 | Free |
+| 5 | Swift pistol | Starter | 16 + 176 | Free |
 | 6 | Storm cannon, machine gun | 180 | 72 + 216 | 24 |
 | 7 | Smoke orb | 50 | 2 | 12 |
 | 8 | Sun repeater, rapid rifle | 120 | 32 + 128 | 15 |
@@ -563,7 +576,7 @@ The first player to take each Shooter slot picks a race independently of the Kin
 
 **Supply.** Recall with **B**. Use **K** in your castle or within 15 m of spawn to refill any owned slot. The pistol refill is always free. Death preserves your purchases and remaining ammunition. On **M**, teal bags mark ready chests at rich resource sites. Come within 5 m of a chest to restore half of each owned gun’s reserve capacity, up to its limit. Each chest takes 75 seconds to refresh for you. Bombs refill only at base.
 
-**Upgrades.** Shooters earn gold without leveling. Each gun and the explosive orb have independent damage ranks. Pay 100, 160 and 220 gold to reach +18%, +52% and +102% total damage on the chosen slot. Swiftness armor uses the same prices. Each rank adds 6% movement speed and grants 500, 1,000 or 1,500 additional HP respectively. Weapon unlocks and armor upgrades leave the four passive gear slots free.
+**Upgrades.** Shooters earn gold without leveling. Each gun and the explosive orb have independent damage ranks. Pay 100, 160 and 220 gold to reach +18%, +52% and +102% total damage on the chosen slot. Swiftness armor uses the same prices. Each rank adds 6% movement speed, 10 percentage points of resistance to Wizard damage and grants 500, 1,000 or 1,500 additional HP respectively. Weapon unlocks and armor upgrades leave the four passive gear slots free.
 
 **Movement.** Hold **Shift** to sprint, **Ctrl** to crouch and tap **Space** to jump. Press **Z** to go prone. Enemies need an observer within 8 m to see you. You can crawl and fire, and stray shots can still hit you. Press **Z** or **Space** to stand. The pistol is the lightest choice. **Shift+Z** rallies your team.
 
@@ -754,8 +767,9 @@ Press **L** and clear a rich spring. Hover its row and press **Shift+Q** twice t
 | ---: | ---: |
 | 0 | 15 |
 | 1 | 60 |
-| 2 | 105 |
-| 3 or more | 120 |
+| 2 or more | 90 |
+
+Each team can support up to **90 residents**. A third staffed spring keeps you at 90 if you lose one of the other two.
 
 - **Farms.** Press **Y** to build a farm for 45 wood. One farmer carries each load back to the castle. Only delivered food can be spent. A load supplies 20 food, or 25 with Granaries. Food stays stored until you recruit. There are no automatic births, meals or starvation deaths.
 - **Harvest.** Every 12 seconds, each empty field grows one load. Farms use no water and need no spring claims. Uncollected grain stays in the field until pickup.
