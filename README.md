@@ -4,7 +4,11 @@
 
 An original 4v4 fantasy strategy and action prototype for Godot 4.7.2. The Sundered Vale is a single fixed map with [two victory routes](#win-a-match). Tide starts west and Ember starts east.
 
-[Watch Tide Council](recordings/squad/index.html) · [47-minute film](recordings/squad/Tide-Council.mp4) · [Run a headless agent match](playtest/README.md)
+[![Watch the Old Era Attack gameplay demo featuring Veyra](recordings/promo/dragon.jpg)][demo]
+
+**[▶ Watch the 30-second gameplay demo][demo]** · [Download the MP4](recordings/promo/Old-Era-Attack.mp4) · [Run a headless agent match](playtest/README.md)
+
+[demo]: https://github.com/swarmland/old-era-attack/raw/refs/heads/main/recordings/promo/Old-Era-Attack.mp4
 
 ![The Sundered Vale crossing](art/valley-light/after-pass.png)
 
