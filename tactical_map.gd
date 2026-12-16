@@ -177,8 +177,23 @@ var pinned_id=-1
 func filter_row(i):
  return Rect2(bounds.end.x+26,bounds.position.y+390+32*i,214,30)
 
+func clear_rect():
+ return Rect2(bounds.end.x+139,bounds.position.y+356,101,29)
+
+func close_rect():
+ return Rect2(panel.end.x-125,panel.position.y+18,106,37)
+
+func dismiss_at(p):
+ # The frame and legends are safe places to read and hover.
+ if expanded: return close_rect().has_point(p) or not panel.has_point(p)
+ return panel.has_point(p) and not bounds.has_point(p)
+
 func toggle_filter(cursor):
  if not expanded or water_view or game.placement==game.Cmd.SAIL: return false
+ if filter_index>=0 and clear_rect().has_point(cursor):
+  filter_index=-1
+  pinned_id=-1
+  return true
  for i in 4:
   if filter_row(i).has_point(cursor):
    pinned_id=-1
@@ -641,8 +656,12 @@ func draw_legend(a,plan):
    hud.glyph(["sail","anchor","transport","siege"][i],x+13,cy,WATER,.82)
    hud.label(x+36,cy+6,["Lead ship route","Click land for coast","K    Board or land","One engine per hull"][i],15,PAPER)
   return
- hud.label(x,y+378,"RESOURCES",14,GOLD,hud.bold)
- hud.label(x+116,y+378,"Filter" if filter_index<0 else "Clear filter",14,MUTED,hud.bold)
+ hud.label(x,y+378,"RESOURCES",15,GOLD,hud.bold)
+ if filter_index>=0:
+  var reset=clear_rect()
+  hud.finish.face(hud,reset,reset.has_point(hud.pointer))
+  hud.label(reset.get_center().x,y+376,"Clear filter",15,PAPER,hud.bold,true)
+ else: hud.label(x+121,y+378,"Click to filter",14,MUTED,hud.bold)
  for i in 4:
   var row=filter_row(i)
   var chosen=filter_index==i
@@ -671,14 +690,42 @@ func springs():
  out.sort_custom(func(a,b): return a.p.y<b.p.y)
  return out
 
+var spring_sources=PackedVector2Array()
+var spring_pins=PackedVector2Array()
+
+# Only the map labels move. Their leader lines, routes and orders remain
+# anchored to the actual spring. Cache by projected coordinates so changing
+# window shape, zoom or sites always invalidates the arrangement.
+func spring_positions(sites):
+ var source=PackedVector2Array()
+ for b in sites: source.append(project(b.p))
+ if source==spring_sources: return spring_pins
+ spring_sources=source
+ spring_pins=source.duplicate()
+ var safe=bounds.grow(-19)
+ for pass_index in 16:
+  var moved=false
+  for i in spring_pins.size():
+   for j in i:
+    var delta=spring_pins[i]-spring_pins[j]
+    if delta.length_squared()>=36.*36.: continue
+    var shift=delta.normalized()*(36.-delta.length())*.5 if delta!=Vector2.ZERO else Vector2(18,0)
+    spring_pins[i]=(spring_pins[i]+shift).clamp(safe.position,safe.end)
+    spring_pins[j]=(spring_pins[j]-shift).clamp(safe.position,safe.end)
+    moved=true
+  if not moved: break
+ return spring_pins
+
 func spring_at(cursor):
  if not expanded or not water_view: return null
  var sites=springs()
+ var pins=spring_positions(sites)
  var best=20.*20.
  var nearest=null
  for i in sites.size():
   if spring_row(i).has_point(cursor): return sites[i]
-  var distance=project(sites[i].p).distance_squared_to(cursor)
+  if spring_sources[i].distance_squared_to(cursor)<16.: return sites[i]
+  var distance=pins[i].distance_squared_to(cursor)
   if distance<best:
    best=distance
    nearest=sites[i]
@@ -725,19 +772,31 @@ func water_layer(a):
   champion(project(hero.p),hud.TEAMS[hero.t],hero.role,1.18)
   if hero.id==a.id: ring(project(hero.p),12,PAPER,1.5)
 
- hud.gradient(Rect2(x,y,238,96),hud.PANEL,hud.BASE)
+ var cap=sim.Pop.capacity(sim,a.t)
+ var gain=sim.Pop.spring_bonus(sim,a.t)
+ hud.finish.inset(hud,Rect2(x,y,238,102))
+ hud.gradient(Rect2(x,y,238,102),Color(WATER,.12),Color(WATER,0.))
  hud.label(x+12,y+23,"WATER SUPPLY",14,WATER,hud.bold)
- hud.label(x+145,y+23,"%d stored"%sim.banks[a.t][3],14,PAPER,hud.bold)
- hud.label(x+12,y+49,"Population   %d / %d"%[n,sim.Pop.capacity(sim,a.t)],16,PAPER,hud.bold)
- hud.label(x+12,y+76,"%d staffed   ·   %d held"%[town.supplied,town.claims],14,WATER,hud.bold)
+ var stored="%d stored"%sim.banks[a.t][3]
+ hud.label(x+180,y+23,stored,hud.fit(stored,hud.bold,14,100),PAPER,hud.bold,true)
+ hud.label(x+12,y+48,"Population",17,PAPER,hud.bold)
+ hud.label(x+180,y+48,"%d / %d"%[n,cap],18,GOLD if n>=cap else PAPER,hud.bold,true)
+ hud.bar(x+12,y+57,214,6,float(n)/cap,GOLD if n>=cap else WATER)
+ hud.label(x+12,y+87,"%d staffed   ·   %d held"%[town.supplied,town.claims],15,WATER,hud.bold)
  hud.label(x+4,y+121,"RICH SPRINGS",14,GOLD,hud.bold)
  hud.glyph("villager",x+151,y+116,MUTED,.65)
- hud.label(x+164,y+121,"2 per site",13,MUTED,hud.bold)
+ hud.label(x+164,y+121,"%d per site"%sim.Pop.SPRING_CREW,14,MUTED,hud.bold)
  var sites=springs()
+ var pins=spring_positions(sites)
  var active=spring_at(cursor)
  for i in sites.size():
+  if pins[i].distance_squared_to(spring_sources[i])<=12.*12.: continue
+  line(spring_sources[i],pins[i],INK,4.)
+  line(spring_sources[i],pins[i],GOLD if sites[i]==active else WATER,1.5)
+  disc(spring_sources[i],3.,WATER)
+ for i in sites.size():
   var b=sites[i]
-  var p=project(b.p)
+  var p=pins[i]
   var r=spring_row(i)
   var selected=b==active
   var held=b.claim_end>sim.clock
@@ -758,25 +817,27 @@ func water_layer(a):
   var zone=Vale.Isles.NAMES[Vale.Isles.region(b.p)]
   if zone=="Crownlands":
    zone=("North" if b.p.y<0 else "South")+("west" if b.p.x<0 else "east")
-  hud.finish.face(hud,r,hud.hovered(r),selected)
+  hud.draw_rect(r,Color(GOLD,.22) if selected else Color(INK,.42 if i%2 else .66))
+  hud.box(x,r.position.y,2,r.size.y,tone if held or selected else hud.LINE)
   hud.label(x+14,r.position.y+17,letter,14,tone,hud.bold,true)
   hud.label(x+32,r.position.y+17,zone,14,PAPER,hud.bold)
   hud.glyph(icon,x+138,r.position.y+12,tone if known or held else MUTED,.64)
-  hud.label(x+151,r.position.y+17,status,13,tone if known or held else MUTED,hud.bold)
+  hud.label(x+151,r.position.y+17,status,14,tone if known or held else MUTED,hud.bold)
   if workers.has(b.id): hud.label(x+210,r.position.y+17,"×%d"%workers[b.id],14,GOLD,hud.bold,true)
   if held: hud.bar(x+4,r.end.y-3,234,3,(b.claim_end-sim.clock)/sim.Fort.LEASE,tone)
   disc(p,16,Color(tone,.16))
   disc(p,12,INK)
   ring(p,12,tone,2.)
   hud.label(p.x,p.y+5,letter,14,PAPER,hud.bold,true)
-  if held or known:
-   disc(p+Vector2(13,-12),9,INK)
-   hud.glyph(icon,p.x+13,p.y-12,tone,.58)
+  if held or (known and icon!="check"):
+   disc(p+Vector2(10,-10),7,INK)
+   hud.glyph(icon,p.x+10,p.y-10,tone,.5)
   if selected:
    ring(p,21,GOLD,2.)
    hud.draw_rect(r,GOLD,false,1.5)
    hover_text=Vale.description(sim,b,a.t,workers.get(b.id,0),known)
- hud.label(x+4,y+560,"Max population   %d"%sim.Pop.LIMIT,15,WATER,hud.bold)
+ var bonus="+%d capacity"%gain if gain>0 else "Cap reached"
+ hud.label(x+4,y+560,bonus+"   ·   Max %d"%sim.Pop.LIMIT,15,WATER,hud.bold)
  var action="Shift+Q   Send one worker" if a.role==3 else "Hover and press Z to rally"
  hud.label(x+4,y+586,"Hover a spring for details" if game.tutorial_paused() else action,15,GOLD,hud.bold)
 
@@ -813,8 +874,11 @@ func draw():
    hud.explain(Rect2(x,y,338,42),"Tactical map   ·   M","Gold, timber, stone and water. Open the map for its full legend. L shows water supply.")
   var key=panel.end.x-(118 if expanded else 93)
   var top=y+(22 if expanded else 9)
+  if expanded:
+   hud.finish.face(hud,close_rect(),close_rect().has_point(hud.pointer))
+   top+=3
   hud.keycap(key,top,"M")
-  if expanded: hud.label(key+32,top+17,"Close",16,MUTED,hud.bold)
+  if expanded: hud.label(key+32,top+17,"Close",16,PAPER,hud.bold)
   else: hud.glyph("expand",key+60,top+11,MUTED,.85)
  hud.draw_texture_rect(terrain,bounds,false)
  hud.draw_rect(bounds,Color(hud.BRASS,.52),false,1.5)
@@ -842,14 +906,13 @@ func draw():
   if not water_view: draw_legend(a,plan)
   var switch=switch_rect()
   var hover=switch.has_point(hud.pointer)
-  hud.draw_rect(switch,Color("24475a") if hover else hud.PANEL)
-  hud.draw_rect(switch,WATER if water_view else hud.LINE,false,1.)
+  hud.finish.face(hud,switch,hover,water_view,WATER)
   hud.keycap(switch.position.x+8,switch.position.y+7,"L",WATER)
   hud.label(switch.position.x+42,switch.position.y+24,"Battlefield" if water_view else "Water",16,PAPER,hud.bold)
   var details="%s   ·   %d sites held"%[hud.Guide.AGES[f.age],f.held]
   if plan: details+="   ·   "+plan.action
   if f.ready: details="Destroy the keep or defeat the King"
-  if water_view: details="Water sources   /   "+("Click a spring row to inspect" if a.role==3 else "Select a spring and rally your team")
+  if water_view: details=game.sim.Pop.spring_help(game.sim,a.t)
   if game.tutorial_paused():
    details="The gold ring marks your nearest spring" if water_view else "The gold ring marks the enemy keep"
   var summary=hover_text if hover_text!="" else details
@@ -873,7 +936,7 @@ func draw():
   if a.call_ready>game.sim.clock: rally="Rally in %ds"%ceili(a.call_ready-game.sim.clock)
   if a.hp<=0: rally="Rally unavailable"
   hud.label(x+24,panel.end.y-24,rally,17,GOLD,hud.bold)
-  hud.label(x+198,panel.end.y-24,hint,16,MUTED)
+  hud.label(x+198,panel.end.y-24,hint,hud.fit(hint,hud.body,16,panel.size.x-548),MUTED)
   var status="Trails  +12%     /     River  −38%"
   if game.placement==game.Cmd.SAIL: status="Troop transfer   ·   12 m from shore"
   if not water_view and preview_active and distance_m>0:

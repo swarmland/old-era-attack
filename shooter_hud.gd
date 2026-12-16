@@ -136,13 +136,16 @@ static func guide(h,_a,i,left,row,hue):
  var hint=["Start with 5. Buy other slots in K.","Return to the previous slot.","Spend reserves. Refill in base or at a chest.","Hide beyond 8 m. F for eagle view."][i]
  h.label(left+134,row+17,hint,14,h.FAINT)
 
+const SHOP=Rect2(18,78,259,75)
 static func summary(h,a):
- h.frame(18,78,259,75)
+ h.frame(SHOP.position.x,SHOP.position.y,SHOP.size.x,SHOP.size.y)
  h.glyph("bag",43,99,h.GOLD,.85)
  h.label(65,105,"K   Armory",16,h.IVORY,h.bold)
  h.atlas.resource(Vector2(187,99),0,1.)
- h.label(204,105,str(a.gold),16,h.GOLD,h.bold)
- h.label(33,136,"F   Eagle view     ·     Z   Prone",15,h.FAINT,h.bold)
+ h.label(204,105,str(a.gold),h.fit(str(a.gold),h.bold,16,64),h.GOLD,h.bold)
+ var hint="F   Return     ·     Space   Center" if h.game.eagle else "F   Eagle view     ·     Z   Prone"
+ h.label(33,136,hint,15,h.FAINT,h.bold)
+ h.explain(SHOP,"K   Armory","Inspect equipment, refill supplies and upgrade gear.")
 
 const SIZE=Vector2(1080,718)
 const ORDER=[4,5,2,0,8,3,7,1,6]
@@ -199,6 +202,13 @@ static func activate(h,i,j):
 
 static func key(h,code):
  if code>=KEY_1 and code<=KEY_9: h.armory_slot=code-KEY_1
+ elif code in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
+  var pos=ORDER.find(h.armory_slot)
+  var col=pos%3
+  var row=pos/3
+  if code in [KEY_LEFT,KEY_RIGHT]: col=posmod(col+(1 if code==KEY_RIGHT else -1),3)
+  else: row=posmod(row+(1 if code==KEY_DOWN else -1),3)
+  h.armory_slot=ORDER[row*3+col]
  elif code in [KEY_ENTER,KEY_KP_ENTER]: activate(h,h.armory_slot,0)
  elif code==KEY_R: activate(h,h.armory_slot,1)
  elif code==KEY_U: activate(h,h.armory_slot,2)
@@ -218,11 +228,11 @@ static func click(h,p):
  for j in 5:
   if button(9,j).has_point(local): return activate(h,9,j)
 
-static func preview(h,i,rect):
+static func preview(h,i,rect,dim=false):
  var sheet=h.art.armory
  var size=sheet.get_size()/3.
  var src=Rect2(Vector2(i%3,i/3)*size,size)
- h.draw_texture_rect_region(sheet,rect,src)
+ h.draw_texture_rect_region(sheet,rect,src,Color("c2b4a4") if dim else Color.WHITE)
 
 static func pips(h,x,y,n):
  for k in 3: h.box(x+k*15,y,12,4,h.GOLD if k<n else h.LINE)
@@ -236,11 +246,18 @@ static func card(h,a,i,origin):
  var selected=h.armory_slot==i
  var equipped=a.weapon==i
  var hover=rect.has_point(h.pointer)
- var tone=h.GOLD if selected else (h.IVORY if hover else h.LINE)
+ var affordable=A.PRICE[i]<=a.gold
+ var tone=h.GOLD if selected else (h.TEAMS[0] if equipped else h.FAINT)
  h.finish.face(h,rect,hover,selected,h.GOLD)
- h.keycap(x+10,y+9,str(i+1),tone if selected else h.FAINT)
- h.label(x+44,y+26,A.NAMES[i],19,h.IVORY,h.title)
- preview(h,i,Rect2(x+18,y+31,176,66))
+ h.gradient(Rect2(x+3,y+3,206,95),Color("160d0999"),Color("140e0c22"))
+ if selected:
+  h.box(x+4,y+3,204,2,h.GOLD)
+  for edge in [x+4,x+206]: h.box(edge,y+4,2,12,h.GOLD)
+ h.keycap(x+10,y+9,str(i+1),tone)
+ h.label(x+44,y+26,A.NAMES[i],19,h.GOLD if selected else h.IVORY,h.title)
+ if equipped: h.glyph("check",x+191,y+20,h.TEAMS[0],.85)
+ preview(h,i,Rect2(x+18,y+31,176,66),not owned and not affordable and not selected and not hover)
+ h.box(x+5,y+98,202,30,Color(h.BASE,.66))
  if owned:
   var color=h.TEAMS[0] if A.stock(a,i)>0 else h.TEAMS[1]
   var state="Equipped" if equipped else "Owned"
@@ -248,18 +265,20 @@ static func card(h,a,i,origin):
   h.label(x+12,y+119,state,14,color,h.bold)
   var count="%d / %d"%[a.ammo[i],a.reserve[i]] if i not in A.BOMBS else "× %d"%a.ammo[i]
   h.label(x+165,y+119,count,15,h.IVORY,h.bold,true)
-  if a.tuning[i]>0: pips(h,x+12,y+124,a.tuning[i])
+  if a.tuning[i]>0: pips(h,x+74,y+112,a.tuning[i])
  else:
-  var ready=A.PRICE[i]<=a.gold
   h.label(x+12,y+119,A.INFO[i],14,h.FAINT)
-  h.atlas.resource(Vector2(x+154,y+114),0,.78)
-  h.label(x+169,y+119,A.PRICE[i],15,h.GOLD if ready else h.FAINT,h.bold)
+  h.art.painting(h,Rect2(x+144,y+105,17,17),h.art.COIN,Color.WHITE if affordable else h.FAINT)
+  h.label(x+168,y+120,A.PRICE[i],16,h.GOLD if affordable else h.FAINT,h.bold)
 
 static func stat(h,x,y,title,value,ratio,reference=-1.):
  h.label(x,y,title,15,h.FAINT,h.bold)
- h.bar(x+106,y-9,124,6,ratio,h.TEAMS[0])
- if reference>=0.: h.box(x+105+124*minf(reference,1.),y-13,3,14,h.GOLD)
- h.label(x+276,y,value,15,h.IVORY,h.bold,true)
+ h.bar(x+100,y-10,136,7,ratio,h.TEAMS[0])
+ if reference>=0.:
+  var marker=x+100+136*clampf(reference,0.,1.)
+  h.box(marker-2,y-15,4,17,h.BASE)
+  h.box(marker-1,y-14,2,15,h.GOLD)
+ h.label(x+277,y,value,16,h.IVORY,h.bold,true)
 
 static func details(h,a,origin):
  var i=h.armory_slot
@@ -267,66 +286,75 @@ static func details(h,a,origin):
  var y=origin.y
  var owned=A.owned(a,i)
  var bomb=i in A.BOMBS
- h.gradient(Rect2(x-19,y+74,352,451),Color("45271a"),h.BASE)
- h.draw_rect(Rect2(x-19,y+74,352,451),h.LINE,false)
+ var well=Rect2(x-19,y+74,352,451)
+ h.finish.inset(h,well)
+ h.gradient(well.grow(-2),Color("573624a0"),Color("180e09b9"))
+ h.draw_rect(well,h.LINE,false)
  h.label(x,y+109,A.NAMES[i],29,h.IVORY,h.title)
  h.label(x,y+132,A.INFO[i],15,h.GOLD,h.bold)
  if A.DAMAGE[i]>0: pips(h,x+270,y+103,a.tuning[i])
- preview(h,i,Rect2(x+13,y+138,288,108))
+ preview(h,i,Rect2(x+29,y+138,256,96))
  var damage=power(a,i)
+ var held=a.weapon
+ var compare=held!=i and held not in A.BOMBS and not bomb
  if bomb:
   var radius=A.blast_radius(i)
-  stat(h,x,y+275,"Radius","%.2f m"%radius,radius/10.)
-  if i==2: stat(h,x,y+304,"Peak hit",damage,damage/320.)
-  else: stat(h,x,y+304,"Duration","3 s" if i==3 else "9 s",.333 if i==3 else 1.)
-  stat(h,x,y+333,"Charges",a.ammo[i] if owned else A.CAPACITY[i],float(a.ammo[i])/A.CAPACITY[i] if owned else 1.)
+  stat(h,x,y+254,"Radius","%.2f m"%radius,radius/10.)
+  if i==2: stat(h,x,y+282,"Peak hit",damage,damage/320.)
+  else: stat(h,x,y+282,"Duration","3 s" if i==3 else "9 s",.333 if i==3 else 1.)
+  stat(h,x,y+310,"Charges",a.ammo[i] if owned else A.CAPACITY[i],float(a.ammo[i])/A.CAPACITY[i] if owned else 1.)
  else:
-  var held=a.weapon
-  var compare=held!=i and held not in A.BOMBS
   if compare:
    h.box(x+157,y+121,3,13,h.GOLD)
    h.label(x+168,y+133,A.NAMES[held],14,h.FAINT,h.bold)
   var ceiling=A.DAMAGE[A.SNIPER]*(1.+A.POWER[-1]*.01)*a.power
-  stat(h,x,y+275,"Damage",damage,damage/ceiling,power(a,held)/ceiling if compare else -1.)
-  stat(h,x,y+304,"Range","%d m"%A.RANGE[i],A.RANGE[i]/55.,A.RANGE[held]/55. if compare else -1.)
-  stat(h,x,y+333,"Fire rate","%.1f/s"%(1./A.RATE[i]),.14/A.RATE[i],.14/A.RATE[held] if compare else -1.)
- var caption="Includes %d charges"%A.CAPACITY[i] if bomb else "%d + %d rounds    ·    %.2f s reload"%[A.CAPACITY[i],A.RESERVE[i],A.RELOAD[i]]
- if owned and not bomb: caption="%d loaded    ·    %d reserve    ·    %.2f s reload"%[a.ammo[i],a.reserve[i],A.RELOAD[i]]
- if not owned and a.gold<A.PRICE[i]: caption="Need %d more gold"%(A.PRICE[i]-a.gold)
+  stat(h,x,y+254,"Damage",damage,damage/ceiling,power(a,held)/ceiling if compare else -1.)
+  stat(h,x,y+282,"Range","%d m"%A.RANGE[i],A.RANGE[i]/55.,A.RANGE[held]/55. if compare else -1.)
+  stat(h,x,y+310,"Fire rate","%.1f/s"%(1./A.RATE[i]),.14/A.RATE[i],.14/A.RATE[held] if compare else -1.)
+ var fastest=A.SPEED.max()
+ stat(h,x,y+338,"Move speed","%d%%"%roundi(100*A.SPEED[i]),A.SPEED[i]/fastest,A.SPEED[held]/fastest if compare else -1.)
+ var caption="%d + %d rounds    ·    %.2f s reload"%[A.CAPACITY[i],A.RESERVE[i],A.RELOAD[i]]
+ if owned: caption="%d loaded    ·    %d reserve    ·    %.2f s reload"%[a.ammo[i],a.reserve[i],A.RELOAD[i]]
+ if bomb: caption="Refills at base   ·   %d gold"%A.COST[i]
  if owned and A.stock(a,i)==0: caption="Refill here to use this slot" if A.home(a) else "Return to base for supplies"
- h.label(x+157,y+376,caption,15,h.FAINT,h.bold,true)
- for j in 3:
-  var rect=button(i,j)
-  rect.position+=origin
-  var info=option(a,i,j)
-  var cost=info[1]
-  var ready=cost>=0 and a.gold>=cost and a.hp>0
-  var active=j==0 and ready
-  var ink=h.BASE if active else (h.IVORY if ready else h.FAINT)
-  h.draw_rect(rect,h.GOLD if active else h.PANEL)
-  if ready and rect.has_point(h.pointer): h.draw_rect(rect,Color(h.IVORY,.15))
-  h.draw_rect(rect,h.GOLD if ready and not active else h.LINE,false)
-  var c=rect.get_center()
-  var text=info[2]
-  if j==0:
-   if cost>0: text+="    ·    %d gold"%cost
-   if active: text+="     [Enter]"
-   h.label(c.x,c.y+6,text,18,ink,h.bold,true)
-  else:
-   if not owned:
-    var future="%d gold"%A.upgrade_cost(0) if A.DAMAGE[i]>0 else "Unavailable"
-    if j==1: future="%d gold"%A.COST[i] if A.COST[i] else "Free"
-    action_text(h,c,"Refill at base" if j==1 else "Upgrade",future,ink)
-   elif j==2 and not A.DAMAGE[i]: action_text(h,c,"Damage","Unavailable",ink)
-   else:
-    var price="%d gold"%cost if cost>0 else ("Free" if cost==0 else text)
-    var title="Refill" if j==1 else "Damage"
-    if cost>=0: title="R   Refill" if j==1 else "U   "+text+" dmg"
-    action_text(h,c,title,price,h.GOLD if ready else ink)
+ h.box(x,y+352,314,1,Color(h.LINE,.4))
+ h.label(x+157,y+381,caption,h.fit(caption,h.bold,15,308),h.FAINT,h.bold,true)
+ for j in 3: purchase_button(h,a,i,j,origin)
 
-static func action_text(h,c,title,detail,ink):
- h.label(c.x,c.y-3,title,15,ink,h.bold,true)
- h.label(c.x,c.y+16,detail,14,h.FAINT,h.bold,true)
+static func purchase_button(h,a,i,j,origin):
+ var rect=button(i,j)
+ rect.position+=origin
+ var c=rect.get_center()
+ var info=option(a,i,j)
+ var text=info[2]
+ var cost=info[1]
+ var ready=cost>=0 and a.gold>=cost and a.hp>0
+ var hover=rect.has_point(h.pointer)
+ if ready and j==0: h.finish.gold(h,rect,hover)
+ elif ready: h.finish.face(h,rect,hover,true,h.GOLD)
+ else: h.finish.inset(h,rect)
+ if j==0:
+  if cost>0: text+="   ·   %d gold"%cost
+  if ready: text+="      [Enter]"
+  elif cost>a.gold: text+="   ·   Need %d more"%(cost-a.gold)
+  var equipped=a.weapon==i and A.stock(a,i)>0
+  var ink=h.BASE if ready else (h.TEAMS[0] if equipped else h.FAINT)
+  if not ready: h.glyph("check" if equipped else "lock",rect.position.x+21,c.y,ink,.8)
+  h.label(c.x,c.y+6,text,h.fit(text,h.bold,18,258),ink,h.bold,true)
+  return
+ var label="Refill" if j==1 else "Damage"
+ var detail=text
+ if not A.owned(a,i): detail="Buy first"
+ elif j==2 and not A.DAMAGE[i]: detail="Unavailable"
+ elif cost>=0:
+  if j==2: label=text+" dmg"
+  detail="%d gold"%cost if cost>0 else "Free"
+  if cost>a.gold: detail="Need %d more"%(cost-a.gold)
+ if ready:
+  h.keycap(rect.position.x+8,c.y-11,"R" if j==1 else "U")
+  c.x+=14
+ h.label(c.x,c.y-3,label,h.fit(label,h.bold,15,117),h.GOLD if ready else h.FAINT,h.bold,true)
+ h.label(c.x,c.y+16,detail,14,h.IVORY if ready else h.FAINT,h.bold,true)
 
 static func equipment(h,a,origin,j):
  var rect=button(9,j)
@@ -335,10 +363,11 @@ static func equipment(h,a,origin,j):
  var y=rect.position.y
  var info=option(a,9,j)
  var cost=info[1]
- var ready=cost>=0 and cost<=a.gold
+ var ready=cost>=0 and cost<=a.gold and a.hp>0
  var hover=rect.has_point(h.pointer)
  var equipped=cost<0
- h.finish.face(h,rect,hover, equipped,h.TEAMS[0] if equipped else h.GOLD)
+ if equipped or ready: h.finish.face(h,rect,hover and ready,equipped,h.TEAMS[0] if equipped else h.GOLD)
+ else: h.finish.inset(h,rect)
  var title="Swift boots" if j==0 else Armor.NAMES[j-1]
  var note="Each rank adds 6% speed and extra HP."
  h.art.badge(h,Vector2(x+31,y+34 if j==0 else y+43),8 if j==0 else 31+j,44,h.BRASS if ready else h.LINE)
@@ -349,11 +378,14 @@ static func equipment(h,a,origin,j):
   if j-1!=Armor.VEST: note+="  +%d HP"%Armor.HEALTH[j-1]
  if cost>a.gold: note+="  Need %d more gold."%(cost-a.gold)
  h.explain(rect,title,note)
- h.label(x+60,y+24,title,18,h.IVORY,h.title)
- h.label(x+60,y+46,info[2],14,h.TEAMS[0],h.bold)
+ h.label(x+60,y+24,title,h.fit(title,h.title,19,134),h.IVORY,h.title)
+ h.label(x+60,y+46,info[2],15,h.TEAMS[0] if ready or equipped else h.FAINT,h.bold)
  var status="Max rank" if j==0 else "Equipped"
+ var tint=h.GOLD if ready else (h.TEAMS[0] if equipped else h.FAINT)
  if not equipped: status="%d gold"%cost
- h.label(x+60,y+69,status,15,h.GOLD if ready else (h.TEAMS[0] if equipped else h.FAINT),h.bold)
+ if ready: h.art.painting(h,Rect2(x+60,y+56,16,16),h.art.COIN)
+ else: h.glyph("check" if equipped else "lock",x+68,y+64,tint,.63)
+ h.label(x+82,y+69,status,15,tint,h.bold)
 
 static func market(h,a):
  var origin=panel(h).position
@@ -369,17 +401,21 @@ static func market(h,a):
  h.glyph("home",x+275,y+34,h.TEAMS[0] if A.home(a) else h.FAINT,.85)
  h.label(x+299,y+40,"Base supplies available" if A.home(a) else "Refill at base   ·   M for supply chests",16,h.FAINT,h.bold)
  h.art.painting(h,Rect2(x+878,y+22,24,24),h.art.COIN)
- h.label(x+910,y+41,"%d gold"%a.gold,19,h.GOLD,h.bold)
- h.label(x+1045,y+43,"×",26,h.IVORY,h.bold,true)
+ var balance="%d gold"%a.gold
+ h.label(x+910,y+41,balance,h.fit(balance,h.bold,19,106),h.GOLD,h.bold)
+ var close=Rect2(origin+CLOSE.position,CLOSE.size)
+ h.draw_circle(close.get_center(),17,h.BRASS,true,-1,true)
+ h.draw_circle(close.get_center(),15,h.Build.RED.lightened(.14) if h.hovered(close) else h.Build.RED,true,-1,true)
+ h.label(x+1045,y+41,"×",24,h.IVORY,h.bold,true)
  h.box(x+24,y+64,1032,1,h.LINE)
  for col in 3:
   h.label(x+24+col*222,y+94,["LIGHT & RAPID","HEAVY & SCOPED","UTILITY"][col],14,h.FAINT,h.bold)
  for i in 9: card(h,a,i,origin)
  details(h,a,origin)
  h.box(x+24,y+543,1032,1,h.LINE)
- h.label(x+24,y+574,"ARMOR",14,h.FAINT,h.bold)
- h.label(x+856,y+574,"UPGRADES",14,h.FAINT,h.bold)
+ h.section(x+24,y+574,824,"ARMOR    %d / %d"%[a.items.size(),Cmd.ITEM_LIMIT])
+ h.section(x+856,y+574,200,"BOOTS    %d / 3"%a.boots)
  for j in 5: equipment(h,a,origin,j)
- h.label(x+24,y+702,"1–9   Inspect      Enter   Buy or equip      R   Refill      U   Upgrade",15,h.FAINT,h.bold)
+ h.label(x+24,y+702,"1–9 or arrows   Inspect      Enter   Buy or equip      R   Refill      U   Upgrade",15,h.FAINT,h.bold)
  h.label(x+951,y+702,"K   Close",15,h.GOLD,h.bold)
  h.draw_tip()

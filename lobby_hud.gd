@@ -100,24 +100,29 @@ static func draw(h):
  var lobby=game.lobby
  h.box(0,0,h.size.x,h.size.y,Color("120806bd"))
  h.frame(x,y,844,616)
- h.crown(Vector2(x+422,y+42),h.GOLD,.9)
- h.label(x+422,y+97,"Private lobby" if lobby.key!="" else "Open lobby",42,h.IVORY,h.title,true)
- h.label(x+422,y+129,"%d / 8 joined     ·     Bots fill open seats"%game.sim.humans.size(),17,h.FAINT,h.body,true)
+ h.crown(Vector2(x+56,y+37),h.GOLD,.85)
+ h.label(x+96,y+49,"Private lobby" if lobby.key!="" else "Open lobby",31,h.IVORY,h.display)
+ h.label(x+744,y+44,"%d / 8 joined"%game.sim.humans.size(),18,h.GOLD,h.bold,true)
+ var intro="Share the invite with friends." if host else "Waiting for the host to start."
+ h.label(x+36,y+105,intro+"   Bots play any unfilled roles.",17,h.FAINT)
  for team in 2:
   var left=x+36+team*396
   var c=h.TEAMS[team]
-  h.section(left,y+175,376,Roster.TEAMS[team].to_upper())
+  var count=0
+  for job in Roster.TEAM_SIZE:
+   if game.sim.humans.has(Roster.slot(team,job)): count+=1
+  team_header(h,left,y+133,376,team,count)
   for role in 4:
    var id=Roster.slot(team,role)
-   var top=y+190+role*54
+   var top=y+181+role*54
    var taken=game.sim.humans.has(id)
    var mine=id==game.me
    var seat=Rect2(left,top,376,48)
    h.finish.face(h,seat,false,taken,c)
-   if mine: h.box(left,top,3,48,h.GOLD)
+   if mine: h.draw_rect(seat,h.GOLD,false,2.)
    h.art.badge(h,Vector2(left+30,top+24),h.art.ROLE+role,36,c if taken else h.LINE,Color.WHITE if taken else h.FAINT)
    h.label(left+60,top+32,h.role_names[role],23,h.IVORY,h.title)
-   var state="Held" if lobby.held(id) else "Open"
+   var state="Reserved" if lobby.held(id) else "Open"
    if host and taken and not mine:
     h.button(left+267,top+6,101,36,REMOVE+id,"Remove")
    else:
@@ -126,13 +131,17 @@ static func draw(h):
   h.section(x+36,y+437,772,"HOST ADDRESS    /    UDP %d"%game.PORT)
   game.share_address.position=Vector2(x+36,y+450)
   game.share_address.size=Vector2(392,44)
-  h.button(x+438,y+450,132,44,39,"Next IP")
+  if lobby.addresses.size()>1: h.button(x+438,y+450,132,44,39,"Next IP")
+  else: game.share_address.size.x=534
   h.button(x+580,y+450,228,44,38,h.invite_caption(),true)
   var hint="Invite includes the password. Share it privately." if lobby.key!="" else "Anyone with the address can join."
   if lobby.endpoint=="127.0.0.1": hint="This address works on this device only. Enter a reachable address for friends."
   h.label(x+36,y+518,hint,16,h.FAINT)
  else:
-  h.label(x+422,y+475,"Waiting for the host to start",23,h.GOLD,h.bold,true)
+  h.art.portrait(h,Vector2(x+79,y+469),36,Roster.role(game.me),h.Loadouts.lineage(game.sim,game.sim.u[game.me]),h.GOLD)
+  var job=Roster.role(game.me)
+  h.label(x+137,y+461,h.Welcome.OPENINGS[job][0],24,h.GOLD,h.title)
+  h.label(x+137,y+489,h.Welcome.OPENINGS[job][1],17,h.IVORY)
  h.button(x+36,y+546,216,46,31,"Close lobby" if host else "Disconnect")
  if host: h.button(x+482,y+546,326,46,6,"START MATCH     ›")
 
@@ -140,55 +149,138 @@ const Matching=preload("res://matchmaking.gd")
 const PICK=50
 const CONFIRM=60
 
+const RACE=100
+
+# Bind a race tile to its seat as well as its index. A live refresh can
+# invalidate a choice between the frame being drawn and the next click.
 static func choose(game,button):
+ var m=game.matcher
  if button==31: game.leave_match()
+ elif m.pending: return
+ elif button>=RACE:
+  var id=(button-RACE)/4
+  if id!=m.selected or not Matching.available(m.states,id) or m.states[id]!=Matching.OPEN: return
+  var role=Roster.role(id)
+  var race=(button-RACE)%4
+  if race<game.Loadouts.count(role): game.choices[role]=race
  elif button>=CONFIRM: game.confirm_seat(button-CONFIRM)
- elif button>=PICK: game.matcher.select(button-PICK)
+ elif button>=PICK: m.select(button-PICK)
+
+static func picker_key(game,code):
+ var m=game.matcher
+ if m.pending: return
+ if code in [KEY_ENTER,KEY_KP_ENTER]:
+  if m.selected>=0: game.confirm_seat(m.selected)
+ elif code in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
+  var slot=m.selected
+  if slot<0: return m.select(m.recommended)
+  var step=-1 if code in [KEY_LEFT,KEY_UP] else 1
+  if code in [KEY_LEFT,KEY_RIGHT]:
+   slot=Roster.slot(1-Roster.team(slot),Roster.role(slot))
+   step=1
+  else: slot=Roster.slot(Roster.team(slot),posmod(Roster.role(slot)+step,Roster.TEAM_SIZE))
+  for i in Roster.TEAM_SIZE:
+   var id=Roster.slot(Roster.team(slot),posmod(Roster.role(slot)+i*step,Roster.TEAM_SIZE))
+   if Matching.available(m.states,id): return m.select(id)
+ elif code>=KEY_1 and code<=KEY_4 and m.selected>=0:
+  choose(game,RACE+m.selected*4+code-KEY_1)
+
+static func team_header(h,x,y,width,t,count):
+ var c=h.TEAMS[t]
+ h.gradient(Rect2(x,y,width,40),Color(c,.23),Color(c,.03),true)
+ h.box(x,y,3,40,c)
+ h.crown(Vector2(x+27,y+21),c,.57)
+ h.label(x+55,y+28,Roster.TEAMS[t],22,h.IVORY,h.display)
+ h.label(x+width-48,y+27,"%d / 4"%count,18,c,h.bold,true)
+
+static func seat_card(h,rect,slot):
+ var m=h.game.matcher
+ var state=m.states[slot]
+ var free=Matching.available(m.states,slot)
+ var selected=m.selected==slot
+ var role=Roster.role(slot)
+ var c=h.TEAMS[Roster.team(slot)]
+ var x=rect.position.x
+ var y=rect.position.y
+ if free and not m.pending: h.tile(rect,PICK+slot,selected,c)
+ else:
+  h.box(x,y,rect.size.x,rect.size.y,Color(h.BASE,.82))
+  h.draw_rect(rect,Color(c if selected else h.LINE,.55),false)
+ h.art.badge(h,Vector2(x+32,y+30),h.art.ROLE+role,42,c if free else h.LINE,Color.WHITE if free else Color("98847c"))
+ h.label(x+66,y+26,h.role_names[role],22,h.IVORY if free else h.FAINT,h.title)
+ var summary=h.Welcome.ROLES[role][0] if state<0 else Roster.RACES[state]+"   ·   Inherit character"
+ h.label(x+66,y+48,summary,15,h.FAINT)
+ var info="Held" if state==Matching.HELD else "Joined"
+ if free: info="Best fit" if m.recommended==slot else "Open"
+ var tx=rect.end.x-80
+ if not free: h.glyph("lock",tx-39,y+30,h.FAINT,.63)
+ if free and m.recommended==slot: h.box(tx-44,y+15,88,30,Color(h.GOLD,.12))
+ h.label(tx,y+36,info,16,h.GOLD if free and slot==m.recommended else (c if free else h.FAINT),h.bold,true)
+
+static func race_strip(h,x,y):
+ var g=h.game
+ var m=g.matcher
+ if m.selected<0:
+  var tip="All seats taken. Waiting for an opening…"
+  if m.recommended>=0: tip="Your seat was taken. Choose another open role."
+  h.label(x+434,y+58,tip,23,h.GOLD,h.title,true)
+  return
+ var id=m.selected
+ var role=Roster.role(id)
+ var fixed=m.states[id]>=0
+ var race=m.states[id] if fixed else g.choices[role]
+ var c=h.TEAMS[Roster.team(id)]
+ var section=Roster.TEAMS[Roster.team(id)].to_upper()+"   /   "+h.role_names[role].to_upper()
+ h.section(x,y+19,868,section+("    ·    INHERITED" if fixed else "    ·    CHOOSE RACE"))
+ if fixed:
+  h.art.portrait(h,Vector2(x+31,y+70),26,role,race,c)
+  h.label(x+76,y+65,h.Loadouts.TITLES[role][race],23,h.IVORY,h.title)
+  h.label(x+76,y+90,"You take over this character with its existing race and progress.",16,h.FAINT)
+  return
+ var count=h.Loadouts.count(role)
+ var width=(868.-(count-1)*10)/count
+ for i in count:
+  var left=x+i*(width+10)
+  var rect=Rect2(left,y+36,width,68)
+  if not m.pending: h.tile(rect,RACE+id*4+i,i==race,c)
+  else: h.finish.face(h,rect,false,i==race,c)
+  h.art.portrait(h,Vector2(left+32,y+70),23,role,i,c if i==race else h.LINE)
+  h.label(left+66,y+65,Roster.RACES[i],20,h.IVORY,h.title)
+  var caption=h.Loadouts.TITLES[role][i]
+  h.label(left+66,y+87,caption,h.fit(caption,h.bold,15,width-92),h.FAINT,h.bold)
 
 static func draw_picker(h):
  h.buttons.clear()
  var g=h.game
  var m=g.matcher
- var x=h.size.x*.5-422
- var y=h.size.y*.5-311
+ var x=h.size.x*.5-468
+ var y=h.size.y*.5-346
  var sizes=Matching.counts(m.states)
  h.box(0,0,h.size.x,h.size.y,Color("120806ce"))
- h.frame(x,y,844,622)
- h.crown(Vector2(x+422,y+43),h.GOLD,.9)
- h.label(x+422,y+98,"Choose your seat",42,h.IVORY,h.title,true)
+ h.frame(x,y,936,692)
+ h.crown(Vector2(x+56,y+37),h.GOLD,.85)
+ h.label(x+96,y+49,"Choose your seat",31,h.IVORY,h.display)
+ var left=maxi(0,ceili(m.deadline-g.elapsed))
+ var time_color=h.GOLD if left>10 else h.TEAMS[1]
+ h.glyph("clock",x+781,y+37,time_color,.94)
+ h.label(x+803,y+43,"%ds to join"%left,18,time_color,h.bold)
+ h.bar(x+12,y+69,912,3,left/Matching.BROWSE_SECONDS,time_color)
  var phase="Match in progress" if m.live else "Waiting room"
- h.label(x+422,y+131,"%s     ·     %ds to join"%[phase,maxi(0,ceili(m.deadline-g.elapsed))],17,h.FAINT,h.body,true)
- for t in 2:
-  var left=x+36+t*396
-  var c=h.TEAMS[t]
-  h.section(left,y+174,376,"%s     %d / 4"%[Roster.TEAMS[t].to_upper(),sizes[t]])
-  for r in 4:
-   var slot=Roster.slot(t,r)
-   var top=y+191+r*64
-   var free=Matching.available(m.states,slot)
-   var state=m.states[slot]
-   var selected=m.selected==slot
-   var rect=Rect2(left,top,376,56)
-   if free: h.tile(rect,PICK+slot,selected,c)
-   else: h.box(left,top,376,56,h.BASE)
-   h.art.badge(h,Vector2(left+31,top+28),h.art.ROLE+r,38,c if free else h.LINE,Color.WHITE if free else h.FAINT)
-   h.label(left+62,top+36,h.role_names[r],23,h.IVORY if free else h.FAINT,h.title)
-   var info="Held" if state==Matching.HELD else "Joined"
-   if free: info="Best fit" if m.recommended==slot else "Open"
-   var recommended=free and m.recommended==slot
-   if recommended: h.box(left+254,top+13,92,30,Color(h.GOLD,.13))
-   h.label(left+300,top+34,info,16,h.GOLD if recommended else h.FAINT,h.bold,true)
- var tip="All seats taken. Waiting for an opening…"
- if m.lost and m.recommended>=0: tip="Seat changed. Select another open role."
- if m.selected>=0:
-  var role=Roster.role(m.selected)
-  var fixed=m.states[m.selected]>=0
-  var race=m.states[m.selected] if fixed else g.choices[role]
-  var team=Roster.team(m.selected)
-  tip="%s   ·   %s   ·   %s"%[Roster.TEAMS[team],h.role_names[role],Roster.RACES[race]]
-  if fixed: tip+="   ·   Inherited"
-  var caption="Joining…" if m.pending else "JOIN "+Roster.TEAMS[team].to_upper()+"     ›"
-  h.button(x+482,y+540,326,50,CONFIRM+m.selected,caption,true)
- h.label(x+422,y+482,tip,21,h.IVORY,h.bold,true)
- h.label(x+422,y+511,"Best fit favors balanced teams and your preferred role.",16,h.FAINT,h.body,true)
- h.button(x+36,y+540,216,50,31,"Back")
+ h.label(x+34,y+104,phase+"    ·    Best fit favors balanced teams and your preferred role.",17,h.FAINT)
+ for team in 2:
+  var start=x+34+team*440
+  team_header(h,start,y+127,428,team,sizes[team])
+  for r in Roster.TEAM_SIZE:
+   seat_card(h,Rect2(start,y+175+r*66,428,60),Roster.slot(team,r))
+ race_strip(h,x+34,y+455)
+ h.box(x+34,y+581,868,1,h.LINE)
+ h.button(x+34,y+606,146,52,31,"Esc    Back")
+ var keys="Arrows   Seat"
+ if m.selected>=0 and m.states[m.selected]==Matching.OPEN: keys+="      1–%d   Race"%h.Loadouts.count(Roster.role(m.selected))
+ if not m.pending: h.label(x+202,y+638,keys,16,h.FAINT,h.bold)
+ if m.selected<0: return
+ var caption="Join "+Roster.TEAMS[Roster.team(m.selected)]+"   ·   "+h.role_names[Roster.role(m.selected)]
+ if m.pending: h.label(x+734,y+638,"Joining…",19,h.GOLD,h.bold,true)
+ else:
+  h.button(x+566,y+606,336,52,CONFIRM+m.selected,caption,true)
+  h.label(x+514,y+638,"Enter",16,h.GOLD,h.bold,true)

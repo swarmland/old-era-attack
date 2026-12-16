@@ -146,22 +146,15 @@ func _ready():
  hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  add_child(comms)
  hud.add_child(address)
- var entry=StyleBoxFlat.new()
- entry.bg_color=Color("24150e")
- entry.border_color=Color("95724d")
- entry.set_border_width_all(1)
- entry.content_margin_left=14
- address.add_theme_font_override("font",hud.body)
- address.add_theme_stylebox_override("normal",entry)
- address.add_theme_color_override("font_color",Color("fff3d9"))
+ hud.finish.entry(hud,address,18)
  address.placeholder_text="Paste invite or enter host address"
  address.max_length=320
- address.text_changed.connect(func(value): address.secret=Lobby.is_invite(value))
+ address.text_changed.connect(func(value):
+  address.secret=Lobby.is_invite(value)
+  if mode=="menu" and hud.lobby_mode==2: status="")
  share_address=LineEdit.new()
  hud.add_child(share_address)
- share_address.add_theme_font_override("font",hud.body)
- share_address.add_theme_stylebox_override("normal",entry)
- share_address.add_theme_font_size_override("font_size",17)
+ hud.finish.entry(hud,share_address,17)
  share_address.max_length=253
  share_address.placeholder_text="Reachable host address"
  share_address.hide()
@@ -169,7 +162,6 @@ func _ready():
   lobby.endpoint=value.strip_edges()
   lobby.feedback_until=0.)
 
- address.add_theme_font_size_override("font_size",18)
  address.text_submitted.connect(func(_value):
   if mode=="menu" and hud.lobby_mode==2: start("join",true,true))
  address.text="127.0.0.1"
@@ -993,7 +985,12 @@ func map_input(e):
    look_at_map(atlas.unproject(e.position))
    return true
   if e is InputEventMouseButton and e.pressed:
-   if eagle and not atlas.expanded and hud.objective_rect.has_point(e.position): return hud.sidebar_click(e.position,player_role)
+   if eagle and not atlas.expanded and e.button_index==MOUSE_BUTTON_LEFT:
+    if hud.objective_rect.has_point(e.position): return hud.sidebar_click(e.position,player_role)
+    var shop=hud.Field.SHOP if hud.focused() else hud.ShooterHUD.SHOP
+    if shop.has_point(e.position):
+     set_build(true)
+     return true
    var ally=hud.Field.ally_at(hud,e.position)
    if ally>=0:
     if e.button_index==1 and sim.u.has(ally): look_at_map(sim.u[ally].p)
@@ -1041,7 +1038,7 @@ func map_input(e):
      zoom=clampf(zoom+(3 if e.button_index==5 else -3),16,88)
     return true
    if atlas.panel.has_point(e.position) or atlas.expanded:
-    if e.button_index==1: set_map(not atlas.expanded)
+    if e.button_index==1 and atlas.dismiss_at(e.position): set_map(not atlas.expanded)
     return true
  return false
 
@@ -1113,7 +1110,9 @@ func _unhandled_input(e):
   return
  if lobby.staging or matcher.visible():
   if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT: hud.click(e.position)
-  elif e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_ESCAPE: leave_match(true)
+  elif e is InputEventKey and e.pressed and not e.echo:
+   if e.keycode==KEY_ESCAPE: leave_match(true)
+   elif matcher.visible(): hud.LobbyHUD.picker_key(self,e.keycode)
   return
  if stroke.size():
   if me<0 or not active_input() or sim.u[me].hp<=0 or (e is InputEventKey and e.keycode==KEY_ESCAPE):
@@ -1155,19 +1154,15 @@ func _unhandled_input(e):
  if me<0 or options:
   if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT: hud.click(e.position)
   elif e is InputEventKey and e.pressed and not e.echo and mode=="menu" and not address.has_focus():
-   match e.keycode:
-    KEY_UP,KEY_DOWN: pick=posmod(pick+(1 if e.keycode==KEY_DOWN else -1),Roster.TEAM_SIZE)
-    KEY_LEFT,KEY_RIGHT:
-     hud.customizing=true
-     choose_lineage(posmod(selection()+(1 if e.keycode==KEY_RIGHT else -1),Loadouts.count(pick)))
-    KEY_ENTER,KEY_KP_ENTER: start(["solo","host","join"][hud.lobby_mode],true,true)
+   hud.Welcome.key(hud,e.keycode)
   return
  if sim.winner>=0:
   if e is InputEventMouseButton and e.pressed and e.button_index==1: hud.click(e.position)
   return
  if build_open and not (e is InputEventKey and e.keycode in [KEY_K,KEY_TAB,KEY_M]):
-  if player_role==Roster.SHOOTER and e is InputEventKey and e.pressed and not e.echo:
-   hud.ShooterHUD.key(hud,e.keycode)
+  if e is InputEventKey and e.pressed and not e.echo:
+   if player_role==Roster.SHOOTER: hud.ShooterHUD.key(hud,e.keycode)
+   elif Roster.click_hero(player_role): hud.Build.key(hud,e)
   if e is InputEventMouseButton and e.pressed and e.button_index==1:
    if player_role==Roster.SHOOTER: hud.ShooterHUD.click(hud,e.position)
    else: hud.Build.click(hud,e.position)
@@ -1209,7 +1204,7 @@ func _unhandled_input(e):
  if tutorial_paused():
   if e is InputEventMouseButton and e.pressed and e.button_index==1:
    if hud.atlas.expanded and hud.atlas.switch_rect().has_point(e.position): toggle_water()
-   elif hud.atlas.panel.has_point(e.position) and not hud.atlas.bounds.has_point(e.position): set_map(not hud.atlas.expanded)
+   elif hud.atlas.panel.has_point(e.position) and hud.atlas.dismiss_at(e.position): set_map(not hud.atlas.expanded)
   return
  if (not hud.atlas.expanded and not hud.focused() and not Roster.mouse_look(player_role)
   and e is InputEventMouseButton and e.button_index==1 and e.pressed and hud.SHORTCUTS.has_point(e.position)):

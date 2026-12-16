@@ -125,19 +125,45 @@ func action(h,card,id,j,ready,empowered,hue,a,duration,shifted):
  h.draw_rect(card,edge,false,2.)
  if remaining>0:
   h.draw_rect(card,Color("02091277"))
+  h.draw_circle(p,card.size.x*.34,Color("120905bb"),true,-1,true)
+  h.draw_arc(p,card.size.x*.37,0,TAU,48,Color("050508e8"),4.,true)
   h.draw_arc(p,card.size.x*.37,-PI/2,-PI/2+TAU*fraction,48,hue,3.,true)
-  h.label(p.x,p.y+5,"%.1f"%remaining,16 if h.focused() else 21,h.IVORY,h.bold,true)
+  var clock="%.1f"%(ceilf(remaining*10.)*.1) if remaining<5 else str(ceili(remaining))
+  h.label(p.x,p.y+6,clock,19 if h.focused() else 21,h.IVORY,h.bold,true)
  elif wizard and not ready and h.Build.P.rank(a,j)>0:
   h.box(card.end.x-29,card.end.y-20,28,19,h.BASE)
-  h.label(card.end.x-15,card.end.y-5,str(cost if shifted else h.Z.cost(a,j)),14,Color("93d8ff") if ready else h.TEAMS[1],h.bold,true)
+  h.label(card.end.x-15,card.end.y-5,str(cost if shifted else h.Z.cost(a,j)),14,h.TEAMS[1],h.bold,true)
  if empowered:
   h.draw_rect(card.grow(3),hue,false,2.)
   h.diamond(p.x,card.position.y,6,h.GOLD)
  var key=Rect2(x-3,card.end.y-21,25,24)
- if h.focused(): key=Rect2(x-2,card.end.y-15,17,17)
+ if h.focused(): key=Rect2(x-2,card.end.y-18,21,21)
  h.draw_rect(key,h.BASE)
  h.draw_rect(key,edge,false,1.)
- h.label(key.get_center().x,key.end.y-4,h.KEYS[j],14 if h.focused() else 16,h.IVORY,h.bold,true)
+ h.label(key.get_center().x,key.end.y-5,h.KEYS[j],16,h.IVORY,h.bold,true)
+
+func rank_badge(h,card,a,j,available):
+ var rank=h.Build.P.rank(a,j)
+ var p=card.position
+ if available:
+  h.draw_rect(card,h.GOLD,false,1.5)
+  var add=Vector2(card.end.x-9,p.y+9)
+  h.draw_circle(add,12,h.INK,true,-1,true)
+  h.draw_circle(add,10.5,h.GOLD,true,-1,true)
+  h.box(add.x-6,add.y-1,12,2,h.INK)
+  h.box(add.x-1,add.y-6,2,12,h.INK)
+ elif not rank:
+  var gate=h.Build.P.gate(a,j)
+  h.box(card.end.x-24,p.y,24,20,h.INK)
+  if gate>a.level: h.label(card.end.x-12,p.y+15,"L%d"%gate,14,h.GOLD,h.bold,true)
+  else: h.glyph("lock",card.end.x-12,p.y+10,h.FAINT,.65)
+ if rank<=0: return
+ var count=h.Build.P.GATES[j].size()
+ var start=Vector2(p.x+6,p.y+3) if h.focused() else Vector2(p.x+4,p.y+24)
+ for index in count:
+  var mark=start+(Vector2.RIGHT if h.focused() else Vector2.DOWN)*index*8
+  h.diamond(mark.x,mark.y,4.5,h.BASE)
+  h.diamond(mark.x,mark.y,3.2,h.GOLD if index<rank else h.LINE)
 
 func cast_bar(h,a,clock):
  var spell=a.spell

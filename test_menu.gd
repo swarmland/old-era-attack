@@ -49,6 +49,69 @@ func check_hero_bar(h,margin):
   check(bounds.grow_individual(-margin,0,-margin,0).encloses(card),"Skill %d clears portrait and resource displays"%i)
   if i: check(not card.intersects(h.skill_box(i-1)),"Skill %d has a separate click target"%i)
 
+func check_book(h):
+ var a=g.sim.u[g.me]
+ var origin=h.Build.bounds(h).position
+ var e=InputEventKey.new()
+ e.pressed=true
+ e.ctrl_pressed=true
+ e.keycode=KEY_Q
+ g._unhandled_input(e)
+ check(a.ranks[0]==1 and a.points==0 and g.build_open,"Ctrl learns a skill from the open book")
+ check(h.Build.skill_status(a,0)=="Level 3" and h.Build.skill_status(a,1)=="Unlearned","Rank gates and unlearned skills have distinct labels")
+ check(h.Build.rank_tip(h,a,0).contains("Rank 2"),"Skill preview gives the next rank")
+ a.gold=800
+ for code in [KEY_1,KEY_1,KEY_2,KEY_3]: key(code)
+ check(a.items==["Power","Power","Vitality","Blast"],"Top-row shopping keys work inside the book")
+ var price=a.gold
+ var spot=origin+h.Build.tonic_card(2).get_center()
+ h.Build.click(h,spot)
+ check(a.gold==price,"Last item cannot accidentally buy a tonic")
+ a.tonic_ready=g.sim.clock
+ h.Build.click(h,spot)
+ key(KEY_2)
+ check(a.gold==price-h.Tonics.PRICE and a.tonic==2,"Full book shows tonics with a shared cooldown")
+ h.Build.click(h,origin+h.Build.tile(15).get_center())
+ check(a.forged==1,"Forge remains accessible with a full inventory")
+ await refresh()
+
+func check_picker():
+ var h=g.hud
+ var picker=g.matcher
+ var old=g.choices.duplicate()
+ var seats=PackedInt32Array([-2,-1,-3,1,-1,-1,-1,-1])
+ picker.update(seats,0,1,g.choices)
+ picker.select(1)
+ g.mode="connecting"
+ g.connecting=g.elapsed
+ picker.deadline=g.elapsed+60.
+ await refresh()
+ check_targets("Seat picker")
+ click(h.LobbyHUD.RACE+4+2)
+ check(g.choices[1]==2,"Pick a race for an open role before confirming")
+ key(KEY_DOWN)
+ check(picker.selected==3,"Arrow navigation skips a reserved seat")
+ key(KEY_3)
+ check(g.choices[3]==old[3],"Inherited race is read only")
+ key(KEY_RIGHT)
+ key(KEY_2)
+ check(picker.selected==7 and g.choices[3]==1,"Switch teams and update an open character")
+ h.LobbyHUD.choose(g,h.LobbyHUD.RACE+4)
+ check(g.choices[1]==2,"Delayed clicks cannot edit a previous seat")
+ picker.pending=true
+ key(KEY_1)
+ key(KEY_UP)
+ check(g.choices[3]==1 and picker.selected==7,"Pending claims freeze race and role controls")
+ seats.fill(-2)
+ picker.pending=false
+ picker.update(seats,0,1,g.choices)
+ await refresh()
+ check(h.buttons.size()==1 and h.buttons[0][1]==31,"Full lobby leaves only Back")
+ g.mode="menu"
+ g.matcher=g.Matching.new()
+ g.choices=old
+ await refresh()
+
 func check_art():
  var h=g.hud
  var art=h.art
@@ -102,7 +165,15 @@ func run():
  await refresh()
  check_art()
  check(not g.address.visible and g.hud.lobby_mode==0,"Solo hides connection settings")
+ await check_picker()
  var h=g.hud
+ for job in 4:
+  key(KEY_1+job)
+  check(g.pick==job,"Number selects banner %d"%job)
+ for b in h.buttons:
+  if b[1]==1:
+   h.click(b[0].end-Vector2(3,3))
+   check(g.pick==3,"Empty space beside the pennant tip does not select a role")
  for job in [1,2,3,0]:
   click(job)
   await refresh()
@@ -131,6 +202,10 @@ func run():
  g.address.text=""
  click(6)
  check(g.mode=="menu" and g.status!="","Empty address keeps the lobby open")
+ await refresh()
+ check(h.buttons.any(func(b):return b[1]==24),"Connection errors leave sound settings accessible")
+ g.address.text_changed.emit("example.invalid")
+ check(g.status=="","Editing the address clears its previous validation warning")
  click(21)
  await refresh()
  check(not g.address.visible and g.hud.lobby_mode==1,"Host hides the address")
@@ -180,6 +255,7 @@ func run():
  check(g.hud.focused(),"Compact HUD is the gameplay default")
  var book_origin=h.Build.bounds(h).position
  g.set_build(true)
+ await check_book(h)
  h.Build.click(h,book_origin+Vector2(-15,140))
  check(g.build_open,"Clicking the leather binding keeps the book open")
  h.Build.click(h,book_origin+h.Build.CLOSE.get_center())
@@ -253,6 +329,8 @@ func run():
  g.mode="connecting"
  g.retry.ticket="temporary"
  g.retry.schedule(g.elapsed)
+ await refresh()
+ check(h.buttons.size()==1 and h.buttons[0][1]==23,"Reconnecting leaves only the cancel action")
  key(KEY_ESCAPE)
  check(g.mode=="menu" and g.retry.ticket.is_empty() and g.retry.until==0.,"Escape cancels reconnect and clears ticket")
  g.mode="connecting"

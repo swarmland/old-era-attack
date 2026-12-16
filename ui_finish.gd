@@ -54,6 +54,26 @@ func frame(h,r):
   for y in [r.position.y,r.end.y]:
    h.ornament(r.get_center().x,y,r.size.x*.32,h.GOLD)
 
+func entry(h,field:LineEdit,points:int):
+ var normal=StyleBoxFlat.new()
+ normal.bg_color=Color("21120d")
+ normal.border_color=h.LINE
+ normal.set_border_width_all(1)
+ normal.content_margin_left=13
+ normal.content_margin_right=13
+ var focus=normal.duplicate()
+ focus.draw_center=false
+ focus.border_color=h.GOLD
+ focus.set_border_width_all(2)
+ field.add_theme_font_override("font",h.body)
+ field.add_theme_font_size_override("font_size",points)
+ field.add_theme_stylebox_override("normal",normal)
+ field.add_theme_stylebox_override("focus",focus)
+ field.add_theme_color_override("font_color",h.IVORY)
+ field.add_theme_color_override("font_placeholder_color",h.FAINT)
+ field.add_theme_color_override("caret_color",h.GOLD)
+ field.add_theme_color_override("selection_color",Color("72431d"))
+
 func face(h,r,hover=false,selected=false,accent=Color("ebba71")):
  var tint=Color("cd392456") if selected else Color("7e47232b")
  var edge=accent if hover or selected else Color("85603d")
@@ -78,14 +98,27 @@ func gold(h,r,hover):
   for x in [r.position.x+14,r.end.x-14]:
    h.diamond(x,r.get_center().y,4,Color("815629"))
 
+# Use an inset plate for a status that occupies a button's place.
+func inset(h,r):
+ h.draw_rect(r,Color("140e0ce8"))
+ h.draw_rect(r,Color(h.LINE,.45),false)
+ h.box(r.position.x+1,r.end.y-2,r.size.x-2,1,Color(h.BRASS,.22))
+
 # Pointed fabric with a continuous weave across the hem. All coordinates
 # are in canvas space, so the same pattern fits the hall and small tabs.
+static func hem(r):
+ return minf(r.size.x*.28,r.size.y*.22)
+
+static func on_cloth(r,p):
+ if not r.has_point(p): return false
+ return r.end.y-p.y>=hem(r)*absf(p.x-r.get_center().x)/(r.size.x*.5)
+
 func pennant(h,r,selected,hover=false):
  var x=r.position.x
  var y=r.position.y
  var w=r.size.x
  var base=r.end.y
- var tip=minf(w*.28,r.size.y*.22)
+ var tip=hem(r)
  var mid=r.get_center().x
  var edge=h.GOLD if selected or hover else h.BRASS
  var cloth=PackedVector2Array([r.position,Vector2(x+w,y),Vector2(x+w,base-tip),Vector2(mid,base),Vector2(x,base-tip)])

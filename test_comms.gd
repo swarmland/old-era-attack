@@ -388,12 +388,14 @@ func private_session(host,ally,rival):
   await process_frame
   if rival.matcher.visible(): break
  check(rival.matcher.selected==4 and host.peers.size()==1 and host.streams.size()==1,"Authenticated picker suggests the smaller team without claiming a seat")
- rival.matcher.select(7)
- rival.confirm_seat(7)
+ await click_action(rival,rival.hud.LobbyHUD.PICK+7)
+ await click_action(rival,rival.hud.LobbyHUD.RACE+7*4+2)
+ await click_action(rival,rival.hud.LobbyHUD.CONFIRM+7)
  for i in 300:
   await process_frame
   if rival.me==7 and ally.sim.humans.has(7): break
  check(rival.me==7 and ally.sim.humans.has(7) and host.sim.clock==0.,"Both teams see late arrivals")
+ check(host.sim.crowns[1].race==2 and rival.sim.crowns[1].race==2,"Picker race reaches both the host and joining King")
  await click_action(host,31)
  check(host.confirm_leave and host.peers.size()==2,"Closing a populated lobby requires confirmation")
  await click_action(host,32)

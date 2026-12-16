@@ -28,8 +28,8 @@ func focused() -> bool:
 func action_bounds() -> Rect2:
  if game.me>=0 and game.player_role==Roster.KING: return tools.dock(self) if focused() else court().merge(city_bounds())
  if focused():
-  if game.player_role==Roster.WIZARD: return Rect2(size.x*.5-226,size.y-110,452,94)
-  return Rect2(size.x*.5-258,size.y-94,516,78)
+  if game.player_role==Roster.WIZARD: return Rect2(size.x*.5-244,size.y-116,488,100)
+  return Rect2(size.x*.5-270,size.y-102,540,86)
  return Rect2(size.x*.5-396,size.y-136,792,122)
 
 func layout_button() -> Rect2:
@@ -52,6 +52,7 @@ func click(p):
  if game.leaving: return
  for b in buttons:
   if not b[0].has_point(p): continue
+  if b.size()>2 and not b[2].call(b[0],p): continue
   var i = b[1]
   game.sound.cue("page" if i==Welcome.CUSTOMIZE else "click")
   if LobbyHUD.handle_disconnect(self,i): return
@@ -138,14 +139,6 @@ func tile(rect,id,selected,c):
  if selected:
   diamond(rect.end.x-18,rect.get_center().y,5,c)
 
-func ability(x,y,index,name,text,cooldown,c):
- art.icon(self,Rect2(x,y-5,48,48),art.skill_id(game.pick,game.selection(),index))
- draw_rect(Rect2(x,y-5,48,48),BRASS,false,1.)
- keycap(x+59,y-3,KEYS[index],c)
- label(x+93,y+14,name,fit(name,title,20,210),IVORY,title)
- label(x+313,y+14,"%ss"%cooldown,15,c,bold)
- label(x+59,y+40,text,fit(text,body,16,355),FAINT)
-
 func loadout():
  var r=game.pick
  var race=game.selection()
@@ -183,7 +176,7 @@ func loadout():
  if r in [0,2]:
   var kit=W if r==0 else Z
   for j in 4:
-   ability(x+430*(j%2),y+137+floori(j/2.)*62,j,kit.SKILLS[race][j],Loadouts.summary(r,race,j),kit.TIMES[race][j],accent)
+   Welcome.ability(self,x+430*(j%2),y+137+floori(j/2.)*62,j,kit.SKILLS[race][j],Loadouts.summary(r,race,j),kit.TIMES[race][j],accent)
   tip=W.AURA_NAMES[race]+"   ·   8 m   /   "+W.AURA_TEXT[race] if r==0 else "Hold Shift for self heal, Frost pulse, Purify and Shatter. Each shares its usual key’s cooldown."
  else:
   var rows=([[S.TRAITS[race],S.PASSIVE_TEXT[race]],["E    "+S.POWERS[race],S.ACTIVE_TEXT[race]],["Charge","Land 3 hits on units. Charge fades after 4 seconds."]]
@@ -278,6 +271,7 @@ func kingdom_totals(a,sim):
 
 func menu():
  buttons.clear()
+ if game.mode=="connecting": return Welcome.connecting(self)
  var y=(size.y-900)*.5
  if customizing:
   Welcome.sidebar(self,y)
@@ -285,7 +279,6 @@ func menu():
   loadout()
  else:
   Welcome.hall(self,y)
-  Welcome.match_controls(self,size.x*.5-654,y+607)
 
 func village_bounds():
  if focused(): return Field.VILLAGE
@@ -605,6 +598,7 @@ func warrior_display(a,sim):
  var y=passive_y(a)
  var shadow=a.get("shadow_until",0.)>sim.clock
  art.warrior_preview(self,a,shadow)
+ if focused(): return
  var key="shadow_until" if shadow else ("dance_until" if W.front(a) else "swift_until")
  var seconds=a.get(key,0.)-sim.clock
  if seconds>0:
@@ -952,7 +946,7 @@ func draw_targeting(sim,a):
    var dir = Vector2.from_angle(j*PI/2)
    draw_line(size*.5+dir*gap,size*.5+dir*(gap+9.),INK,4)
    draw_line(size*.5+dir*gap,size*.5+dir*(gap+9.),IVORY,2)
- if r==0 and not focused(): warrior_display(a,sim)
+ if r==0: warrior_display(a,sim)
  if r==1: ShooterHUD.display(self,a,sim)
  if r==2: wizard_display(a,sim)
 
@@ -1049,8 +1043,8 @@ func skill_box(index:int) -> Rect2:
  if game.me>=0 and game.player_role==Roster.SHOOTER: return Rect2(size.x-400+index*96,size.y-61,80,40)
  if focused():
   var center=action_bounds().get_center()
-  if game.player_role==Roster.WIZARD: return Rect2(center+Vector2(-125+64*index,-29),Vector2(58,58))
-  return Rect2(center+Vector2(-19+68*index,-31),Vector2(62,62))
+  if game.player_role==Roster.WIZARD: return Rect2(center+Vector2(-140+72*index,-32),Vector2(64,64))
+  return Rect2(center+Vector2(-26+73*index,-33),Vector2(66,66))
  return Rect2(size.x*.5+5+index*96,size.y-133,80,80)
 
 func draw_action_bar(sim,a):
@@ -1156,18 +1150,11 @@ func draw_skills(sim,a,r,race):
   var ready=Build.P.ready(a,j) and (r!=2 or a.mana>=(Z.COST if shifted else Z.cost(a,j)))
   var empowered=r==0 and j==3 and maxf(a.get("dance_until",0.),a.get("shadow_until",0.))>sim.clock
   if empowered: hue=Roster.COLORS[race]
-  var duration=W.cooldown(a,j) if r==0 else Build.P.cooldown(a,j,Loadouts.cooldown(r,race,j))
+  var duration=Build.cooldown(self,a,j)
   art.action(self,card,art.skill_id(r,race,j),j,ready,empowered,hue,a,duration,shifted)
   var learned=Build.P.rank(a,j)>0
   var available=Build.P.can_train(a,j)
-  if not learned or available:
-   var badge="+" if available else ("L6" if j==3 and a.level<6 else "–")
-   if available: draw_rect(card,GOLD,false,1.5)
-   box(card.end.x-20,card.position.y,20,18,GOLD if available else INK)
-   label(card.end.x-10,card.position.y+14,badge,18 if available else 13,INK if available else FAINT,bold,true)
-  for point in Build.P.rank(a,j):
-   if focused(): diamond(card.position.x+6+point*6,card.position.y+2,2.5,GOLD)
-   else: diamond(card.position.x+4,card.position.y+23+point*8,2.5,GOLD)
+  art.rank_badge(self,card,a,j,available)
   if hovered(card):
    var help=Loadouts.description(r,race,j)
    if r==Roster.WARRIOR and j==0 and W.front(a):

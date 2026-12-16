@@ -95,6 +95,14 @@ func run():
  var mine=g.sim.Vale.closest(g.sim,Vector2(-35,-15))
  mouse(atlas.filter_row(0).get_center(),1)
  check(atlas.expanded and atlas.filter_index==0,"Resource legend isolates gold")
+ mouse(atlas.clear_rect().get_center(),1)
+ check(atlas.expanded and atlas.filter_index==-1,"Clear filter resets the legend without closing it")
+ mouse(atlas.bounds.end+Vector2(54,-400),1)
+ check(atlas.expanded,"Reading the legend does not close the map")
+ mouse(atlas.close_rect().get_center(),1)
+ check(not atlas.expanded,"Map close control dismisses the panel")
+ key(KEY_M)
+ mouse(atlas.filter_row(0).get_center(),1)
  var rich=g.sim.Vale.closest(g.sim,Vector2(-499,-324))
  var pin=atlas.project(rich.p)
  check(atlas.site_at(pin+Vector2(6,0))==rich,"Rich deposits snap beyond the world gather radius")
@@ -193,8 +201,12 @@ func run():
  var sites=atlas.springs()
  check(sites.size()==16 and sites[0].p.y<sites[-1].p.y,"All rich springs in north to south order")
  var linked=true
+ var pins=atlas.spring_positions(sites)
  for i in sites.size():
   if atlas.spring_at(atlas.spring_row(i).get_center())!=sites[i] or atlas.spring_at(atlas.project(sites[i].p))!=sites[i]: linked=false
+  if atlas.spring_at(pins[i])!=sites[i]: linked=false
+  for j in i:
+   if pins[i].distance_to(pins[j])<34.: linked=false
  check(linked and atlas.spring_row(sites.size()-1).end.y<atlas.bounds.position.y+550,"All spring pins and rows resolve separately above the footer")
  var row=atlas.spring_row(1).get_center()
  check(atlas.spring_at(row)==sites[1] and atlas.spring_at(atlas.project(sites[1].p))==sites[1],"Spring rows and pins share the target")
@@ -344,6 +356,10 @@ func run():
    key(KEY_F)
    mouse(portraits.ally_box(g.hud,1,0).get_center(),1)
    check(g.focus==g.sim.u[0].p and not g.tap_fire,"Eagle portrait inspection does not fire")
+   mouse(g.hud.Field.SHOP.get_center(),1)
+   check(g.build_open and g.eagle,"Eagle view can open the compact armory")
+   key(KEY_ESCAPE)
+   check(g.eagle and not g.build_open,"Closing the armory returns to scouting")
    mouse(atlas.project(target),1)
    mouse(atlas.project(target),1,false)
    g.camera(.05)
@@ -361,6 +377,13 @@ func run():
    var corner=market.panel(g.hud).position
    var shooter=g.sim.u[1]
    check(g.hud.armory_slot==shooter.weapon,"Armory opens on the current slot")
+   key(KEY_LEFT)
+   check(g.hud.armory_slot==market.ORDER[2],"Armory arrow wraps to utility in the same row")
+   key(KEY_UP)
+   check(g.hud.armory_slot==market.ORDER[8],"Armory arrow wraps vertically in the same category")
+   key(KEY_RIGHT)
+   key(KEY_DOWN)
+   check(g.hud.armory_slot==shooter.weapon and shooter.gold==500,"Grid navigation never commits a purchase")
    key(KEY_9)
    check(g.hud.armory_slot==8 and shooter.gold==500,"Armory number keys only inspect")
    shooter.gold=0

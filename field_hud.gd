@@ -24,6 +24,7 @@ static func panel_at(h,p,fort):
 static func click(h,p,role):
  if role==h.Roster.KING: return false
  if SHOP.has_point(p): h.game.set_build(true)
+ elif role==h.Roster.SHOOTER: return false
  elif LAYOUT.has_point(p): h.compact=false
  elif MENU.has_point(p): h.game.set_options(true)
  else: return false
@@ -78,7 +79,8 @@ static func header(h,sim,a):
   h.label(111,22,str(points),14,h.INK,h.bold,true)
  var tip="Spend gold on equipment."
  if points:
-  tip="%d points available. Choose a skill or stat."%points if h.Build.P.can_train_stat(a) else "Choose Q, E or F to start."
+  tip="Choose Q, E or F to start."
+  if h.Build.P.can_train_stat(a): tip="%d point%s available. Choose a skill or stat."%[points,"" if points==1 else "s"]
  h.explain(SHOP,"Shop   ·   K",tip)
  if a.role==h.Roster.SHOOTER: return
  plate(h,LAYOUT)
@@ -93,22 +95,45 @@ static func belt(h,sim,a):
  elif a.role==h.Roster.WIZARD: wizard(h,sim,a)
  else: warrior(h,sim,a)
  if a.role==h.Roster.WIZARD and a.spell: h.art.cast_bar(h,a,sim.clock)
+ elif a.role==h.Roster.WARRIOR and a.hp>0 and warrior_effect(h,a,sim.clock): return
  elif sim.notices.has(a.id) and sim.notices[a.id][1]>sim.clock:
   var p=h.size*Vector2(.5,1.)
   h.box(p.x-195,p.y-154,390,36,h.INK)
   h.label(p.x,p.y-130,sim.notices[a.id][0],16,h.GOLD,h.bold,true)
 
+static func warrior_effect(h,a,clock):
+ var shadow=a.get("shadow_until",0.)>clock
+ var dance=a.get("dance_until",0.)>clock
+ var guard=a.get("guard_until",0.)>clock
+ if not shadow and not dance and not guard and a.get("swift_until",0.)<=clock: return false
+ var index=3 if shadow or dance else (2 if guard else 0)
+ var ends=a.shadow_until if shadow else (a.dance_until if dance else (a.guard_until if guard else a.swift_until))
+ var duration=h.W.SHADOW if shadow else (h.W.DANCE if dance else (h.W.GUARD_TIME if guard else 4.))
+ var x=h.size.x*.5-151
+ var y=h.size.y-158
+ var tint=h.Roster.COLORS[a.lineage]
+ var seconds=ends-clock
+ var label=h.W.SKILLS[a.lineage][index]
+ if shadow: label+="    +%d"%a.echo
+ h.frame(x,y,302,46)
+ h.art.icon(h,Rect2(x+8,y+7,32,32),h.art.skill_id(a.role,a.lineage,index))
+ h.label(x+53,y+23,label,17,h.IVORY,h.bold)
+ h.label(x+262,y+23,"%.1fs"%seconds,16,tint,h.bold,true)
+ h.bar(x+53,y+31,234,5,seconds/duration,tint)
+ return true
+
 static func warrior(h,sim,a):
  var r=h.action_bounds()
  var race=h.Loadouts.lineage(sim,a)
- var c=r.position+Vector2(42,39)
+ var c=r.position+Vector2(43,43)
  var x=r.position.x+87
- var y=r.position.y
+ var y=r.position.y+4
  h.finish.deck(h,r)
- h.finish.surface(h,Rect2(r.position+Vector2(5,5),Vector2(226,68)),h.finish.DAMASK,.82)
- h.art.portrait(h,c,31,a.role,race,h.BRASS,a.hp<=0)
+ h.finish.surface(h,Rect2(r.position+Vector2(5,5),Vector2(226,76)),h.finish.DAMASK,.82)
+ h.art.portrait(h,c,32,a.role,race,h.BRASS,a.hp<=0)
  var xp=1. if a.level==sim.MAX_LEVEL else a.xp/100.
- if xp>0: h.draw_arc(c,35,-PI*.5,TAU*xp-PI*.5,64,h.GOLD,3,true)
+ h.draw_arc(c,36,0,TAU,64,h.BASE,5,true)
+ if xp>0: h.draw_arc(c,36,-PI*.5,TAU*xp-PI*.5,64,h.GOLD,3,true)
  var badge=c+Vector2(24,21)
  h.draw_circle(badge,14,h.BRASS,true,-1,true)
  h.draw_circle(badge,12,h.BASE,true,-1,true)
@@ -119,21 +144,26 @@ static func warrior(h,sim,a):
  h.label(x+131,y+23,"B" if a.return_cd<=0 else str(ceili(a.return_cd)),13,h.GOLD,h.bold,true)
  h.bar(x,y+30,136,17,a.hp/a.cap,LIFE if a.hp>a.cap*.25 else h.TEAMS[1])
  var health="%d / %d"%[ceili(a.hp),a.cap]
- h.box(x+25,y+30,86,17,Color("08161388"))
- h.label(x+68,y+43,health,15,h.IVORY,h.bold,true)
+ h.box(x+19,y+30,98,17,Color("081613aa"))
+ h.label(x+68,y+43,health,h.fit(health,h.bold,15,96),h.IVORY,h.bold,true)
  h.glyph("guard" if h.W.front(a) else "march",x+8,y+60,h.GOLD,.65)
  if h.W.front(a):
   var rank=h.W.rank(a)
   for i in 4: h.box(x+22+i*10,y+58,7,5,h.GOLD if i<=rank else h.LINE)
   h.label(x+69,y+65,"%d%% +8"%roundi(h.W.PROTECTION[rank]*100),14,h.GOLD,h.bold)
  else: h.label(x+22,y+65,"+8%   ·   8 m",14,h.GOLD,h.bold)
- h.explain(Rect2(r.position,Vector2(230,78)),health+" HP",h.W.AURA_TEXT[race]+"\nB   Recall     V   Backup     K   Upgrades")
+ h.explain(Rect2(r.position,Vector2(232,86)),health+" HP",h.W.AURA_TEXT[race]+"\nB   Recall     V   Backup     K   Upgrades")
+ h.explain(Rect2(c-Vector2(38,38),Vector2(76,76)),title+"   ·   Level %d"%a.level,xp_hint(a,sim))
  h.draw_skills(sim,a,a.role,race)
+
+static func xp_hint(a,sim):
+ if a.level>=sim.MAX_LEVEL: return "Maximum level"
+ return "%d / 100 XP   ·   %d to level %d"%[a.xp,100-a.xp,a.level+1]
 
 # A circular segment whose waterline follows the actual resource fraction.
 static func globe(h,p,value,maximum,color,caption):
  var ratio=clampf(float(value)/maximum,0.,1.)
- h.draw_circle(p,45,h.INK,true,-1,true)
+ h.draw_circle(p,47,h.INK,true,-1,true)
  h.draw_circle(p,39,Color("100d20"),true,-1,true)
  if ratio>=1.: h.draw_circle(p,39,color,true,-1,true)
  elif ratio>0:
@@ -143,7 +173,13 @@ static func globe(h,p,value,maximum,color,caption):
    fill.append(p+Vector2.DOWN.rotated(lerpf(-angle,angle,i/48.))*39.)
   h.draw_colored_polygon(fill,color)
   h.draw_line(fill[0],fill[-1],color.lightened(.45),1.5,true)
- h.draw_arc(p,43,0,TAU,64,h.BRASS,3.,true)
+ h.draw_arc(p,45,0,TAU,64,h.BRASS,2.,true)
+ h.draw_arc(p,42,0,TAU,64,h.LINE,2.,true)
+ h.draw_arc(p,44,PI+.25,PI*1.62,32,h.GOLD,2.,true)
+ for direction in [Vector2.DOWN,Vector2.UP]:
+  var jewel=p+direction*44
+  h.diamond(jewel.x,jewel.y,6,h.GOLD)
+  h.diamond(jewel.x,jewel.y,4,color)
  h.draw_arc(p,38,0,TAU,64,Color("18062270"),5.,true)
  h.draw_arc(p,32,3.75,4.66,24,Color("ffffff80"),3.,true)
  h.draw_circle(p+Vector2(-18,-20),4,Color("ffffff77"),true,-1,true)
@@ -154,17 +190,17 @@ static func wizard(h,sim,a):
  var r=h.action_bounds()
  var c=r.get_center()
  var race=h.Loadouts.lineage(sim,a)
- var rail=Rect2(c-Vector2(151,36),Vector2(302,72))
+ var rail=Rect2(c-Vector2(166,40),Vector2(332,80))
  h.gradient(rail,Color("473361"),Color("100a22"))
  h.draw_rect(rail,h.BRASS,false,1.5)
  for sign_x in [-1,1]:
-  var p=c+Vector2(178*sign_x,0)
+  var p=c+Vector2(194*sign_x,0)
   var life=sign_x<0
   var value=maxf(a.hp,0.) if life else a.mana
   var cap=a.cap if life else 100.
   var number=str(ceili(value) if life else floori(value))
   globe(h,p,value,cap,Color("aa1833") if life else Color("2154bb"),number)
-  var hint=h.Loadouts.TITLES[a.role][race] if life else "Shift   Alternate spells"
+  var hint=h.Loadouts.TITLES[a.role][race]+"   ·   "+xp_hint(a,sim) if life else "Shift   Alternate spells\nB   Recall to base"
   h.explain(Rect2(p-Vector2(45,45),Vector2(90,90)),number+" / "+str(int(cap))+(" HP" if life else " mana"),hint)
   var badge=p+Vector2(31*sign_x,26)
   h.draw_circle(badge,14,h.BRASS,true,-1,true)
@@ -172,12 +208,12 @@ static func wizard(h,sim,a):
   var recall="B" if a.return_cd<=0 else str(ceili(a.return_cd))
   h.label(badge.x,badge.y+5,str(a.level) if life else recall,15,h.GOLD,h.bold,true)
  var xp=1. if a.level==sim.MAX_LEVEL else a.xp/100.
- h.bar(c.x-124,c.y+36,248,3,xp,h.GOLD)
+ h.bar(c.x-140,c.y+40,280,4,xp,h.GOLD)
  h.draw_skills(sim,a,a.role,race)
 
 # Allies have stable slots in role order, including while down or carried.
 static func ally_box(h,role,index):
- if role==h.Roster.WIZARD: return Rect2(15,64+45*index,143,41)
+ if role==h.Roster.WIZARD: return Rect2(15,61+49*index,173,44)
  return Rect2(h.size.x-247,15+46*index,41,41)
 
 static func ally_at(h,p):
@@ -199,7 +235,7 @@ static func party(h,sim,a):
   index+=1
   if not sim.u.has(id): continue
   var b=sim.u[id]
-  var center=rect.position+Vector2(20,20)
+  var center=rect.position+Vector2(20,roundf(rect.size.y*.5))
   var race=h.Loadouts.lineage(sim,b)
   var down=b.hp<=0
   var fraction=clampf(float(b.hp)/b.cap,0.,1.)
@@ -212,22 +248,34 @@ static func party(h,sim,a):
    state="Returning in "+text if b.respawn>0 else "Fallen"
    if b.has("carrier"): state="Being carried   ·   "+text
    fraction=clampf(b.respawn/maxf(1.,b.get("respawn_time",100.)),0.,1.)
-  if a.role==h.Roster.WIZARD:
-   h.gradient(Rect2(center.x,center.y-18,122,36),Color("140f21fa"),Color("180c24ba"),true)
-   h.label(61,center.y-2,h.role_names[b.role],14,h.IVORY,h.bold)
-   h.label(137,center.y-2,text,12,tint,h.bold,true)
-   h.bar(61,center.y+4,87,7,fraction,tint)
+  var healer=a.role==h.Roster.WIZARD
+  if healer:
+   var strip=Rect2(center.x,center.y-20,rect.size.x-20,40)
+   h.gradient(strip,Color("140f21fa"),Color("180c24e3"),true)
+   var start=center.x+26
+   if not down and fraction<=.3: h.gradient(strip,Color(tint,.27),Color(tint,0.),true)
+   h.box(strip.end.x-2,strip.position.y+2,2,36,tint)
+   h.label(start,center.y-1,h.role_names[b.role],16,h.IVORY,h.bold)
+   h.label(strip.end.x-27,center.y-1,text,15,tint,h.bold,true)
+   h.bar(start,center.y+6,115,7,fraction,tint)
   if h.hovered(rect): h.draw_circle(center,22,h.GOLD,true,-1,true)
   h.art.portrait(h,center,16,b.role,race,h.LINE,down)
   if fraction>0: h.draw_arc(center,18.5,-PI*.5,TAU*fraction-PI*.5,40,tint,2.8,true)
-  if down:
+  if down and not healer:
    h.draw_circle(center,15,Color("100715c9"))
-   h.label(center.x,center.y+4,text,12,h.IVORY,h.bold,true)
+   h.label(center.x,center.y+4,text,h.fit(text,h.bold,14,31),h.IVORY,h.bold,true)
   if b.has("carrier"): h.RescueHUD.emblem(h,center+Vector2(13,12),6,tint)
-  elif not down and b.recall>0: h.glyph("home",center.x+12,center.y+11,h.GOLD,.63)
+  elif down and healer: h.glyph("clock",center.x,center.y,h.IVORY,.85)
+  elif not down and b.recall>0:
+   h.draw_circle(center+Vector2(12,11),9,h.BASE,true,-1,true)
+   h.glyph("home",center.x+12,center.y+11,h.GOLD,.63)
   if h.hovered(rect):
    var hint="Click to view   ·   %d m"%roundi(a.p.distance_to(b.p))
    if a.role==h.Roster.SHOOTER and not h.game.eagle: hint="F   Eagle view to inspect allies"
+   if down and b.respawn>0:
+    if b.get("carrier",-1)==a.id: hint="B   Recall with your ally to the shrine."
+    elif b.has("carrier"): hint="Your team is taking this ally back to the shrine."
+    elif a.role!=h.Roster.KING: hint+="\nG   Pick up nearby     B   Recall to the shrine"
    h.explain(rect,h.role_names[b.role]+"   ·   "+state,hint)
 
 static func tactical(h,x,y,w,right):
@@ -240,7 +288,7 @@ static func tactical(h,x,y,w,right):
 
 static func shooter(h,a):
  var y=h.size.y-66
- var x=h.size.x-240
+ var x=h.size.x-275
  var i=a.weapon
  var bomb=i in h.ShooterHUD.A.BOMBS
  tactical(h,16,y,218,false)
@@ -256,23 +304,34 @@ static func shooter(h,a):
  h.explain(Rect2(16,y,154,48),"%d / %d HP"%[ceili(a.hp),a.cap],h.S.TRAITS[a.lineage]+"   ·   "+h.S.PASSIVE_TEXT[a.lineage])
  h.box(171,y+25,23,18,h.INK)
  h.label(182,y+39,"%d"%ceili(a.cd[3]) if a.cd[3]>0 else "E",13,h.GOLD,h.bold,true)
- tactical(h,x,y,224,true)
- h.explain(Rect2(x,y,224,48),h.S.NAMES[i],"1–9   Equip     Q   Swap     R   Reload     K   Armory")
+ tactical(h,x,y,259,true)
+ h.explain(Rect2(x,y,259,48),h.S.NAMES[i],"1–9   Equip     Q   Swap     R   Reload     K   Armory")
+ h.keycap(x+21,y+13,str(i+1))
  var state=h.S.NAMES[i]
- if a.prone: state="Prone"
- if a.loading>0: state="Reload"
+ var low=not bomb and a.ammo[i]<=h.ShooterHUD.A.CAPACITY[i]*.2
+ var delay=h.ShooterHUD.A.cooldown(a,i,h.game.sim.clock) if bomb else 0.
+ if a.loading>0: state="Reloading"
  elif a.ammo[i]==0: state="Empty" if bomb or a.reserve[i]==0 else "R   Load"
- h.label(x+23,y+30,state,h.fit(state,h.bold,17,90),h.FAINT,h.bold)
+ elif delay>0.: state="Ready in %.1fs"%delay
+ elif low and a.reserve[i]>0: state="R   Reload"
+ h.label(x+54,y+30,state,h.fit(state,h.bold,17,96),h.GOLD if low else h.FAINT,h.bold)
+ if a.previous!=i and h.ShooterHUD.A.selectable(a,a.previous) and not h.game.eagle:
+  var prev=Rect2(x+60,y-30,199,26)
+  h.gradient(prev,Color("0c101700"),Color("0c1017df"),true)
+  h.label(x+171,y-12,"Q    "+h.S.NAMES[a.previous],14,h.IVORY,h.bold,true)
+  h.ShooterHUD.preview(h,a.previous,Rect2(x+227,y-24,30,14))
+ x+=35
  var ammo=str(a.ammo[i])
  h.box(x+119,y+9,1,30,h.LINE)
- h.label(x+(170 if bomb else 146),y+34,ammo,h.fit(ammo,h.bold,31,45),h.IVORY if a.ammo[i] else h.TEAMS[1],h.bold,true)
+ var ink=h.TEAMS[1] if not a.ammo[i] else (h.GOLD if low else h.IVORY)
+ h.label(x+(170 if bomb else 146),y+34,ammo,h.fit(ammo,h.bold,31,45),ink,h.bold,true)
  if not bomb:
   var reserve="/ "+str(a.reserve[i])
   h.label(x+193,y+31,reserve,h.fit(reserve,h.bold,18,46),h.FAINT,h.bold,true)
  h.ShooterHUD.context_hint(h,a,i,bomb,h.size.y-98)
  if a.loading>0 or a.drawing>0:
   var fill=1.-a.loading/h.S.RELOAD_TIME[i] if a.loading>0 else 1.-a.drawing/h.S.DRAW_TIME
-  h.bar(x+5,y+44,216,3,fill,h.GOLD)
+  h.bar(x-30,y+44,250,3,fill,h.GOLD)
 
 static func order(h,r,name,tint):
  var p=r.get_center()
