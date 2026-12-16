@@ -204,12 +204,13 @@ func siege_supply():
  m.clock+=90.
  F.develop(m,0)
  check(m.serial==start+1,"Training once never starts recurring deployment")
- for level in [1,2,5,9,10]:
+ var delays={1:60,2:61,5:66,9:71,10:72,15:79,20:86,29:99,30:100}
+ for level in delays:
   m=Match.new()
   m.clock=1500.
   m.u[4].level=level
   m.hurt(m.u[0],m.u[4],m.u[4].cap)
-  check(m.u[4].respawn==10+2*level,"Respawn delay at level %d"%level)
+  check(m.u[4].respawn==delays[level],"Respawn delay at level %d"%level)
 
 # Isolate one uninterrupted engine so the opportunity to enter after a
 # breach is measurable independently of escort AI and repairs.

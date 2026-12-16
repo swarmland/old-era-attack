@@ -25,7 +25,10 @@ void vertex(){
   float sway=sin(cycle-.48)*INSTANCE_CUSTOM.y;
   VERTEX.x+=upper*.033*sway;
   VERTEX.y+=(.043*sin(cycle)*sin(cycle)-.025)*INSTANCE_CUSTOM.y;
-  VERTEX.z+=.11*smoothstep(.89,1.,INSTANCE_CUSTOM.w)*max(0.,VERTEX.y-.6);
+  float swing=INSTANCE_CUSTOM.w-.5;
+  VERTEX.z+=.37*swing*max(0.,VERTEX.y-.6);
+  VERTEX.y-=.064*abs(swing)*upper;
+  VERTEX.x+=.105*swing*upper;
  }
  elevation=VERTEX.y;
  flash=INSTANCE_CUSTOM.z;

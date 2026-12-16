@@ -2,7 +2,7 @@ extends RefCounted
 const Roster=preload("res://roster.gd")
 const Loadouts=preload("res://loadouts.gd")
 const Rescue=preload("res://rescue_hud.gd")
-const DARK=Color("081522f5")
+const DARK=Color("20100af5")
 const READY=Color("7aeac0")
 const WARN=Color("ff9877")
 

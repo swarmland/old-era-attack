@@ -14,6 +14,19 @@ func key(code,pressed=true,shift=false):
  e.shift_pressed=shift
  root.push_input(e)
 
+func click_action(game,id):
+ for i in 8:
+  await process_frame
+  for button in game.hud.buttons:
+   if button[1]!=id: continue
+   var press=InputEventMouseButton.new()
+   press.button_index=MOUSE_BUTTON_LEFT
+   press.pressed=true
+   press.position=button[0].get_center()
+   game._unhandled_input(press)
+   return
+ check(false,"Missing network menu action %d"%id)
+
 func seat(slot,dedicated=false):
  var branch=Node.new()
  root.add_child(branch,true)
@@ -192,9 +205,29 @@ func run():
    if ally.mode=="join": break
   check(ally.me==1 and ally.retry.ticket==credential and ally.sim.u[1].lineage==original_race,"Reconnect restores the same character without manual input")
   check(host.sim.humans.has(1) and not host.seats.deadlines.has(1) and ally.last_state_tick>0,"New connection starts from a fresh baseline")
- ally.reset()
- rival.reset()
- host.reset()
+ await ballots(host,ally,rival)
+ # A host can revoke one connection without affecting the opposing side.
+ var departing=ally.multiplayer.get_unique_id()
+ var before=rival.last_state_tick
+ host.set_roster(true)
+ await click_action(host,host.hud.LobbyHUD.REMOVE+1)
+ check(host.remove_peer==departing and host.peers.has(departing),"Roster confirmation selects a connection without disconnecting it")
+ await click_action(host,33)
+ host.set_roster(false)
+ check(not host.sim.humans.has(1) and not host.seats.tickets.has(1) and not host.streams.has(departing),"Removal immediately frees the seat, credential and stream")
+ for i in 240:
+  await process_frame
+  if ally.mode=="menu" and rival.last_state_tick>before and host.closing.is_empty(): break
+ check(ally.mode=="menu" and ally.status.contains("removed") and ally.retry.ticket.is_empty(),"Removed client gets a reason and does not reconnect")
+ check(host.closing.is_empty() and rival.mode=="join" and rival.last_state_tick>before,"Unaffected client keeps playing through removal")
+ host.set_options(true)
+ await click_action(host,31)
+ await click_action(host,33)
+ for i in 240:
+  await process_frame
+  if host.mode=="menu" and rival.mode=="menu": break
+ check(host.mode=="menu" and host.peers.is_empty() and host.closing.is_empty(),"Host finishes graceful shutdown")
+ check(rival.mode=="menu" and rival.status.contains("closed") and rival.retry.until==0.,"Host shutdown skips retries for remaining clients")
  await create_timer(.2).timeout
  await private_session(host,ally,rival)
  await create_timer(.2).timeout
@@ -258,10 +291,12 @@ func server_session(ally,rival):
   if rival.sim.u[1].weapon==1 and rival.sim.u[1].drawing==0: break
  check(helper.weapon==1 and rival.sim.u[1].weapon==1,"Dedicated server confirms rifle switch")
  rival.tap_fire=true
+ # Force the client's maximum catch-up burst before polling the server.
+ rival.acc=rival.TICK_SECONDS*rival.MAX_CATCH_UP_TICKS
  for i in 180:
   await process_frame
   if rival.sim.u[1].ammo[1]<rival.FPS.CAPACITY[1]: break
- check(helper.ammo[1]==rival.FPS.CAPACITY[1]-1 and rival.sim.u[1].ammo==helper.ammo,"A short click consumes one cell on host and client")
+ check(helper.ammo[1]==rival.FPS.CAPACITY[1]-1 and rival.sim.u[1].ammo==helper.ammo,"A short click during a catch-up frame consumes one cell on host and client")
  rival.issue(rival.Cmd.PRONE,Vector2.ZERO)
  for i in 90:
   await process_frame
@@ -279,12 +314,37 @@ func server_session(ally,rival):
   await process_frame
   if ally.sim.u[0].has("carrier") and rival.sim.u[0].has("carrier"): break
  check(hero.get("carrier")==1 and ally.sim.u[0].get("carrier")==1 and rival.sim.u[0].get("carrier")==1,"Dedicated pickup reaches both clients")
- helper.p=server.sim.Rescue.shrine(0)
- for i in 120:
+ rival.issue(rival.Cmd.RECALL,Vector2.ZERO)
+ var deadline=Time.get_ticks_msec()+6000
+ while Time.get_ticks_msec()<deadline:
   await process_frame
   if ally.sim.u[0].hp>0 and rival.sim.u[0].hp>0: break
- check(hero.hp==hero.cap and not ally.sim.u[0].has("carrier") and rival.sim.u[0].respawn==0,"Shrine delivery clears the rescue link over ENet")
- ally.reset()
+ check(hero.hp==hero.cap and not ally.sim.u[0].has("carrier") and rival.sim.u[0].respawn==0,"Recall delivery clears the rescue link over ENet")
+ ballot_key(ally,KEY_F9)
+ ballot_key(rival,KEY_F9)
+ for i in 140:
+  await process_frame
+  if ally.votes.paused and rival.votes.paused: break
+ check(server.votes.paused and ally.votes.paused and rival.votes.paused,"Dedicated pause counts only the two connected humans")
+ server.votes.deadline=server.elapsed
+ server.votes.update()
+ check(server.votes.ending and server.votes.paused,"Pause cap starts the countdown without a resume vote")
+ server.votes.deadline=server.elapsed
+ server.votes.update()
+ check(not server.votes.paused,"Pause cap returns the server to live play")
+ ally.set_options(true)
+ await click_action(ally,31)
+ await click_action(ally,ally.hud.LobbyHUD.BREAK)
+ for i in 120:
+  await process_frame
+  if ally.away_slot>=0 and not ally.leaving: break
+ var old_ticket=ally.retry.ticket
+ check(ally.away_slot==0 and server.seats.check(0,"",server.elapsed)==server.Reconnect.RESERVED,"Dedicated server protects a guest on break")
+ ally.elapsed=ally.break_until+1.
+ await process_frame
+ await process_frame
+ check(ally.mode=="menu" and ally.retry.ticket.is_empty() and ally.away_slot<0,"Expired break returns to the menu without credentials")
+ check(server.seats.check(0,old_ticket,server.elapsed+server.Reconnect.BREAK_SECONDS+1.)==server.Reconnect.EXPIRED,"Expired guest ticket cannot reclaim a seat")
  rival.reset()
  for i in 100:
   await process_frame
@@ -334,6 +394,13 @@ func private_session(host,ally,rival):
   await process_frame
   if rival.me==7 and ally.sim.humans.has(7): break
  check(rival.me==7 and ally.sim.humans.has(7) and host.sim.clock==0.,"Both teams see late arrivals")
+ await click_action(host,31)
+ check(host.confirm_leave and host.peers.size()==2,"Closing a populated lobby requires confirmation")
+ await click_action(host,32)
+ await click_action(host,host.hud.LobbyHUD.REMOVE+1)
+ check(host.remove_peer==ally.multiplayer.get_unique_id(),"Lobby selects the current guest connection")
+ await click_action(host,32)
+ check(host.remove_peer==0 and host.peers.size()==2,"Cancel keeps both guests in the lobby")
  var ticket=ally.retry.ticket
  host.disconnect_client(ally.multiplayer.get_unique_id())
  for i in 420:
@@ -345,6 +412,7 @@ func private_session(host,ally,rival):
   await process_frame
   if ally.sim.clock>0. and rival.sim.clock>0.: break
  check(ally.sim.clock>0. and rival.sim.clock>0. and not ally.lobby.staging and not rival.lobby.staging,"Host starts match for all players")
+ await breaks(host,ally,rival)
  if rival.me==7:
   var worker=host.sim.u.values().filter(func(b):return b.k=="villager" and b.t==1)[0]
   rival.squad_ui.ids=PackedInt32Array([worker.id])
@@ -354,8 +422,147 @@ func private_session(host,ally,rival):
    if rival.sim.u.has(worker.id) and rival.sim.u[worker.id].has("directive"): break
   check(worker.has("directive") and rival.sim.u[worker.id].has("directive"),"King order reaches host and returns on team stream")
   check(not ally.sim.u.get(worker.id,{}).has("directive"),"No enemy selection orders in stream")
- ally.reset()
- rival.reset()
- host.reset()
+ host.set_roster(true)
+ await click_action(host,host.hud.LobbyHUD.REMOVE+7)
+ rival.set_options(true)
+ await click_action(rival,31)
+ await click_action(rival,33)
+ for i in 180:
+  await process_frame
+  if rival.mode=="menu" and not host.sim.humans.has(7): break
+ check(host.remove_peer==0 and not host.seats.tickets.has(7),"Voluntary departure invalidates the pending removal")
+ host.set_roster(false)
+ rival.address.text=invite
+ rival.start("join",true,true)
+ for i in 180:
+  await process_frame
+  if rival.matcher.visible(): break
+ check(rival.matcher.visible(),"A departing guest can browse again")
+ # Cancel before the server reply is delivered. The request and release
+ # share the reliable control channel, even with no local slot ID yet.
+ rival.matcher.select(7)
+ rival.confirm_seat(7)
+ rival.leave_match()
+ for i in 240:
+  await process_frame
+  if rival.mode=="menu" and host.waiting.is_empty(): break
+ check(rival.mode=="menu" and not host.seats.tickets.has(7) and not host.sim.humans.has(7),"Canceling an in-flight seat claim leaves no ghost reservation")
+ rival.address.text=invite
+ rival.start("join",true,true)
+ for i in 180:
+  await process_frame
+  if rival.matcher.visible(): break
+ host.leave_match()
+ for i in 240:
+  await process_frame
+  if host.mode=="menu" and ally.mode=="menu" and rival.mode=="menu": break
+ check(ally.status.contains("closed") and rival.status.contains("closed") and host.mode=="menu","Host closure notifies seated guests and seat browsers")
  ally.address.text="127.0.0.1"
  rival.address.text="127.0.0.1"
+
+func breaks(host,ally,rival):
+ var slot=host.me
+ var ticket=ally.retry.ticket
+ var panel=host.hud.LobbyHUD
+ var time=rival.sim.clock
+ for player in [host,ally,rival]:
+  player.set_options(true)
+  await click_action(player,31)
+  await click_action(player,panel.BREAK)
+  for i in 120:
+   await process_frame
+   if player.away_slot>=0 and not player.leaving: break
+  check(player.away_slot>=0 and player.me<0 and not host.sim.humans.has(player.away_slot),"Bot assumes disconnected role")
+  if player==host:
+   for i in 80:
+    await process_frame
+    if rival.sim.clock>time+.1: break
+   check(rival.sim.clock>time and host.seats.check(slot,"",host.elapsed)==host.Reconnect.RESERVED,"Host can step away while guests play")
+  elif player==ally:
+   check(host.seats.check(1,"",host.elapsed+590.)==host.Reconnect.RESERVED and ally.multiplayer.multiplayer_peer is OfflineMultiplayerPeer,
+    "Guest goes offline with a protected seat")
+ time=host.sim.clock
+ for i in 12: await process_frame
+ check(host.peers.is_empty() and host.sim.clock==time,"Background host pauses when the last guest leaves")
+ for guest in [ally,rival]:
+  await click_action(guest,panel.RETURN)
+  for i in 210:
+   await process_frame
+   if guest.mode=="join" and guest.sim.clock>time: break
+  check(guest.me>=0 and guest.sim.clock>time and host.sim.humans.has(guest.me),"Private guest resumes with fresh state before host returns")
+ check(ally.retry.ticket==ticket,"Break preserves guest credential")
+ await click_action(host,panel.EXIT)
+ await click_action(host,32)
+ check(host.away_slot==slot,"Cancel shutdown keeps match online")
+ await click_action(host,panel.RETURN)
+ check(host.me==slot and host.sim.humans.has(slot) and not host.seats.deadlines.has(slot) and host.world.visible,"Host reclaims local role")
+
+func ballot_key(player,code):
+ var press=InputEventKey.new()
+ press.keycode=code
+ press.pressed=true
+ player._unhandled_input(press)
+
+func ballots(host,ally,rival):
+ host.set_options(true)
+ await click_action(host,host.votes.BUTTON)
+ host.set_options(false)
+ ballot_key(host,KEY_F9)
+ for i in 120:
+  await process_frame
+  if ally.votes.yes: break
+ check(ally.votes.yes==1 and not host.votes.paused,"Duplicate votes count once and bots do not vote")
+ ballot_key(ally,KEY_F10)
+ ballot_key(rival,KEY_F10)
+ for i in 120:
+  await process_frame
+  if not host.votes.ballot_end and rival.votes.generation==host.votes.generation: break
+ check(not host.votes.paused and not host.votes.ballot_end,"Majority can reject a pause")
+ ballot_key(host,KEY_F9)
+ ballot_key(rival,KEY_F9)
+ for i in 120:
+  await process_frame
+  if ally.votes.paused and rival.votes.paused: break
+ var frozen=host.sim.clock
+ var old_tick=rival.last_state_tick
+ var peer=rival.multiplayer.get_unique_id()
+ check(host.votes.paused and ally.votes.paused and rival.votes.paused,"Majority freezes all three players")
+ check(not host.accepts_input(peer,old_tick),"Server refuses input during pause")
+ var ticket=ally.retry.ticket
+ host.disconnect_client(ally.multiplayer.get_unique_id())
+ for i in 180:
+  await process_frame
+  if ally.mode=="connecting" and rival.votes.held&2: break
+ check(ally.mode=="connecting" and rival.votes.held&2,"Other players see the disconnected seat during pause")
+ # Advance the outage clock three minutes while the other guest stays healthy.
+ host.elapsed+=180.
+ host.streams[peer].last_progress+=180.
+ ally.elapsed+=180.
+ var blank=ally.sim
+ ally.connection_lost("Simulated failed retry")
+ check(ally.sim==blank and ally.retry.until>ally.elapsed and ally.retry.ticket==ticket,"Long outage retains credentials without rebuilding the world")
+ ally.retry.next_attempt=ally.elapsed
+ for i in 400:
+  await process_frame
+  if ally.mode=="join" and rival.last_state_tick>old_tick: break
+ check(ally.me==1 and ally.retry.ticket==ticket and ally.votes.paused,"Returning client installs paused match and original role")
+ check(host.sim.clock==frozen and ally.sim.clock==frozen and not rival.stalled(),"Heartbeat keeps the frozen simulation connected")
+ ballot_key(ally,KEY_F9)
+ ballot_key(host,KEY_F9)
+ for i in 140:
+  await process_frame
+  if rival.votes.ending: break
+ check(rival.votes.ending and host.sim.clock==frozen,"Resume vote starts a synchronized countdown")
+ host.votes.deadline=host.elapsed
+ for i in 140:
+  await process_frame
+  if rival.sim.clock>frozen: break
+ check(not rival.votes.paused and rival.sim.clock>frozen and not host.accepts_input(peer,old_tick),"Resume advances time and rejects stale input")
+ ballot_key(host,KEY_F9)
+ check(host.votes.ballot_end==0.,"Cooldown blocks an immediate repeat")
+ host.votes.cooldown=0.
+ ballot_key(host,KEY_F9)
+ var epoch=host.votes.generation
+ host.votes.ballot_end=host.elapsed
+ host.votes.update()
+ check(host.votes.generation>epoch and not host.votes.yes and not host.votes.paused,"Expired ballot clears earlier votes")

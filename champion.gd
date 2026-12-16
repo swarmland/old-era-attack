@@ -36,7 +36,6 @@ var bind={}
 var equipment=[]
 var carried=[]
 var held_slot=0
-var stride=0.
 
 func mount(world,actor,model_key):
  role=model_key.left(-1)
@@ -80,7 +79,7 @@ func mount(world,actor,model_key):
  for side in ["Right","Left"]:
   actor.feet.append(socket(side+"Foot"))
   actor.arms.append(socket(side+"Hand"))
-  if role in UNARMED: continue
+  if role in ["treant","golem"]: continue
   if side=="Left" and role!="warrior" and role!="soldier": continue
   var prop=preload("res://regalia.gd").new()
   add_child(prop)
@@ -116,6 +115,12 @@ func rotate_joint(key,angles):
  var delta=axis.transposed()*Basis.from_euler(angles)*axis
  rig.set_bone_pose_rotation(id,(rig.get_bone_rest(id).basis*delta).get_rotation_quaternion())
 
+func blend_joint(key,angles,weight):
+ var id=bones[key]
+ var from=rig.get_bone_pose_rotation(id)
+ rotate_joint(key,angles)
+ rig.set_bone_pose_rotation(id,from.slerp(rig.get_bone_pose_rotation(id),weight))
+
 # Aim in the parent's frame. Writing a whole global transform here
 # decomposes it back into local translation and scale every frame. Even
 # tiny errors then compound across the elbow, hand and skinned vertices.
@@ -135,21 +140,102 @@ func reach(side,wrist):
  var arm=side+"Arm"
  var elbow=side+"ForeArm"
  var hand=side+"Hand"
+ var pole=Vector3(-.55 if side=="Right" else .55,-1.,-.12)
+ solve_limb(arm,elbow,hand,wrist,pole)
+
+func solve_limb(arm,elbow,hand,wrist,pole):
  var shoulder=rig.get_bone_global_pose(bones[arm]).origin
  var a=rig.get_bone_rest(bones[elbow]).origin.length()
  var b=rig.get_bone_rest(bones[hand]).origin.length()
  var axis=(wrist-shoulder).normalized()
  var d=clampf(wrist.distance_to(shoulder),absf(a-b)+.001,a+b-.001)
  var along=(a*a-b*b+d*d)/(2.*d)
- var pole=Vector3(-.55 if side=="Right" else .55,-1.,-.12).slide(axis).normalized()
+ pole=pole.slide(axis).normalized()
  var joint=shoulder+axis*along+pole*sqrt(maxf(0.,a*a-along*along))
  point_at_joint(arm,elbow,joint)
  point_at_joint(elbow,hand,shoulder+axis*d)
 
-func animate(actor,distance,overlay,impact,duck=0.,air=0.,settle=0.,seated=false,crawl=0.):
+# The imported clips run straight ahead. When facing independently of
+# travel, plant each ankle along the ground track while the torso aims.
+func footwork(actor,duck,air,settle,crawl):
+ var travel=actor.travel
+ var side_step=smoothstep(.12,.7,absf(travel.x))
+ var blend=maxf(duck,maxf(side_step,smoothstep(.03,.6,-travel.z)))
+ blend*=actor.pace*(1.-smoothstep(0.,.25,air))*(1.-settle)*(1.-crawl)
+ if blend<.001: return
+ var hips=bones.Hips
+ var base=rig.get_bone_rest(hips)
+ var center=rig.get_bone_pose_position(hips)
+ var bob=.036*cos(actor.phase*2.)-.105-.32*duck
+ var goal=base.origin+Vector3(.044*sin(actor.phase-.94),bob,-.045*duck)
+ rig.set_bone_pose_position(hips,center.lerp(goal,blend))
+ rig.set_bone_pose_rotation(hips,rig.get_bone_pose_rotation(hips).slerp(base.basis.get_rotation_quaternion(),blend))
+ for side in ["Left","Right"]:
+  var sign_x=1. if side=="Left" else -1.
+  var step=actor.phase+(PI if sign_x<0. else 0.)
+  var swing=maxf(0.,cos(step))
+  var foot=bones[side+"Foot"]
+  var rest=rig.get_bone_global_rest(foot)
+  var target=rest.origin
+  # Shorter lateral steps and a wider stance keep the knees apart.
+  target.x+=sign_x*.052*side_step+.19*travel.x*sin(step)
+  target.z+=travel.z*sin(step)*(.365-.12*duck)
+  target.y+=swing*swing*(.19-.08*duck)
+  plant(side,target,Vector3(-.23*swing*sin(step),0.,0.),blend)
+
+func plant(side,target,tilt,weight):
+ var foot=bones[side+"Foot"]
+ var ankle=rig.get_bone_global_pose(foot)
+ var toe=Basis.from_euler(tilt)*bind[side+"Foot"]
+ var level=ankle.basis.get_rotation_quaternion().slerp(toe.get_rotation_quaternion(),weight)
+ var pole=Vector3(.26 if side=="Left" else -.26,0.,1.)
+ solve_limb(side+"UpLeg",side+"Leg",side+"Foot",ankle.origin.lerp(target,weight),pole)
+ var parent=rig.get_bone_global_pose(bones[side+"Leg"]).basis
+ rig.set_bone_pose_rotation(foot,(parent.get_rotation_quaternion().inverse()*level).normalized())
+
+# Transfer weight to the leading leg. The back foot stays under the
+# pelvis when bracing and pushes off during a strike.
+func combat_stance(actor,brace):
+ var intensity=maxf(brace,maxf(actor.strike,maxf(actor.windup,actor.follow)))
+ var amount=intensity*(1.-smoothstep(.1,.72,actor.pace))
+ if amount<.001: return
+ var lead=1. if actor.reverse or brace>.05 else -1.
+ var hips=bones.Hips
+ var center=rig.get_bone_pose_position(hips)
+ var drive=.16*actor.strike-.1*actor.windup+.075*actor.follow
+ center+=Vector3(.045*lead,-.084-.043*brace,drive)*amount
+ rig.set_bone_pose_position(hips,center)
+ for side in ["Left","Right"]:
+  var sign_x=1. if side=="Left" else -1.
+  var front=sign_x==lead
+  var goal=rig.get_bone_global_rest(bones[side+"Foot"]).origin
+  goal.x+=.061*sign_x
+  goal.z+=.19+.14*actor.strike if front else -.09
+  goal.y+=.065*actor.windup if front else .052*actor.strike
+  plant(side,goal,Vector3(0. if front else .17*actor.strike,.12*sign_x,0.),amount)
+
+# Pivot around alternate feet instead of spinning on straight legs.
+func pivot_step(angle,weight):
+ var hips=bones.Hips
+ var center=rig.get_bone_rest(hips).origin
+ var beat=sin(angle)
+ center+=Vector3(.073*beat,-.145+.044*cos(angle*2.),0.)
+ rig.set_bone_pose_position(hips,rig.get_bone_pose_position(hips).lerp(center,weight))
+ blend_joint("Hips",Vector3(0.,.28*cos(angle),.036*beat),weight)
+ blend_joint("Spine",Vector3(.13,-.21*cos(angle-.56),-.13*beat),weight)
+ blend_joint("Spine2",Vector3(.055,-.12,.085*beat),weight)
+ blend_joint("Head",Vector3(-.13,.28+.15*sin(angle-.7),-.064*beat),weight)
+ for side in ["Left","Right"]:
+  var sign_x=1. if side=="Left" else -1.
+  var raise=maxf(0.,-sign_x*beat)
+  var goal=rig.get_bone_global_rest(bones[side+"Foot"]).origin
+  goal+=Vector3(sign_x*(.045-.14*raise),.15*raise,-.19*cos(angle))
+  plant(side,goal,Vector3(.26*raise,.18*sign_x+.31*cos(angle),0.),weight)
+
+func animate(actor,overlay,impact,duck=0.,air=0.,settle=0.,crawl=0.):
  mesh.material_overlay=overlay
  var running=smoothstep(.55,.98,actor.pace)
- stride=fposmod(stride+minf(distance,.25)/lerpf(1.55,2.55,running),1.)
+ var stride=actor.phase/TAU
  var walk=motion[0][0]
  var run=motion[1][0]
  var tw=stride*walk.length
@@ -158,7 +244,7 @@ func animate(actor,distance,overlay,impact,duck=0.,air=0.,settle=0.,seated=false
  var weight=actor.pace*(1.-tuck)*(1.-duck)*(1.-crawl)
  if steed:
   weight=0.
-  steed.trot(actor,distance,overlay)
+  steed.trot(actor,overlay)
   rotation.x=.036+.115*actor.pace
   position=Vector3(0.,.47+steed.bounce,-.19)
   scale=Vector3.ONE*.96
@@ -180,17 +266,29 @@ func animate(actor,distance,overlay,impact,duck=0.,air=0.,settle=0.,seated=false
  var swing=clampf(-thigh.get_euler().x*1.65,-1.,1.)
  var arc=-1. if actor.reverse else 1.
  var lean=.22*duck+.14*settle+weight*.15+.036+breath+drive*.15-impact*.14
- var twist=.14+arc*(wind*.54-drive*.83-recover*.21)+swing*.12
+ var idle=(1.-actor.pace)*(1.-actor.action)*(1.-actor.gesture)
+ var shift=idle*sin(actor.breath_time*.43)
+ var reaction=impact*actor.impact_side
+ var twist=.14+.21*reaction+arc*(wind*.54-drive*.83-recover*.21)+swing*.12
  rig.set_bone_pose_position(bones.Hips,hip.lerp(origin.lerp(fast,running),weight)+Vector3(0,-.033*drive,.058*drive))
- if seated:
-  lean=.08+breath
-  twist=0.
-  rig.set_bone_pose_position(bones.Hips,Vector3(hip.x,.34+breath,hip.z))
+ var seat=smoothstep(0.,1.,actor.meditation)
+ if seat>0.:
+  # Fold the knees first. Lowering the pelvis linearly would bury
+  # the feet halfway through sitting or standing.
+  var fold=sin(PI*seat)
+  lean=lerpf(lean,.08+breath,seat)+.32*fold
+  twist*=1.-seat
+  var drop=0.
   for side in ["Left","Right"]:
    var outward=1. if side=="Left" else -1.
-   rotate_joint(side+"UpLeg",Vector3(-1.64,outward*.78,0))
-   rotate_joint(side+"Leg",Vector3(1.96,-outward*.82,0))
-   rotate_joint(side+"Foot",Vector3(-.38,0,0))
+   blend_joint(side+"UpLeg",Vector3(-1.64,outward*.78,0),seat)
+   blend_joint(side+"Leg",Vector3(1.96,-outward*.82,0),seat)
+   blend_joint(side+"Foot",Vector3(-.38,0,0),seat)
+   var ankle=bones[side+"Foot"]
+   drop+=.5*(rig.get_bone_global_pose(ankle).origin.y-rig.get_bone_global_rest(ankle).origin.y)
+  var center=rig.get_bone_pose_position(bones.Hips)-Vector3.UP*drop
+  center.y=lerpf(center.y,.34+breath,smoothstep(.55,1.,seat))
+  rig.set_bone_pose_position(bones.Hips,center)
  elif steed:
   for side in ["Left","Right"]:
    var sign_x=1. if side=="Left" else -1.
@@ -199,35 +297,54 @@ func animate(actor,distance,overlay,impact,duck=0.,air=0.,settle=0.,seated=false
    rotate_joint(side+"Foot",Vector3(-.34,0,0))
  elif duck+air+settle>0.:
   var lowering=0.
+  var transition=smoothstep(0.,.62,maxf(duck,maxf(tuck,settle)))
   for side in ["Left","Right"]:
    var bend=1.87*duck+.95*settle+tuck*(1.26 if side=="Left" else .75)
-   rotate_joint(side+"UpLeg",Vector3.RIGHT*(-.5*bend-.25*tuck))
-   rotate_joint(side+"Leg",Vector3.RIGHT*bend)
-   rotate_joint(side+"Foot",Vector3.RIGHT*(-.5*bend))
+   blend_joint(side+"UpLeg",Vector3.RIGHT*(-.5*bend-.25*tuck),transition)
+   blend_joint(side+"Leg",Vector3.RIGHT*bend,transition)
+   blend_joint(side+"Foot",Vector3.RIGHT*(-.5*bend),transition)
    var foot=bones[side+"Foot"]
    lowering+=.5*(rig.get_bone_global_pose(foot).origin.y-rig.get_bone_global_rest(foot).origin.y)
-  rig.set_bone_pose_position(bones.Hips,hip+Vector3.UP*(air-lowering*(1.-tuck)))
+  var origin_hip=rig.get_bone_pose_position(bones.Hips)
+  var lowered=hip-Vector3.UP*lowering*(1.-tuck)
+  rig.set_bone_pose_position(bones.Hips,origin_hip.lerp(lowered,transition)+Vector3.UP*air)
  if role=="shooter":
+  footwork(actor,duck,air,settle,crawl)
   var pivot=rig.get_bone_pose_position(bones.Hips)
   rotation.x=1.44*crawl
-  position=Vector3.UP*lerpf(pivot.y,.22,crawl)-basis*pivot
+  var slide=.052*crawl*actor.pace*sin(actor.phase)
+  position=Vector3(slide,lerpf(pivot.y,.22,crawl),0.)-basis*pivot
+  twist+=.11*crawl*actor.pace*sin(actor.phase-.48)
+  lean+=.045*crawl*actor.pace*cos(2.*actor.phase)
   lean-=crawl*.38
   lean-=.064*actor.recoil+.29*actor.aim_pitch
   twist+=actor.shooting.roll+.095*actor.shooting.tilt
-  if crawl>0.:
+  if crawl>0.001:
    for side in ["Left","Right"]:
     var step=sin(actor.phase)*(1. if side=="Left" else -1.)
-    rotate_joint(side+"UpLeg",Vector3(-.12*actor.pace*(1.+step),0.,(.2 if side=="Left" else -.2))*crawl)
-    rotate_joint(side+"Leg",Vector3(.16+.3*actor.pace*(1.+step),0,0)*crawl)
+    var flare=(.19+.17*actor.pace*(1.+step))*(1. if side=="Left" else -1.)
+    blend_joint(side+"UpLeg",Vector3(-.18*actor.pace*(1.+step),0.,flare),crawl)
+    blend_joint(side+"Leg",Vector3(.17+.36*actor.pace*(1.+step),0,0),crawl)
  var brace=actor.guard_weight
+ if role in ["warrior","reaver","stonewarden","sun_knight","guard","warden","soldier"] and not steed:
+  combat_stance(actor,brace)
  lean+=.16*brace
  twist-=.29*brace
- if role in CASTERS and not seated:
+ if role in CASTERS and seat==0.:
   lean+=.19*drive-.11*wind-.055*recover
   twist+=.076*wind*sin(actor.breath_time*1.73)
- rotate_joint("Spine",Vector3(lean*.6,twist*.52,-actor.turn*.27))
- rotate_joint("Spine2",Vector3(lean*.4,twist*.48,.032+breath))
- rotate_joint("Head",Vector3(-lean*.64-crawl*.9,actor.turn-.76*twist+.055*sin(actor.breath_time*.49),-.025))
+ if role=="villager":
+  lean+=.32*actor.burden+.48*actor.work*drive
+  twist*=1.-.69*actor.work
+ if role=="archer":
+  twist=.12-.48*wind-.3*drive+.11*reaction
+  lean=.065+weight*.13-.085*wind-.12*impact
+ if role=="king":
+  twist=.11+.12*shift-.26*wind+.39*drive
+  lean=.035+breath+.066*drive-impact*.14
+ rotate_joint("Spine",Vector3(lean*.6,twist*.52,-actor.turn*.27+.036*shift))
+ rotate_joint("Spine2",Vector3(lean*.4,twist*.48,.032+breath+.115*reaction))
+ rotate_joint("Head",Vector3(-lean*.64-crawl*.9-.19*impact,actor.turn-.76*twist+.055*sin(actor.breath_time*.49)+.09*idle*sin(actor.breath_time*.67),-.025+.14*reaction))
  rotate_joint("RightArm",Vector3(-.17+swing*.29-wind*.94-drive*.76,-.17+arc*(wind*.49-drive*.88),.28-wind*.48))
  rotate_joint("RightForeArm",Vector3(-.52+breath-.38*wind+.36*drive,.09,.12))
  rotate_joint("LeftArm",Vector3(-.24-swing*.18+.23*drive,.1,-.28))
@@ -236,21 +353,54 @@ func animate(actor,distance,overlay,impact,duck=0.,air=0.,settle=0.,seated=false
   var heavy=role in ["stonewarden","reaver"] or style=="king_dwarf"
   rotate_joint("LeftArm",Vector3(.11-.39*swing-.53*wind,.04,-.32 if heavy else -.49))
   rotate_joint("LeftForeArm",Vector3(-.29-breath-.53*wind,-.05,-.1))
+ if role=="king":
+  # Acknowledge a capture with the free hand, keeping the crown steady.
+  rotate_joint("RightArm",Vector3(-.13+.026*shift,-.12,.34))
+  rotate_joint("RightForeArm",Vector3(-.54+breath,.09,.12))
+  rotate_joint("LeftArm",Vector3(-.2-.58*wind-1.15*drive-.39*recover,.11,-.4-.42*drive))
+  rotate_joint("LeftForeArm",Vector3(-.47-.72*wind+.21*drive,-.18,-.15))
+ if role=="archer":
+  var ready=actor.pulse(1.-actor.action,0.,.24,.96)
+  var draw=actor.pulse(1.-actor.action,.15,.39,.56)
+  var height=rig.get_bone_global_pose(bones.RightArm).origin.y
+  var rest=rig.get_bone_global_pose(bones.RightHand).origin
+  reach("Right",rest.lerp(Vector3(-.12,height-.045,.73),ready))
+  var loose=rig.get_bone_global_pose(bones.LeftHand).origin
+  var pull=Vector3(.045+.12*draw,height-.08+.14*draw,.47-.41*draw)
+  reach("Left",loose.lerp(pull,ready))
  if brace>.001:
   rotate_joint("LeftArm",Vector3(-.24-.59*brace,.1+.23*brace,-.28+.17*brace))
   rotate_joint("LeftForeArm",Vector3(-.68-.47*brace,-.17-.24*brace,-.19))
  if role in CASTERS:
-  var lift=actor.gesture if actor.cast_slot==3 else 0.
-  var circle=.14*actor.gesture*sin(actor.breath_time*2.1)
-  rotate_joint("RightArm",Vector3(-.14+.36*swing-.49*wind-.36*lift,-.12,.17+circle*.6))
-  rotate_joint("RightForeArm",Vector3(-.88+.18*drive,.05,.08))
-  rotate_joint("LeftArm",Vector3(-.31-.24*swing-1.18*drive-.42*lift,.2+circle,-.32+.42*wind+circle))
-  rotate_joint("LeftForeArm",Vector3(-.48-1.02*wind+.28*drive,-.18,-.2))
+  var hold=actor.gesture*(1.-seat)
+  var lift=hold if actor.cast_slot==3 else 0.
+  var gather=hold if actor.cast_slot==0 else 0.
+  var point=hold if actor.cast_slot==1 else 0.
+  var ward=hold if actor.cast_slot==2 else 0.
+  var circle=.14*hold*sin(actor.breath_time*2.1)
+  rotate_joint("RightArm",Vector3(-.14+.36*swing-.49*wind-.5*lift+.23*point,-.12,.17+circle*.6+.28*gather))
+  rotate_joint("RightForeArm",Vector3(-.88+.18*drive-.21*ward,.05,.08))
+  rotate_joint("LeftArm",Vector3(-.31-.24*swing-1.18*drive-.95*lift-.69*point-.24*gather,
+   .2+circle+.35*ward,-.32+.42*wind+circle-.72*gather-.32*lift))
+  rotate_joint("LeftForeArm",Vector3(-.48-1.02*wind+.28*drive+.77*point+.35*lift,-.18-.64*ward,-.2))
+  rotate_joint("LeftHand",Vector3(.35*gather-.59*point+.19*lift,circle,.47*ward+.2*lift))
  elif role in UNARMED:
   rotate_joint("LeftArm",Vector3(-.13-.45*swing-.75*drive,0,-.43))
   rotate_joint("LeftForeArm",Vector3(-.16-.16*weight,0,-.13))
   rotate_joint("RightArm",Vector3(-.13+.45*swing-.92*wind,0,.43))
   rotate_joint("RightForeArm",Vector3(-.16-.16*weight-.6*drive,0,.13))
+  if role=="villager":
+   for side in ["Left","Right"]:
+    var s=1. if side=="Left" else -1.
+    var effort=actor.work
+    if actor.building and side=="Left": effort*=.32
+    blend_joint(side+"Arm",Vector3(-.62-.81*wind+.17*drive,-s*.11,-s*.28),effort)
+    blend_joint(side+"ForeArm",Vector3(-.34-.81*wind,s*.14,-s*.25),effort)
+    if actor.burden>0.:
+     var shoulder=rig.get_bone_global_pose(bones[side+"Arm"]).origin
+     var palm=rig.get_bone_global_pose(bones[side+"Hand"]).origin
+     var strap=shoulder+Vector3(-s*.112,-.29+.054*s*swing,.15)
+     reach(side,palm.lerp(strap,actor.burden))
  elif role=="shooter":
   rotate_joint("RightArm",Vector3(-.28+actor.recoil*.18,-.17,.53))
   rotate_joint("RightForeArm",Vector3(-1.46-actor.recoil*.23,-.15,.33))
@@ -258,11 +408,11 @@ func animate(actor,distance,overlay,impact,duck=0.,air=0.,settle=0.,seated=false
   rotate_joint("LeftForeArm",Vector3(-.95-actor.recoil*.23,-.37,-.5))
   var shoulder=rig.get_bone_global_pose(bones.RightArm).origin
   var shot=actor.shooting
-  var dip=.19*shot.change+.075*shot.tilt
+  var dip=.19*shot.change+.075*shot.tilt+.058*impact
   var aim=actor.aim_pitch*(1.-shot.tilt)*(1.-shot.change)
   var anchor=shoulder+Vector3(.118+.06*shot.tilt,-.233+.04*actor.recoil+.23*aim-dip,.36-shot.travel-.065*shot.change)
   var frame=Basis.from_euler(Vector3(shot.pitch+aim-1.6*dip-.03*shot.seat,
-   PI+.12+.08*shot.tilt,.04+shot.roll+.52*shot.tilt+.24*shot.change))
+   PI+.12+.08*shot.tilt+.13*reaction,.04+.22*reaction+shot.roll+.52*shot.tilt+.24*shot.change))
   if held_slot in preload("res://arsenal.gd").BOMBS:
    anchor+=Vector3(.1,.048,-.11)
    reach("Right",anchor+frame*Vector3(.024,-.095,.027))
@@ -276,11 +426,16 @@ func animate(actor,distance,overlay,impact,duck=0.,air=0.,settle=0.,seated=false
    reach("Left",anchor+frame*glove)
   equipment[0].transform=Transform3D(frame.scaled_local(Vector3.ONE*.81),anchor)
   return
- for prop in equipment: prop.visible=not seated
- if seated:
-  reach("Right",Vector3(-.34,.5,.32))
-  reach("Left",Vector3(.34,.5,.32))
-  return
+ for prop in equipment: prop.visible=seat<.42
+ if role=="villager":
+  equipment[0].visible=actor.building and actor.work>.22
+  if not equipment[0].visible: return
+ if seat>0.:
+  for side in ["Right","Left"]:
+   var palm=rig.get_bone_global_pose(bones[side+"Hand"]).origin
+   var knee=Vector3(.34 if side=="Left" else -.34,.5+breath,.32)
+   reach(side,palm.lerp(knee,seat))
+  if seat>=.42: return
  for i in equipment.size():
   var key="RightHand" if i==0 else "LeftHand"
   var hand=rig.get_bone_global_pose(bones[key])
@@ -293,6 +448,8 @@ func animate(actor,distance,overlay,impact,duck=0.,air=0.,settle=0.,seated=false
   var angle=Vector3(.045,.42+.24*drive,.07)
   if i==0:
    angle=Vector3(.68+.18*swing-.85*wind+1.02*drive+.42*recover,-.18+arc*(.44*wind-.82*drive),.32+.19*wind)
+  if role=="villager": angle=Vector3(.71-1.08*wind+1.12*drive,-.08,.12)
+  if role=="king": angle=Vector3(.63+.034*shift,-.18,.26)
   if i==0 and role=="warrior": angle.z=.08+.19*wind
   if i==1 and brace>0.: angle=angle.lerp(Vector3(.025,.03,-.09),brace)
   var size=Vector3.ONE
@@ -301,7 +458,7 @@ func animate(actor,distance,overlay,impact,duck=0.,air=0.,settle=0.,seated=false
    size.y=clampf(grip.y, .93,1.13)
    angle.z+=.036*sin(actor.breath_time)
   elif role=="archer":
-   angle=Vector3(.13,.46,.18)
+   angle=Vector3(.13,.46,.18).lerp(Vector3(-.04,0.,.04),actor.pulse(1.-actor.action,0.,.24,.96))
   elif role in ["reaver","stonewarden","warden"]:
    size=Vector3(1.64,1.16,1.32)
    angle.z=.05

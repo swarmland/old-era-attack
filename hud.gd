@@ -40,18 +40,19 @@ func button(x,y,w,h,id,txt,selected=false):
  var hover = rect.has_point(get_local_mouse_position())
  var primary=id==6
  var accent=TEAMS[1] if id==33 else GOLD
- var fill=GOLD if primary else (Color("253f50") if hover or selected else PANEL)
- gradient(rect,fill.lightened(.17 if hover else .06),fill.darkened(.07 if primary else .23))
- draw_rect(rect,accent if selected or hover or primary else Color("456073"),false,1.5)
- if selected: box(x+2,y+h-3,w-4,2,accent)
+ if primary: finish.gold(self,rect,hover)
+ else: finish.face(self,rect,hover,selected,accent)
  var ink=INK if primary else (accent if selected or id==33 else IVORY)
- label(x+w/2,y+h/2+6,txt,fit(txt,bold,19 if primary else 17,w-14),ink,bold,true)
+ var font=display if primary else bold
+ label(x+w/2,y+h/2+6,txt,fit(txt,font,19 if primary else 17,w-14),ink,font,true)
 
 func click(p):
+ if game.leaving: return
  for b in buttons:
   if not b[0].has_point(p): continue
   var i = b[1]
   game.sound.cue("page" if i==Welcome.CUSTOMIZE else "click")
+  if LobbyHUD.handle_disconnect(self,i): return
   if i==44:
    game.sound.score.cycle()
    return
@@ -59,7 +60,7 @@ func click(p):
    LobbyHUD.choose(game,i)
    return
   if game.lobby.staging:
-   if i==31: game.leave_match()
+   if i==31: game.leave_match(true)
    elif i==6: game.launch_lobby()
    elif i==38: game.copy_invite()
    elif i==39:
@@ -69,7 +70,7 @@ func click(p):
     lobby.feedback_until=0.
    return
   if game.me>=0 and game.sim.winner>=0:
-   if i==34: game.reset()
+   if i==34: game.leave_match()
    elif i==6 and game.mode=="solo":
     game.reset()
     game.start("solo")
@@ -80,17 +81,17 @@ func click(p):
   if game.options:
    match i:
     6: game.set_options(false)
+    94: game.votes.vote()
     9: game.toggle_graphics()
     24: game.sound.muted=not game.sound.muted
     37: compact=not compact
     38: game.copy_invite()
-    31,32:
-     game.confirm_leave=i==31
+    31:
+     game.confirm_leave=true
      buttons.clear()
-    33: game.leave_match()
    return
   if game.mode=="connecting":
-   if i==23: game.reset()
+   if i==23: game.leave_match()
    return
   if i==Welcome.CUSTOMIZE:
    customizing=not customizing
@@ -131,11 +132,8 @@ const KEYS=["Q","E","F","R"]
 func tile(rect,id,selected,c):
  buttons.append([rect,id])
  var hover=rect.has_point(get_local_mouse_position())
- var fill=Color("1c3547") if hover else Color("102436")
- gradient(rect,c.darkened(.73) if selected else fill,BASE,true)
- draw_rect(rect,c if selected else (FAINT if hover else LINE),false,1.5)
+ finish.face(self,rect,hover,selected,c)
  if selected:
-  box(rect.position.x,rect.position.y,4,rect.size.y,c)
   diamond(rect.end.x-18,rect.get_center().y,5,c)
 
 func ability(x,y,index,name,text,cooldown,c):
@@ -155,22 +153,24 @@ func loadout():
  var x=mid-424
  var y=size.y-324
  var titles=Loadouts.TITLES[r]
- gradient(Rect2(532,0,size.x-532,167),Color("061524f5"),Color("06152400"))
- gradient(Rect2(532,y-112,size.x-532,113),Color("06152400"),BASE)
+ gradient(Rect2(532,0,size.x-532,167),Color("170805f5"),Color("17080500"))
+ gradient(Rect2(532,y-112,size.x-532,113),Color("17080500"),BASE)
  if customizing:
-  gradient(Rect2(532,0,size.x-532,207),Color("061524e6"),Color("06152400"))
-  label(mid,48,titles[race],39,IVORY,title,true)
+  gradient(Rect2(532,0,size.x-532,207),Color("170805e6"),Color("17080500"))
+  label(mid,48,titles[race],36,IVORY,display,true)
   Welcome.team(self,mid)
  else:
   label(mid,39,"YOUR ROLE",16,GOLD,bold,true)
-  label(mid,95,role_names[r],52,IVORY,title,true)
+  label(mid,95,role_names[r],50,IVORY,display,true)
  for sign_x in [-1,1]:
   if not customizing: ornament(mid+sign_x*158,34,104,BRASS)
   var start=PI if sign_x<0 else 0.
   draw_arc(Vector2(mid,(y+87)*.5),221,start-.73,start+.73,48,Color("ffdf9877"),1.5,true)
   diamond(mid+sign_x*221,(y+87)*.5,8,GOLD)
   diamond(mid+sign_x*221,(y+87)*.5,4,BASE)
- box(532,y,size.x-532,324,BASE)
+ finish.surface(self,Rect2(532,y,size.x-532,324),finish.LEATHER)
+ box(532,y,size.x-532,324,Color(BASE,.57))
+ box(532,y,size.x-532,1,BRASS)
  if not customizing:
   Welcome.overview(self,x,y)
   return
@@ -298,7 +298,9 @@ func menu():
   button(390,y+730,96,40,42,"Paste")
  if game.mode=="connecting":
   var phase="Syncing match" if game.joining_slot>=0 else "Connecting"
-  if game.retry.until>0.: phase="Reconnecting   %ds"%ceili(maxf(0.,game.retry.until-game.elapsed))
+  if game.retry.until>0.:
+   var left=ceili(maxf(0.,game.retry.until-game.elapsed))
+   phase="Reconnecting   %d:%02d"%[left/60,left%60]
   button(46,y+781,440,59,23,phase+"     /     Cancel")
  else:
   button(46,y+781,440,59,6,["PLAY WITH 7 BOTS","CREATE LOBBY","JOIN LOBBY"][lobby_mode]+"     ›")
@@ -504,8 +506,7 @@ func production_tile(sim,a,j,race,bank,totals):
  elif not focused(): label(row.position.x+6,row.position.y+15,key,13,GOLD if enough and not locked else FAINT,bold)
  var center=row.get_center()
  if focused(): center.y=row.position.y+20
- if j==Production.FARM: wheat(center,color,1.1)
- else: glyph(item.kind,center.x,center.y,color,1. if focused() else 1.13)
+ art.badge(self,center,art.TROOPS[item.kind],32 if focused() else 36,GOLD if hot else LINE,Color("8493a3") if locked else Color.WHITE)
  if locked: glyph("lock",row.end.x-9,row.position.y+9,FAINT,.63)
  if not hovered(row): return
  var verb="Build" if item.source==Production.BUILDING else "Train"
@@ -582,7 +583,7 @@ func draw_shop(a):
     if hovered(slot):
      explain(slot,OFFER_NAMES[item]+"   ·   Slot %d"%(i+1),offer_effect(item,a.items.slice(0,i)),art.relics[item])
    elif item<0 and a.items[i] in Build.P.GEAR:
-    glyph(Build.P.GLYPHS[Build.P.GEAR.find(a.items[i])],x+28,232,TEAMS[0])
+    art.item_icon(self,Rect2(x+13,217,30,30),3+Build.P.GEAR.find(a.items[i]))
  Build.shortcut(self,a)
 
 func wizard_display(a,sim):
@@ -755,14 +756,16 @@ func events(sim,a):
   y+=62
  for event in sim.feed:
   if y+30>end: break
-  box(size.x-358,y,338,30,Color("071824dc"))
+  box(size.x-358,y,338,30,Color("28150bdc"))
   box(size.x-358,y,4,30,TEAMS[event[1]])
   label(size.x-345,y+20,event[0],14,TEAMS[event[1]],bold)
   y+=34
  chat_top=y
  if a.recall>0:
   frame(mid-170,size.y-254,340,52)
-  label(mid,size.y-229,"Recalling   ·   %.1fs"%a.recall,17,IVORY,bold,true)
+  var passenger=sim.Rescue.carried(sim,a)
+  var caption="Recalling with "+role_names[passenger.role] if passenger else "Recalling"
+  label(mid,size.y-229,caption+"   ·   %.1fs"%a.recall,17,IVORY,bold,true)
   bar(mid-150,size.y-219,300,6,1.-a.recall/sim.RECALL_SECONDS,TEAMS[a.t])
  for strike in sim.strikes:
   if sim.strike_team(strike)==a.t or strike.p.distance_to(a.p)>strike.r+a.r: continue
@@ -777,6 +780,17 @@ func _draw():
  tip_title=""
  tip_body=""
  pointer=get_local_mouse_position()
+ if game.leaving:
+  buttons.clear()
+  box(0,0,size.x,size.y,Color("030c18c0"))
+  label(size.x*.5,size.y*.5,"Closing session…" if game.mode=="host" else "Disconnecting…",30,IVORY,title,true)
+  return
+ if game.remove_peer!=0 or game.confirm_leave:
+  LobbyHUD.confirm_disconnect(self)
+  return
+ if game.away_slot>=0:
+  LobbyHUD.draw_break(self)
+  return
  if game.matcher.visible():
   LobbyHUD.draw_picker(self)
   return
@@ -806,6 +820,7 @@ func _draw():
  Build.feedback(self,a)
  if a.role==Roster.KING: city.draw(self,sim,a)
  draw_overlays(sim,a,objective)
+ game.votes.draw(self)
  if game.build_open:
   if a.role==Roster.SHOOTER: ShooterHUD.market(self,a)
   else: Build.draw(self,a)
@@ -939,6 +954,7 @@ func draw_world_labels(sim,a):
    if game.comms.inspecting:
     explain(Rect2(q.x-33,q.y-32,66,39),role_names[b.role]+"   ·   "+Roster.TEAMS[b.t],"%d / %d HP"%[ceili(b.hp),b.cap])
 func draw_targeting(sim,a):
+ if a.hp<=0: return
  var cam=game.world.cam
  var r=a.role
  var bottom=size.y
@@ -1073,7 +1089,7 @@ func draw_action_bar(sim,a):
  var life=Color("ff765c") if health<=.25 else Color("47dbac")
  var levels=r in [Roster.WARRIOR,Roster.WIZARD]
  var xp=1. if a.level==sim.MAX_LEVEL else a.xp/100.
- gradient(bounds,Color("16222df8"),Color("060e18fa"))
+ gradient(bounds,Color("392219f8"),Color("140905fa"))
  box(mid-392,bottom-136,778,1,BRASS)
  box(mid-392,bottom-15,778,1,BRASS)
  gradient(Rect2(mid-395,bottom-135,374,84),Color(life,.13),Color(life,0.),true)
@@ -1130,7 +1146,7 @@ func draw_action_bar(sim,a):
  explain(toggle,"HUD   ·   F7","Switch to the full layout." if compact else "Hide secondary panels.")
  glyph("home",mid-272,baseline-6,FAINT,.85)
  label(mid-249,baseline,"B" if a.return_cd<=0 else "%ds"%ceili(a.return_cd),15,GOLD,bold)
- explain(Rect2(mid-299,bottom-49,102,30),"Recall   ·   B","Channel for 3s. A fresh alarm or gate breach refreshes hero recall. Press B again to cancel.")
+ explain(Rect2(mid-299,bottom-49,102,30),"Recall   ·   B","Channel for 3s. Carry a fallen ally to revive them on arrival. Press B again to cancel.")
  if r in [0,2]:
   label(mid-130,baseline,"MAX" if a.level==sim.MAX_LEVEL else "%d / 100 XP"%a.xp,14,FAINT,bold,true)
   explain(Rect2(mid-195,bottom-49,130,30),"Experience","Defeat enemies to earn experience and talent points.")
@@ -1194,12 +1210,14 @@ func draw_overlays(sim,a,goal_text):
   frame(mid-154,182,308,32)
   label(mid,204,"F8    /    "+game.GRAPHICS[game.graphics]+"    ·    %d FPS"%Engine.get_frames_per_second(),16,GOLD,bold,true)
  if a.blind>0: draw_rect(Rect2(Vector2.ZERO,size),Color(1,1,1,minf(1,a.blind)))
- if a.hit>0: draw_rect(Rect2(Vector2.ZERO,size),Color(1,.2,.1,.17))
+ if not atlas.expanded and not game.roster: game.world.damage.edges(self)
  if game.roster: return
  if a.hp<=0 and not atlas.expanded:
-  box(0,0,size.x,size.y,Color("08162880"))
+  var fade=game.world.damage.fall if a.has("respawn_time") else 1.
+  box(0,0,size.x,size.y,Color(.03,.09,.16,.52*fade))
+  if fade<.75 and not game.options: return
   var x=mid-249
-  var y=cy-79
+  var y=cy-79+24*(1.-smoothstep(.75,1.,fade))
   var tint_respawn=TEAMS[a.t]
   frame(x,y,498,158)
   gradient(Rect2(x+2,y+2,494,109),Color(tint_respawn,.14),Color(tint_respawn,0.),true)
@@ -1262,7 +1280,7 @@ func team_board(sim,a,team,left,y,finished):
   var hero=Loadouts.TITLES[role][race]
   var top=y+141+role*72
   var mine=b.id==a.id
-  box(left,top,556,67,c.darkened(.8) if mine else Color("142838"))
+  box(left,top,556,67,c.darkened(.8) if mine else Color("2c1b12"))
   if mine:
    box(left,top,4,67,c)
    draw_rect(Rect2(left,top,556,67),Color(c,.52),false,1)
@@ -1273,8 +1291,11 @@ func team_board(sim,a,team,left,y,finished):
    draw_circle(Vector2(left+45,top+47),11,BASE)
    label(left+45,top+52,str(b.level),14,GOLD,bold,true)
   label(left+60,top+51,hero,15,Roster.COLORS[race])
-  box(left+165,top+21,66,25,Color(c,.14) if human else BASE)
-  label(left+198,top+39,"YOU" if mine else ("PLAYER" if human else "AI"),13,c if human else FAINT,bold,true)
+  if game.mode=="host" and human and not mine and not finished:
+   button(left+155,top+15,86,37,LobbyHUD.REMOVE+b.id,"Remove")
+  else:
+   box(left+165,top+21,66,25,Color(c,.14) if human else BASE)
+   label(left+198,top+39,"YOU" if mine else ("PLAYER" if human else "AI"),13,c if human else FAINT,bold,true)
   if friendly and not finished:
    var action="%d / %d HP"%[ceili(b.hp),b.cap] if human else sim.Bots.TASKS[b.task]
    if not human and b.task==sim.Bots.Task.ESCORT and b.escort<0: action="Cover siege"
@@ -1360,38 +1381,28 @@ func match_options(sim,a):
  var x=size.x*.5-428
  var y=size.y*.5-246
  box(0,0,size.x,size.y,Color("030c18b0"))
- if game.confirm_leave:
-  frame(x+138,y+112,580,268)
-  crown(Vector2(x+428,y+158),GOLD,.91)
-  label(x+428,y+220,"Leave this match?",34,IVORY,title,true)
-  var warning="Your solo game will end."
-  if game.mode=="host": warning="Hosting will stop and disconnect every player."
-  if game.mode=="join": warning="An AI teammate will take your place."
-  label(x+428,y+259,warning,18,FAINT,body,true)
-  button(x+168,y+297,250,51,32,"Stay")
-  button(x+438,y+297,250,51,33,"Leave match")
-  return
  frame(x,y,856,492)
- box(x+2,y+2,328,488,BASE)
+ finish.surface(self,Rect2(x+4,y+4,324,484),finish.DAMASK)
  box(x+330,y+2,1,488,LINE)
  crown(Vector2(x+51,y+57),GOLD,.86)
  game_title(x+85,y+65,225,30)
- label(x+32,y+107,"Solo game paused" if game.mode=="solo" else "Online match continues",17,GOLD,bold)
+ if game.mode=="solo": label(x+32,y+107,"Solo game paused",17,GOLD,bold)
+ else: button(x+32,y+81,266,35,game.votes.BUTTON,game.votes.action())
  if game.mode=="host":
-  button(x+32,y+122,266,40,6,"RESUME     ›")
+  button(x+32,y+122,266,40,6,"BACK TO MATCH     ›")
   button(x+32,y+170,266,40,38,invite_caption())
- else: button(x+32,y+148,266,57,6,"RESUME     ›")
+ else: button(x+32,y+148,266,57,6,"RESUME     ›" if game.mode=="solo" else "BACK TO MATCH     ›")
  button(x+32,y+220,266,47,9,"F8     Graphics    "+game.GRAPHICS[game.graphics])
  button(x+32,y+279,126,47,24,"Sound    "+("Off" if game.sound.muted else "On"))
  button(x+164,y+279,134,47,44,"Music  "+game.sound.score.caption())
  button(x+32,y+337,266,47,37,"F7     HUD    "+("Compact" if compact else "Full"))
- button(x+32,y+401,266,54,31,"Leave match")
+ button(x+32,y+401,266,54,31,LobbyHUD.disconnect_label(game))
  var left=x+362
  var role=a.role
  var race=Loadouts.lineage(sim,a)
  var hue=TEAMS[a.t]
  section(left,y+46,456,"ROLE GUIDE")
- role_icon(Vector2(left+22,y+91),role,hue)
+ art.badge(self,Vector2(left+22,y+91),art.ROLE+role,42,hue)
  label(left+60,y+100,role_names[role],30,IVORY,title)
  label(left,y+138,["Click to move or chase. Scroll to zoom.","WASD   ·   Ctrl crouch   ·   Shift sprint   ·   Space jump",
   "Click to move or chase. Aim spells with the cursor.","Drag to select. Right-click for orders. N finds workers."][role],16,FAINT)
@@ -1452,7 +1463,7 @@ func draw_comms(chat):
   y-=height
   if y<chat_top: break
   var color=TEAMS[Roster.team(line.slot)]
-  box(x,y,338,height-3,Color("091824ed"))
+  box(x,y,338,height-3,Color("230f08ed"))
   box(x,y,3,height-3,color)
   label(x+12,y+18,role_names[Roster.role(line.slot)]+("   ·   You" if line.slot==game.me else ""),14,color,bold)
   label(x+276,y+18,"ALL" if line.global_chat else "TEAM",13,GOLD if line.global_chat else FAINT,bold)
@@ -1463,7 +1474,7 @@ func draw_comms(chat):
 func draw_wheel(chat,tint):
  var center=size*.5
  var choice=chat.selected()
- draw_circle(center,211,Color("061321ef"))
+ draw_circle(center,211,Color("200e07ef"))
  draw_arc(center,209,0,TAU,128,GOLD,2,true)
  for i in 8:
   var angle=i*TAU/8-PI/2

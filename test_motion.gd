@@ -99,7 +99,8 @@ func run():
  var alternate=false
  var counter=false
  var rippled=false
- for i in 30:
+ # Sample a full running stride including the acceleration from rest.
+ for i in 70:
   mage.p.x+=.046
   game.camera(.016)
   world.render(sim,2,.016)
@@ -112,11 +113,6 @@ func run():
  check(flex>.55,"Recovering leg bends during a stride")
  check(alternate,"Legs alternate while moving")
  check(counter,"Arm counters the leg on its side")
- # Cover an entire gait cycle regardless of the initial step phase.
- for i in 30:
-  mage.p.x+=.046
-  world.render(sim,2,.016)
-  rippled=rippled or not world.impacts.wakes.is_empty()
  check(rippled,"Footfalls create ripples in the river")
  for i in 90:
   game.camera(.016)
@@ -145,6 +141,7 @@ func run():
  check(front*back<0.,"Horse legs trot in diagonal pairs")
  check(horse.rider!=null and horse.rider.rotation.x>.02,"Rider leans with the trot")
  check_channels(world)
+ check_company(world)
  check_shooter(world)
  var clearance=INF
  for v in world.kit.bridge2.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
@@ -162,10 +159,50 @@ func run():
  game.camera(.016)
  world.render(sim,1,.016)
  check(actor.visible,"Turning the mouse restores the off-axis ally")
+ check_first_person(world,sim)
+ check_falls(game,actor)
  game.queue_free()
  await process_frame
  quit(1 if failed else 0)
 
+
+func check_first_person(world,sim):
+ var s=sim.u[1]
+ var start=s.p
+ var view=world.view_model
+ var body=world.models[1]
+ var steps=[]
+ var listen=func(hero): steps.append(hero.id)
+ world.footstep.connect(listen)
+ s.move=Vector2.RIGHT
+ for frame in 68:
+  s.p.x+=.088
+  world.render(sim,1,.016)
+ check(steps.size()>=2 and steps.all(func(id): return id==1),"First-person contacts belong to the local runner")
+ check(view.stride>.8 and view.phase==body.phase,"Hand sway follows the hidden body's stride")
+ world.eagle=true
+ var phase=body.phase
+ s.p.x+=.088
+ world.render(sim,1,.016)
+ check(body.visible and absf(angle_difference(phase,body.phase))<.3,"Eagle view picks up mid-step")
+ world.eagle=false
+ for frame in 64: world.render(sim,1,.016)
+ check(view.stride<.01 and absf(view.lateral)<.01,"Pushing against a wall settles the hands")
+ steps.clear()
+ s.p=start
+ world.render(sim,1,.016)
+ check(steps.is_empty(),"Teleport emits no contact")
+ s.lift=.65
+ for frame in 29:
+  s.p.y+=.09
+  world.render(sim,1,.016)
+ check(steps.is_empty(),"Jumping over a stride emits no contact")
+ s.lift=0.
+ world.render(sim,1,.016)
+ check(steps.size()==1 and body.landing>0.,"Landing contact and hand compression share a frame")
+ world.footstep.disconnect(listen)
+ s.p=start
+ s.move=Vector2.ZERO
 
 func check_shooter(world):
  var rig=world.Gait.new()
@@ -192,6 +229,33 @@ func check_shooter(world):
  check(model.rig.get_bone_pose_position(model.bones.Hips).y<model.rig.get_bone_rest(model.bones.Hips).origin.y-.04 and angle(model,"RightLeg")>.7,"Knees compress on landing")
  for i in 35: rig.pose(state,Vector3.ZERO,.016,null)
  check(rig.landing==0. and rig.recoil<.001 and angle(model,"RightLeg")<.01,"Landing and recoil settle at rest")
+ for direction in [Vector3.RIGHT,Vector3.FORWARD,Vector3.LEFT]:
+  state.duck=float(direction==Vector3.LEFT)
+  var ankle=model.bones.LeftFoot
+  var rest=model.rig.get_bone_global_rest(ankle).origin
+  var first=0.
+  var last=0.
+  var lifted=0.
+  var low=1.
+  for i in 120:
+   var contact=rig.pose(state,direction*.06,.016,null)
+   if i<35: continue
+   var delta=model.rig.get_bone_global_pose(ankle).origin-rest
+   if contact:
+    if sin(rig.phase)>0.: first=delta.dot(direction)
+    else: last=delta.dot(direction)
+   lifted=maxf(lifted,delta.y)
+   low=minf(low,delta.y)
+  check(first>.12 and last<-.12,"Foot plants ahead and trails behind during "+str(direction))
+  check(lifted>.085 and low>-.025,"Recovering foot clears the floor during "+str(direction))
+ var phase=rig.phase
+ rig.pose(state,Vector3.UP,.016,null)
+ check(rig.phase==phase,"Terrain height corrections do not trigger steps")
+ state.lift=.8
+ rig.pose(state,Vector3.RIGHT*.05,.016,null)
+ rig.fall(1,.9)
+ state.lift=0.
+ check(not rig.pose(state,Vector3.ZERO,.016,null) and rig.landing==0.,"Revival clears an interrupted jump without a phantom footfall")
  rig.queue_free()
 
 func angle(model,key):
@@ -231,4 +295,135 @@ func check_channels(world):
  check(guard.guard_weight>.95,"Warrior braces behind a raised shield")
  for i in 20: guard.pose(state,Vector3.ZERO,.016,null,3.+i*.016)
  check(guard.guard_weight<.01,"Warrior releases the brace after guard expires")
+ var dance=preload("res://warrior_visual.gd").new()
+ dance.setup(guard)
+ guard.rotation.y=.81
+ state.hp=100.
+ state.guard_until=0.
+ state.dance_until=8.
+ var feet=[]
+ var attached=true
+ var stride=guard.champion_rig
+ for frame in 121:
+  var t=4.+frame/30.
+  guard.pose(state,Vector3.ZERO,1./30.,null,t)
+  dance.update(guard,state,t)
+  if frame==0: check(absf(guard.rotation.y-.81)<.001,"Spin begins at current facing")
+  if frame<120:
+   for i in 2:
+    var handle=dance.handles[i]
+    var bone=stride.bones.RightHand if i==0 else stride.bones.LeftHand
+    var palm=stride.rig.to_global(stride.rig.get_bone_global_pose(bone).origin)
+    var end=handle.to_global(Vector3.DOWN*1.05)
+    attached=attached and palm.distance_to(end)<.12
+  if frame>=10 and frame<110:
+   var diff=stride.rig.get_bone_global_pose(stride.bones.LeftFoot).origin.y-stride.rig.get_bone_global_pose(stride.bones.RightFoot).origin.y
+   feet.append(diff)
+ check(attached,"Both grips stay in contact through extension and recovery")
+ check(feet.min()<-.09 and feet.max()>.09,"Warrior pivots on both feet during the spin")
+ check(not dance.axes.visible and stride.equipment[0].visible,"Ordinary equipment returns on the final beat")
  guard.queue_free()
+
+func check_company(world):
+ var dt=1./60.
+ var king=world.Gait.new()
+ world.add_child(king)
+ king.assemble(world,"king0",3)
+ var crown={k="king",hit=0.,wait=0.,captures=2}
+ king.pose(crown,Vector3.ZERO,dt,null)
+ var model=king.champion_rig
+ var hand=model.bones.LeftHand
+ var low=model.rig.get_bone_global_pose(hand).origin.y
+ check(king.action==0.,"Loading an existing kingdom skips earlier captures")
+ crown.captures+=1
+ for tick in 25: king.pose(crown,Vector3.ZERO,dt,null)
+ check(model.rig.get_bone_global_pose(hand).origin.y>low+.36,"King salutes a newly secured site")
+ for tick in 56: king.pose(crown,Vector3.ZERO,dt,null)
+ check(king.action==0. and king.position==Vector3.ZERO,"King settles in place without repeating the salute")
+ king.free()
+ var worker=world.Gait.new()
+ world.add_child(worker)
+ worker.assemble(world,"villager0",9)
+ var job={k="villager",hit=0.,wait=0.,directive={verb=preload("res://rts.gd").BUILD}}
+ var strokes=0
+ for tick in 120:
+  var before=worker.strike
+  worker.pose(job,Vector3.ZERO,dt,null)
+  if worker.strike>.85 and before<=.85: strokes+=1
+ check(strokes>=2 and worker.champion_rig.equipment[0].visible,"Builder works with a mallet while on site")
+ job.erase("directive")
+ job.cargo=10
+ for tick in 30: worker.pose(job,Vector3.BACK*.044,dt,null)
+ check(worker.work==0. and worker.burden==1. and not worker.champion_rig.equipment[0].visible,"Delivery replaces building with a load-bearing gait")
+ worker.free()
+ for kind in ["soldier","cavalry","archer"]:
+  var a=world.Gait.new()
+  var b=world.Gait.new()
+  world.add_child(a)
+  world.add_child(b)
+  var key=kind+"0"
+  a.assemble(world,key,14)
+  b.assemble(world,key,14)
+  var state={k=kind,hit=0.,wait=0.}
+  var batched=true
+  for tick in 80:
+   state.wait=.65 if tick==61 else maxf(0.,state.wait-dt)
+   var delta=Vector3.BACK*.064
+   a.pose(state,delta,dt,null)
+   if tick<79:
+    world.formation.start()
+    batched=batched and world.formation.add(key,b,state,delta,dt)
+   else: b.pose(state,delta,dt,null)
+  var am=a.champion_rig
+  var bm=b.champion_rig
+  var ankle=am.bones.RightFoot
+  check(batched and is_equal_approx(a.strike,b.strike) and a.action>0.,kind+" preserves attack timing across detail changes")
+  check(am.rig.get_bone_global_pose(ankle).is_equal_approx(bm.rig.get_bone_global_pose(ankle)),kind+" feet match after a distant march")
+  if am.steed: check(is_equal_approx(am.steed.bounce,bm.steed.bounce),"Rider and mount stay on the same beat")
+  a.free()
+  b.free()
+ world.formation.start()
+ world.formation.finish()
+
+func check_falls(game,actor):
+ var world=game.world
+ var sim=game.sim
+ var mage=sim.u[2]
+ var shooter=sim.u[1]
+ var enemy=sim.u[5]
+ var model=actor.champion_rig
+ var standing=model.transform
+ enemy.p=shooter.p+Vector2(0,-5)
+ mage.p=shooter.p+Vector2.RIGHT*4.
+ world.render(sim,1,.016)
+ var victim=world.models[5]
+ check(victim.visible,"Opponent is visible before the fall")
+ sim.hurt(shooter,enemy,enemy.cap*10.)
+ sim.hurt(enemy,mage,mage.cap*10.)
+ world.render(sim,1,.016)
+ check(world.departures.size()==1 and victim.collapse!=null,"Visible enemy death retains the interrupted pose")
+ check(actor.collapse!=null and actor.visible,"Fallen ally stays in the rescue system")
+ sim.clock+=.42
+ mage.respawn-=.42
+ world.render(sim,1,.016)
+ check(model.rotation.x<-.25 and model.rotation.x>-1.5,"Body rotates through an intermediate pose")
+ sim.clock+=1.5
+ mage.respawn-=1.5
+ world.render(sim,1,.016)
+ check(world.departures.is_empty() and victim.is_queued_for_deletion(),"Enemy visuals retire within the budget")
+ var hips=model.transform*model.rig.get_bone_pose_position(model.bones.Hips)
+ check(hips.y>.1 and hips.y<.35 and model.rotation.x<-1.4,"Settled body rests on the ground")
+ mage.carrier=1
+ world.render(sim,1,.016)
+ check(not actor.visible,"First-person carrier has no obstructing body")
+ check(not model.equipment[0].visible,"Discarded items do not float around a carrier")
+ sim.Rescue.revive(sim,mage)
+ world.render(sim,1,.016)
+ check(actor.collapse==null and model.transform.is_equal_approx(standing) and model.equipment[0].visible,"Revival restores the standing rig and equipment")
+ var hero=sim.u[4]
+ hero.hp=hero.cap
+ hero.p=shooter.p+Vector2(0,-6.)
+ world.render(sim,1,.016)
+ hero.p=Vector2(500.,390.)
+ world.render(sim,1,.016)
+ check(world.departures.is_empty(),"Losing sight of an enemy does not announce a death")

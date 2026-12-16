@@ -77,14 +77,21 @@ func aim_down(sim,b):
  var phase=sim.clock-close_impact
  return smoothstep(-.49,-.04,phase)*(1.-smoothstep(.05,.51,phase))
 
-func pose(sim,b,dt=0.):
- var t=sim.clock
+func pose(sim,b,dt=0.,between=0.):
+ var t=sim.clock+between
  var beat=t*(8. if small else 1.61)+b.id+.19*sin(t*.81)
  var surge=0.
  if small:
+  # Climb and bank independently of the wing stroke. The visual body
+  # stays centred on the height used by the simulation.
+  var climb=cos(t*2.3+b.phase)
+  var bank=clampf(angle_difference(rotation.y,b.face),-.67,.67)
+  var target=-.43*bank+.093*sin(t*1.4+b.phase)
   body.position.y=sim.Dragon.height(b,t)-.48
-  body.rotation.x=-.026+.062*cos(beat)
-  body.rotation.z=.19*sin(t*1.4+b.phase)
+  body.rotation.x=-.026-.149*climb+.042*cos(beat)
+  body.rotation.z=lerpf(body.rotation.z,target,1.-exp(-7.2*dt) if dt>0. and t>=last_sample and t-last_sample<.24 else 1.)
+  # The hatchling attack timer restarts at 1.6, well above spawn wait.
+  surge=smoothstep(1.23,1.52,b.wait-between)
  elif sim.raid.fight:
   surge=smoothstep(.015,.38,b.wait)*(1.-smoothstep(1.14,2.,b.wait))
  # A basic attack resets wait in one tick. Let the throat open ahead
@@ -105,7 +112,7 @@ func pose(sim,b,dt=0.):
  var draw_back=0. if small or not sim.raid.fight else smoothstep(1.24,1.65,b.wait)*(1.-smoothstep(1.72,2.,b.wait))
  # The gaze leads the chest through a turn. Use the displayed heading
  # for the lag, so network snapshots do not require another pose channel.
- var lead=0. if small else clampf(angle_difference(rotation.y,b.face),-.66,.66)
+ var lead=clampf(angle_difference(rotation.y,b.face),-.66,.66)
  tracking=lerpf(tracking,lead,response)
  lead=tracking
  skin.set_shader_parameter("pivot",lead/.66)
@@ -139,8 +146,10 @@ func pose(sim,b,dt=0.):
  skin.set_shader_parameter("gape",jaw.rotation.x)
  for i in 2:
   var flap=sin(beat+.14*i)
+  if small: flap=sin(beat+.14*i+.22*cos(beat))
   var side=2*i-1
   var sweep=(flap+.18*(1.-flap*flap))*(.69 if small else .055)
+  if small: sweep+=side*.24*body.rotation.z
   wings[i].position=Vector3(side,2.48,0)+shift*.86
   wings[i].rotation=Vector3(.043*cos(beat),side*(.105*flex-.055*flap),side*(sweep+.089*surge-.045*draw_back))
  var palate=skull.global_transform*(Vector3(0,3.89,4.21)-NECK)

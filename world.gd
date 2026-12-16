@@ -1,7 +1,9 @@
 extends Node3D
 signal effects_ready(events,visibility)
+signal footstep(hero)
 const Landscape=preload("res://landscape.gd")
 const Isles=preload("res://archipelago.gd")
+const ShipModel=preload("res://ship_model.gd")
 const Veyra=preload("res://veyra.gd")
 const Roster=preload("res://roster.gd")
 const Spruce=preload("res://spruce.gd")
@@ -40,10 +42,13 @@ const PALETTES=[
 
 var shade = PlaneMesh.new()
 var models = {}
+var departures=[]
+var last_match=0
 # Rebuilt with the rendered frame, including instanced troops. The minimap
 # still uses team sight independently of the current camera.
 var label_units=[]
 var fog_stamps={}
+var damage=preload("res://damage_motion.gd").new()
 var view_model = preload("res://arc.gd").new()
 var cam = Camera3D.new()
 var sun:DirectionalLight3D
@@ -427,7 +432,7 @@ func _ready():
  cart_flash.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
  cart_flash.blend_mode=BaseMaterial3D.BLEND_MODE_ADD
  cart_flash.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
- flash.albedo_color=Color("ffb78966")
+ flash.albedo_color=Color("ffb78938")
  flash.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
  flash.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
  var canopy=ShaderMaterial.new()
@@ -725,6 +730,39 @@ func reveal_disk(center:Vector2i,r:int):
   fog_stamps[r]=stamp
  fog.blit_rect_mask(stamp[0],stamp[1],Rect2i(Vector2i.ZERO,stamp[0].get_size()),center-Vector2i(r,r))
 
+# Bodies outside the rescue system are cosmetic only. Retain an already
+# rendered rig only when a visible death burst confirms its disappearance.
+func retire_models(sim,menu):
+ var changed=last_match!=sim.get_instance_id()
+ last_match=sim.get_instance_id()
+ for i in range(departures.size()-1,-1,-1):
+  var entry=departures[i]
+  var age=sim.clock-entry.at+damage.between
+  if menu or changed or age>=1.65 or not in_sight(entry.node.last_site):
+   entry.node.queue_free()
+   departures.remove_at(i)
+   continue
+  entry.node.fall(entry.id,age)
+  entry.node.position.y=entry.floor_y-.64*smoothstep(1.14,1.65,age)
+ var deaths=[]
+ if not menu and not changed:
+  for effect in sim.effects:
+   if effect[2]==sim.Rescue.FALL and in_sight(effect[0]): deaths.append(effect[0])
+ for id in models.keys():
+  var b=sim.u.get(id)
+  if b and (deaths.is_empty() or b.hp>0 or b.get("hidden",false) or (id<Roster.SIZE and b.t==sight_team)): continue
+  var n=models[id]
+  if not deaths.is_empty() and n is Gait and n.visible and n.champion_rig and not n.champion_rig.steed:
+   var confirmed=n.last_site in deaths or (b and b.p in deaths)
+   if confirmed and departures.size()<[3,6,10,16][detail] and in_sight(n.last_site):
+    n.fall(id,0.)
+    departures.append({node=n,id=id,at=sim.clock,floor_y=n.position.y})
+    models.erase(id)
+    continue
+  if not b:
+   n.queue_free()
+   models.erase(id)
+
 func render(sim,me,dt):
  character_maps.pump()
  label_units.clear()
@@ -741,6 +779,7 @@ func render(sim,me,dt):
  arcana.magic(self,sim,sight_team)
  draw_fields(sim,me)
  var menu = me<0
+ var between=damage.between if not menu and damage.last_clock==sim.clock else 0.
  forest_art.weather(self,sim,sight_team,menu)
  var role=-1 if menu else sim.u[me].role
  var overhead=cam.projection==Camera3D.PROJECTION_ORTHOGONAL
@@ -754,10 +793,15 @@ func render(sim,me,dt):
  cam.environment.fog_depth_end=178 if not menu else 112
  var t = 0 if menu else sim.u[me].t
  supplies.draw(self,sim,me)
- view_model.visible=not menu and not eagle and role==Roster.SHOOTER and sim.u[me].hp>0 and not (sim.u[me].scope and sim.u[me].weapon==1)
+ view_model.visible=not menu and not eagle and role==Roster.SHOOTER
  if view_model.visible:
-  var a = sim.u[me]
-  view_model.style(a,sim.clock,dt)
+  var owner=sim.u[me]
+  view_model.visible=not (owner.scope and owner.weapon==1) if owner.hp>0 else damage.show_hands and damage.down<.46
+ if view_model.visible and sim.u[me].hp<=0:
+  # The simulation may already have selected a different slot for revival.
+  view_model.transform=damage.held_pose
+  view_model.halo.visible=false
+  damage.hands(view_model)
  if not hoard:
   hoard=mesh_node(kit.hoard2,pos(sim.Dragon.DEN+Vector2(0,-4.6)))
  hoard.visible=not menu and sim.Dragon.awake(sim) and in_sight(sim.Dragon.DEN)
@@ -790,11 +834,9 @@ func render(sim,me,dt):
  var batch_distance=[5.,11.,17.,23.][detail]
  var eye=Vector2(cam.position.x,cam.position.z)
  formation.start()
- for id in models.keys():
-  if not sim.u.has(id):
-   models[id].queue_free()
-   models.erase(id)
+ retire_models(sim,menu)
  for b in units:
+  if b.hp<=0 and b.t!=t and not models.has(b.id): continue
   var variant=b.t
   if b.k in REALMS:
    var race=preview_race if menu and preview_race>=0 else sim.crowns[b.t].race
@@ -827,7 +869,7 @@ func render(sim,me,dt):
     elif autumn: model_key="maple2"
    var node
    if b.k in ["warship","transport"]:
-    node=preload("res://ship_model.gd").build(self,b)
+    node=ShipModel.build(self,b)
    elif b.k=="vine":
     node=forest_art.vines(self,b)
    elif b.k in ["dragon","whelp"]:
@@ -903,18 +945,39 @@ func render(sim,me,dt):
    if n.has_meta("instanced"): n.remove_meta("instanced")
    continue
   if b.id<Roster.SIZE and not menu and b.t==t and sim.Rescue.fallen(b):
-   n.visible=not b.has("carrier")
-   n.position=pos(b.p,.48)+Vector3(0,0,-1.1)
-   n.rotation=Vector3(PI*.5,0.,0.)
-   if n is Gait: n.pose(b,Vector3.ZERO,dt,null)
-   else: n.material_overlay=null
-   if n.has_meta("martial"): n.get_meta("martial").update(n,b,sim.clock)
+   n.visible=not b.has("carrier") and not (b.id==me and role==Roster.SHOOTER and not eagle)
+   if n is Gait and n.champion_rig:
+    n.position=pos(b.p)
+    n.rotation=Vector3(0,b.face,0)
+    n.fall(b.id,b.respawn_time-b.respawn+damage.between)
+    for prop in n.champion_rig.equipment: prop.visible=not b.has("carrier")
+   else:
+    n.position=pos(b.p,.48)+Vector3(0,0,-1.1)
+    n.rotation=Vector3(PI*.5,0.,0.)
    continue
   if b.id<Roster.SIZE and (n.rotation.x!=0. or n.rotation.z!=0.):
    n.rotation=Vector3(0,b.face,0)
    n.position=pos(b.p)
   var shown=b.hp>0 and (menu or b.t==t or (b.k in sim.SITES and not b.has("sapling")) or b.k=="palace" or sight.detects(b))
-  if b.id==me and b.k=="shooter" and not eagle: shown=false
+  if b.id==me and b.k=="shooter" and not eagle:
+   shown=false
+   if b.hp>0 and n is Gait:
+    # Keep the same stride in eagle view and first person without skinning
+    # the hidden body. Drive hand sway from displacement, even at a wall.
+    var target=pos(b.p)
+    var snap=target.distance_squared_to(n.position)>25.
+    var delta=Vector3.ZERO if snap else (target-n.position)*(1.-exp(-18.*dt))
+    n.position=target if snap else n.position+delta
+    var distance=Vector2(delta.x,delta.z).length()/maxf(.65,n.scale.y)
+    n.recover()
+    var contact=n.ground_step(distance,b.lift/maxf(.65,n.scale.y),dt)
+    if contact and not b.prone:
+     footstep.emit(b)
+     if sim.Vale.submerged(b.p): impacts.splash(n.position,detail)
+    if view_model.visible:
+     view_model.style(b,sim.clock,dt,n,delta)
+     damage.held_pose=view_model.transform
+     damage.hands(view_model)
   if not menu and b.has("gate") and b.t==t and role==Roster.SHOOTER and b.p.distance_to(sim.u[me].p)<3.: shown=false
   if follow and (b.k in sim.BASES or b.k=="wall"):
    # Only cut away scenery between the camera and the hero at blocking height.
@@ -972,16 +1035,13 @@ func render(sim,me,dt):
    orbit.scale=Vector3.ONE*(1.55 if casting else .85)/n.scale.y
   var previous=n.position
   if b.k in ["warship","transport"]:
-   var phase=sim.clock*1.67+b.id
-   goal.y=.081*sin(phase)
-   n.rotation.z=.045*sin(phase*.8)
-   n.rotation.x=.027*cos(phase)
+   goal.y=ShipModel.sail(n,b,sim.clock+between,dt)
    if detail>=2 and Vector2(goal.x-n.position.x,goal.z-n.position.z).length_squared()>.009:
     if sim.clock>=n.get_meta("next_wake",0.):
      impacts.splash(goal-n.basis.z*2.74-Vector3.UP*(goal.y+.724),detail)
      n.set_meta("next_wake",sim.clock+.16)
   elif not n is Gait and walking: goal.y=abs(sin(sim.clock*10+b.id))*.05
-  n.position=goal if b.k=="whelp" else n.position.lerp(goal,1.-exp(-18.*dt))
+  n.position=n.position.lerp(goal,1.-exp((-32. if b.k=="whelp" else -18.)*dt))
   if b.k=="tower":
    tower_art.update(n,b,dt,flash,detail>=2 and (cam.size<42. if overhead else cam.position.distance_squared_to(n.position)<45.*45.))
   elif b.k=="dragon":
@@ -994,7 +1054,7 @@ func render(sim,me,dt):
    eye=Vector2(cam.position.x,cam.position.z)
   var overlay=(cart_flash if b.k=="siege" else flash) if b.hit>0 else null
   if b.k in ["dragon","whelp"]:
-   var mouth=n.pose(sim,b,dt)
+   var mouth=n.pose(sim,b,dt,between)
    if b.k=="dragon": dragon_mouth=mouth
   elif n is Gait:
    if batchable:
@@ -1005,10 +1065,16 @@ func render(sim,me,dt):
      continue
     n.visible=true
     if n.has_meta("instanced"): n.remove_meta("instanced")
+   n.last_site=b.p
    var footfall=n.pose(b,n.position-previous,dt,overlay,sim.clock)
-   if b.k=="warrior": n.get_meta("martial").update(n,b,sim.clock)
-   if footfall and not menu and sim.Vale.submerged(b.p):
-    impacts.splash(n.contact_point(),detail)
+   if b.k=="villager" and b.cargo>0:
+    var grain=n.get_node("Grain")
+    grain.position=Vector3(.046*sin(n.phase)*n.pace,1.18+.034*cos(2.*n.phase)*n.pace,-.36)
+    grain.rotation=Vector3(.22*n.burden,.08*sin(n.phase)*n.pace,-.065*n.turn)
+   if b.k=="warrior": n.get_meta("martial").update(n,b,sim.clock,between)
+   if footfall and not menu and not b.get("prone",false):
+    if b.id==me: footstep.emit(b)
+    if sim.Vale.submerged(b.p): impacts.splash(n.contact_point(),detail)
   else:
    n.material_overlay=overlay
  # Attach after interpolation so both meshes move together between snapshots.
@@ -1020,8 +1086,13 @@ func render(sim,me,dt):
    var passenger=models[id]
    passenger.visible=not (b.carrier==me and role==Roster.SHOOTER)
    var yaw=helper.rotation.y
-   passenger.rotation=Vector3(0.,yaw,-PI*.5)
-   passenger.position=helper.position+Vector3(-1.16,1.87,-.46).rotated(Vector3.UP,yaw)
+   if passenger is Gait and passenger.collapse:
+    passenger.fall(id,1.)
+    passenger.rotation=Vector3(0.,yaw+PI*.5,0.)
+    passenger.position=helper.position+Vector3(0.,1.55,-.46).rotated(Vector3.UP,yaw)
+   else:
+    passenger.rotation=Vector3(0.,yaw,-PI*.5)
+    passenger.position=helper.position+Vector3(-1.16,1.87,-.46).rotated(Vector3.UP,yaw)
  formation.finish()
  if not menu and not sim.effects.is_empty(): effects_ready.emit(sim.effects,sight)
  impacts.render(self,sim.effects,dt,menu,detail)

@@ -121,7 +121,9 @@ func draw(h,sim,a,totals):
    icon="check"
    hint="Already deployed"
   h.draw_rect(r,Color(h.GOLD,.15 if h.hovered(r) else .05))
-  h.glyph(icon,r.get_center().x,r.position.y+20,h.GOLD,.96)
+  var center=Vector2(r.get_center().x,r.position.y+20)
+  if icon=="check": h.glyph(icon,center.x,center.y,h.TEAMS[0])
+  else: h.art.badge(h,center,h.art.TROOPS[icon],32,h.BRASS)
   h.label(r.position.x+8,r.position.y+14,key,13,h.GOLD,h.bold,true)
   h.label(r.get_center().x,r.end.y-7,name,14,h.IVORY,h.bold,true)
   h.explain(r,name+"   ·   "+key,hint)

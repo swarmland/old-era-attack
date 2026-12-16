@@ -43,6 +43,7 @@ func busy():
  return inspecting or wheel or entry.visible
 
 func active():
+ if game.leaving: return false
  return game.me>=0 and not game.lobby.staging and game.sim.winner<0 and not game.build_open and not game.options and not game.roster and not game.hud.atlas.expanded
 
 func close():
@@ -147,7 +148,7 @@ func relay(slot,value,all_chat):
  value=value.strip_escapes().strip_edges()
  if value.is_empty() or game.elapsed<deadlines.get(slot,0.): return
  deadlines[slot]=game.elapsed+.4
- if not game.dedicated and (all_chat or Roster.allies(slot,game.me)): receive_text(slot,value,all_chat)
+ if game.me>=0 and (all_chat or Roster.allies(slot,game.me)): receive_text(slot,value,all_chat)
  for peer in game.peers:
   if all_chat or Roster.allies(slot,game.peers[peer]): receive_text.rpc_id(peer,slot,value,all_chat)
 

@@ -5,13 +5,14 @@ const Wizard=preload("res://wizard.gd")
 const Rescue=preload("res://resurrection.gd")
 # IDs match pulse.gdshader. Use existing event pigments so online and local
 # effects agree without disclosing the caster or sending extra network state.
-enum Style { RADIANT, FIRE, FROST, RENEWAL, STORM }
+enum Style { RADIANT, FIRE, FROST, RENEWAL, STORM, FALL }
 const BURSTS=[6,12,18,24]
 const TRAILS=[12,28,44,64]
 const WAKES=[6,12,20,32]
 const CARDS=[2,14,28,46]
 const SPRAY=[1,6,11,17]
 const COLORS={
+ Rescue.FALL:Style.FALL,
  Color.ORANGE:Style.FIRE,Dragon.FIRE:Style.FIRE,Color("ff754a"):Style.FIRE,
  Wizard.SHIFT_COLOR[1]:Style.FROST,Color("63edff"):Style.FROST,
  Color.AQUAMARINE:Style.RENEWAL,Rescue.LIGHT:Style.RENEWAL,
@@ -138,7 +139,7 @@ func illuminate(tier,mouth,heat):
  if tier==3:
   for i in range(bursts.size()-1,-1,-1):
    var e=bursts[i]
-   if e.time>.76: continue
+   if e.time>.76 or e.style==Style.FALL: continue
    var center=e.pose.origin+Vector3.UP*1.15
    var duplicate=false
    for j in count:
@@ -173,7 +174,8 @@ func render(world,events,dt,menu,tier):
     pose.origin=world.pos(e[1],.13)
     pose.basis=Basis.from_scale(Vector3.ONE*radius)
     var style=COLORS.get(e[2],Style.RADIANT)
-    emit(bursts,pose,e[2],style,.92 if style==Style.RADIANT else 1.)
+    var duration=1.32 if style==Style.FALL else (.92 if style==Style.RADIANT else 1.)
+    emit(bursts,pose,e[2],style,duration)
     blasts+=1
    else:
     var start=world.pos(e[0],1.24)

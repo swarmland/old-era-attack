@@ -1,5 +1,4 @@
 extends RefCounted
-const Icons=preload("res://armor_icons.gd")
 const Armor=preload("res://shooter_armor.gd")
 const A=preload("res://arsenal.gd")
 const Cmd=preload("res://commands.gd")
@@ -32,15 +31,27 @@ static func display(h,a,sim):
  if a.charge>0: h.bar(x-23,y+43,46,2,cooldown,col)
  if a.hit_until>sim.clock:
   var hit_color=h.TEAMS[1] if a.finish else (h.GOLD if a.critical else h.IVORY)
+  var age=clampf(.42-a.hit_until+sim.clock+h.game.world.damage.between,0.,.42)
+  var snap=1.-smoothstep(0.,.115,age)
+  var fade=1.-smoothstep(.21,.42,age)
+  var inner=8.+snap*7.
+  var outer=inner+(14. if a.finish else 9.)+snap*3.
+  hit_color.a=fade
+  var outline=Color(h.INK,fade)
   for j in 4:
    var d=Vector2.from_angle(PI/4.+j*PI/2)
-   h.draw_line(h.size*.5+d*8,h.size*.5+d*17,h.INK,4,true)
-   h.draw_line(h.size*.5+d*8,h.size*.5+d*17,hit_color,2,true)
+   h.draw_line(h.size*.5+d*inner,h.size*.5+d*outer,outline,5,true)
+   h.draw_line(h.size*.5+d*inner,h.size*.5+d*outer,hit_color,3 if a.critical else 2,true)
+   if a.finish:
+    var angle=d.angle()
+    h.draw_arc(h.size*.5,24.+age*70.,angle-.34,angle+.34,12,Color(hit_color,1.-smoothstep(.04,.3,age)),2.,true)
   var txt=str(a.hit_damage)
   if a.critical: txt+="  HEADSHOT"
   if a.finish: txt+="  KO"
-  h.draw_string_outline(h.bold,Vector2(x+30,y-18),txt,HORIZONTAL_ALIGNMENT_LEFT,-1,17,5,h.INK)
-  h.label(x+30,y-18,txt,17,hit_color,h.bold)
+  var at=Vector2(x+34,y-15.-age*45.)
+  var points=roundi((20. if a.finish or a.critical else 17.)+snap*4.)
+  h.draw_string_outline(h.bold,at,txt,HORIZONTAL_ALIGNMENT_LEFT,-1,points,5,outline)
+  h.label(at.x,at.y,txt,points,hit_color,h.bold)
  var message=""
  if lit: message=S.TRAITS[a.lineage]+" activated"
  elif a.haven_until>sim.clock: message="Haven   ·   %.1fs"%(a.haven_until-sim.clock)
@@ -57,9 +68,9 @@ static func gap(a,clock):
 static func belt(h,sim,a):
  var x=h.size.x-400
  var y=h.size.y-98
- h.gradient(Rect2(x-12,y-5,394,89),Color("101c2be6"),Color("06101af5"))
+ h.gradient(Rect2(x-12,y-5,394,89),Color("2d1910e6"),Color("150905f5"))
  h.box(x-12,y-5,394,1,h.BRASS)
- h.gradient(Rect2(18,y-5,306,89),Color("101c2bea"),Color("06101aef"))
+ h.gradient(Rect2(18,y-5,306,89),Color("2d1910ea"),Color("150905ef"))
  h.box(18,y-5,306,1,h.BRASS)
  var life=h.TEAMS[0] if a.hp>a.cap*.25 else h.TEAMS[1]
  h.glyph("heart",46,y+22,life)
@@ -228,8 +239,7 @@ static func card(h,a,i,origin):
  var equipped=a.weapon==i
  var hover=rect.has_point(h.pointer)
  var tone=h.GOLD if selected else (h.IVORY if hover else h.LINE)
- h.gradient(rect,Color("37404a") if selected else (Color("274254") if hover else h.PANEL),h.BASE)
- h.draw_rect(rect,tone,false,2 if selected else 1)
+ h.finish.face(h,rect,hover,selected,h.GOLD)
  h.keycap(x+10,y+9,str(i+1),tone if selected else h.FAINT)
  h.label(x+44,y+26,A.NAMES[i],19,h.IVORY,h.title)
  preview(h,i,Rect2(x+18,y+31,176,66))
@@ -259,7 +269,7 @@ static func details(h,a,origin):
  var y=origin.y
  var owned=A.owned(a,i)
  var bomb=i in A.BOMBS
- h.gradient(Rect2(x-19,y+74,352,451),Color("203748"),h.BASE)
+ h.gradient(Rect2(x-19,y+74,352,451),Color("45271a"),h.BASE)
  h.draw_rect(Rect2(x-19,y+74,352,451),h.LINE,false)
  h.label(x,y+109,A.NAMES[i],29,h.IVORY,h.title)
  h.label(x,y+132,A.INFO[i],15,h.GOLD,h.bold)
@@ -329,13 +339,11 @@ static func equipment(h,a,origin,j):
  var cost=info[1]
  var ready=cost>=0 and cost<=a.gold
  var hover=rect.has_point(h.pointer)
- h.gradient(rect,h.PANEL,h.BASE)
  var equipped=cost<0
- var edge=h.TEAMS[0] if equipped else h.LINE
- h.draw_rect(rect,h.GOLD if hover and ready else edge,false)
+ h.finish.face(h,rect,hover, equipped,h.TEAMS[0] if equipped else h.GOLD)
  var title="Swift boots" if j==0 else Armor.NAMES[j-1]
  var note="Each rank adds 6% speed and extra HP."
- Icons.draw(h,Vector2(x+31,y+34 if j==0 else y+43),j)
+ h.art.badge(h,Vector2(x+31,y+34 if j==0 else y+43),8 if j==0 else 31+j,44,h.BRASS if ready else h.LINE)
  if j==0:
   pips(h,x+7,y+60,a.boots)
  else:
@@ -355,14 +363,14 @@ static func market(h,a):
  var y=origin.y
  h.can_hover=true
  h.tip_title=""
- h.box(0,0,h.size.x,h.size.y,Color("030911ce"))
+ h.box(0,0,h.size.x,h.size.y,Color("100805ce"))
  h.frame(x,y,SIZE.x,SIZE.y)
- h.box(x+1,y+1,SIZE.x-2,SIZE.y-2,h.BASE)
- h.glyph("bag",x+42,y+34,h.GOLD,1.15)
- h.label(x+70,y+44,"Armory",33,h.IVORY,h.title)
+ h.gradient(Rect2(x+8,y+8,SIZE.x-16,56),Color("b9893825"),Color("85552500"),true)
+ h.art.badge(h,Vector2(x+42,y+34),h.art.ANVIL,36,h.BRASS)
+ h.label(x+70,y+44,"Armory",30,h.IVORY,h.display)
  h.glyph("home",x+275,y+34,h.TEAMS[0] if A.home(a) else h.FAINT,.85)
  h.label(x+299,y+40,"Base supplies available" if A.home(a) else "Refill at base   ·   M for supply chests",16,h.FAINT,h.bold)
- h.atlas.resource(Vector2(x+890,y+34),0,1.15)
+ h.art.painting(h,Rect2(x+878,y+22,24,24),h.art.COIN)
  h.label(x+910,y+41,"%d gold"%a.gold,19,h.GOLD,h.bold)
  h.label(x+1045,y+43,"×",26,h.IVORY,h.bold,true)
  h.box(x+24,y+64,1032,1,h.LINE)

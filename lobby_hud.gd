@@ -1,5 +1,95 @@
 extends RefCounted
+const REMOVE=80
+const BREAK=91
+const RETURN=92
+const EXIT=93
+
+static func draw_break(h):
+ var game=h.game
+ var host=game.mode=="host"
+ var x=h.size.x*.5
+ var y=h.size.y*.5
+ var seconds=ceili(maxf(0.,game.break_until-game.elapsed))
+ var title="Hosting in background" if host else "Disconnected"
+ var detail="Seat held for %d:%02d   ·   Keep the game open."%[seconds/60,seconds%60]
+ var hint="Main menu discards your ticket. The hold expires on its own."
+ if host:
+  detail="%d online   ·   A bot controls your %s."%[game.peers.size(),h.role_names[game.away_slot]]
+  if game.peers.is_empty(): detail="Match paused until someone returns."
+  if game.sim.winner>=0: detail="Match finished. Return to see the result."
+  hint="Keep this game open and your computer online."
+ h.buttons.clear()
+ h.box(0,0,h.size.x,h.size.y,h.BASE)
+ h.frame(x-290,y-134,580,268)
+ h.label(x,y-65,title,34,h.IVORY,h.title,true)
+ h.label(x,y-16,detail,19,h.GOLD,h.bold,true)
+ h.label(x,y+16,hint,17,h.FAINT,h.body,true)
+ h.button(x-260,y+51,250,51,EXIT,"End session" if host else "Main menu")
+ h.button(x+10,y+51,250,51,RETURN,"Return to match",true)
+
 const Roster=preload("res://roster.gd")
+
+static func disconnect_label(game):
+ if game.mode=="host": return "Close lobby" if game.lobby.staging else "End session"
+ return "Disconnect" if game.mode=="join" else "Leave match"
+
+static func confirm_disconnect(h):
+ var game=h.game
+ h.buttons.clear()
+ var x=h.size.x*.5
+ var y=h.size.y*.5
+ h.box(0,0,h.size.x,h.size.y,Color("030c18b0"))
+ h.frame(x-290,y-134,580,268)
+ h.crown(Vector2(x,y-88),h.GOLD,.91)
+ var action=disconnect_label(game)
+ var question=action+"?"
+ var warning="Your solo game will end."
+ if game.remove_peer!=0:
+  var id=game.peers[game.remove_peer]
+  question="Remove %s %s?"%[Roster.TEAMS[Roster.team(id)],h.role_names[Roster.role(id)]]
+  action="Remove player"
+  warning="Their seat will open. They can join again."
+ elif game.mode=="host": warning="All players will disconnect and return to the menu."
+ elif game.mode=="join": warning="A bot will take over. Your seat will be open to others."
+ h.label(x,y-26,question,34,h.IVORY,h.title,true)
+ h.label(x,y+13,warning,18,h.FAINT,h.body,true)
+ if game.remove_peer==0 and game.mode in ["host","join"] and game.me>=0 and not game.lobby.staging:
+  var host=game.mode=="host"
+  var hint="Keep hosting and a bot plays for you. Leave this game open."
+  if not host: hint="Take a break to hold your seat for %d minutes."%int(game.Reconnect.BREAK_SECONDS/60.)
+  h.label(x,y+39,hint,16,h.GOLD,h.body,true)
+  h.button(x-266,y+60,120,48,32,"Cancel")
+  h.button(x-136,y+60,228,48,BREAK,"Keep hosting" if host else "Take a break",true)
+  h.button(x+102,y+60,164,48,33,action)
+ else:
+  h.button(x-260,y+51,250,51,32,"Cancel")
+  h.button(x+10,y+51,250,51,33,action)
+
+static func handle_disconnect(h,i):
+ var game=h.game
+ if game.remove_peer!=0 or game.confirm_leave:
+  if i==BREAK and game.remove_peer==0: game._take_break()
+  elif i==33:
+   if game.remove_peer!=0: game.confirm_removal()
+   else: game.leave_match()
+  elif i==32:
+   game.remove_peer=0
+   game.confirm_leave=false
+  h.buttons.clear()
+  return true
+ if game.away_slot>=0:
+  if i==RETURN: game.Reconnect.resume(game)
+  elif i==EXIT:
+   if game.mode=="host": game.confirm_leave=true
+   else: game.reset()
+  h.buttons.clear()
+  return true
+ if game.mode=="host" and (game.roster or game.lobby.staging) and i>=REMOVE and i<REMOVE+Roster.SIZE:
+  var peer=game.peers.find_key(i-REMOVE)
+  if peer!=null: game.remove_peer=peer
+  h.buttons.clear()
+  return true
+ return false
 
 static func draw(h):
  var game=h.game
@@ -26,10 +116,13 @@ static func draw(h):
    h.gradient(seat,c.darkened(.76) if taken else h.PANEL,h.BASE,true)
    h.draw_rect(seat,Color(c,.55) if taken else h.LINE,false,1.5)
    if mine: h.box(left,top,3,48,h.GOLD)
-   h.role_icon(Vector2(left+30,top+24),role,c if taken else h.FAINT)
+   h.art.badge(h,Vector2(left+30,top+24),h.art.ROLE+role,36,c if taken else h.LINE,Color.WHITE if taken else h.FAINT)
    h.label(left+60,top+32,h.role_names[role],23,h.IVORY,h.title)
    var state="Held" if lobby.held(id) else "Open"
-   h.label(left+316,top+30,"YOU" if mine else ("Joined" if taken else state),16,h.GOLD if mine else (c if taken else h.FAINT),h.bold,true)
+   if host and taken and not mine:
+    h.button(left+267,top+6,101,36,REMOVE+id,"Remove")
+   else:
+    h.label(left+316,top+30,"YOU" if mine else ("Joined" if taken else state),16,h.GOLD if mine else (c if taken else h.FAINT),h.bold,true)
  if host:
   h.section(x+36,y+437,772,"HOST ADDRESS    /    UDP %d"%game.PORT)
   game.share_address.position=Vector2(x+36,y+450)
@@ -41,7 +134,7 @@ static func draw(h):
   h.label(x+36,y+518,hint,16,h.FAINT)
  else:
   h.label(x+422,y+475,"Waiting for the host to start",23,h.GOLD,h.bold,true)
- h.button(x+36,y+546,216,46,31,"Close lobby" if host else "Leave lobby")
+ h.button(x+36,y+546,216,46,31,"Close lobby" if host else "Disconnect")
  if host: h.button(x+482,y+546,326,46,6,"START MATCH     ›")
 
 const Matching=preload("res://matchmaking.gd")
@@ -49,7 +142,7 @@ const PICK=50
 const CONFIRM=60
 
 static func choose(game,button):
- if button==31: game.reset()
+ if button==31: game.leave_match()
  elif button>=CONFIRM: game.confirm_seat(button-CONFIRM)
  elif button>=PICK: game.matcher.select(button-PICK)
 

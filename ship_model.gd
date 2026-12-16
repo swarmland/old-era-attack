@@ -1,5 +1,18 @@
 extends RefCounted
 
+# Sample two crossing swells at the hull, with pitch along the bow
+# and roll across it. Adjacent ships ride the same crest.
+static func sail(node,ship,clock,dt):
+ var a=clock*1.67+ship.p.dot(Vector2(.24,.35))
+ var b=clock*1.13+ship.p.dot(Vector2(-.39,.12))
+ var slope=Vector2(.24,.35)*(.078*cos(a))+Vector2(-.39,.12)*(.036*cos(b))
+ var bow=Vector2(sin(node.rotation.y),cos(node.rotation.y))
+ var turn=clampf(angle_difference(node.rotation.y,ship.face),-.54,.54)
+ var damping=1.-exp(-5.7*dt)
+ node.rotation.z=lerpf(node.rotation.z,-slope.dot(bow.orthogonal())-.13*turn,damping)
+ node.rotation.x=lerpf(node.rotation.x,-slope.dot(bow),damping)
+ return .078*sin(a)+.036*sin(b)
+
 # One indexed mesh per hull and faction. UV.x weights the moving canvas.
 static func build(world,b):
  var key=b.k+str(b.t)

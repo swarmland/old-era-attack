@@ -90,7 +90,10 @@ static func draw(h,sim,a):
   if hover: selected=i
   h.gradient(r,Color(c,.21 if active or hover else .10),h.BASE)
   h.draw_rect(r,SEA if active else h.LINE,false,1.)
-  h.glyph("check" if i==0 and ready else ICONS[i],r.get_center().x,r.get_center().y if compact else TOP+55,SEA if i==0 and ready else c,.98)
+  if i in [1,2]:
+   var pos=Vector2(r.get_center().x,r.get_center().y if compact else TOP+55)
+   h.art.badge(h,pos,h.art.TROOPS[ICONS[i]],26,SEA if active else h.LINE,Color.WHITE if reason=="" else DIM)
+  else: h.glyph("check" if i==0 and ready else ICONS[i],r.get_center().x,r.get_center().y if compact else TOP+55,SEA if i==0 and ready else c,.98)
   if not compact: h.label(r.get_center().x,TOP+85,"IOPJK"[i],14,h.GOLD if reason=="" else DIM,h.bold,true)
   var text=HINTS[i]
   if i in [1,2]: text="%d food   ·   "%sim.Production.FOOD+text

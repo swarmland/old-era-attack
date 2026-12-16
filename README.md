@@ -37,7 +37,7 @@ On this Mac double-click **Play Old Era Attack.command**, or import **project.go
 3. Follow the gold highlights to move and practice three actions. For Warriors and Wizards, learn each highlighted skill by clicking its gold **+** before casting. The Warrior practices E, Q and F. The Shooter zooms, takes a practice shot and reloads. The Wizard practices E, Q and R. Elves plant a grove and awaken it. The King starts gathering, sends the army and [checks the farm](art/tutorial-farm.png). During that lesson, **Space** returns the camera to the farm.
 4. Press **V** to call an AI escort. If you recently rallied, wait for the shared cooldown. Press **Enter** to dismiss the final card and continue playing.
 
-![King role with gameplay preview and first steps](art/royal/first-match.webp)
+![Warrior role with gameplay preview and first steps](art/interface/painted-menu.webp)
 
 Use **Up / Down** to change role. **Team & character** lets you change your starting side and race, inspect bonuses and preview the character in 3D. **Left / Right** opens that view and cycles races. **Done** or **Esc** returns to the overview with your choices intact. **Enter** starts the selected mode.
 
@@ -54,7 +54,7 @@ Use **Up / Down** to change role. **Team & character** lets you change your star
 
 **Best fit** recommends a seat within the chosen server. It favors the smaller human team, then your preferred hero role, lineage and banner. King is a separate preference. If you picked a hero, the game only suggests King when all hero seats are taken. You can choose another open seat to play alongside friends. Nobody changes teams automatically.
 
-**Held** means a disconnected player has up to 30 seconds to return. **Inherited** means the character keeps a previous player’s lineage. You can wait up to a minute for an opening. If someone takes your seat first, select another one in the same window.
+**Held** means the seat is reserved for a returning player. Lost connections and requested breaks both reserve the seat for 10 minutes. **Inherited** means the character keeps a previous player’s lineage. You can wait up to a minute for an opening. If someone takes your seat first, select another one in the same window.
 
 Use the same build on a trusted network. Old Era Attack connects directly over UDP 28470. A local address works on the same network, and 127.0.0.1 works only on the host device. For remote friends, use a reachable address or a shared private network. Invites do not create a relay or configure your router.
 
@@ -64,7 +64,7 @@ Use the same build on a trusted network. Old Era Attack connects directly over U
 
 Hover over a HUD icon for its name, shortcut and effect. **Hold F1** to [inspect icons](art/ui-inspect.png) with the mouse in any role, including Shooter and Wizard. Release F1 or press Esc to regain control. Inspection blocks new gameplay inputs while the match continues. With the Warrior, Wizard and King you can also hover directly during play.
 
-The [King's command grid](art/royal/king-city.webp) groups units on **1–6** and buildings on **7–0**. Hover an icon for its cost and requirements. A padlock marks a missing building or assault requirement. The gold figure beside your race counts idle residents. Smaller figures beside resources count assigned workers. Press **M** for the assault checklist.
+The [King's training tray](art/interface/painted-train.webp) groups units on **1–6**. The [building tray](art/interface/painted-build.webp) groups buildings on **7–0**. Hover an icon for its cost and requirements. A padlock marks a missing building or assault requirement. The gold figure beside your race counts idle residents. Smaller figures beside resources count assigned workers. Press **M** for the assault checklist.
 
 Matches start with the **Compact HUD**. Press **F7** for the full panels or **M** for objectives and the map legend. Hover a skill or command to see its effect and shortcut. Hold **Shift** as Wizard to preview alternate spells. Heroes can press **K** for the shop and upgrades. Warriors and Wizards can also click the gold bag. The King has four tools along the bottom. Select units to see their orders automatically. Click food to build a farm or population to inspect water. The tutorial uses the full layout.
 
@@ -72,13 +72,27 @@ The [sound effects and credits](sfx/README.md) cover combat, movement, construct
 
 **Music** on the opening screen or in the match menu cycles through Off, Low, Mid and High. Turn it off to hear only effects and voice. [The Roads of the Vale](music/README.md) changes orchestration as you travel and adds percussion and brass when fighting intensifies.
 
-Press **Esc** to open the [match menu](art/ui-pause.png) for role controls, sound and graphics. Solo play pauses. Online matches continue. If the map, roster or building placement is active, Esc closes that first. Leaving requires [confirmation](art/ui-confirm.png). Ending a hosted game disconnects everyone. After a solo game, **Play again** starts a fresh match with your selected character.
+Press **Esc** to open the [match menu](art/interface/painted-pause.webp) for role controls, sound and graphics. Solo play pauses. Online matches continue. If the map, roster or building placement is active, Esc closes that first. Leaving requires [confirmation](art/ui-confirm.png). Ending a hosted game disconnects everyone. After a solo game, **Play again** starts a fresh match with your selected character.
 
-**All players need the same build.** Protocol 24 sends separate, visibility-filtered updates to each team. Earlier clients and hosts are incompatible. The host runs combat at 20 ticks per second and sends up to ten snapshots per second to each player. **Syncing match** stays visible until your first valid update arrives.
+### Pausing an online match
 
-If updates stop for a second, the game shows **Waiting for host** and pauses gameplay input. A brief interruption recovers automatically when updates resume. After nine seconds without progress or a dropped connection, the client tries to reconnect for up to 20 seconds. Play resumes once a fresh update arrives. The host holds your seat for 30 seconds from when it detects the disconnect. A bot plays for you while the match runs, so your character can move, earn gold or die.
+Press **F9** or open **Esc → Vote to pause**. Press **F9** to vote yes and **F10** to vote no. Use the same controls to resume. A vote lasts 20 seconds and needs more than half of the connected human players across both teams. With one player offline in a full match, four of the remaining seven need to agree.
 
-Press **Esc** to stop retrying. Cancelling, timing out or closing the game discards your reconnect ticket. You may need to wait for the reservation to expire before joining manually. Choosing **Leave** during play frees the seat when the host receives the request. If the host closes the match, the session ends for everyone.
+During a pause you can chat and reconnect. Combat, respawns and production stop. Play resumes after a three-second countdown when the resume vote passes or the five-minute pause limit expires. Another pause is available after one minute. If a player still needs time, their seat stays reserved for the rest of their ten-minute window.
+
+### Disconnecting
+
+- **Take a break as a guest** — During a match, choose **Esc → Disconnect → Take a break**. A bot plays your role while you disconnect. Select **Return to match** within 10 minutes to reclaim your seat. Keep the game open. Returning to the main menu or quitting discards your ticket and the hold expires on its own.
+- **Step away as host** — Choose **Esc → End session → Keep hosting**. A bot takes your role and guests keep playing. If everyone steps away, the match pauses until someone returns. Select **Return to match** to take control again. Keep your computer awake, online and running the game.
+- **Leave as a guest** — Select **Disconnect** in the lobby or **Esc → Disconnect** during play. When the host receives your request, a bot takes over and your seat opens immediately.
+- **Host** — Choose **Close lobby** or **Esc → End session** to return everyone to the menu. Hosting ends when you close the game window too. There is no host migration.
+- **Remove one guest** — Select **Remove** beside their role in the lobby or press **Tab** during play. Confirm the team and role. Everyone else stays connected. Removed players can join again if they still have access.
+
+**All players need the same build.** Protocol 28 sends separate, visibility-filtered updates to each team. Earlier clients and hosts are incompatible. The host runs combat at 20 ticks per second and sends up to ten snapshots per second to each player. **Syncing match** stays visible until your first valid update arrives.
+
+If updates stop for a second, the game shows **Waiting for host** and pauses gameplay input. A brief interruption recovers automatically when updates resume. After nine seconds without progress or a dropped connection, the client tries to reconnect for up to 10 minutes. Play resumes once a fresh update arrives. The host holds your seat for 10 minutes from when it detects the disconnect. A bot plays for you while the match runs, so your character can move, earn gold or die.
+
+Press **Esc** to stop retrying. Cancelling, timing out or closing the game discards your reconnect ticket. You may need to wait for the reservation to expire before joining manually. When the host sends a closure or removal notice, the menu displays the reason and skips automatic retries.
 
 The host decides what each team can see before sending updates. Hidden enemy heroes retain public scoreboard entries. Their live positions and health stay on the host. Enemy treasuries, army orders and private notices stay out of your updates. Public map landmarks, claims, palace and gate health, shrine status and announced objectives remain visible.
 
@@ -88,7 +102,7 @@ For fair play, use a dedicated host controlled by a trusted operator. A player h
 
 Run `godot --headless -- dedicated` from the project root to host on this computer. Choose **Join** and enter `127.0.0.1`. All eight seats are playable. The server skips graphics and local audio, and relays team voice and chat. For a trusted LAN, pass the server’s local interface IP after `dedicated`. See [server operations](DEVOPS.md#dedicated-host).
 
-The match pauses when everyone disconnects. Rejoin within 90 seconds to resume an unfinished match. A finished match resets when everyone leaves. Closing the server loses the in-memory match.
+The match pauses when everyone disconnects. Rejoin within 10 minutes to resume an unfinished match. A finished match resets when everyone leaves. Closing the server loses the in-memory match.
 
 ## Match chat
 
@@ -112,7 +126,7 @@ Every match has one Warrior, Shooter, Wizard and King on each side. Start solo f
 - One free combat bot heads to the flag and fights nearby enemies. Bots already escorting or rallying stay on their current assignments. With no free bot, the team still gets the marker. Placing a flag starts the same 15-second cooldown as calling an escort.
 - **V** outside the expanded map calls one available AI combat hero to cover you for 10 seconds. The 15-second cooldown starts only if a teammate answers. A Wizard is preferred when you are hurt. Kings stay on city duty.
 - Below 40% health, a nearby AI teammate within 16 m can come to help for four seconds. Bots also cover shrine duty if the usual runner is down or busy. Players already on the shrine can take over the capture.
-- When a guest disconnects, the host hands the character to AI and clears stale movement and targeting. A replacement can join that role mid-match. If the host leaves, the session ends.
+- When a guest disconnects, the host hands the character to AI and clears stale movement and targeting. A replacement can join that role mid-match. The host can step away with **Keep hosting**. Closing the host application ends the session.
 
 The bots use rule-based decisions on the host. No external AI service is required. The [latest balance tests](BALANCE.md) include backup and shrine rotations.
 
@@ -425,10 +439,10 @@ A capture grants **two treants** for 40 seconds, 50 city gold and 15 water. Each
 
 ### Resurrection and rescues
 
-Warriors and Wizards return at their base shrine after **12 seconds at level 1**, plus two seconds per level, up to **30 seconds at level 10**. Shooters have no levels, so they wait 12 seconds plus four seconds per equipped item, up to 28 seconds. The timer locks when you fall. Both timed and early returns restore full health and mana and grant three seconds of protection. A returning hero moves 65% faster for up to 30 seconds or until reaching 300 metres from home. Combat and recall end that travel bonus. It does not stack with haste.
+Warriors and Wizards return at their base shrine after **60 seconds at level 1**, rising linearly to **100 seconds at level 30**, rounded to the nearest second. Shooters have no levels, so they wait 60 seconds plus 10 seconds per equipped armor piece, up to 100 seconds. The timer locks when you fall. Both timed and early returns restore full health and mana and grant three seconds of protection. A returning hero moves 65% faster for up to 30 seconds or until reaching 300 metres from home. Combat and recall end that travel bonus. It does not stack with haste.
 
 1. Find the [fallen teammate](art/rescue/pickup.webp) marked with a gold cross. Move within 2.8 m and press **G** to pick them up. The closest available teammate is selected automatically.
-2. Follow the dotted route on your map to the [turquoise resurrection shrine](art/rescue/return.webp) outside your own castle gate. Enter the circle to bring them back immediately. You can fight while carrying one ally. Recall is unavailable until you deliver or drop them.
+2. Follow the dotted route on your map to the [turquoise resurrection shrine](art/rescue/return.webp) outside your own castle gate. Enter the circle to bring them back immediately. You can fight while carrying one ally. Or press **B** while carrying them to recall together. Finish the three-second channel to revive them immediately, even during a castle alarm. An interrupted recall leaves them in your care.
 3. Press **G** again to drop them for another rescuer. Falling also drops your passenger. Their timer keeps counting down the whole time, so a failed rescue never delays them.
 
 While down, press **M** to follow the route. The [respawn panel](art/rescue/dead.webp) shows the carrier and remaining distance. Nearby available hero bots can help when out of combat and close enough to beat the timer. Only Warriors, Shooters and Wizards can carry or be revived. The King’s death still ends the match. **G** retains its auto-gather function for Kings.
@@ -470,7 +484,9 @@ The Warrior starts with 4,400 HP, the Shooter with 3,200 and the Wizard with 4,0
 
 ## Progression and comebacks
 
-[Open the skill and item panel](art/progression/build.webp) or [see a two-level kill reward](art/progression/rewards.webp). These are staged in-game examples. A level 12 Wizard with 90 XP defeats a level 15 Warrior, earns 119 XP and reaches level 14 with 9 XP left over.
+[Warrior starting skills](art/interface/painted-warrior-panel.webp) · [Wizard ranks and equipped items](art/interface/painted-wizard-panel.webp) · [Two-level kill reward](art/progression/rewards.webp)
+
+These are staged in-game examples. In the reward example, a level 12 Wizard with 90 XP defeats a level 15 Warrior, earns 119 XP and reaches level 14 with 9 XP left over.
 
 **Warriors and Wizards start with one point and no active skills.** Click a gold **+** on the skill bar, press **Ctrl + Q**, **Ctrl + E** or **Ctrl + F**, or open **K** to learn your first skill. Then press its plain key to cast. Basic attacks and Warrior auras work immediately. Wizard Shift spells unlock with the corresponding main skill and share its cooldown.
 
@@ -554,7 +570,7 @@ Save Stomp for the end of Battle Cry. An enemy Wizard outside the pull can free 
 
 The first player to take each Shooter slot picks a race independently of the King. Replacements inherit that choice for the rest of the match.
 
-![Shooter armory with purchases and upgrades](art/armory/armory.webp)
+![Shooter armory with equipment and upgrades](art/interface/painted-shooter.webp)
 
 **K** opens the armory. Start with **only the Swift pistol** equipped on **5** and 80 gold. Save another 10 gold for a carbine or spend some of that gold on utility.
 

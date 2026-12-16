@@ -57,9 +57,13 @@ func add(id,actor,unit,delta,dt):
   # Explicit white keeps instance tint from suppressing vertex colours on OpenGL.
   for slot in m.instance_count: m.set_instance_color(slot,Color.WHITE)
  if i>=m.instance_count: return false
- actor.advance_stride(delta.length()/maxf(.65,actor.scale.y),dt)
+ actor.advance_stride(Vector2(delta.x,delta.z).length()/maxf(.65,actor.scale.y),dt)
+ actor.update_action(unit,dt,-1.)
+ actor.initialized=true
+ actor.previous_yaw=actor.rotation.y
+ var swing=.5+.46*actor.strike-.27*actor.windup+.13*actor.follow
  m.set_instance_transform(i,actor.transform)
- m.set_instance_custom_data(i,Color(fposmod(actor.phase,TAU)/TAU,actor.pace,unit.hit/.13,clampf(unit.wait,0.,1.)))
+ m.set_instance_custom_data(i,Color(fposmod(actor.phase,TAU)/TAU,actor.pace,unit.hit/.13,swing))
  counts[id]+=1
  return true
 

@@ -57,5 +57,5 @@ func _init():
  var engine=m.spawn("siege",1,Vector2.ZERO)
  check(is_equal_approx(m.troop_stats(engine)[3],m.STATS.siege[3]*1.3),"Dwarf siege gains the Breaker bonus")
  m.hurt(m.u[0],m.u[4],m.u[4].cap)
- check(m.u[4].respawn==12,"Combat heroes respawn while the keep stands")
+ check(m.u[4].respawn==60,"Combat heroes respawn while the keep stands")
  quit(failures)

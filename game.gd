@@ -6,7 +6,7 @@ const Reconnect=preload("res://reconnect.gd")
 const Replication=preload("res://replication.gd")
 const TeamView=preload("res://team_view.gd")
 const StateStream=preload("res://state_stream.gd")
-const EMPTY_RESET_SECONDS=90.
+const EMPTY_RESET_SECONDS=Reconnect.BREAK_SECONDS
 const TICK_SECONDS=1.0/20.0
 const MAX_INPUT_AGE=int(Replication.WARN_SECONDS/TICK_SECONDS)
 const TICKS_PER_SNAPSHOT=2
@@ -44,7 +44,15 @@ var streams={}
 var waiting={}
 var seats=Reconnect.Seats.new()
 var retry=Reconnect.Retry.new()
+var votes=preload("res://match_pause.gd").new()
+var away_slot=-1
+var break_until=0.
+const LEAVE_TIMEOUT=2.
 var leaving=false
+var leave_reason=""
+var closing={}
+var remove_peer=0
+var quitting=false
 var joining_slot=-1
 var last_state_time=0.
 var last_state_tick=-1
@@ -100,6 +108,8 @@ func _init():
  choices.resize(Roster.TEAM_SIZE)
 
 func _ready():
+ votes.name="MatchPause"
+ add_child(votes)
  multiplayer.server_relay=false
  multiplayer.peer_connected.connect(peer_connected)
  multiplayer.connection_failed.connect(connection_lost.bind("Could not reach host"))
@@ -115,6 +125,7 @@ func _ready():
   add_child(comms)
   start_server()
   return
+ get_tree().auto_accept_quit=false
  world=preload("res://world.gd").new()
  sound=preload("res://sound.gd").new()
  hud=preload("res://hud.gd").new()
@@ -127,6 +138,7 @@ func _ready():
  graphics_notice=0.
  add_child(sound)
  world.effects_ready.connect(play_battle)
+ world.footstep.connect(sound.footstep)
  var layer = CanvasLayer.new()
  add_child(layer)
  hud.game=self
@@ -135,8 +147,8 @@ func _ready():
  add_child(comms)
  hud.add_child(address)
  var entry=StyleBoxFlat.new()
- entry.bg_color=Color("11293a")
- entry.border_color=Color("486275")
+ entry.bg_color=Color("24150e")
+ entry.border_color=Color("95724d")
  entry.set_border_width_all(1)
  entry.content_margin_left=14
  address.add_theme_font_override("font",hud.body)
@@ -191,13 +203,16 @@ func start_server():
 
 func peer_connected(peer):
  if mode!="host": return
+ if leaving:
+  multiplayer.multiplayer_peer.disconnect_peer(peer)
+  return
  var nonce=Lobby.random_key()
  waiting[peer]={since=elapsed,nonce=nonce,browsing=false,refresh=0.,claim_at=0.}
  request_seat.rpc_id(peer,nonce)
 
 @rpc("authority","call_remote","reliable")
 func request_seat(nonce:String):
- if mode!="connecting": return
+ if mode!="connecting" or leaving: return
  if matcher.requested and retry.ticket.is_empty():
   request_slot.rpc_id(1,Matching.BROWSE,0,Replication.VERSION,"",lobby.proof(nonce,Matching.BROWSE,0))
   return
@@ -207,45 +222,113 @@ func request_seat(nonce:String):
 func connection_lost(message:String):
  if mode not in ["join","connecting"]: return
  if leaving:
-  reset()
+  _finish_leave()
   return
  if retry.ticket.is_empty() or sim.winner>=0:
   if matcher.visible() and elapsed>=matcher.deadline-1.: message="Seat selection expired. Find a seat again."
   reset(message)
   return
- # Clear the old world, controls and delta baseline before opening a new peer.
- var saved=retry
- var route=lobby
- reset()
- lobby=route
- lobby.staging=false
- retry=saved
+ retry.clear_connection(self)
  retry.schedule(elapsed)
  mode="connecting"
  status="Reconnecting"
 
-func leave_match():
- if mode!="join" or sim.winner>=0:
-  reset()
-  return
- if leaving: return
- leaving=true
- connecting=elapsed
- release_slot.rpc_id(1)
+func _take_break():
+ if me<0 or lobby.staging or leaving or sim.winner>=0: return
+ if mode=="host":
+  Reconnect.park_host(self)
+ elif mode=="join":
+  leaving=true
+  connecting=elapsed
+  leave_reason="Seat hold unconfirmed. Join again."
+  break_until=elapsed+Reconnect.BREAK_SECONDS
+  _reserve_break.rpc_id(1)
 
 @rpc("any_peer","reliable")
-func release_slot():
+func _reserve_break():
  var peer=multiplayer.get_remote_sender_id()
- if mode!="host" or not peers.has(peer): return
- seats.release(peers[peer])
+ if mode!="host" or lobby.staging or not peers.has(peer): return
+ drop(peer,Reconnect.BREAK_SECONDS)
+ closing[peer]=elapsed+LEAVE_TIMEOUT
+ _break_confirmed.rpc_id(peer)
+
+@rpc("authority","reliable")
+func _break_confirmed():
+ if mode!="join" or not leaving or break_until<=0.: return
+ away_slot=me
+ _release_slot.rpc_id(1)
+
+func _finish_leave():
+ if quitting:
+  multiplayer.multiplayer_peer.close()
+  get_tree().quit()
+ elif mode=="join" and away_slot>=0:
+  var deadline=break_until
+  retry.clear_connection(self)
+  break_until=deadline
+  away_slot=retry.slot
+ else:
+  reset(leave_reason)
+
+func leave_match(ask=false):
+ if leaving or dedicated: return
+ if ask and mode=="host" and (not peers.is_empty() or not waiting.is_empty()):
+  confirm_leave=true
+  hud.buttons.clear()
+  return
+ leaving=true
+ connecting=elapsed
+ if mode=="host":
+  multiplayer.multiplayer_peer.refuse_new_connections=true
+  for peer in peers.keys()+waiting.keys(): _end_connection(peer,false)
+  if closing.is_empty(): _finish_leave()
+ elif mode in ["join","connecting"] and 1 in multiplayer.get_peers():
+  # A claim can be accepted before its reply arrives. Release by peer even
+  # when the local client is still showing the seat picker.
+  _release_slot.rpc_id(1)
+ else: _finish_leave()
+
+# Revoke authority immediately, but leave the transport up briefly so the
+# remote UI can distinguish a deliberate disconnect from packet loss.
+func _end_connection(peer:int,removed:bool):
+ if mode!="host" or (not peers.has(peer) and not waiting.has(peer)): return
+ if peers.has(peer): seats.release(peers[peer])
+ drop(peer)
+ closing[peer]=elapsed+LEAVE_TIMEOUT
+ _session_ended.rpc_id(peer,removed)
+
+func confirm_removal():
+ var peer=remove_peer
+ remove_peer=0
+ if mode!="host" or leaving or not peers.has(peer): return
+ _end_connection(peer,true)
+
+@rpc("authority","call_remote","reliable")
+func _session_ended(removed:bool):
+ if mode not in ["join","connecting"] or leaving: return
+ leaving=true
+ connecting=elapsed
+ leave_reason="The host removed you from the session." if removed else "The host closed the session."
+ retry=Reconnect.Retry.new()
+ _release_slot.rpc_id(1)
+
+@rpc("any_peer","reliable")
+func _release_slot():
+ var peer=multiplayer.get_remote_sender_id()
+ if mode!="host": return
+ if peers.has(peer): seats.release(peers[peer])
+ elif not closing.has(peer) and not waiting.has(peer): return
  disconnect_client(peer)
 
-func drop(peer):
+func drop(peer,hold_seconds=Reconnect.HOLD_SECONDS):
+ closing.erase(peer)
+ if remove_peer==peer: remove_peer=0
  waiting.erase(peer)
  streams.erase(peer)
  if peers.has(peer):
   var slot=peers[peer]
-  seats.hold(slot,elapsed)
+  votes.forget(slot)
+  seats.hold(slot,elapsed,hold_seconds)
   sim.Bots.handoff(sim,slot,false)
   comms.deadlines.erase(slot)
   comms.voice.budgets.erase(slot)
@@ -260,7 +343,10 @@ func look_at_map(p):
  following=false
 
 func _notification(what):
- if what==NOTIFICATION_APPLICATION_FOCUS_OUT and not dedicated:
+ if what==NOTIFICATION_WM_CLOSE_REQUEST and not dedicated and is_node_ready():
+  quitting=true
+  leave_match()
+ elif what==NOTIFICATION_APPLICATION_FOCUS_OUT and not dedicated:
   # The release can be delivered to another window during an app switch.
   _cancel_pointer_gestures()
   suppress_fire=Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
@@ -317,6 +403,7 @@ func toggle_water():
  if tutorial: tutorial.map_changed(true,hud.atlas.water_view)
 
 func set_roster(open):
+ remove_peer=0
  build_open=false
  _cancel_pointer_gestures()
  if open and hud.atlas.expanded: set_map(false)
@@ -341,6 +428,10 @@ func set_options(open):
   suppress_fire=Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 
 func reset(msg=""):
+ votes.reset()
+ away_slot=-1
+ break_until=0.
+ world.show()
  eagle=false
  if world: world.eagle=false
  marker=0.
@@ -365,6 +456,9 @@ func reset(msg=""):
  seats=Reconnect.Seats.new()
  retry=Reconnect.Retry.new()
  leaving=false
+ leave_reason=""
+ closing.clear()
+ remove_peer=0
  outgoing=[StateStream.new(),StateStream.new()]
  joining_slot=-1
  last_state_time=0.
@@ -451,6 +545,7 @@ func tutorial_paused():
  return tutorial!=null and tutorial.paused()
 
 func begin(slot):
+ world.damage=preload("res://damage_motion.gd").new()
  sound.reset()
  sound.cue("start")
  army=0
@@ -508,7 +603,7 @@ func send_board(peer,rejected=false):
 
 @rpc("authority","call_remote","reliable",2)
 func seat_board(states:PackedInt32Array,live:bool,remaining:int,rejected:bool):
- if mode!="connecting" or not matcher.requested or joining_slot>=0 or not Matching.valid(states): return
+ if leaving or mode!="connecting" or not matcher.requested or joining_slot>=0 or not Matching.valid(states): return
  connecting=elapsed
  matcher.deadline=elapsed+remaining
  matcher.live=live
@@ -561,7 +656,7 @@ func admit_peer(peer,slot,choice,ticket):
 # Keep admission and snapshots on the same ordered channel.
 @rpc("authority","call_remote","reliable",2)
 func accept_slot(slot:int,ticket:String=""):
- if mode!="connecting": return
+ if mode!="connecting" or leaving: return
  if slot==Reconnect.STILL_CONNECTED and not retry.ticket.is_empty():
   connection_lost("Previous session is closing")
   return
@@ -594,7 +689,8 @@ func controls(tick:int,move:Vector2,aim:Vector3,fire:bool,stance:int):
 
 # Delayed input must not reactivate movement after a connection stall.
 func accepts_input(peer:int,tick:int) -> bool:
- return mode=="host" and not lobby.staging and streams.has(peer) and streams[peer].accepts_input(tick,seq,MAX_INPUT_AGE)
+ return mode=="host" and not lobby.staging and not votes.paused and tick>=votes.input_floor \
+  and streams.has(peer) and streams[peer].accepts_input(tick,seq,MAX_INPUT_AGE)
 
 func apply_controls(slot,move,aim,fire,stance=0):
  if not move.is_finite() or not aim.is_finite(): return
@@ -622,11 +718,11 @@ func _squad(tick:int,ids:PackedInt32Array,verb:int,p:Vector2,target:int,index:in
 func _local_units(slot,ids,verb,p,target,index):
  var first=sim.effects.size()
  var accepted=RTS.order(sim,slot,ids,verb,p,target,index)
- if not dedicated: queue_effects(first)
+ if not dedicated and away_slot<0: queue_effects(first)
  return accepted
 
 func _unit_command(verb,p=Vector2.ZERO,target=-1,index=-1):
- if tutorial_paused() or stalled() or leaving or player_role!=Roster.KING: return
+ if votes.paused or tutorial_paused() or stalled() or leaving or player_role!=Roster.KING: return
  p=sim.clamp_map(p)
  if mode=="join": _squad.rpc_id(1,last_state_tick,squad_ui.ids,verb,p,target,index)
  else:
@@ -646,7 +742,7 @@ func local_command(id,i,p,path=PackedVector2Array()):
  var accepted=sim.command(id,i,p,path)
  # Dedicated hosts drain all effects at the next tick. Player hosts must
  # preserve them before the renderer consumes the current frame.
- if not dedicated: queue_effects(first)
+ if not dedicated and away_slot<0: queue_effects(first)
  return accepted
 
 func queue_effects(first:int):
@@ -655,11 +751,11 @@ func queue_effects(first:int):
   if remaining>0: pending.append_array(sim.effects.slice(first,first+remaining))
 
 @rpc("authority","call_remote","reliable",2)
-func snapshot(tick:int,base:int,data:PackedByteArray,length:int,orders:Dictionary,holds:int):
+func snapshot(tick:int,base:int,data:PackedByteArray,length:int,orders:Dictionary,holds:int,pause_state:PackedInt32Array):
  # A live game uses -1. In the waiting room only the reserved seat bits are public.
  var staging=holds>=0
  var slot=joining_slot if mode=="connecting" else me
- if mode not in ["connecting","join"] or not Roster.valid(slot) or tick<=last_state_tick: return
+ if leaving or mode not in ["connecting","join"] or not Roster.valid(slot) or tick<=last_state_tick: return
  if not StateStream.install(sim,slot,last_state_tick,[base,data,length],orders):
   received_state.rpc_id(1,tick,false)
   return
@@ -670,6 +766,7 @@ func snapshot(tick:int,base:int,data:PackedByteArray,length:int,orders:Dictionar
   suppress_fire=Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
  lobby.staging=staging
  lobby.held_mask=maxi(0,holds)
+ votes.install(pause_state)
  if mode=="connecting":
   joining_slot=-1
   retry.connected()
@@ -690,6 +787,7 @@ func received_state(tick:int,installed:bool):
 
 func send_state():
  var views=[null,null]
+ var pause_state=votes.state()
  for peer in streams:
   var stream=streams[peer]
   if not stream.available(): continue
@@ -700,7 +798,7 @@ func send_state():
    channel.advance(views[team],views[team].effects,seq)
   var view=views[team]
   var frame=channel.frame(view,view.effects,-1 if stream.force_full else stream.latest_tick)
-  snapshot.rpc_id(peer,seq,frame[0],frame[1],frame[2],sim.rallies[team],lobby.held_mask if lobby.staging else -1)
+  snapshot.rpc_id(peer,seq,frame[0],frame[1],frame[2],sim.rallies[team],lobby.held_mask if lobby.staging else -1,pause_state)
   stream.sent(seq,elapsed,sim.winner>=0)
  pending.clear()
 
@@ -708,18 +806,13 @@ func stalled() -> bool:
  return mode=="join" and sim.winner<0 and elapsed-last_state_time>Replication.WARN_SECONDS
 
 func check_connections():
+ if mode=="host":
+  for peer in closing.keys():
+   if elapsed>=closing[peer]: disconnect_client(peer)
  if leaving:
-  if elapsed-connecting>2.: reset()
+  if (mode=="host" and closing.is_empty()) or elapsed-connecting>=LEAVE_TIMEOUT: _finish_leave()
  elif mode=="connecting" and retry.until>0.:
-  if elapsed>=retry.until:
-   reset("Reconnect timed out. Join again.")
-  elif retry.next_attempt>0.:
-   if elapsed>=retry.next_attempt:
-    retry.next_attempt=0.
-    connecting=elapsed
-    start("join")
-    if multiplayer.multiplayer_peer is OfflineMultiplayerPeer: connection_lost("Retry failed")
-  elif elapsed-connecting>Reconnect.ATTEMPT_SECONDS: connection_lost("Retry timed out")
+  retry.poll(self)
  elif mode=="connecting" and elapsed-connecting>Replication.TIMEOUT_SECONDS:
   connection_lost("Connection timed out")
  elif stalled() and elapsed-last_state_time>Replication.TIMEOUT_SECONDS:
@@ -756,7 +849,7 @@ func aim_point():
  return world.point(cursor)
 
 func issue(i,p=aim_point(),path=PackedVector2Array()):
- if tutorial_paused() or stalled() or leaving: return
+ if votes.paused or tutorial_paused() or stalled() or leaving: return
  if me>=0 and i>=Cmd.POWER and i<=Cmd.BLAST and Match.Tonics.unlocked(sim.u[me]):
   i=Cmd.EMBER_TONIC+i-Cmd.POWER
  if tutorial:
@@ -1006,9 +1099,16 @@ func king_shortcut(e,atlas):
 
 func _unhandled_input(e):
  if leaving: return
+ if away_slot>=0 or remove_peer!=0 or (lobby.staging and confirm_leave):
+  if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT: hud.click(e.position)
+  elif e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE:
+   remove_peer=0
+   confirm_leave=false
+   hud.buttons.clear()
+  return
  if lobby.staging or matcher.visible():
   if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT: hud.click(e.position)
-  elif e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE: leave_match()
+  elif e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_ESCAPE: leave_match(true)
   return
  if stroke.size():
   if me<0 or not active_input() or sim.u[me].hp<=0 or (e is InputEventKey and e.keycode==KEY_ESCAPE):
@@ -1028,7 +1128,7 @@ func _unhandled_input(e):
    issue(Cmd.SECONDARY,path[-1],path)
    return
  if tutorial and tutorial_input(e): return
- if comms.handle(e): return
+ if comms.handle(e) or votes.key(e): return
  if e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_F8:
   toggle_graphics()
   return
@@ -1044,7 +1144,7 @@ func _unhandled_input(e):
   elif placement>=0: placement=-1
   elif player_role==Roster.KING and squad_ui.ids.size(): squad_ui.clear()
   elif me>=0 and sim.winner<0: set_options(true)
-  elif mode!="menu": reset()
+  elif mode!="menu": leave_match()
   elif hud.customizing: hud.customizing=false
   return
  if me<0 or options:
@@ -1209,11 +1309,13 @@ func camera(dt):
   cam.look_at(world.Isles.CITY_SHIFT+Vector3(-85,3.3,-5))
   return
  var a = sim.u[me]
+ world.damage.sample(a,sim.clock,dt,tutorial_paused() or (options and mode=="solo"))
  var base = Vector3(a.p.x,sim.Arcana.elevation(sim.crowns,a.p),a.p.y)
  if a.role==Roster.SHOOTER and not eagle:
   cam.fov=(26 if a.weapon==1 else 54) if a.scope else 75
   cam.rotation=Vector3(pitch,yaw,0)
   cam.position=base+Vector3.UP*FPS.eye(a)
+  world.damage.camera(cam,a,base,pitch,yaw)
  elif follows:
   # North stays up. All four screen corners hit the ground even at max zoom.
   hero_distance=lerpf(hero_distance,hero_zoom,1.-exp(-14.*dt))
@@ -1241,7 +1343,7 @@ func wants_fire():
 
 func step_match():
  if mode=="join" and (leaving or sim.winner>=0 or not Roster.mouse_look(player_role)): return
- if dedicated:
+ if dedicated or away_slot>=0:
   sim.tick(TICK_SECONDS)
   queue_effects(0)
   sim.effects.clear()
@@ -1256,7 +1358,7 @@ func step_match():
   if Input.is_key_pressed(KEY_CTRL): stance=FPS.CROUCH
   elif Input.is_key_pressed(KEY_SHIFT): stance=FPS.RUN
  if mode=="join":
-  if not stalled(): controls.rpc_id(1,last_state_tick,movement,aim,fire,stance)
+  if not votes.paused and not stalled(): controls.rpc_id(1,last_state_tick,movement,aim,fire,stance)
   return
  if Roster.mouse_look(player_role): apply_controls(me,movement,aim,fire,stance)
  var first=sim.effects.size()
@@ -1319,10 +1421,14 @@ func preview_spell():
   world.spell_preview={q=q,walls=walls,site=sim.Wizard.summon_site(sim,caster,q) if caster.ranks[2]>0 else {}}
 
 func advance_match(dt):
+ if votes.frozen(): return
  var previous_tick=seq
  acc+=minf(dt,TICK_SECONDS*MAX_CATCH_UP_TICKS)
  while acc>=TICK_SECONDS:
   acc-=TICK_SECONDS
+  # A client samples one input per rendered frame. A catch-up burst would
+  # replace a short press with its release before the server can tick.
+  if mode=="join" and acc>=TICK_SECONDS: continue
   step_match()
  # A slow frame may advance several ticks. Send only the freshest world.
  if mode=="host" and seq/TICKS_PER_SNAPSHOT!=previous_tick/TICKS_PER_SNAPSHOT:
@@ -1331,10 +1437,22 @@ func advance_match(dt):
 func _process(dt):
  elapsed+=dt
  check_connections()
+ votes.update()
+ if leaving:
+  share_address.hide()
+  hud.queue_redraw()
+  return
+ if away_slot>=0:
+  if mode=="host":
+   if not peers.is_empty(): advance_match(dt)
+  elif elapsed>=break_until: reset("Seat hold expired. Join again.")
+  hud.queue_redraw()
+  return
  if dedicated:
   if not peers.is_empty():
    advance_match(dt)
   elif empty_since>=0 and (sim.winner>=0 or elapsed-empty_since>=EMPTY_RESET_SECONDS):
+   votes.reset()
    seats=Reconnect.Seats.new()
    sim=Match.new()
    sim.Bots.draft(sim,randi_range(0,sim.Bots.LINEUPS.size()-1))
@@ -1348,6 +1466,7 @@ func _process(dt):
  marker-=dt
  address.visible=mode=="menu" and hud.lobby_mode==2
  if lobby.staging:
+  share_address.visible=mode=="host" and not confirm_leave and remove_peer==0
   # Keep the existing acknowledged stream alive without running simulation ticks.
   if mode=="host": lobby.refresh_holds(seats,elapsed)
   if mode=="host" and elapsed>=next_roster and not peers.is_empty():

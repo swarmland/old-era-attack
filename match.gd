@@ -361,14 +361,20 @@ func channel(a,dt):
  if a.recall<.0001:
   a.recall=0.
   fx(a.p,a.p,Color.AQUAMARINE,2.5)
-  var arrival=Fort.point(a.t,76.5,(a.role-1)*1.5) if crowns[a.t].fort.alarm>clock and a.role!=3 else a.home
+  # Resolve the passenger at completion. They may have been dropped or
+  # revived during the channel. A rescue takes priority over the gate alarm.
+  var passenger=Rescue.carried(self,a)
+  var defend=not passenger and crowns[a.t].fort.alarm>clock and a.role!=Roster.KING
+  var arrival=Fort.point(a.t,76.5,(a.role-1)*1.5) if defend else a.home
   a.p=arrival_position(a,arrival)
   a.goal=a.p
   a.hp=minf(a.cap,a.hp+a.cap*.3)
   a.mana=100.
   a.return_cd=24.
   fx(a.p,a.p,Color.AQUAMARINE,2.5)
-  note(a,"Back at the palace")
+  # Crowding can move the carrier just outside the walk-in shrine radius.
+  if passenger: Rescue.deliver(self,a,passenger)
+  else: note(a,"Back at the palace")
  return true
 
 func spawn(k,t,p):
@@ -508,7 +514,8 @@ func hurt(a,b,d,area_risk=false,reflected=false):
    contributors[b.id][a.id]=clock+6.
  if reflection>0: hurt(b,attacker,reflection,false,true)
  if b.hp>0: return
- fx(b.p,b.p,Color("ff754a"),2.)
+ var person=b.id<Roster.SIZE or b.k in ["villager","soldier","archer","guard","warden","cavalry","scout"]
+ fx(b.p,b.p,Rescue.FALL if person else Color("ff754a"),2.)
  if b.id<Roster.SIZE:
   if b.role==Roster.WIZARD:
    Wizard.cancel(self,b)
@@ -807,7 +814,6 @@ func auto_gather(a):
  return count>0
 
 func recall(a):
- if Rescue.carried(self,a): return note(a,"G   Drop your teammate before recalling")
  if a.recall>0: return interrupt(a)
  if not has(a.t,"palace"): return note(a,"Palace destroyed")
  if a.return_cd>0 or a.blind>0: return

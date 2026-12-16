@@ -133,7 +133,26 @@ func run():
  var escort=ShipModel.build(world,{k="warship",t=1,p=Vector2.ONE})
  check(hull.mesh==second.mesh and hull.mesh!=escort.mesh,"Shared ship geometry respects hull and faction")
  check(hull.mesh.get_surface_count()==1 and escort.mesh.get_surface_count()==1,"One surface per ship")
+ var vessel={p=Vector2(3.,-5.),face=0.}
+ var crest=ShipModel.sail(hull,vessel,20.,.1)
+ var adjacent=ShipModel.sail(second,vessel,20.,.1)
+ check(is_equal_approx(crest,adjacent) and hull.rotation.is_equal_approx(second.rotation),"Adjacent hulls follow the same swell")
+ vessel.face=1.2
+ ShipModel.sail(escort,vessel,20.,.1)
+ check(escort.rotation.z<hull.rotation.z-.02,"A turning hull banks into the change of course")
  for ship in [hull,second,escort]: ship.free()
+ var flyer=world.Veyra.new()
+ world.add_child(flyer)
+ flyer.assemble(world,true)
+ var young={id=256,phase=1.2,wait=1.,hit=0.,face=1.}
+ flyer.pose(m,young)
+ var first=flyer.wings[0].rotation.z
+ flyer.pose(m,young,.033,.033)
+ check(absf(flyer.wings[0].rotation.z-first)>.001 and flyer.body.rotation.z<0.,"Hatchling banks and beats its wings between updates")
+ young.wait=1.6
+ flyer.pose(m,young)
+ check(flyer.jaw.rotation.x>.32,"Hatchling opens its mouth as it attacks")
+ flyer.free()
  var p=Vector2.ZERO
  var ally=m.spawn("soldier",0,p)
  var foe=m.spawn("archer",1,p+Vector2.RIGHT)
@@ -401,6 +420,8 @@ func check_particles(world,m):
 
 func check_hud(g):
  var h=g.hud
+ check(h.bar_width(65.,.00000001)==1. and h.bar_width(42.,0.)==0.,"Near-empty health stays visible without a degenerate polygon")
+ check(h.bar_width(65.,.5)==32.5 and h.bar_width(42.,1.5)==42.,"Health fills preserve fractional widths and cap at the frame")
  var sim=g.sim
  var king=sim.u[g.me]
  var north=Vector2.UP

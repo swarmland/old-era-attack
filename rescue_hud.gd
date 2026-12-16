@@ -52,13 +52,14 @@ static func draw(h,sim,a):
    marker(h,b.p,h.GOLD,"%s  %ds"%[h.role_names[b.role],ceili(b.respawn)])
  if carried or (a.p.distance_to(home)<15 and (not h.focused() or nearby or h.game.comms.inspecting)):
   marker(h,home,LIGHT,"Resurrection shrine")
- if not carried and not nearby: return
+ if a.recall>0 or (not carried and not nearby): return
  var b=carried if carried else nearby
  var x=h.size.x*.5
  var y=h.size.y-223
  var text="Carry "+h.role_names[b.role]+" to shrine"
  if carried:
-  text="Drop   ·   Shrine %dm"%ceili(a.p.distance_to(home))
+  var recall="B  Recall" if a.return_cd<=0 else "B in %ds"%ceili(a.return_cd)
+  text="Drop   ·   %s   ·   %dm"%[recall,ceili(a.p.distance_to(home))]
  h.frame(x-169,y,338,38)
  h.keycap(x-156,y+8,"G")
  h.label(x-118,y+25,text,16,h.IVORY,h.bold)
@@ -66,6 +67,7 @@ static func draw(h,sim,a):
  h.bar(x-165,y+35,330,3,b.respawn/b.respawn_time,LIGHT)
 
 static func status(h,sim,a):
- if not a.has("carrier"): return "G   Allies can carry you to the shrine"
+ if not a.has("carrier"): return "Allies can carry you (G) and recall (B)"
  var helper=sim.u[a.carrier]
+ if helper.recall>0: return "%s recalling you   ·   %.1fs"%[h.role_names[helper.role],helper.recall]
  return "%s carrying you   ·   %dm to shrine"%[h.role_names[helper.role],ceili(helper.p.distance_to(Rescue.shrine(a.t)))]

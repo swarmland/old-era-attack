@@ -28,11 +28,10 @@ var surf:SurfaceTool
 var paint=ShaderMaterial.new()
 var phase=0.
 var stride=0.
+var lateral=0.
 var focus=0.
 var running=0.
 var low_stance=0.
-var last_lift=0.
-var settle=0.
 var recharge=0.
 var motion=preload("res://shooter_motion.gd").new()
 var halo=MeshInstance3D.new()
@@ -388,12 +387,14 @@ func look_offset(dt):
  inertia*=exp(-11.*dt)
  return Vector3(-inertia.x,-inertia.y,0.)*(1.-.78*focus)
 
-func style(a,clock,dt):
+func style(a,clock,dt,gait=null,delta=Vector3.ZERO):
  var previous_slot=motion.held
  motion.sample(a,clock,dt)
  var held=motion.held
  for i in props.size(): props[i].visible=i==held
- var speed=a.move.length()*FPS.pace(a)
+ var speed=gait.pace if gait else 0.
+ var side=delta.dot(get_parent().basis.x)/maxf(.001,dt)
+ lateral=lerpf(lateral,clampf(side*.18,-1.,1.),1.-exp(-11.*dt))
  var blend=1.-exp(-18.*dt)
  if previous_slot!=held:
   focus=0.
@@ -405,12 +406,9 @@ func style(a,clock,dt):
  paint.set_shader_parameter("glove_offset",Vector3(-.085,-.105,.198)*motion.hand)
  recharge=lerpf(recharge,motion.tilt,blend)
  focus=lerpf(focus,float(a.scope),blend)
- if a.lift<=0. and last_lift>0.: settle=.25
- else: settle=maxf(0.,settle-dt)
- last_lift=a.lift
- var landing=sin(PI*settle/.25)*settle*4.
+ var landing=gait.compression() if gait else 0.
  stride=lerpf(stride,speed*(1.-smoothstep(0.,.22,a.lift)),1.-exp(-12.*dt))
- phase+=dt*stride*10.
+ if gait: phase=gait.phase
  var sway=stride*(1.-.77*focus)
  var sprint=a.stance==FPS.RUN and not a.scope and not a.prone
  running=lerpf(running,minf(1.,speed) if sprint else 0.,1.-exp(-10.*dt))
@@ -423,6 +421,7 @@ func style(a,clock,dt):
  offset=offset.lerp(Vector3(.035,-.221,-.957),focus)
  offset+=Vector3(.016*sin(phase),.011*cos(phase*2.),.008*sin(phase*2.))*sway
  offset+=Vector3(-.058,-.052,.017)*running
+ offset.x-=.024*lateral*(1.-.83*focus)
  offset+=Vector3(-.019,.012,-.031)*low_stance*(1.-focus)
  offset+=Vector3(.007*motion.kick,.012*motion.seat,-.024*motion.seat)
  offset+=Vector3(-.09*recharge,-.38*change-.086*recharge-.037*a.lift-.055*landing,motion.travel*brace)
@@ -431,7 +430,7 @@ func style(a,clock,dt):
  rotation=Vector3(.078+motion.pitch*brace-.46*change-.087*landing-.027*motion.seat-.08*running,
   lerpf(.19,.024,focus)+.19*running-.092*recharge+.013*sin(phase-.63)*sway,
   -.056-.69*recharge+.27*change+.031*sin(phase)*sway-.23*running+.076*low_stance)
- rotation.z+=motion.roll*brace-.08*motion.hand
+ rotation.z+=motion.roll*brace-.08*motion.hand+.046*lateral*(1.-.83*focus)
  var intensity=motion.flash
  halo.visible=detailed and gun_equipped and a.drawing<=0. and age>=0. and age<.2
  if halo.visible:

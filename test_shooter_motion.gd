@@ -49,4 +49,39 @@ func _initialize():
  actor.loading=0.
  pose.sample(actor,11.5,.016)
  check(pose.hand==0. and pose.tilt==0. and pose.seat==0.,"No residual reload pose")
+ damage_checks()
  quit(int(failures>0))
+
+func damage_checks():
+ var fx=preload("res://damage_motion.gd").new()
+ var hero={hp=1000.,cap=1000.,scope=false,weapon=4,respawn=0.}
+ var cam=Camera3D.new()
+ cam.position.y=2.
+ fx.sample(hero,1.,.016)
+ fx.camera(cam,hero,Vector3.ZERO,0.,.2)
+ var original=cam.transform
+ hero.hp=900.
+ fx.sample(hero,1.05,.016)
+ fx.sample(hero,1.05,.04)
+ fx.camera(cam,hero,Vector3.ZERO,0.,.2)
+ check(fx.flinch>0. and fx.pulse>0. and cam.transform==original,"A hit moves the hands but preserves live aim")
+ var frozen=fx.flinch
+ fx.sample(hero,1.05,.04,true)
+ check(fx.flinch==frozen,"Pause holds the hit pose")
+ fx.sample(hero,1.55,.04)
+ check(fx.flinch==0. and fx.pulse==0.,"Reaction ends without drift")
+ hero.hp=0.
+ hero.respawn_time=12.
+ hero.respawn=12.
+ fx.sample(hero,2.,.01)
+ fx.camera(cam,hero,Vector3.ZERO,0.,.2)
+ check(cam.position.y==2. and fx.fall==0.,"Fatal hit starts at previous eye height")
+ hero.respawn=11.
+ fx.sample(hero,3.,.01)
+ fx.camera(cam,hero,Vector3.ZERO,0.,.2)
+ check(cam.position.y<.4 and cam.position.y>.25 and fx.fall==1.,"Camera settles above ground")
+ hero.hp=1000.
+ hero.respawn=0.
+ fx.sample(hero,3.1,.016)
+ check(fx.down==0. and fx.fall==0. and fx.pulse==0.,"Revival clears the fall")
+ cam.free()

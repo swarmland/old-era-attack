@@ -44,17 +44,26 @@ func check_art():
      var points=h.fit(text,h.body,15,374)
      var width=h.body.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x
      check(not text.is_empty() and width<=374 and points>=14,"Role guide fits %d / %d / %d"%[job,race,slot])
- check(art.symbols.texture!=null,"Skill silhouettes rasterize")
- for j in 4: check(art.symbols.TILES.has(44+j),"Alternate spell has a symbol")
+ var symbols=preload("res://ability_symbols.gd").new()
+ check(symbols.texture!=null,"Skill silhouettes rasterize")
+ for j in 4: check(symbols.TILES.has(44+j),"Alternate spell has a symbol")
  var ids={}
- for texture in [art.portraits]+art.skills:
+ for item in h.Production.CATALOG:
+  check(art.TROOPS.has(item.kind),"Painted production tile for "+item.kind)
+ var paintings=art.ABILITIES.values()+art.TROOPS.values()
+ var unique={}
+ for index in paintings: unique[index]=true
+ check(unique.size()==paintings.size() and paintings.max()<art.paintings.size()*16,"Each skill and unit has a separate painting")
+ check(art.coin.get_image().get_pixel(0,0).a==0,"Coin corners are transparent")
+ for texture in [art.portraits,art.shared]+art.paintings:
   check(texture.get_width()==texture.get_height() and texture.get_width()>=512,"HUD sheet has four square rows")
  for role in 3:
   for race in h.Loadouts.count(role):
    for slot in 4:
     var id=art.skill_id(role,race,slot)
     var shared=role==h.Roster.SHOOTER and slot<3
-    check(art.symbols.TILES.has(id),"Skill %d has a symbol"%id)
+    check(symbols.TILES.has(id),"Skill %d has a symbol"%id)
+    check(art.ABILITIES.has(id) or shared,"Painted icon for skill %d"%id)
     if shared and id!=art.skill_id(role,0,slot):
      check(false,"Shared commands keep their icons across lineages")
     if role==h.Roster.WARRIOR:
@@ -142,6 +151,15 @@ func run():
  g.camera(.016)
  check(g.world.cam.projection==Camera3D.PROJECTION_PERSPECTIVE and not g.Roster.mouse_look(g.player_role),"Wizard follows with a visible pointer")
  check(g.hud.focused(),"Compact HUD is the gameplay default")
+ var book_origin=h.Build.bounds(h).position
+ g.set_build(true)
+ h.Build.click(h,book_origin+Vector2(-15,140))
+ check(g.build_open,"Clicking the leather binding keeps the book open")
+ h.Build.click(h,book_origin+h.Build.CLOSE.get_center())
+ check(not g.build_open,"The painted seal closes the book")
+ g.set_build(true)
+ h.Build.click(h,book_origin+h.Build.COVER.position-Vector2.ONE)
+ check(not g.build_open,"Clicking outside the cover closes the book")
  for j in 4:
   check(g.hud.action_bounds().encloses(g.hud.skill_box(j)),"Compact skill fits the bar")
  check(g.hud.atlas.panel.size.y<140,"Compact map omits the legend")

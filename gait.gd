@@ -4,6 +4,11 @@ const ShooterMotion=preload("res://shooter_motion.gd")
 
 # All motion is local to the renderer. Keep the root at ground level for
 # selection, shadows and the guardian's orbit.
+var collapse
+var last_site:Vector2
+var hit_time=1.
+var last_hit=0.
+var impact_side=1.
 var champion_rig
 var ground_shadow:ShaderMaterial
 var torso:Node3D
@@ -25,6 +30,7 @@ var windup=0.
 var guard_weight=0.
 var gesture=0.
 var channeling=false
+var meditation=0.
 var last_cast_end=-1.
 var cast_slot=-1
 var follow=0.
@@ -38,6 +44,11 @@ var phase=0.
 var pace=0.
 var travel=Vector3.ZERO
 var action=0.
+var captures=0
+var work=0.
+var building=false
+var burden=0.
+var build_time=0.
 var previous_wait=0.
 var previous_swing=0.
 var breath_time=0.
@@ -51,14 +62,14 @@ func pivot_mesh(world,key,parent,anchor,origin):
  return joint
 
 func assemble(world,key,id):
- phase=id*2.4
+ phase=fposmod(id*2.4,TAU)
  breath_time=id*1.7
  if Champion.supports(key):
   champion_rig=Champion.new()
   add_child(champion_rig)
   if champion_rig.mount(world,self,key):
    if champion_rig.role=="shooter": shooting=ShooterMotion.new()
-   champion_rig.animate(self,0.,null,0.)
+   champion_rig.animate(self,null,0.)
    return
   champion_rig.queue_free()
   champion_rig=null
@@ -114,12 +125,13 @@ func assemble(world,key,id):
 # Keep the same cycle when a troop changes between its near rig and a batch.
 func advance_stride(distance,dt):
  var mounted=rider!=null or not hind.is_empty()
- var frequency=2.18 if mounted else 2.95
- var before=floori((phase+PI*.5)/PI)
- phase+=minf(distance*frequency,dt*18.)
  var speed=distance/maxf(.001,dt)
  pace=lerpf(pace,clampf(speed*(.26 if mounted else .35),0.,1.),1.-exp(-13.*dt))
- return before!=floori((phase+PI*.5)/PI) and pace>.28
+ var length=2.44 if mounted else lerpf(1.55,2.55,smoothstep(.55,.98,pace))
+ var before=floori((phase+PI*.5)/PI)
+ var next=phase+minf(TAU*distance/length,dt*18.)
+ phase=fposmod(next,TAU)
+ return before!=floori((next+PI*.5)/PI) and pace>.28
 
 func pulse(t,start,peak,end):
  return smoothstep(start,peak,t)*(1.-smoothstep(peak,end,t))
@@ -127,6 +139,19 @@ func pulse(t,start,peak,end):
 func update_action(unit,dt,clock):
  var swing=unit.get("swing_until",0.)
  var acting=unit.wait>previous_wait+.035 or swing>previous_swing
+ if unit.k=="king":
+  var count=unit.get("captures",0)
+  acting=acting or count>captures
+  captures=count
+ if unit.k=="villager":
+  var loaded=unit.get("cargo",0)>0
+  burden=move_toward(burden,float(loaded),dt*4.)
+  building=unit.get("directive",{}).get("verb",-1)==preload("res://rts.gd").BUILD
+  var busy=building or (unit.get("job",-1)>=0 and unit.wait>0.)
+  var hard_at_work=busy and not loaded and pace<.22
+  work=move_toward(work,float(hard_at_work),dt*4.)
+  build_time=fposmod(build_time+dt*(1.56 if building else 1.),1.)
+  if busy or loaded: acting=false
  if unit.has("cd") and not arms.is_empty() and unit.k!="shooter":
   for i in mini(cooldowns.size(),unit.cd.size()):
    if unit.cd[i]>cooldowns[i]+.05: acting=true
@@ -138,6 +163,7 @@ func update_action(unit,dt,clock):
   match unit.k:
    "wizard": duration=.78
    "king": duration=.88
+   "archer","scout": duration=.84
    "shooter": duration=.16
    _: duration=.51
   action=1.
@@ -146,6 +172,10 @@ func update_action(unit,dt,clock):
  windup=pulse(t,0.,.22,.48)
  strike=pulse(t,.16,.46,.89)
  follow=pulse(t,.37,.62,1.)
+ if work>0.:
+  windup=lerpf(windup,pulse(build_time,0.,.28,.54),work)
+  strike=lerpf(strike,pulse(build_time,.27,.5,.91),work)
+  follow=lerpf(follow,pulse(build_time,.48,.68,1.),work)
  if unit.k=="warrior":
   var raised=clock>=0. and unit.get("guard_until",0.)>clock and unit.get("hp",1)>0
   guard_weight=lerpf(guard_weight,float(raised),1.-exp(-18.*dt))
@@ -168,7 +198,7 @@ func update_action(unit,dt,clock):
   # A complete cast launches straight from the held pose. An interrupt
   # lowers the hand without a spurious second windup or attack.
   channeling=false
-  var complete=last_cast_end>=0. and clock>=last_cast_end-.001
+  var complete=meditation<=0. and last_cast_end>=0. and clock>=last_cast_end-.001
   if complete and unit.get("hp",1)>0:
    duration=.59
    action=.78
@@ -182,8 +212,54 @@ func update_action(unit,dt,clock):
   gesture*=exp(-14.*dt)
   if action<=0.: windup=gesture
 
+func fall(id,age):
+ if not collapse:
+  collapse=preload("res://collapse.gd").new(champion_rig,id)
+  if has_meta("martial"): get_meta("martial").update(self,{hp=0.},0.)
+ collapse.apply(champion_rig,age)
+ if ground_shadow: ground_shadow.set_shader_parameter("prone",smoothstep(.12,.82,age))
+
+func recover():
+ if collapse:
+  champion_rig.transform=Transform3D(Basis.from_scale(collapse.size),Vector3.ZERO)
+  collapse=null
+  for prop in champion_rig.equipment: prop.visible=true
+  initialized=false
+  hit_time=1.
+  pace=0.
+  action=0.
+  meditation=0.
+  guard_weight=0.
+  channeling=false
+  gesture=0.
+  cast_slot=-1
+  landing=0.
+  previous_height=0.
+  turn=0.
+  travel=Vector3.ZERO
+  if shooting: shooting=ShooterMotion.new()
+
+# Both cameras share the same ground clock, even when the body is hidden.
+func ground_step(distance,air,dt):
+ var landed=previous_height>0. and air<=0.
+ landing=.24 if landed else maxf(0.,landing-dt)
+ previous_height=air
+ var contact=advance_stride(distance,dt)
+ return landed or (contact and air<=0.)
+
+func compression():
+ return pulse(.24-landing,0.,.064,.24)
+
 func pose(unit,delta_pos:Vector3,dt:float,overlay,clock=-1.):
+ recover()
+ if unit.hit>last_hit:
+  hit_time=0.
+  impact_side=-impact_side
+ else: hit_time+=dt
+ last_hit=unit.hit
+ var hit=pulse(hit_time,-.025,.055,.24)-.18*pulse(hit_time,.16,.24,.39)
  var stride_scale=maxf(.65,scale.y)
+ delta_pos.y=0.
  var distance=delta_pos.length()/stride_scale
  var blend=1.-exp(-13.*dt)
  var local=Basis(Vector3.UP,-rotation.y)*delta_pos
@@ -191,7 +267,8 @@ func pose(unit,delta_pos:Vector3,dt:float,overlay,clock=-1.):
  var yaw=angle_difference(previous_yaw,rotation.y) if initialized else 0.
  turn=lerpf(turn,clampf(yaw/maxf(.001,dt)*.065,-.33,.33),blend)
  previous_yaw=rotation.y
- var footfall=advance_stride(distance,dt)
+ var air=unit.get("lift",0.)/stride_scale
+ var footfall=ground_step(distance,air,dt)
  update_action(unit,dt,clock)
  if unit.k=="shooter":
   if not shooting: shooting=ShooterMotion.new()
@@ -203,23 +280,18 @@ func pose(unit,delta_pos:Vector3,dt:float,overlay,clock=-1.):
  breath_time+=dt*2.35
  var step=sin(phase)
  var duck=unit.get("duck",0.)
- var air=unit.get("lift",0.)/stride_scale
- var landed=previous_height>0. and air<=0.
- if landed: landing=.24
- else: landing=maxf(0.,landing-dt)
- previous_height=air
- var settle=pulse(.24-landing,0.,.064,.24)
+ var settle=compression()
  var tuck=smoothstep(0.,.58,air)
  if champion_rig:
   if unit.k=="shooter": champion_rig.equip(shooting.held)
   var spell=unit.get("spell",{})
   var seated=unit.k=="wizard" and spell.has("pulses") and spell.get("slot")==2
-  champion_rig.animate(self,distance,overlay,clampf(unit.hit/.13,0.,1.),duck,air,settle,seated,unit.get("crawl",0.))
+  meditation=move_toward(meditation,float(seated),dt*(1.66 if seated else 2.45))
+  champion_rig.animate(self,overlay,hit,duck,air,settle,unit.get("crawl",0.))
   if ground_shadow: update_shadow(unit)
-  return (footfall and air<=0.) or landed
+  return footfall
  var ground=1.-tuck
  var breath=sin(breath_time)*.012*(1.-pace)
- var hit=clampf(unit.hit/.13,0.,1.)
  var twist=.34*strike-.19*windup+.13*follow
  var reach=.2*strike-.08*windup
  if unit.k=="warrior": twist*=(-1. if reverse else -.61)
@@ -231,7 +303,7 @@ func pose(unit,delta_pos:Vector3,dt:float,overlay,clock=-1.):
  var lift=bounce+air-duck*.37-.092*settle
  torso.position=Vector3(.031*cos(phase)*pace,.879+lift+breath,reach*.32)
  torso.rotation=Vector3(.112*travel.z+reach+.17*duck+.12*settle-.128*hit,
-  -.119*step*travel.z+twist,.043*cos(phase)*pace-.092*travel.x-turn*.48)
+  -.119*step*travel.z+twist+.14*impact_side*hit,.043*cos(phase)*pace-.092*travel.x-turn*.48)
  # Let the resting chest settle onto the trailing leg. Walking, crouching,
  # casting and recoil take back control without moving the foot anchors.
  if not knees.is_empty():
@@ -292,7 +364,7 @@ func pose(unit,delta_pos:Vector3,dt:float,overlay,clock=-1.):
    legs[i].rotation=Vector3(-1.98,-side*.7,0)
    if not knees.is_empty(): knees[i].rotation.x=2.42
    if not arms.is_empty(): arms[i].rotation=Vector3(-.68,side*.34,side*.2)
- return (footfall and air<=0.) or landed
+ return footfall
 
 func bind_shadow(node):
  if not champion_rig or feet.size()!=2: return

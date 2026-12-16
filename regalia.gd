@@ -33,7 +33,21 @@ func build(world,team,crest,role,lineage=0):
  var gold=Vector2(2,0)
  var iron=Vector2(3,0)
  var leather=Vector2(4,0)
- if role in ["wizard","archon","geomancer","stormbinder","tidecaller"]:
+ if role=="villager":
+  # A carpenter's mallet. One shared surface, drawn only while building.
+  lathe(Vector3.ZERO,[Vector2(-.16,.001),Vector2(-.15,.029),Vector2(.31,.026)],leather)
+  for end in [-1,1]:
+   var mid=Vector3.UP*.29
+   for i in 10:
+    var a=Vector3.UP.rotated(Vector3.BACK,TAU*i/10.)*.086
+    var b=a.rotated(Vector3.BACK,TAU/10.)
+    var far=mid+Vector3.BACK*.13*end
+    band(mid+a,mid+b,far+b,far+a,Vector2(7.,0.))
+    for p in [far,far+a,far+b]: vertex(p,Vector2(7.,0.))
+    var band_start=mid+Vector3.BACK*.081*end
+    var band_end=mid+Vector3.BACK*.099*end
+    band(band_start+a*1.04,band_start+b*1.04,band_end+b*1.04,band_end+a*1.04,iron)
+ elif role in ["wizard","archon","geomancer","stormbinder","tidecaller"]:
   lathe(Vector3.ZERO,[Vector2(-1.,.014),Vector2(-.95,.026),Vector2(.56,.019),Vector2(.69,.041)],leather)
   for h in [-.97,-.22,.16,.51,.63]:
    lathe(Vector3.UP*h,[Vector2(-.034,.021),Vector2(-.012,.038),Vector2(.011,.036),Vector2(.024,.021)],gold)

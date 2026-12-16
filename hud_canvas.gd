@@ -16,19 +16,19 @@ static func weight(font:FontFile,value:int) -> FontVariation:
  face.variation_opentype={axis:value}
  return face
 
-var title=weight(typeface("res://ui/fonts/Alegreya.ttf"),650)
-var sans=typeface("res://ui/fonts/SourceSans3.ttf")
-var body=weight(sans,500)
-var bold=weight(sans,650)
-const INK = Color("0d1b29")
-const PANEL = Color("152837")
-const IVORY = Color("fff3d9")
-const GOLD = Color("f5bf60")
-const FAINT = Color("b6cbd5")
+var display=weight(typeface("res://ui/fonts/Cinzel.ttf"),700)
+var title=weight(typeface("res://ui/fonts/EBGaramond.ttf"),650)
+var body=typeface("res://ui/fonts/BarlowMedium.ttf")
+var bold=typeface("res://ui/fonts/BarlowSemiBold.ttf")
+const INK = Color("1b0f0a")
+const PANEL = Color("38231a")
+const IVORY = Color("fff2d2")
+const GOLD = Color("ffd381")
+const FAINT = Color("ddc9ab")
 const TEAMS = [Color("49d8d2"),Color("ff7764"),Color("d79aff")]
 const BRASS=Color("c49c60")
-const LINE=Color("385064")
-const BASE=Color("081624")
+const LINE=Color("816044")
+const BASE=Color("190f0c")
 
 var icons=preload("res://hud_icons.gd").new()
 var tip_title=""
@@ -75,7 +75,7 @@ func draw_tip():
  elif y+height>size.y-12: y=tip_rect.position.y-height-12.
  y=clampf(y,12.,size.y-height-12.)
  frame(x,y,width,height)
- box(x+1,y+1,width-2,height-2,BASE)
+ box(x+1,y+1,width-2,height-2,Color(BASE,.46))
  box(x,y,3,height,GOLD)
  if tip_image:
   var icon_rect=Rect2(x+14,y+(height-72.)*.5,72,72)
@@ -122,7 +122,9 @@ func box(x,y,w,h,c):
 
 func game_title(x,y,width,points,center=false):
  var caption=ProjectSettings.get_setting("application/config/name")
- label(x,y,caption,fit(caption,title,points,width),IVORY,title,center)
+ var n=fit(caption,display,points,width)
+ label(x,y+2,caption,n,INK,display,center)
+ label(x,y,caption,n,Color("ffe0a0"),display,center)
 
 func fit(text:String,font:Font,points:int,width:float) -> int:
  while points>12 and font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x>width:
@@ -207,31 +209,34 @@ func section(x,y,w,text):
  box(left,y-5,x+w-left,1,LINE)
  diamond(x+w,y-5,3,BRASS)
 
+# A positive subpixel sliver can round both corners to the same
+# screen coordinate. Reserve one pixel until the bar is actually empty.
+static func bar_width(w,value):
+ if w<=0. or not is_finite(value) or value<=0.: return 0.
+ return minf(w,maxf(1.,w*value))
+
 func bar(x,y,w,h,value,c):
  box(x-1,y-1,w+2,h+2,INK)
- box(x,y,w,h,Color("35414a"))
- var fill=w*clampf(value,0,1)
+ box(x,y,w,h,Color("4a362a"))
+ var fill=bar_width(w,value)
  if fill<=0: return
  if h<5: box(x,y,fill,h,c)
  else:
   gradient(Rect2(x,y,fill,h),c,c.darkened(.22))
   box(x,y,fill,1,Color(Color.WHITE,.25))
 
+var finish=preload("res://ui_finish.gd").new()
+
 func frame(x,y,w,h):
- var rect=Rect2(x,y,w,h)
- draw_rect(Rect2(x-2,y+1,w+4,h+4),Color("02081066"))
- gradient(rect,Color("102534fa"),Color("06121ef7"))
- draw_rect(rect,Color("476071"),false,1.5)
- if h>=96 and w>=240:
-  box(x+1,y+1,w-2,1,Color(BRASS,.48))
-  for edge in [x,x+w]:
-   box(edge if edge==x else edge-20,y,20,2,GOLD)
-   diamond(edge,y+1,2.5,GOLD)
+ finish.frame(self,Rect2(x,y,w,h))
 
 func keycap(x,y,key,c=GOLD):
  var rect=Rect2(x,y,24,22)
- gradient(rect,Color("304958"),Color("172935"))
- draw_rect(rect,Color("587383"),false,1.5)
+ draw_rect(rect.grow(1),Color("130904"))
+ gradient(rect,Color("54392b"),Color("231511"))
+ draw_rect(rect,Color("ab835c"),false,1.)
+ box(x+1,y+1,22,1,Color("ebcd8677"))
+ box(x+1,y+19,22,2,Color("180a06"))
  label(x+12,y+16,key,12 if key=="Tab" else 16,c,bold,true)
 
 func wheat(p,c,s=1.):

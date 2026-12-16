@@ -1,23 +1,43 @@
 extends RefCounted
 
 const Roster=preload("res://roster.gd")
-# Base sheets follow Roster order. Relics and alternate spells share a separate sheet.
+# Base sheets follow Roster order.
 var views=[]
 var armory=sheet("res://ui/armory.webp")
 var portraits=sheet("res://ui/portraits.webp")
-var skills=[sheet("res://ui/abilities.webp"),sheet("res://ui/martial.webp"),sheet("res://ui/arcane.webp")]
+var shared=sheet("res://ui/abilities.webp")
 
+# Four rows per sheet, addressed by subject rather than network action.
+var paintings=[sheet("res://ui/valor.webp"),sheet("res://ui/realm.webp"),sheet("res://ui/guild.webp"),sheet("res://ui/tempest.webp")]
+const ABILITIES={18:0,21:1,2:2,0:3,26:4,24:5,17:6,27:7,8:16,9:17,10:18,11:19,32:20,33:21,34:22,35:23,
+ 36:48,37:49,38:50,39:51,40:52,41:53,42:54,43:55,7:56,28:57,29:58}
+const TROOPS={"villager":24,"soldier":25,"archer":26,"cavalry":27,"siege":28,"tower":29,"farm":30,"warship":31,
+ "scout":36,"armory":37,"stable":38,"academy":39,"rampart":40,"settle":41,"guard":42,"transport":43}
+const COIN=14
+const ANVIL=15
+const ROLE=44
+const WHEAT=59
+
+var coin:ImageTexture
 var relics:Array[AtlasTexture]=[]
 var spells:Array[AtlasTexture]=[]
 
 func _init():
+ var disc=paintings[0].get_image().get_region(Rect2i(cell(paintings[0],3,2)))
+ disc.convert(Image.FORMAT_RGBA8)
+ var radius=disc.get_width()*.5
+ for y in disc.get_height():
+  for x in disc.get_width():
+   if Vector2(x+.5-radius,y+.5-radius).length()>radius-2.: disc.set_pixel(x,y,Color.TRANSPARENT)
+ disc.generate_mipmaps()
+ coin=ImageTexture.create_from_image(disc)
  for role in Roster.TEAM_SIZE: views.append(sheet("res://ui/view%d.webp"%role))
  var atlas=sheet("res://ui/relics.webp")
  for row in 2:
   for column in 4:
    var tile=AtlasTexture.new()
-   tile.atlas=atlas
-   tile.region=cell(atlas,row,column)
+   tile.atlas=atlas if row==0 else paintings[3]
+   tile.region=cell(tile.atlas,0 if row==0 else 3,column)
    tile.filter_clip=true
    if row==0: relics.append(tile)
    else: spells.append(tile)
@@ -43,12 +63,29 @@ static func skill_id(role:int,race:int,slot:int) -> int:
     if slot==3: return 28+race-1
  return role*4+slot
 
-var symbols=preload("res://ability_symbols.gd").new()
-
 func icon(h,rect,id:int,tint=Color.WHITE):
- if symbols.paint(h,rect,id,tint): return
- var texture=skills[id/16]
- h.draw_texture_rect_region(texture,rect,cell(texture,(id%16)/4,id%4),tint)
+ if ABILITIES.has(id):
+  painting(h,rect,ABILITIES[id],tint)
+  return
+ # Three shared shooter controls keep their original painted tiles.
+ h.draw_texture_rect_region(shared,rect,cell(shared,id/4,id%4),tint)
+
+func painting(h,r,id,tint=Color.WHITE):
+ if id==COIN:
+  h.draw_texture_rect(coin,r,false,tint)
+  return
+ var page=paintings[id/16]
+ h.draw_texture_rect_region(page,r,cell(page,id%16/4,id%4),tint)
+
+func badge(h,p,id,width,edge,tint=Color.WHITE):
+ var r=Rect2(p-Vector2.ONE*width*.5,Vector2.ONE*width)
+ h.draw_rect(r.grow(2),Color("05090e"))
+ painting(h,r,id,tint)
+ h.draw_rect(r,edge,false,1.)
+
+func item_icon(h,r,i,tint=Color.WHITE):
+ if i<3: h.draw_texture_rect(relics[i],r,false,tint)
+ else: painting(h,r,i+5,tint)
 
 func portrait(h,center,radius,role,race,edge,dim=false):
  var source=cell(portraits,role,race)
@@ -74,13 +111,14 @@ func action(h,card,id,j,ready,empowered,hue,a,duration,shifted):
  var cost=h.Z.COST
  var fraction=clampf(1.-remaining/duration,0.,1.)
  var p=card.get_center()
+ var trainable=h.Build.P.can_train(a,j)
  var edge=h.GOLD if h.hovered(card) or empowered else (h.BRASS if ready else h.LINE)
  h.draw_rect(card.grow(3),Color("060b10"))
  if shifted:
   hue=h.Z.SHIFT_COLOR[j]
   var shade=Color.WHITE if ready else Color("6a7382")
-  if not symbols.paint(h,card,44+j,shade): h.draw_texture_rect(spells[j],card,false,shade)
- else: icon(h,card,id,Color.WHITE if ready else Color("6a7382"))
+  h.draw_texture_rect(spells[j],card,false,shade)
+ else: icon(h,card,id,Color.WHITE if ready else (Color("b9c5cb") if trainable else Color("7e8794")))
  if wizard and not h.focused() and (j!=0 or h.Z.Arcana.human(a)):
   h.box(x+1,card.position.y,38,17,h.BASE)
   h.label(x+20,card.position.y+13,"Shift",12,h.GOLD if shifted else h.FAINT,h.bold,true)
@@ -113,7 +151,7 @@ func cast_bar(h,a,clock):
  h.frame(left,top,370,55)
  var icon_box=Rect2(left+7,top+7,41,41)
  if shifted:
-  if not symbols.paint(h,icon_box,44+slot,Color.WHITE): h.draw_texture_rect(spells[slot],icon_box,false)
+  h.draw_texture_rect(spells[slot],icon_box,false)
  else: icon(h,icon_box,skill_id(a.role,a.lineage,slot))
  h.draw_rect(icon_box,h.BRASS,false)
  h.label(left+61,top+24,caption,13 if caption.length()>14 else 17,h.IVORY,h.bold)

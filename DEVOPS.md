@@ -40,7 +40,7 @@ godot --headless -- dedicated
 godot --headless -- dedicated 192.168.1.42
 ```
 
-Check for the startup line identifying the listening address and UDP 28470. An invalid address or bind failure exits nonzero. Use **Join** from the client. The host reserves no player seat and starts simulating with the first admitted player. Empty matches pause immediately. The process keeps listening and resets the match after 90 seconds empty or as soon as a finished match empties. A process restart discards state. Stop with Ctrl+C after playtesting. Stop any billed instance separately when no longer needed.
+Check for the startup line identifying the listening address and UDP 28470. An invalid address or bind failure exits nonzero. Use **Join** from the client. The host reserves no player seat and starts simulating with the first admitted player. Empty matches pause immediately. The process keeps listening and resets the match after 10 minutes empty or as soon as a finished match empties. A process restart discards state. Stop with Ctrl+C after playtesting. Stop any billed instance separately when no longer needed.
 
 **Capacity planning.** The headless path skips the world, UI and local audio. It caps the main loop at 30 FPS and keeps the 20 Hz match clock. Measure CPU and memory under your intended load before choosing a machine. Estimate outbound snapshot bytes per second from average payload size × updates per second × connected clients. Allow extra bandwidth for retransmissions, full refreshes after stalls, team orders, chat, audio and protocol overhead. The project uses direct unauthenticated connections and is intended for trusted networks.
 

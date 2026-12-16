@@ -33,6 +33,15 @@ class ClientReplay:
   delivered=tick
   return true
 
+# Godot can continue drawing after a failed canvas polygon or an exception
+# in a HUD callback. Make the test process fail on those errors too.
+class CheckLog extends Logger:
+ var error=false
+ func _log_error(_function:String,_file:String,_line:int,_code:String,_rationale:String,
+   _editor_notify:bool,error_type:int,_backtraces:Array[ScriptBacktrace])->void:
+  if error_type!=Logger.ERROR_TYPE_WARNING: error=true
+
+var report_log=CheckLog.new()
 var game
 var failed=false
 const Gait=preload("res://gait.gd")
@@ -43,8 +52,22 @@ var frame_number=0
 func check_poses():
  for id in game.world.models:
   var actor=game.world.models[id]
-  if not actor.visible or not (actor is Gait): continue
+  if not actor.visible: continue
+  if not actor.transform.is_finite():
+   push_error("Non-finite transform on actor %s frame %d"%[id,frame_number])
+   failed=true
+   return
+  if not (actor is Gait): continue
   if not actor.champion_rig: continue
+  # Include the props. A bad scale can distort the mesh long before
+  # its hand socket moves outside the actor's bounds.
+  for prop in actor.champion_rig.equipment:
+   if not prop.visible: continue
+   var scale=prop.basis.get_scale()
+   if prop.transform.is_finite() and scale.length_squared()<16.: continue
+   push_error("Invalid prop transform on actor %s frame %d"%[id,frame_number])
+   failed=true
+   return
   for socket in actor.arms+actor.feet:
    var relative=socket.global_position-actor.global_position
    if relative.is_finite() and relative.length_squared()<64.: continue
@@ -75,6 +98,7 @@ func draw(slot,dt):
  if g.hud.visible: g.preview_spell()
  g.world.render(g.sim,slot,dt)
  if g.hud.visible: g.hud.refresh_frame()
+ if report_log.error: failed=true
  frame_number+=1
  if cycle and frame_number%30==0: check_poses()
  await process_frame
@@ -167,6 +191,10 @@ func route(seconds):
  sim.clock=sim.Dragon.WAKE
  sim.Dragon.update(sim)
  sim.Dragon.provoke(sim)
+ sim.Dragon.hatch(sim,2)
+ var ferry=sim.spawn("transport",0,points[2])
+ ferry.aboard=0
+ ferry.heavy=false
  var guard=sim.u[0]
  var scout=sim.u[1]
  var mage=sim.u[2]
@@ -198,6 +226,14 @@ func route(seconds):
      Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)/1048576.," nodes ",get_node_count()," orphan ",Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
   sim.clock=sim.Dragon.WAKE+t
   g.elapsed=t
+  ferry.p=points[2]+Vector2.from_angle(.49*t)*4.
+  ferry.face=-.49*t
+  for id in sim.raid.brood:
+   var young=sim.u[id]
+   var angle=sim.clock*.68+young.phase
+   young.p=sim.Dragon.DEN+Vector2.from_angle(angle)*6.
+   young.face=PI-angle
+   young.wait=1.6-fmod(t,1.6)
   guard.p=point+Vector2(-1.35,1.05*sin(t*1.82))
   guard.face=0.
   guard.guard_dir=Vector2.DOWN
@@ -210,6 +246,9 @@ func route(seconds):
   mage.spell={slot=3,action=3,q=point,duration=3.,ends=sim.Dragon.WAKE+index*12.+end,rad=0.} if casting else {}
   scout.p=point+Vector2(1.15*cos(t),5.1+.42*sin(t))
   scout.face=-PI
+  scout.duck=smoothstep(.2,.51,phase)*(1.-smoothstep(1.4,1.7,phase))
+  scout.crawl=smoothstep(3.,3.35,phase)*(1.-smoothstep(4.56,4.91,phase))
+  scout.lift=maxf(0.,1.-pow((phase-7.36)/.36,2))
   scout.weapon=int(t/2.)%9
   scout.drawing=maxf(0.,.29-fmod(t,2.))
   scout.shot_at=sim.clock-fmod(t,.78)
@@ -226,6 +265,7 @@ func run():
   push_error("A display driver is required")
   quit(1)
   return
+ OS.add_logger(report_log)
  game=load("res://main.tscn").instantiate()
  root.add_child(game)
  game.set_process(false)
@@ -250,5 +290,7 @@ func run():
  RenderingServer.render_loop_enabled=true
  game.queue_free()
  await process_frame
+ OS.remove_logger(report_log)
+ failed=failed or report_log.error
  if not failed: print("Graphics checks complete")
  quit(1 if failed else 0)

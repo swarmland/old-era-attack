@@ -1,6 +1,6 @@
 # Multiplayer authority
 
-Protocol 14 requires matching host and client builds. The host times Wizard casts and accepts cancellation (56). Allies receive the locked target. Opponents see timing for visible casters and area warnings within team sight. The King sends Gather (54) and Home Guard (55) as city orders. The host rejects hero skill slots and personal recall for the King. Use a trusted dedicated server for competitive playtests. A player host has the same access and powers as a server operator.
+Protocol 28 requires matching host and client builds. The host times Wizard casts and accepts cancellation (56). Allies receive the locked target. Opponents see timing for visible casters and area warnings within team sight. The King sends Gather (54) and Home Guard (55) as city orders. The host rejects hero skill slots and personal recall for the King. Use a trusted dedicated server for competitive playtests. A player host has the same access and powers as a server operator.
 
 Upgrade host and clients together. Protocol 8 introduced the rescue action (16). The server selects the nearest eligible fallen ally using its own positions. The client cannot specify a body, revive time or destination. Only teammates receive the carrier link and respawn timer. Automatic returns, early delivery and dropping a body clear the link on the next update.
 
@@ -42,11 +42,29 @@ The host owns the match at 20 Hz. Clients send requests, never a replacement mat
 
 When adding a mechanic, decide which values are public, friendly, visible to enemies, or server-only. Use [test_authority.gd](test_authority.gd) for both sides and verify the actual serialized state across sight transitions. Run `make verify` and the [network benchmark](DEVOPS.md#multiplayer-checks).
 
+## Pause votes
+
+Only the server decides the outcome. It maps each vote to the seated connection, rejects votes from a previous ballot generation and accepts one choice per connected human. Losing a connection removes that vote. The threshold is a strict majority of the current human roster. A failed vote expires after 20 seconds or ends when a majority is impossible.
+
+During a pause the server continues sending acknowledged snapshots every 300 ms. They include the ballot, offline seat mask and relative timers. Simulation time and the catch-up accumulator stay frozen. After a successful resume vote or five minutes, the server counts down three seconds, discards input from earlier snapshot ticks and enforces a one-minute cooldown before another pause. The ten-minute seat reservation runs independently of simulation time.
+
+## Temporary disconnects
+
+During play a guest can ask for a 10-minute break. The server derives the slot from the connection, drops its input authority and replication stream, hands control to a bot and confirms the hold. The guest acknowledges and goes offline. The countdown starts at request time. Returning uses the original ticket and invite proof, and requires a fresh full snapshot. A lost confirmation can leave the slot held until expiry. A dedicated server keeps an empty unfinished match for the same 10 minutes.
+
+A player host can step away locally. The host process keeps the server, replaces its local player with a bot and reserves that slot until the host returns. The simulation runs only while guests are connected. The host can return even if everyone else is offline. No authority transfers to a guest. Use a dedicated server on another machine if the host computer needs to shut down.
+
+## Intentional disconnects
+
+A guest requests release of their own seat. The server derives the seat from the sending connection. A player host can remove a guest using the lobby or live roster. The confirmation tracks the connection ID and expires if that guest leaves. Removal frees the seat, clears its ticket and stream, and hands control to a bot.
+
+When a player host ends the session, the server stops accepting connections and sends a reliable shutdown notice to guests and seat browsers. Only the authority can send a shutdown or removal notice. The recipient suppresses retries and acknowledges using the same release request. Both ends wait at most two seconds for a graceful close. Forced termination or a lost link can prevent notice delivery, in which case the normal retry policy applies. Dedicated servers keep running when a guest leaves.
+
 ## Returning to a match
 
-The host issues a random 24-byte ticket directly to the admitted peer. Keep it in memory and out of shared snapshots, logs and saves. On unexpected disconnect the host reserves that slot for 30 seconds. A matching ticket can reclaim a held seat only after the previous peer disconnects. Leave releases the seat on receipt. A match reset clears every ticket.
+The host issues a random 24-byte ticket directly to the admitted peer. Keep it in memory and out of shared snapshots, logs and saves. On unexpected disconnect the host reserves that slot for 10 minutes. A matching ticket can reclaim a held seat only after the previous peer disconnects. Leave releases the seat on receipt. A match reset clears every ticket.
 
-The client discards its previous state and retries for up to 20 seconds with increasing delays capped at three seconds. Wait for a valid full team view before sending gameplay input. Cancel clears the local ticket but cannot reliably notify a disconnected host. A stale ticket must never silently join a replacement match.
+The client discards its previous state and retries for up to 10 minutes with increasing delays capped at three seconds. Wait for a valid full team view before sending gameplay input. Cancel clears the local ticket but cannot reliably notify a disconnected host. A stale ticket must never silently join a replacement match.
 
 ## Remaining limits
 

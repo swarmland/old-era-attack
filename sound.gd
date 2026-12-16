@@ -21,8 +21,6 @@ var voices=[]
 var cursor=0
 var next={}
 var variants={}
-var last_pos=Vector2.INF
-var stride=0.
 var previous_weapon=-1
 var reloading=false
 
@@ -39,8 +37,6 @@ func _ready():
   voices.append(voice)
 
 func reset():
- last_pos=Vector2.INF
- stride=0.
  previous_weapon=-1
  reloading=false
  next.clear()
@@ -68,21 +64,17 @@ func cue(key,volume=-12.):
 
 func movement(hero):
  if not enabled: return
- var distance=hero.p.distance_to(last_pos)
- last_pos=hero.p
- if hero.hp<=0 or hero.role==Roster.KING or distance>4.:
-  stride=0.
-  return
+ if hero.hp<=0: return
  if hero.role==Roster.SHOOTER:
   if previous_weapon>=0 and previous_weapon!=hero.weapon: cue("draw",-14)
   if hero.loading>0 and not reloading: cue("reload",-14)
   previous_weapon=hero.weapon
   reloading=hero.loading>0
-  if hero.lift>0 or hero.prone: return
- stride+=distance
- if stride>=2.1:
-  stride=fmod(stride,2.1)
-  cue("step",-25 if hero.role!=Roster.SHOOTER or hero.duck>.5 else -19)
+
+func footstep(hero):
+ if hero.hp<=0 or hero.role==Roster.KING: return
+ if hero.role==Roster.SHOOTER and (hero.lift>0 or hero.prone): return
+ cue("step",-25 if hero.role!=Roster.SHOOTER or hero.duck>.5 else -19)
 
 # Use the same event palette as the renderer, including replicated effects.
 static func identify(e):
@@ -91,7 +83,7 @@ static func identify(e):
  if color==Impacts.Dragon.FIRE: return "roar" if radius>=5. else "flame"
  if color==Color("83e5ff"): return "shield"
  if color==Color.GOLD: return "build" if radius==2. else ""
- if color==Color("ff754a"): return ""
+ if color in [Color("ff754a"),Impacts.Rescue.FALL]: return ""
  if color in [Color("98ffdb"),Color("bf91ff"),Color("be94ff")]: return "rush"
  if radius<=0:
   if color in [Color.CYAN,Color.YELLOW]: return "bolt"

@@ -6,6 +6,7 @@ const float FIRE=1.;
 const float FROST=2.;
 const float RENEWAL=3.;
 const float STORM=4.;
+const float FALL=5.;
 varying flat float style;
 varying flat float kind;
 varying flat float age;
@@ -30,7 +31,20 @@ void vertex(){
  float angle=i*2.4+INSTANCE_CUSTOM.y*6.28;
  life=clamp((age-.105*h)/(.55+.34*k),0.,1.);
  float t=life;
- if(i<.5){
+ if(style==FALL){
+  // Delayed dust on landing, with a few drifting sparks above the shoulders.
+  kind=8.;
+  vec3 drift=vec3(cos(angle),0.,sin(angle));
+  if(i<2. || mod(i,3.)<.5){
+   life=clamp((age-.48-.1*h)*2.45,0.,1.);
+   p+=drift*(.06+.79*life)+camera*vec3(q*vec2(.56,.22)*(.6+life),0.);
+   p.y+=life*.16;
+  }else{
+   kind=4.;
+   p+=drift*(.12+.44*t)+camera*vec3(q*vec2(.024,.048),0.);
+   p.y+=.42+.72*h+t*(.66+.67*k);
+  }
+ }else if(i<.5){
   kind=0.;
   p.xz+=q*radius;
  }else if(i<1.5){
@@ -167,6 +181,10 @@ void fragment(){
   float arc=abs(q.x-(kink-.5)*1.36);
   c=mix(vec3(.48,.092,.93),white,exp(-arc*9.));
   a=(.56*exp(-arc*5.)+.97*exp(-arc*36.))*fade*(1.-smoothstep(.71,1.,abs(q.y)));
+ }else if(kind>7.5){
+  float dust=texture(noise_map,q*.24+seed+vec2(0.,life*.13)).r;
+  c=mix(vec3(.24,.18,.13),vec3(.68,.60,.46),dust);
+  a=fade*(1.-smoothstep(.18,1.,r))*dust*.49;
  }else if(kind>6.5){
   float soft=abs(q.x);
   float tip=sin(ribbon*3.14159);

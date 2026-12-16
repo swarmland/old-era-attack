@@ -3,7 +3,6 @@ extends Node3D
 var rig:Skeleton3D
 var body:MeshInstance3D
 var bounce=0.
-var phase=0.
 var joints={}
 
 func build(scene):
@@ -19,16 +18,17 @@ func bend(key,angle,axis=Vector3.RIGHT):
  var rest=rig.get_bone_rest(id).basis.get_rotation_quaternion()
  rig.set_bone_pose_rotation(id,rest*Quaternion(local.normalized(),angle))
 
-func trot(actor,distance,overlay):
+func trot(actor,overlay):
  body.material_overlay=overlay
- phase=fposmod(phase+TAU*minf(distance,.24)/2.44,TAU)
+ var phase=actor.phase
  var pace=actor.pace
  bounce=.041*pace*cos(phase*2.)
  position.y=bounce*.54
  bend("neck_01",.065*pace*sin(phase*2.)+.027*sin(actor.breath_time))
  bend("head",-.04*pace*sin(phase*2.)+.021*sin(actor.breath_time*.7))
- bend("tail1",.12*sin(actor.breath_time+phase*.5),Vector3.BACK)
- bend("tail2",-.23*pace)
+ var swish=.12*sin(actor.breath_time)+.055*pace*sin(phase-.47)
+ bend("tail1",swish,Vector3.BACK)
+ bend("tail2",-.23*pace+.066*sin(actor.breath_time-.52)+.046*pace*cos(phase-.84))
  for side in [".L",".R"]:
   var cycle=phase+(PI if side==".L" else 0.)
   var travel=.43*pace*sin(cycle)

@@ -2,11 +2,16 @@ extends RefCounted
 const Roster=preload("res://roster.gd")
 const Fort=preload("res://stronghold.gd")
 
+const Progress=preload("res://progression.gd")
+const Cmd=preload("res://commands.gd")
+const MIN_DELAY=60.
+const MAX_DELAY=100.
 const REACH=2.8
 const RADIUS=3.8
 # Help fallen heroes travel back to the front. Never accelerate the opening rush.
 const RETURN_TIME=30.
 const RETURN_RADIUS=300.
+const FALL=Color("ffd493")
 const LIGHT=Color("79ffe2")
 
 static func shrine(team:int) -> Vector2:
@@ -18,9 +23,9 @@ static func reserved(p:Vector2,radius:float) -> bool:
  return false
 
 static func delay(hero) -> float:
- # Shooters progress through their four paid item slots instead of XP.
- var rank=hero.items.size()*2 if hero.role==Roster.SHOOTER else hero.level-1
- return 12.+2.*clampi(rank,0,9)
+ # Lock a whole-second deadline on death. Shooters earn gear instead of XP.
+ var progress=float(hero.items.size())/Cmd.ITEM_LIMIT if hero.role==Roster.SHOOTER else float(hero.level-1)/(Progress.MAX_LEVEL-1)
+ return roundf(lerpf(MIN_DELAY,MAX_DELAY,clampf(progress,0.,1.)))
 
 static func fallen(b) -> bool:
  return b.role!=Roster.KING and b.hp<=0 and b.respawn>0
@@ -76,15 +81,18 @@ static func revive(sim,b):
  b.target=-1
  sim.fx(b.p,b.p,LIGHT,2.)
 
+static func deliver(sim,a,b):
+ sim.note(a,"Rescue   ·   %ds saved"%ceili(b.respawn))
+ sim.note(b,"Rescued by "+sim.ROLES[a.role].capitalize())
+ revive(sim,b)
+
 static func follow(sim,b):
  var a=sim.u[b.carrier]
  b.p=a.p
  if a.hp<=0:
   b.erase("carrier")
  elif a.p.distance_to(shrine(a.t))<=RADIUS:
-  sim.note(a,"Rescue   ·   %ds saved"%ceili(b.respawn))
-  sim.note(b,"Rescued by "+sim.ROLES[a.role].capitalize())
-  revive(sim,b)
+  deliver(sim,a,b)
 
 static func toggle(sim,a):
  if a.role==Roster.KING or a.hp<=0: return
@@ -107,12 +115,16 @@ static func update(sim):
   # Nearby idle bots only volunteer for realistic trips. A human taking
   # over the seat can continue the rescue or drop the body normally.
   var home=shrine(b.t)
-  if b.respawn<3.+b.p.distance_to(home)/5.: continue
+  var walk_time=b.p.distance_to(home)/5.
   for slot in Roster.heroes(b.t):
    var a=sim.u[slot]
    if not sim.Bots.available(sim,a) or a.task!=sim.Bots.Task.ADVANCE: continue
    if a.blind>0 or a.recall>0 or a.get("recover_at",0.)>sim.clock: continue
    if a.p.distance_to(b.p)>REACH: continue
+   var recall=walk_time>sim.RECALL_SECONDS and a.return_cd<=0 and sim.has(a.t,"palace")
+   var trip=sim.RECALL_SECONDS if recall else walk_time
+   if b.respawn<=trip+.5: continue
    b.carrier=a.id
    follow(sim,b)
+   if recall and fallen(b): sim.command(a.id,Cmd.RECALL,home)
    break

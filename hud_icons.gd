@@ -99,16 +99,18 @@ func bake_sites(pixels):
     var ink=OUTLINE
     match index:
      0:
-      var d=absf(p.x)+absf(p.y)
+      var d=p.length()
       if d>8.: continue
-      ink=Color("ac6529") if d<2. else (color if d<6. else OUTLINE)
+      if d<6.7: ink=Color("ffe291") if p.y<0 else Color("c5802d")
+      if d<5.2: ink=Color("d88b2a") if p.x+p.y<0. else Color("f6b947")
+      if absf(p.x)+absf(p.y)<3.6: ink=Color("fff1ab")
      1,2:
       if Geometry2D.is_point_in_polygon(p,polygons[2]): ink=Color("399467" if index==1 else "889ebd")
-      elif Geometry2D.is_point_in_polygon(p,polygons[1]): ink=color
+      elif Geometry2D.is_point_in_polygon(p,polygons[1]): ink=color.lightened(.34) if p.y< -2 else color
       elif not Geometry2D.is_point_in_polygon(p,polygons[0]): continue
      3:
       if p.distance_squared_to(Vector2(-1,2))<1.69: ink=Color("fff4d9")
-      elif p.distance_squared_to(Vector2.DOWN)<16. or (p.y<=0. and absf(p.x)*1.75<=p.y+7.): ink=color
+      elif p.distance_squared_to(Vector2.DOWN)<16. or (p.y<=0. and absf(p.x)*1.75<=p.y+7.): ink=color.lerp(Color("087ad4"),clampf((p.x+p.y+1.)/7.,0.,1.))
       elif p.length_squared()>36.: continue
     pixels.set_pixelv(origin+Vector2i(x,y),ink)
 

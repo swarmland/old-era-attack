@@ -64,8 +64,15 @@ func shot(k,role,p,pitch,yaw=-PI/2,zoom=33.):
   helper.goal=p
   body.p=p+Vector2(2.,0.)
   body.level=7
-  g.sim.hurt(g.sim.u[4],body,body.cap)
+  g.sim.hurt(g.sim.u[4],body,body.cap*3.)
+  g.sim.tick_unit(body,1.) # Show the rescue HUD after the fall settles.
   if k!="play-rescue-pickup": g.sim.command(0,g.Cmd.RESCUE,Vector2.ZERO)
+  if k in ["play-rescue-channel","play-rescue-passenger"]:
+   g.sim.command(0,g.Cmd.RECALL,helper.p)
+   g.sim.channel(helper,1.)
+  if body.hp>0 or (k!="play-rescue-pickup" and body.get("carrier",-1)!=helper.id):
+   push_error("Rescue preview needs a fallen ally: "+k)
+   result=1
  if "dragon" in k:
   g.sim.clock=g.sim.Dragon.WAKE
   g.sim.Dragon.update(g.sim)
@@ -191,6 +198,8 @@ func play():
   await shot("play-rescue-pickup",0,Vector2(-18.,0),-.1)
   await shot("play-rescue-return",0,Vector2(-60.,0),-.1)
   await shot("play-rescue-dead",2,Vector2(-31.,0),-.2)
+  await shot("play-rescue-channel",0,Vector2(-60.,0),-.1)
+  await shot("play-rescue-passenger",2,Vector2(-31.,0),-.2)
   g.queue_free()
   await create_timer(.3).timeout
   quit(result)

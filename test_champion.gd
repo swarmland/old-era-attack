@@ -28,7 +28,7 @@ func sustained_reach(actor,key):
  var rig=model.rig
  var unit={k=key.left(-1),hit=0.,wait=0.,weapon=0}
  var joints=[]
- for part in ["RightArm","LeftArm","RightForeArm","LeftForeArm"]:
+ for part in ["RightArm","LeftArm","RightForeArm","LeftForeArm","RightUpLeg","LeftUpLeg","RightLeg","LeftLeg","RightFoot","LeftFoot"]:
   var id=model.bones[part]
   joints.append([id,rig.get_bone_pose_position(id),rig.get_bone_pose_scale(id)])
  var count=180000 if "endurance" in OS.get_cmdline_user_args() else 3072
@@ -46,7 +46,7 @@ func sustained_reach(actor,key):
    if not pose.is_finite() or not rig.get_bone_pose_position(id).is_equal_approx(joint[1]) or not rig.get_bone_pose_scale(id).is_equal_approx(joint[2]):
     check(false,"%s %s drifted after %d poses"%[key,rig.get_bone_name(id),tick+1])
     return
- check(true,"%s keeps arm lengths and scale over %d poses"%[key,count])
+ check(true,"%s keeps limb lengths and scale over %d poses"%[key,count])
  # Make sure the solver still reaches a target within the arm span.
  var target=rig.get_bone_global_pose(model.bones.RightArm).origin+Vector3(.04,-.21,.23)
  model.reach("Right",target)
@@ -134,10 +134,23 @@ func run():
     unit.k="wizard"
     unit.spell={pulses=0,slot=2}
     actor.pose(unit,Vector3.ZERO,.016,null)
+    for frame in 18: actor.pose(unit,Vector3.ZERO,.016,null)
+    var halfway=model.rig.get_bone_pose_position(model.bones.Hips).y
+    check(halfway>.45 and halfway<1.1,"Meditation passes through a bent-knee pose")
+    for frame in 24: actor.pose(unit,Vector3.ZERO,.016,null)
     check(model.rig.get_bone_pose_position(model.bones.Hips).y<.4 and not model.equipment[0].visible,"Meditation sits the elf and hides the staff")
     unit.spell={}
-    actor.pose(unit,Vector3.ZERO,.016,null)
+    for frame in 32: actor.pose(unit,Vector3.ZERO,.016,null)
     check(model.rig.get_bone_pose_position(model.bones.Hips).y>.8 and model.equipment[0].visible,"Ending meditation restores the stance and staff")
+   if key in ["treant2","golem2","shooter0","warrior0"]:
+    var size=model.scale
+    var stable=true
+    for frame in 32:
+     actor.fall(3,frame/30.)
+     stable=stable and model.transform.is_finite() and model.scale.is_equal_approx(size)
+    check(stable,key+" retains authored proportions throughout a fall")
+    actor.pose(unit,Vector3.ZERO,.016,null)
+    check(model.scale.is_equal_approx(size),key+" recovers at the original scale")
    actor.queue_free()
  world.queue_free()
  await process_frame

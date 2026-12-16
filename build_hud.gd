@@ -3,6 +3,10 @@ const P=preload("res://progression.gd")
 const Cmd=preload("res://commands.gd")
 const Loadouts=preload("res://loadouts.gd")
 
+# Book artwork includes the binding and cover beyond the interactive pages.
+const COVER=Rect2(-58,-36,1086,616)
+const CLOSE=Rect2(937,27,32,32)
+
 static func bounds(h):
  return Rect2((h.size-Vector2(1000,548))*.5,Vector2(1000,548))
 
@@ -22,7 +26,7 @@ static func enabled(a,i):
 static func click(h,p):
  var area=bounds(h)
  var local=p-area.position
- if not area.has_point(p) or Rect2(929,0,71,64).has_point(local):
+ if not COVER.has_point(local) or CLOSE.has_point(local):
   h.game.build_open=false
   return
  var a=h.game.sim.u[h.game.me]
@@ -36,80 +40,161 @@ static func click(h,p):
    h.game.issue(action)
    return
 
+const INK=Color("28150c")
+const BROWN=Color("593319")
+const RED=Color("7c1b10")
+const GREEN=Color("15503b")
+const RULE=Color("905421")
+
+static func rule(h,x,y,w):
+ h.box(x,y,w,1,Color(RULE,.75))
+ h.diamond(x+w*.5,y,4,RED)
+ h.diamond(x+w*.5,y,2,Color("ffda88"))
+
 static func draw(h,a):
  h.can_hover=true
  h.tip_title=""
- var area=bounds(h)
- var x=area.position.x
- var y=area.position.y
- h.box(0,0,h.size.x,h.size.y,Color("040c16b8"))
- h.frame(x,y,1000,548)
- h.box(x+485,y+24,1,500,h.LINE)
- h.label(x+24,y+44,"Skills   ·   Level %d"%a.level,28,h.IVORY,h.title)
- h.label(x+348,y+44,"%d point%s"%[a.points,"" if a.points==1 else "s"],18,h.GOLD,h.bold)
- h.label(x+506,y+44,"Armory",28,h.IVORY,h.title)
- h.atlas.resource(Vector2(x+793,y+37),0,1.)
- h.label(x+812,y+44,str(a.gold),18,h.GOLD,h.bold)
- h.label(x+961,y+44,"×",26,h.FAINT,h.bold,true)
- h.label(x+24,y+80,"Learn Q, E or F to begin" if a.ranks.max()==0 else "Learn a skill, upgrade a rank or boost a stat",16,h.FAINT)
- h.label(x+506,y+80,"%d / 4 equipped    ·    Only the first row can stack."%a.items.size(),16,h.FAINT)
+ var origin=bounds(h).position
+ var x=origin.x
+ var y=origin.y
+ h.box(0,0,h.size.x,h.size.y,Color("130904ac"))
+ var cover=Rect2(origin+COVER.position,COVER.size)
+ h.draw_rect(Rect2(cover.position+Vector2(0,6),cover.size).grow(5),Color("090303a0"))
+ h.draw_texture_rect(h.finish.book,cover,false)
+ h.art.portrait(h,Vector2(x+51,y+49),25,a.role,a.lineage,h.BRASS)
+ h.label(x+90,y+49,"Skills",29,RED,h.display)
+ h.label(x+205,y+47,"LEVEL  %d"%a.level,16,BROWN,h.bold)
+ h.label(x+90,y+74,"Learn Q, E or F to begin" if a.ranks.max()==0 else "Rank up a skill or raise a stat",16,INK)
+ var points="%d point%s"%[a.points,"" if a.points==1 else "s"]
+ h.label(x+407,y+52,points,21,RED,h.title,true)
+ rule(h,x+357,y+62,100)
+ h.art.badge(h,Vector2(x+531,y+49),h.art.ANVIL,48,h.BRASS)
+ h.label(x+570,y+49,"Armory",29,RED,h.display)
+ h.label(x+570,y+74,"%d / 4 equipped    ·    First row stacks"%a.items.size(),16,INK)
+ h.art.painting(h,Rect2(x+820,y+30,26,26),h.art.COIN)
+ h.label(x+853,y+50,str(a.gold),21,INK,h.bold)
+ var close=Rect2(origin+CLOSE.position,CLOSE.size)
+ h.draw_circle(close.get_center(),17,h.BRASS,true,-1,true)
+ h.draw_circle(close.get_center(),15,RED.lightened(.1) if h.hovered(close) else RED,true,-1,true)
+ h.label(x+953,y+49,"×",24,h.IVORY,h.bold,true)
+ rule(h,x+24,y+92,437)
+ rule(h,x+506,y+92,470)
  for i in 19:
-  var rect=tile(i)
-  rect.position+=area.position
-  var left=rect.position.x
-  var top=rect.position.y
-  var mid=rect.get_center().x
+  var r=tile(i)
+  r.position+=origin
   var ready=enabled(a,i)
-  var hover=rect.has_point(h.pointer)
-  var ink=h.GOLD if ready else h.FAINT
-  h.gradient(rect,h.PANEL.lightened(.075) if hover else h.PANEL,h.BASE)
-  if ready: h.draw_rect(rect,Color(h.GOLD,.1 if hover else .04))
-  h.draw_rect(rect,ink if hover or ready else h.LINE,false,1.5)
-  if i<4:
-   var rank=P.rank(a,i)
-   var gate=P.gate(a,i)
-   h.art.icon(h,Rect2(left+10,top+10,56,56),h.art.skill_id(a.role,a.lineage,i))
-   var skill=Loadouts.skill(a.role,a.lineage,i)
-   h.keycap(left+76,top+11,h.KEYS[i])
-   h.label(left+108,top+28,skill,h.fit(skill,h.title,19,186),h.IVORY,h.title)
-   h.explain(rect,skill,Loadouts.description(a.role,a.lineage,i))
-   var cd=h.W.cooldown(a,i) if a.role==0 else P.cooldown(a,i,Loadouts.cooldown(a.role,a.lineage,i))
-   h.label(left+78,top+57,"%.1fs cooldown   ·   −%d%% per rank"%[cd,12 if i==3 else 8],14,h.FAINT)
-   for j in P.GATES[i].size():
-    h.box(left+297+j*31,top+48,27,6,h.TEAMS[0] if j<rank else h.LINE)
-   var status="MAX" if not gate else (("+ Rank" if rank else "Learn") if ready else ("Lv %d"%gate if a.level<gate else "1 point"))
-   if ready: h.box(left+315,top+9,80,26,h.GOLD)
-   h.label(left+355,top+28,status,16,h.INK if ready else ink,h.bold,true)
-  elif i<6:
-   var stat="+%d%% power"%Cmd.strength_percent(a.role) if i==4 else "+%d health"%Cmd.FORTITUDE_HP
-   h.keycap(left+14,top+18,str(i))
-   h.label(mid+16,top+35,stat,17,ink,h.bold,true)
-  elif i<15:
-   var n=i-9
-   var cost=Cmd.ITEM_COST if n<0 else P.COST[n]
-   var item=Cmd.ITEMS[i-6] if n<0 else P.GEAR[n]
-   var detail=h.offer_effect(i-6,a.items) if n<0 else P.BONUS[n]
-   if n<0: h.draw_texture_rect(h.art.relics[i-6],Rect2(mid-16,top+6,32,32),false)
-   else: h.glyph(P.GLYPHS[n],mid,top+22,h.TEAMS[0],1.15)
-   var owned=n>=0 and item in a.items
-   var price="✓" if owned else str(cost)
-   h.label(mid,top+57,item+"   "+price,16,h.TEAMS[0] if owned else ink,h.bold,true)
-   h.label(mid,top+79,detail,h.fit(detail,h.body,15,142),h.IVORY,h.body,true)
-   var reason="%d gold"%cost
-   if owned: reason="Already equipped"
-   elif a.items.size()==Cmd.ITEM_LIMIT: reason="All slots full"
-   elif not ready: reason="Need %d more gold"%(cost-a.gold)
-   h.explain(rect,item+"   ·   "+reason,detail)
-  else:
-   var slot=i-15
-   var forged=a.get("forged",0) & (1<<slot)
-   var equipped=slot<a.items.size()
-   h.label(mid,top+24,a.items[slot] if equipped else "—",14,h.IVORY,h.bold,true)
-   if equipped: h.label(mid,top+44,"Forged" if forged else "↑ %d"%P.UPGRADE,14,h.TEAMS[0] if forged else ink,h.bold,true)
- h.label(x+506,y+425,"Forge each slot once    ·    +8% power and +180 health",15,h.GOLD,h.bold)
- h.label(x+24,y+531,"Ctrl + Q / E / F / R    Train directly",14,h.FAINT)
- h.label(x+900,y+531,"K    Close",15,h.GOLD,h.bold)
+  if i<4: skill_row(h,a,i,r,ready)
+  elif i<6: stat_row(h,a,i,r,ready)
+  elif i<15: offer(h,a,i-6,r,ready)
+  else: socket(h,a,i-15,r,ready)
+ h.label(x+506,y+427,"Forge",17,RED,h.display)
+ h.label(x+585,y+427,"+8% power and +180 health per slot",15,INK)
+ h.label(x+56,y+531,"Ctrl + Q / E / F / R    Train directly",14,BROWN)
+ h.label(x+868,y+531,"K    Close",14,RED,h.bold)
  h.draw_tip()
+
+const EFFECTS=[
+ ["Force melee","Stun nearby foes","Block frontal hits","Spinning attack"],
+ ["Haste","Draw a slash","Blink","Shadow echo"],
+ ["Drain and heal","Area damage","Reflect damage","Raise a peak"],
+ ["Healing rain","Root field","Restore HP and MP","Awaken trees"],
+ ["Heal and shield","Damage and slow","Summon golem","Raise walls"],
+ ["Heal and hasten","Chain lightning","Awaken a tree","Lightning trap"]]
+
+static func skill_row(h,a,i,r,ready):
+ var x=r.position.x
+ var y=r.position.y
+ var hover=h.hovered(r)
+ var rank=P.rank(a,i)
+ var gate=P.gate(a,i)
+ var locked=gate>a.level
+ var skill=Loadouts.skill(a.role,a.lineage,i)
+ var hue=GREEN if rank else RED
+ if hover: h.draw_rect(r,Color(RED,.11))
+ h.box(x+6,r.end.y+3,r.size.x-12,1,Color(RULE,.55))
+ var icon=Rect2(x+8,y+8,60,60)
+ h.art.icon(h,icon,h.art.skill_id(a.role,a.lineage,i),Color("8994a8") if locked else Color.WHITE)
+ h.draw_rect(icon.grow(1),BROWN,false,2.)
+ h.draw_rect(icon,h.BRASS,false,1.)
+ h.keycap(x+78,y+12,h.KEYS[i])
+ h.label(x+112,y+30,skill,h.fit(skill,h.title,23,199),BROWN if locked else INK,h.title)
+ var cd=h.W.cooldown(a,i) if a.role==0 else P.cooldown(a,i,Loadouts.cooldown(a.role,a.lineage,i))
+ h.glyph("clock",x+89,y+54,BROWN,.66)
+ var kit=(0 if h.W.front(a) else 1) if a.role==h.Roster.WARRIOR else 2+a.lineage
+ h.label(x+105,y+59,"%.1fs    ·    %s"%[cd,EFFECTS[kit][i]],16,BROWN)
+ var status="Max rank" if not gate else (("Rank up" if rank else "Learn") if ready else ("Level %d"%gate if locked else "1 point"))
+ if ready: h.finish.face(h,Rect2(x+323,y+11,104,30),hover,true,h.BRASS)
+ if locked: h.glyph("lock",x+334,y+26,BROWN,.72)
+ h.label(x+375+(9 if locked else 0),y+32,status,16,h.IVORY if ready else BROWN,h.display if ready else h.bold,true)
+ var count=P.GATES[i].size()
+ for j in count:
+  var mid=x+375+(j-(count-1)*.5)*21
+  h.diamond(mid,y+57,6,RED if j<rank else RULE)
+  if j>=rank: h.diamond(mid,y+57,4,Color("ffe7aa"))
+ var detail=Loadouts.description(a.role,a.lineage,i)
+ if gate: detail+="\nCooldown decreases by %d%% per rank."%(12 if i==3 else 8)
+ h.explain(r,skill,detail)
+
+static func stat_row(h,a,i,r,ready):
+ var x=r.position.x
+ var y=r.position.y
+ var stat="+%d%% power"%Cmd.strength_percent(a.role) if i==4 else "+%d health"%Cmd.FORTITUDE_HP
+ h.draw_rect(r,Color(RED,.15 if h.hovered(r) else .06))
+ h.draw_rect(r,Color(RULE,.6),false)
+ h.keycap(x+12,y+18,str(i))
+ h.art.item_icon(h,Rect2(x+47,y+11,36,36),i-4,Color.WHITE if ready else Color("b7a999"))
+ h.label(x+93,y+35,stat,17,RED if ready else BROWN,h.bold)
+ h.explain(r,stat,"Learn a skill first." if a.ranks.max()==0 else "Costs one skill point.")
+
+static func offer(h,a,i,r,ready):
+ var x=r.position.x
+ var y=r.position.y
+ var cost=Cmd.ITEM_COST if i<3 else P.COST[i-3]
+ var item=Cmd.ITEMS[i] if i<3 else P.GEAR[i-3]
+ var detail=h.offer_effect(i,a.items) if i<3 else P.BONUS[i-3]
+ var owned=i>=3 and item in a.items
+ var ink=GREEN if owned else (RED if ready else BROWN)
+ if h.hovered(r) or owned:
+  h.draw_rect(r,Color(GREEN if owned else RED,.12))
+  h.draw_rect(r,Color(ink,.77),false)
+ if i%3: h.box(x-4,y+8,1,76,Color(RULE,.45))
+ if i<6: h.box(x+5,y+95,142,1,Color(RULE,.5))
+ var icon=Rect2(x+8,y+9,46,46)
+ h.art.item_icon(h,icon,i)
+ h.draw_rect(icon.grow(1),BROWN,false,2.)
+ h.draw_rect(icon,h.BRASS,false,1.)
+ h.label(x+62,y+27,item,h.fit(item,h.title,20,86),INK,h.title)
+ if owned: h.label(x+62,y+49,"Equipped",14,ink,h.bold)
+ else:
+  h.art.painting(h,Rect2(x+62,y+35,16,16),h.art.COIN)
+  h.label(x+83,y+49,str(cost),16,ink,h.bold)
+ h.label(x+76,y+81,detail,h.fit(detail,h.body,16,141),INK if ready else BROWN,h.body,true)
+ var reason="%d gold"%cost
+ if owned: reason="Already equipped"
+ elif a.items.size()==Cmd.ITEM_LIMIT: reason="All slots full"
+ elif not ready: reason="Need %d more gold"%(cost-a.gold)
+ h.explain(r,item+"   ·   "+reason,detail)
+
+static func socket(h,a,slot,r,ready):
+ var x=r.position.x
+ var y=r.position.y
+ if slot>=a.items.size():
+  h.draw_rect(r,Color(RULE,.12))
+  h.draw_rect(r,RULE,false)
+  var mid=r.get_center()
+  h.diamond(mid.x,mid.y,14,RULE)
+  h.diamond(mid.x,mid.y,12,Color("f9d99c"))
+  h.label(mid.x,mid.y+5,["I","II","III","IV"][slot],14,BROWN,h.title,true)
+  h.explain(r,"Empty slot","Buy an item above to equip it.")
+  return
+ var forged=a.get("forged",0) & (1<<slot)
+ var item=a.items[slot]
+ var index=Cmd.ITEMS.find(item) if item in Cmd.ITEMS else 3+P.GEAR.find(item)
+ h.finish.face(h,r,h.hovered(r),forged!=0,h.BRASS)
+ h.art.item_icon(h,Rect2(x+6,y+14,30,30),index)
+ h.label(x+41,y+23,item,h.fit(item,h.bold,14,68),h.IVORY,h.bold)
+ h.label(x+41,y+43,"Forged" if forged else "↑ %d"%P.UPGRADE,14,h.GOLD if forged or ready else h.FAINT,h.bold)
+ h.explain(r,item,"Already forged." if forged else "Forge once for %d gold."%P.UPGRADE)
 
 static func feedback(h,a):
  var g=h.game

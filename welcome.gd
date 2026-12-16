@@ -44,7 +44,7 @@ static func overview(h,x,y):
  var g=h.game
  var role=g.pick
  var race=g.selection()
- h.label(x,y+35,"Your first match",29,h.IVORY,h.title)
+ h.label(x,y+39,"Your first match",26,h.GOLD,h.display)
  h.label(x,y+66,CONTROLS[role],17,h.FAINT)
  h.button(x+634,y+6,214,42,CUSTOMIZE,"Team & character   ›")
  var choice=h.Roster.TEAMS[g.side]+"   ·   "+h.Roster.RACES[race]
@@ -75,9 +75,14 @@ static func team(h,mid):
 
 static func sidebar(h,y):
  var g=h.game
- h.gradient(Rect2(0,0,532,h.size.y),Color("112a3b"),Color("07121f"))
+ var rail=Rect2(0,0,532,h.size.y)
+ h.finish.surface(h,rail,h.finish.LEATHER)
+ h.finish.surface(h,Rect2(0,0,532,252+y),h.finish.DAMASK)
+ h.gradient(rail,Color("1304012a"),Color("0b0503bd"))
+ h.gradient(Rect2(0,176+y,532,76),Color("1b0c0700"),h.BASE)
+ for edge in [9,521]: h.box(edge,0,1,h.size.y,Color(h.BRASS,.6))
  h.box(530,0,2,h.size.y,h.BRASS)
- h.gradient(Rect2(532,0,112,h.size.y),Color("06152688"),Color("06152600"),true)
+ h.gradient(Rect2(532,0,112,h.size.y),Color("1c0a0488"),Color("1c0a0400"),true)
  h.crown(Vector2(266,y+43),h.GOLD,.9)
  for side in [-1,1]: h.ornament(266+side*112,y+43,133,h.BRASS)
  h.game_title(266,y+115,440,56,true)
@@ -89,8 +94,8 @@ static func sidebar(h,y):
   var top=y+287+73*j
   var selected=g.pick==j
   h.tile(Rect2(46,top,440,66),j,selected,h.GOLD)
-  h.role_icon(Vector2(79,top+33),j,h.GOLD if selected else h.FAINT)
-  h.label(114,top+27,h.role_names[j],23,h.IVORY,h.title)
+  h.art.badge(h,Vector2(79,top+33),h.art.ROLE+j,48,h.GOLD if selected else h.LINE)
+  h.label(114,top+27,h.role_names[j],20,h.IVORY,h.display)
   h.label(231,top+26,ROLES[j][0],15,h.GOLD if selected else h.FAINT,h.bold)
   h.label(114,top+51,ROLES[j][1],16,h.IVORY)
  h.section(46,y+613,440,"MATCH")

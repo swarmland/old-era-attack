@@ -582,7 +582,7 @@ func draw_legend(a,plan):
  var sim=game.sim
  var f=sim.crowns[a.t].fort
  var guide=hud.Guide
- hud.gradient(Rect2(x-8,y,228,168),Color("173444"),INK)
+ hud.gradient(Rect2(x-8,y,228,168),hud.PANEL,hud.BASE)
  if f.ready:
   hud.label(x+3,y+24,"ASSAULT READY",14,Color("7aeac0"),hud.bold)
   hud.glyph("siege",x+15,y+54,GOLD,.86)
@@ -711,7 +711,7 @@ func water_layer(a):
   champion(project(hero.p),hud.TEAMS[hero.t],hero.role,1.18)
   if hero.id==a.id: ring(project(hero.p),12,PAPER,1.5)
 
- hud.gradient(Rect2(x,y,238,96),Color("183849"),INK)
+ hud.gradient(Rect2(x,y,238,96),hud.PANEL,hud.BASE)
  hud.label(x+12,y+23,"WATER SUPPLY",14,WATER,hud.bold)
  hud.label(x+145,y+23,"%d stored"%sim.banks[a.t][3],14,PAPER,hud.bold)
  hud.label(x+12,y+49,"Population   %d / %d"%[n,sim.Pop.capacity(sim,a.t)],16,PAPER,hud.bold)

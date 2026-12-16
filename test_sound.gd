@@ -59,13 +59,21 @@ func run():
  bank.movement(hero)
  hero.p=Vector2.RIGHT*10
  bank.movement(hero)
- check(bank.stride==0.,"Teleports skip footsteps")
- hero.p+=Vector2.RIGHT*2.5
- bank.movement(hero)
+ check(bank.voices.all(func(v): return not v.playing),"Teleports skip footsteps")
+ hero.lift=.2
+ bank.footstep(hero)
+ hero.lift=0.
+ hero.prone=true
+ bank.footstep(hero)
+ check(bank.voices.all(func(v): return not v.playing),"Airborne and prone motion stay quiet")
+ hero.prone=false
+ bank.footstep(hero)
  check(bank.voices.filter(func(v): return v.playing).size()==1,"Stride triggers a footstep")
  hero.loading=.8
  bank.movement(hero)
  check(bank.voices.any(func(v): return v.stream==bank.samples.reload),"Reload begins once")
+ bank.muted=true
+ await create_timer(.1).timeout
  bank.queue_free()
  await create_timer(.25).timeout
  quit(int(failures>0))

@@ -6,14 +6,13 @@ const LAYOUT=Rect2(118,16,32,30)
 const MENU=Rect2(152,16,32,30)
 const VILLAGE=Rect2(16,50,180,30)
 const Command=preload("res://rts_hud.gd")
-const INK=Color("071624ed")
+const INK=Color("20110aed")
 const LIFE=Color("59e1ae")
 const MANA=Color("7ac7ff")
 const ORDER_ICONS={"Gather":"pick","Auto":"cycle","March":"march","Hold":"hold","Guard":"guard","Home":"home","Settle":"settle","Clear":"clear","Worker":"villager"}
 
 static func plate(h,r):
- h.gradient(r,Color("162b38ef"),INK)
- h.draw_rect(r,h.LINE,false,1.)
+ h.finish.frame(h,r)
 
 static func fleet_at(h,p,fort):
  return (not h.focused() or fort.age>=2) and h.FleetHUD.bounds(fort,h.focused()).has_point(p)
@@ -46,7 +45,7 @@ static func header(h,sim,a):
  h.explain(score,"Palaces   ·   M","Tide %d%%   ·   Ember %d%%   ·   Open objectives and tactical map."%[100*integrity[0],100*integrity[1]])
  if a.role==h.Roster.KING: return kingdom(h,sim,a)
  plate(h,SHOP)
- h.glyph("bag",32,30,h.GOLD,.75)
+ h.art.painting(h,Rect2(22,20,20,20),h.art.COIN)
  h.label(45,36,str(a.gold),h.fit(str(a.gold),h.bold,16,39),h.GOLD,h.bold)
  var points=a.get("points",0)
  h.keycap(86,20,"K")
@@ -153,7 +152,7 @@ static func kingdom(h,sim,a):
  var n=totals.population
  var cap=sim.Pop.capacity(sim,a.t)
  var food=crown.town.food
- h.wheat(Vector2(32,65),h.GOLD,.85)
+ h.art.painting(h,Rect2(21,54,22,22),h.art.WHEAT)
  h.label(47,70,str(food),16,h.IVORY if food>=sim.Production.FOOD else h.TEAMS[1],h.bold)
  h.glyph("villager",119,65,MANA,.7)
  h.label(133,70,"%d/%d"%[n,cap],15,h.IVORY if n<cap else h.GOLD,h.bold)
