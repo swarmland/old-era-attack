@@ -21,6 +21,29 @@ func shading(target,key):
     if dark and bright: break
   check(dark and bright,key+" has baked visibility on surface "+str(i))
 
+func check_portrait(model):
+ var Profiles=preload("res://cast_profiles.gd")
+ var key=model.style
+ var mat=model.mesh.get_active_material(0)
+ var hero=Profiles.LIVERY.has(key)
+ check(bool(mat.get_shader_parameter("hero"))==hero,key+" uses the correct finish")
+ if not hero: return
+ check(mat.get_shader_parameter("cloth")==Color(Profiles.LIVERY[key][1]),key+" signature dye")
+ var exposed=key!="vanguard"
+ check(mat.get_shader_parameter("portrait")==exposed,key+" face visibility")
+ if not exposed: return
+ var arrays=model.mesh.mesh.surface_get_arrays(0)
+ var coords=arrays[Mesh.ARRAY_TEX_UV2]
+ var colors=arrays[Mesh.ARRAY_COLOR]
+ var eyes=0
+ if coords:
+  for i in coords.size():
+   var uv=coords[i]
+   if colors[i].b>.8 and colors[i].g>.8 and Vector2(abs(uv.x)-1.,uv.y).length()<.35:
+    eyes|=1 if uv.x<0 else 2
+    if eyes==3: break
+ check(eyes==3,key+" both eyes align to the skinned face")
+
 # A full-transform IK write slowly stretches the forearms. Check the
 # invariant early, before the bad skin triangles become visible at distance.
 func sustained_reach(actor,key):
@@ -108,6 +131,7 @@ func run():
    check(model!=null and model.mesh.skin!=null,key+" boots with a skinned model")
    if not model: continue
    shading(model.mesh,key)
+   check_portrait(model)
    if model.steed: shading(model.steed.body,"horse")
    if model.style in model.HOUSEHOLD:
     check(model.mesh.mesh.get_surface_count()==2 and model.equipment.size()==2,key+" fitted armor and shield")

@@ -46,7 +46,7 @@ func mount(world,actor,model_key):
   actor.add_child(steed)
   var mount_scene=load_actor(world,"horse")
   steed.build(mount_scene)
-  dress(world,team,steed.body)
+  dress(world,team,steed.body,"horse")
   actor.rider=self
   role="soldier" if role=="cavalry" else "archer"
  style="vanguard" if role=="warrior" else role
@@ -58,7 +58,7 @@ func mount(world,actor,model_key):
  add_child(scene)
  rig=scene.find_children("*","Skeleton3D",true,false)[0]
  mesh=scene.find_children("*","MeshInstance3D",true,false)[0]
- dress(world,team,mesh)
+ dress(world,team,mesh,style)
  var player=scene.find_children("*","AnimationPlayer",true,false)[0]
  for i in rig.get_bone_count():
   var key=rig.get_bone_name(i).trim_prefix(PREFIX)
@@ -477,20 +477,21 @@ func animate(actor,overlay,impact,duck=0.,air=0.,settle=0.,crawl=0.):
   elif role=="soldier": size*=.8
   equipment[i].transform=Transform3D(Basis.from_euler(angle).scaled_local(size),grip)
 
-func dress(world,team,target):
+func dress(world,team,target,model):
  var surfaces=target.mesh.get_surface_count()
  for i in surfaces:
   var source=target.mesh.surface_get_material(i)
   var key=source.get_instance_id()*2+team
   if not world.champion_materials.has(key):
-   world.champion_materials[key]=finish(world,team,source)
+   world.champion_materials[key]=finish(world,team,source,model)
   var material=world.champion_materials[key]
   if surfaces==1: target.material_override=material
   else: target.set_surface_override_material(i,material)
 
-func finish(world,team,source):
+func finish(world,team,source,model):
  var material=ShaderMaterial.new()
  material.shader=preload("res://champion.gdshader")
+ preload("res://cast_profiles.gd").dress(material,model)
  material.set_shader_parameter("dye",source.albedo_texture)
  material.set_shader_parameter("tooling",source.normal_texture)
  material.set_shader_parameter("finish",source.metallic_texture)
