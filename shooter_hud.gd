@@ -68,10 +68,8 @@ static func gap(a,clock):
 static func belt(h,sim,a):
  var x=h.size.x-400
  var y=h.size.y-98
- h.gradient(Rect2(x-12,y-5,394,89),Color("2d1910e6"),Color("150905f5"))
- h.box(x-12,y-5,394,1,h.BRASS)
- h.gradient(Rect2(18,y-5,306,89),Color("2d1910ea"),Color("150905ef"))
- h.box(18,y-5,306,1,h.BRASS)
+ h.finish.deck(h,Rect2(x-12,y-5,394,89))
+ h.finish.deck(h,Rect2(18,y-5,306,89))
  var life=h.TEAMS[0] if a.hp>a.cap*.25 else h.TEAMS[1]
  h.glyph("heart",46,y+22,life)
  h.label(68,y+32,str(ceili(a.hp)),27,h.IVORY,h.bold)

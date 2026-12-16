@@ -17,17 +17,17 @@ static func weight(font:FontFile,value:int) -> FontVariation:
  return face
 
 var display=weight(typeface("res://ui/fonts/Cinzel.ttf"),700)
-var title=weight(typeface("res://ui/fonts/EBGaramond.ttf"),650)
+var title=weight(typeface("res://ui/fonts/Alegreya.ttf"),650)
 var body=typeface("res://ui/fonts/BarlowMedium.ttf")
 var bold=typeface("res://ui/fonts/BarlowSemiBold.ttf")
 const INK = Color("1b0f0a")
 const PANEL = Color("38231a")
 const IVORY = Color("fff2d2")
-const GOLD = Color("ffd381")
-const FAINT = Color("ddc9ab")
+const GOLD = Color("ffda88")
+const FAINT = Color("e0ccb0")
 const TEAMS = [Color("49d8d2"),Color("ff7764"),Color("d79aff")]
-const BRASS=Color("c49c60")
-const LINE=Color("816044")
+const BRASS=Color("cc9e5b")
+const LINE=Color("94704e")
 const BASE=Color("190f0c")
 
 var icons=preload("res://hud_icons.gd").new()
@@ -222,7 +222,7 @@ func bar(x,y,w,h,value,c):
  if fill<=0: return
  if h<5: box(x,y,fill,h,c)
  else:
-  gradient(Rect2(x,y,fill,h),c,c.darkened(.22))
+  gradient(Rect2(x,y,fill,h),c.lightened(.08),c.darkened(.34))
   box(x,y,fill,1,Color(Color.WHITE,.25))
 
 var finish=preload("res://ui_finish.gd").new()
@@ -233,7 +233,7 @@ func frame(x,y,w,h):
 func keycap(x,y,key,c=GOLD):
  var rect=Rect2(x,y,24,22)
  draw_rect(rect.grow(1),Color("130904"))
- gradient(rect,Color("54392b"),Color("231511"))
+ gradient(rect,Color("603522"),Color("200e09"))
  draw_rect(rect,Color("ab835c"),false,1.)
  box(x+1,y+1,22,1,Color("ebcd8677"))
  box(x+1,y+19,22,2,Color("180a06"))

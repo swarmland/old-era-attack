@@ -30,10 +30,15 @@ func frame(h,r):
  var grand=r.size.y>=240 and r.size.x>=460
  var edge=h.BRASS if large else Color("916a49")
  h.draw_rect(Rect2(r.position+Vector2(-2,2),r.size+Vector2(4,3)),Color("01040990"))
- surface(h,r,LEATHER)
- h.gradient(r,Color("44261952"),Color("090404ad"))
+ surface(h,r,WALNUT)
+ h.gradient(r,Color("391d1199"),Color("0d0504bf"))
  if large:
-  surface(h,r.grow(-4),DAMASK,.17)
+  surface(h,r.grow(-5),LEATHER,.72)
+  if grand:
+   var band=Rect2(r.position+Vector2(5,5),Vector2(r.size.x-10,66))
+   surface(h,band,DAMASK,.87)
+   h.gradient(band,Color("93271544"),Color("190906bd"))
+   h.box(band.position.x,band.end.y,band.size.x,1,Color(edge,.45))
   h.draw_rect(r.grow(-4),Color(edge,.29),false,1.)
   h.gradient(Rect2(r.position,r.size*Vector2(1,.28)),Color("b47c4822"),Color("b47c4800"))
  h.draw_rect(r,edge,false,1.)
@@ -50,7 +55,7 @@ func frame(h,r):
    h.ornament(r.get_center().x,y,r.size.x*.32,h.GOLD)
 
 func face(h,r,hover=false,selected=false,accent=Color("ebba71")):
- var tint=Color("ac3c204d") if selected else Color("89552c33")
+ var tint=Color("cd392456") if selected else Color("7e47232b")
  var edge=accent if hover or selected else Color("85603d")
  h.draw_rect(r.grow(1),Color("100804"))
  surface(h,r,DAMASK if selected else WALNUT)
@@ -60,6 +65,7 @@ func face(h,r,hover=false,selected=false,accent=Color("ebba71")):
  if selected or hover:
   h.gradient(r,Color(accent,.13),Color(accent,0.),true)
   h.box(r.position.x,r.position.y+2,3,r.size.y-4,accent)
+  h.draw_rect(r.grow(-3),Color(accent,.37),false,1.)
 
 func gold(h,r,hover):
  h.draw_rect(r.grow(2),Color("1d1009"))
@@ -71,3 +77,54 @@ func gold(h,r,hover):
  if r.size.x>170:
   for x in [r.position.x+14,r.end.x-14]:
    h.diamond(x,r.get_center().y,4,Color("815629"))
+
+# Pointed fabric with a continuous weave across the hem. All coordinates
+# are in canvas space, so the same pattern fits the hall and small tabs.
+func pennant(h,r,selected,hover=false):
+ var x=r.position.x
+ var y=r.position.y
+ var w=r.size.x
+ var base=r.end.y
+ var tip=minf(w*.28,r.size.y*.22)
+ var mid=r.get_center().x
+ var edge=h.GOLD if selected or hover else h.BRASS
+ var cloth=PackedVector2Array([r.position,Vector2(x+w,y),Vector2(x+w,base-tip),Vector2(mid,base),Vector2(x,base-tip)])
+ var uv=PackedVector2Array()
+ for point in cloth:
+  uv.append(Vector2(.56,.02)+(point-r.position)/r.size*Vector2(.37,.46))
+ var shade=Color("ef5942") if selected else Color("815541")
+ if hover: shade=shade.lightened(.18)
+ h.draw_colored_polygon(cloth,Color("170805"))
+ h.draw_colored_polygon(cloth,shade,uv,materials)
+ h.draw_colored_polygon(cloth,Color("b622184f") if selected else Color("1d100d69"))
+ h.gradient(Rect2(x,y,w,tip),Color("0a0201af"),Color("0a020100"))
+ cloth.append(cloth[0])
+ h.draw_polyline(cloth,edge,2.,true)
+ var seam=PackedVector2Array()
+ for point in cloth:
+  seam.append(r.get_center()+(point-r.get_center())*(Vector2.ONE-Vector2(16,20)/r.size))
+ h.draw_polyline(seam,Color(edge,.58),1.,true)
+ h.diamond(mid,base-15,5,edge)
+ h.gradient(Rect2(x-6,y-4,w+12,8),Color("ffdf98"),Color("703b17"))
+ for end in [x-7,x+w+7]:
+  h.diamond(end,y,6,edge)
+  h.diamond(end,y,3,h.INK)
+
+func deck(h,r):
+ h.draw_rect(r.grow(3),Color("100703e8"))
+ surface(h,r,WALNUT)
+ h.gradient(r,Color("6b341331"),Color("100401b0"))
+ h.draw_rect(r,h.BRASS,false,1.)
+ h.draw_rect(r.grow(-3),Color("ffdd8e50"),false,1.)
+ for x in [r.position.x+5,r.end.x-5]:
+  for y in [r.position.y+5,r.end.y-5]:
+   h.draw_circle(Vector2(x,y),2.5,h.INK)
+   h.draw_circle(Vector2(x,y-.5),1.6,h.BRASS)
+
+# Use the unprinted center of the right leaf, clear of the spine and corners.
+func parchment(h,r):
+ h.draw_rect(r.grow(2),h.INK)
+ h.draw_texture_rect_region(book,r,Rect2(932,85,660,756))
+ h.gradient(r,Color("84391816"),Color("6b300933"))
+ h.draw_rect(r,h.BRASS,false,1.)
+ h.draw_rect(r.grow(-4),Color("74341699"),false,1.)

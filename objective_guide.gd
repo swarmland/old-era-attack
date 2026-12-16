@@ -60,3 +60,20 @@ static func next_step(h,sim,a,y):
  h.keycap(x+346,y+6,"M",h.FAINT)
  h.bar(x+2,y+33,376,3,p.fractions[i],h.GOLD)
  h.explain(rect,LABELS[i]+"   ·   "+p.counts[i],detail(sim,a,i)+"\nM opens the full assault checklist.")
+
+# Leave the second row to time-critical objectives whenever one is active.
+static func compact_step(h,sim,a):
+ var p=plan(sim,a)
+ var i=p.focus
+ var rect=Rect2(h.size.x*.5-158,51,316,30)
+ var x=rect.position.x
+ h.objective_rect=h.objective_rect.merge(rect)
+ h.draw_rect(rect,Color("17100ef0") if a.role!=Roster.SHOOTER else Color("0c1017de"))
+ h.glyph(ICONS[i],x+15,65,h.GOLD,.7)
+ h.label(x+31,70,p.action,h.fit(p.action,h.bold,15,186),h.IVORY,h.bold)
+ h.label(x+253,70,p.counts[i],14,h.GOLD,h.bold,true)
+ h.keycap(x+288,54,"M")
+ for j in LABELS.size():
+  var color=h.TEAMS[0] if p.fractions[j]>=1. else h.GOLD
+  h.bar(x+2+j*79,78,75,3,p.fractions[j],color)
+ h.explain(rect,LABELS[i]+"   ·   "+p.counts[i],detail(sim,a,i)+"\nM   View all four assault goals.")

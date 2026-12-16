@@ -60,6 +60,7 @@ static func draw(h,a):
  h.box(0,0,h.size.x,h.size.y,Color("130904ac"))
  var cover=Rect2(origin+COVER.position,COVER.size)
  h.draw_rect(Rect2(cover.position+Vector2(0,6),cover.size).grow(5),Color("090303a0"))
+ h.finish.deck(h,cover.grow(6))
  h.draw_texture_rect(h.finish.book,cover,false)
  h.art.portrait(h,Vector2(x+51,y+49),25,a.role,a.lineage,h.BRASS)
  h.label(x+90,y+49,"Skills",29,RED,h.display)

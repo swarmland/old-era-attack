@@ -18,7 +18,8 @@ static func fleet_at(h,p,fort):
  return (not h.focused() or fort.age>=2) and h.FleetHUD.bounds(fort,h.focused()).has_point(p)
 
 static func panel_at(h,p,fort):
- return h.tools.tray(h).has_point(p) or Command.panel_at(h,p) or VILLAGE.has_point(p) or h.action_bounds().has_point(p) or fleet_at(h,p,fort) or h.objective_rect.has_point(p)
+ if h.objective_rect.has_point(p) or ally_at(h,p)>=0: return true
+ return h.tools.tray(h).has_point(p) or Command.panel_at(h,p) or VILLAGE.has_point(p) or h.action_bounds().has_point(p) or fleet_at(h,p,fort)
 
 static func click(h,p,role):
  if role==h.Roster.KING: return false
@@ -28,23 +29,45 @@ static func click(h,p,role):
  else: return false
  return true
 
-static func header(h,sim,a):
+static func scoreboard(h,sim,a):
  var mid=h.size.x*.5
- var score=Rect2(mid-104,14,208,30)
+ var score=Rect2(mid-180,10,360,36)
  h.objective_rect=score
- plate(h,score)
- var integrity=[h.palace_health(sim,0),h.palace_health(sim,1)]
- for i in 2:
-  var color=h.TEAMS[i]
-  var badge=Vector2(mid+(-87 if i==0 else 87),29)
-  if sim.king_alive(i): h.atlas.castle(badge,color,.68)
-  else: h.glyph("clear",badge.x,badge.y,color,.72)
-  if a.t==i: h.diamond(badge.x,score.end.y,3,h.GOLD)
-  h.bar(mid+(-73 if i==0 else 36),27,37,5,integrity[i],color)
- h.label(mid,35,"%02d:%02d"%[int(sim.clock/60),int(sim.clock)%60],17,h.IVORY,h.bold,true)
- h.explain(score,"Palaces   ·   M","Tide %d%%   ·   Ember %d%%   ·   Open objectives and tactical map."%[100*integrity[0],100*integrity[1]])
+ var fps=a.role==h.Roster.SHOOTER
+ if fps: h.draw_rect(score,Color("0c1017de"))
+ else: h.finish.deck(h,score)
+ for team in 2:
+  var x=mid-180 if team==0 else mid+42
+  var tint=h.TEAMS[team]
+  var alive=sim.king_alive(team)
+  var hp=clampf(h.palace_health(sim,team),0.,1.)
+  var rect=Rect2(x,10,138,36)
+  h.gradient(rect,Color(tint,.24),Color(tint,.03))
+  var badge=Vector2(x+(18 if team==0 else 120),26)
+  if alive: h.atlas.castle(badge,tint,.83)
+  else: h.glyph("clear",badge.x,badge.y,tint,.76)
+  var name=h.Roster.TEAMS[team].to_upper() if alive else "FALLEN"
+  h.label(x+(60 if team==0 else 78),32,name,16,tint,h.bold,true)
+  h.label(x+(111 if team==0 else 27),32,"%d%%"%ceili(hp*100),15,h.IVORY,h.bold,true)
+  h.bar(x+5,39,128,4,hp,tint)
+  if team==a.t:
+   h.diamond(badge.x,10,5,h.GOLD)
+   h.diamond(badge.x,10,2,h.BASE)
+  var status="Your palace" if team==a.t else "Enemy palace"
+  var hint="King alive" if alive else "King defeated"
+  h.explain(rect,status+"   ·   %d%%"%ceili(hp*100),hint+"   ·   M   Tactical map")
+ var clock=Rect2(mid-41,10,82,36)
+ if not fps: h.finish.surface(h,clock,h.finish.DAMASK)
+ for side in [-1,1]: h.box(mid+side*41,11,1,34,h.BRASS)
+ h.label(mid,35,"%02d:%02d"%[int(sim.clock/60),int(sim.clock)%60],21,h.IVORY,h.bold,true)
+ h.explain(clock,"Match time","M   Open the tactical map and assault checklist.")
+
+static func header(h,sim,a):
+ scoreboard(h,sim,a)
+ party(h,sim,a)
  if a.role==h.Roster.KING: return kingdom(h,sim,a)
- plate(h,SHOP)
+ if a.role==h.Roster.SHOOTER: h.draw_rect(SHOP,Color("0c1017de"))
+ else: plate(h,SHOP)
  h.art.painting(h,Rect2(22,20,20,20),h.art.COIN)
  h.label(45,36,str(a.gold),h.fit(str(a.gold),h.bold,16,39),h.GOLD,h.bold)
  var points=a.get("points",0)
@@ -67,76 +90,189 @@ static func header(h,sim,a):
 
 static func belt(h,sim,a):
  if a.role==h.Roster.SHOOTER: shooter(h,a)
- else: hero(h,sim,a)
+ elif a.role==h.Roster.WIZARD: wizard(h,sim,a)
+ else: warrior(h,sim,a)
  if a.role==h.Roster.WIZARD and a.spell: h.art.cast_bar(h,a,sim.clock)
  elif sim.notices.has(a.id) and sim.notices[a.id][1]>sim.clock:
   var p=h.size*Vector2(.5,1.)
-  h.box(p.x-195,p.y-126,390,36,h.INK)
-  h.label(p.x,p.y-102,sim.notices[a.id][0],16,h.GOLD,h.bold,true)
+  h.box(p.x-195,p.y-154,390,36,h.INK)
+  h.label(p.x,p.y-130,sim.notices[a.id][0],16,h.GOLD,h.bold,true)
 
-static func health(h,a,x,y,w):
- var color=LIFE if a.hp>a.cap*.25 else h.TEAMS[1]
- h.glyph("heart",x+8,y+10,color,.66)
- h.label(x+22,y+16,"%d"%ceili(a.hp),19,h.IVORY,h.bold)
- h.bar(x,y+22,w,5,a.hp/a.cap,color)
-
-static func hero(h,sim,a):
+static func warrior(h,sim,a):
  var r=h.action_bounds()
  var race=h.Loadouts.lineage(sim,a)
- var c=r.position+Vector2(29,28)
- var x=c.x+33
+ var c=r.position+Vector2(42,39)
+ var x=r.position.x+87
  var y=r.position.y
- plate(h,Rect2(r.position,Vector2(193,56)))
- h.art.portrait(h,c,21,a.role,race,h.BRASS,a.hp<=0)
+ h.finish.deck(h,r)
+ h.finish.surface(h,Rect2(r.position+Vector2(5,5),Vector2(226,68)),h.finish.DAMASK,.82)
+ h.art.portrait(h,c,31,a.role,race,h.BRASS,a.hp<=0)
  var xp=1. if a.level==sim.MAX_LEVEL else a.xp/100.
- if xp>0: h.draw_arc(c,24,-PI*.5,TAU*xp-PI*.5,48,h.GOLD,2,true)
- h.draw_circle(c+Vector2(15,15),11,h.BASE,true,-1,true)
- h.label(c.x+15,c.y+20,str(a.level),15,h.GOLD,h.bold,true)
- health(h,a,x,y+5,120)
- h.glyph("home",x+89,y+15,h.FAINT,.62)
- h.label(x+109,y+20,"B" if a.return_cd<=0 else str(ceili(a.return_cd)),12,h.GOLD,h.bold,true)
- var detail="Shift   Alternate spells"
- if a.role==h.Roster.WIZARD:
-  for i in 5: h.bar(x+i*17,y+42,14,5,(a.mana-i*h.Z.COST)/float(h.Z.COST),MANA)
-  h.label(x+105,y+49,str(floori(a.mana)),13,MANA,h.bold,true)
- else:
-  detail=h.W.AURA_TEXT[race]
-  h.glyph("guard" if h.W.front(a) else "march",x+8,y+44,h.GOLD,.65)
-  if h.W.front(a):
-   var rank=h.W.rank(a)
-   for i in 4: h.box(x+22+i*10,y+42,7,5,h.GOLD if i<=rank else h.LINE)
-   h.label(x+66,y+49,"%d%% +8"%roundi(h.W.PROTECTION[rank]*100),12,h.GOLD,h.bold)
-  else: h.label(x+22,y+49,"+8%   ·   8 m",13,h.GOLD,h.bold)
- h.explain(Rect2(r.position,Vector2(193,56)),"%s   ·   %d / %d HP"%[h.Loadouts.TITLES[a.role][race],ceili(a.hp),a.cap],detail+"\nB   Recall     V   Backup     K   Upgrades")
+ if xp>0: h.draw_arc(c,35,-PI*.5,TAU*xp-PI*.5,64,h.GOLD,3,true)
+ var badge=c+Vector2(24,21)
+ h.draw_circle(badge,14,h.BRASS,true,-1,true)
+ h.draw_circle(badge,12,h.BASE,true,-1,true)
+ h.label(badge.x,badge.y+5,str(a.level),16,h.GOLD,h.bold,true)
+ var title=h.Loadouts.TITLES[a.role][race]
+ h.label(x,y+24,title,h.fit(title,h.title,18,98),h.IVORY,h.title)
+ h.glyph("home",x+110,y+18,h.FAINT,.62)
+ h.label(x+131,y+23,"B" if a.return_cd<=0 else str(ceili(a.return_cd)),13,h.GOLD,h.bold,true)
+ h.bar(x,y+30,136,17,a.hp/a.cap,LIFE if a.hp>a.cap*.25 else h.TEAMS[1])
+ var health="%d / %d"%[ceili(a.hp),a.cap]
+ h.box(x+25,y+30,86,17,Color("08161388"))
+ h.label(x+68,y+43,health,15,h.IVORY,h.bold,true)
+ h.glyph("guard" if h.W.front(a) else "march",x+8,y+60,h.GOLD,.65)
+ if h.W.front(a):
+  var rank=h.W.rank(a)
+  for i in 4: h.box(x+22+i*10,y+58,7,5,h.GOLD if i<=rank else h.LINE)
+  h.label(x+69,y+65,"%d%% +8"%roundi(h.W.PROTECTION[rank]*100),14,h.GOLD,h.bold)
+ else: h.label(x+22,y+65,"+8%   ·   8 m",14,h.GOLD,h.bold)
+ h.explain(Rect2(r.position,Vector2(230,78)),health+" HP",h.W.AURA_TEXT[race]+"\nB   Recall     V   Backup     K   Upgrades")
  h.draw_skills(sim,a,a.role,race)
 
+# A circular segment whose waterline follows the actual resource fraction.
+static func globe(h,p,value,maximum,color,caption):
+ var ratio=clampf(float(value)/maximum,0.,1.)
+ h.draw_circle(p,45,h.INK,true,-1,true)
+ h.draw_circle(p,39,Color("100d20"),true,-1,true)
+ if ratio>=1.: h.draw_circle(p,39,color,true,-1,true)
+ elif ratio>0:
+  var angle=acos(1.-2.*ratio)
+  var fill=PackedVector2Array()
+  for i in 49:
+   fill.append(p+Vector2.DOWN.rotated(lerpf(-angle,angle,i/48.))*39.)
+  h.draw_colored_polygon(fill,color)
+  h.draw_line(fill[0],fill[-1],color.lightened(.45),1.5,true)
+ h.draw_arc(p,43,0,TAU,64,h.BRASS,3.,true)
+ h.draw_arc(p,38,0,TAU,64,Color("18062270"),5.,true)
+ h.draw_arc(p,32,3.75,4.66,24,Color("ffffff80"),3.,true)
+ h.draw_circle(p+Vector2(-18,-20),4,Color("ffffff77"),true,-1,true)
+ h.label(p.x,p.y+6,caption,20,h.INK,h.bold,true)
+ h.label(p.x,p.y+5,caption,20,h.IVORY,h.bold,true)
+
+static func wizard(h,sim,a):
+ var r=h.action_bounds()
+ var c=r.get_center()
+ var race=h.Loadouts.lineage(sim,a)
+ var rail=Rect2(c-Vector2(151,36),Vector2(302,72))
+ h.gradient(rail,Color("473361"),Color("100a22"))
+ h.draw_rect(rail,h.BRASS,false,1.5)
+ for sign_x in [-1,1]:
+  var p=c+Vector2(178*sign_x,0)
+  var life=sign_x<0
+  var value=maxf(a.hp,0.) if life else a.mana
+  var cap=a.cap if life else 100.
+  var number=str(ceili(value) if life else floori(value))
+  globe(h,p,value,cap,Color("aa1833") if life else Color("2154bb"),number)
+  var hint=h.Loadouts.TITLES[a.role][race] if life else "Shift   Alternate spells"
+  h.explain(Rect2(p-Vector2(45,45),Vector2(90,90)),number+" / "+str(int(cap))+(" HP" if life else " mana"),hint)
+  var badge=p+Vector2(31*sign_x,26)
+  h.draw_circle(badge,14,h.BRASS,true,-1,true)
+  h.draw_circle(badge,12,h.BASE,true,-1,true)
+  var recall="B" if a.return_cd<=0 else str(ceili(a.return_cd))
+  h.label(badge.x,badge.y+5,str(a.level) if life else recall,15,h.GOLD,h.bold,true)
+ var xp=1. if a.level==sim.MAX_LEVEL else a.xp/100.
+ h.bar(c.x-124,c.y+36,248,3,xp,h.GOLD)
+ h.draw_skills(sim,a,a.role,race)
+
+# Allies have stable slots in role order, including while down or carried.
+static func ally_box(h,role,index):
+ if role==h.Roster.WIZARD: return Rect2(15,64+45*index,143,41)
+ return Rect2(h.size.x-247,15+46*index,41,41)
+
+static func ally_at(h,p):
+ if not h.focused() or h.atlas.expanded: return -1
+ var g=h.game
+ var index=0
+ for id in h.Roster.members(h.Roster.team(g.me)):
+  if id==g.me: continue
+  if ally_box(h,g.player_role,index).has_point(p): return id
+  index+=1
+ return -1
+
+static func party(h,sim,a):
+ if h.atlas.expanded: return
+ var index=0
+ for id in h.Roster.members(a.t):
+  if id==a.id: continue
+  var rect=ally_box(h,a.role,index)
+  index+=1
+  if not sim.u.has(id): continue
+  var b=sim.u[id]
+  var center=rect.position+Vector2(20,20)
+  var race=h.Loadouts.lineage(sim,b)
+  var down=b.hp<=0
+  var fraction=clampf(float(b.hp)/b.cap,0.,1.)
+  var tint=h.TEAMS[1] if fraction<=.3 else LIFE
+  var text="%d%%"%ceili(fraction*100)
+  var state="%d / %d HP"%[ceili(b.hp),b.cap]
+  if down:
+   tint=h.RescueHUD.LIGHT if b.has("carrier") else h.GOLD
+   text="%ds"%ceili(b.respawn) if b.respawn>0 else "×"
+   state="Returning in "+text if b.respawn>0 else "Fallen"
+   if b.has("carrier"): state="Being carried   ·   "+text
+   fraction=clampf(b.respawn/maxf(1.,b.get("respawn_time",100.)),0.,1.)
+  if a.role==h.Roster.WIZARD:
+   h.gradient(Rect2(center.x,center.y-18,122,36),Color("140f21fa"),Color("180c24ba"),true)
+   h.label(61,center.y-2,h.role_names[b.role],14,h.IVORY,h.bold)
+   h.label(137,center.y-2,text,12,tint,h.bold,true)
+   h.bar(61,center.y+4,87,7,fraction,tint)
+  if h.hovered(rect): h.draw_circle(center,22,h.GOLD,true,-1,true)
+  h.art.portrait(h,center,16,b.role,race,h.LINE,down)
+  if fraction>0: h.draw_arc(center,18.5,-PI*.5,TAU*fraction-PI*.5,40,tint,2.8,true)
+  if down:
+   h.draw_circle(center,15,Color("100715c9"))
+   h.label(center.x,center.y+4,text,12,h.IVORY,h.bold,true)
+  if b.has("carrier"): h.RescueHUD.emblem(h,center+Vector2(13,12),6,tint)
+  elif not down and b.recall>0: h.glyph("home",center.x+12,center.y+11,h.GOLD,.63)
+  if h.hovered(rect):
+   var hint="Click to view   ·   %d m"%roundi(a.p.distance_to(b.p))
+   if a.role==h.Roster.SHOOTER and not h.game.eagle: hint="F   Eagle view to inspect allies"
+   h.explain(rect,h.role_names[b.role]+"   ·   "+state,hint)
+
+static func tactical(h,x,y,w,right):
+ var notch=13
+ var cut=notch if right else 0
+ var path=PackedVector2Array([Vector2(x+cut,y),Vector2(x+w-notch+cut,y),Vector2(x+w,y+48),Vector2(x,y+48)])
+ h.draw_colored_polygon(path,Color("0c1017de"))
+ h.box(x+cut,y,w-notch,2,h.GOLD)
+ h.box(x+cut,y,30,3,Color("fff0be"))
+
 static func shooter(h,a):
- var y=h.size.y-56
- var x=h.size.x-185
+ var y=h.size.y-66
+ var x=h.size.x-240
  var i=a.weapon
  var bomb=i in h.ShooterHUD.A.BOMBS
- plate(h,Rect2(16,y,169,40))
- health(h,a,27,y+6,104)
- if a.barrier>0: h.bar(27,y+35,104,3,a.barrier/h.S.barrier_cap(a),h.GOLD)
- var power=Rect2(144,y+2,36,36)
+ tactical(h,16,y,218,false)
+ var life=LIFE if a.hp>a.cap*.25 else h.TEAMS[1]
+ h.glyph("heart",39,y+18,life,.78)
+ h.label(55,y+27,str(ceili(a.hp)),25,h.IVORY,h.bold)
+ h.bar(28,y+33,136,8,a.hp/a.cap,life)
+ for tick in range(1,10): h.box(28+13.6*tick,y+33,2,8,h.INK)
+ if a.barrier>0: h.bar(28,y+43,136,3,a.barrier/h.S.barrier_cap(a),h.GOLD)
+ var power=Rect2(176,y+6,36,36)
  h.art.icon(h,power,h.art.skill_id(a.role,a.lineage,3),h.FAINT if a.cd[3]>0 else Color.WHITE)
  h.explain(power,"E   "+h.S.POWERS[a.lineage],h.S.ACTIVE_TEXT[a.lineage])
- h.explain(Rect2(16,y,122,40),"%d / %d HP"%[ceili(a.hp),a.cap],h.S.TRAITS[a.lineage]+"   ·   "+h.S.PASSIVE_TEXT[a.lineage])
- h.box(139,y+21,23,18,h.INK)
- h.label(150,y+35,"%d"%ceili(a.cd[3]) if a.cd[3]>0 else "E",13,h.GOLD,h.bold,true)
- plate(h,Rect2(x,y,169,40))
- h.explain(Rect2(x,y,169,40),h.S.NAMES[i],"1–9   Equip     Q   Swap     R   Reload     K   Armory")
+ h.explain(Rect2(16,y,154,48),"%d / %d HP"%[ceili(a.hp),a.cap],h.S.TRAITS[a.lineage]+"   ·   "+h.S.PASSIVE_TEXT[a.lineage])
+ h.box(171,y+25,23,18,h.INK)
+ h.label(182,y+39,"%d"%ceili(a.cd[3]) if a.cd[3]>0 else "E",13,h.GOLD,h.bold,true)
+ tactical(h,x,y,224,true)
+ h.explain(Rect2(x,y,224,48),h.S.NAMES[i],"1–9   Equip     Q   Swap     R   Reload     K   Armory")
  var state=h.S.NAMES[i]
  if a.prone: state="Prone"
  if a.loading>0: state="Reload"
  elif a.ammo[i]==0: state="Empty" if bomb or a.reserve[i]==0 else "R   Load"
- h.label(x+10,y+25,state,h.fit(state,h.bold,15,78),h.FAINT,h.bold)
- var ammo=str(a.ammo[i]) if bomb else "%d/%d"%[a.ammo[i],a.reserve[i]]
- h.label(x+126,y+26,ammo,h.fit(ammo,h.bold,20,74),h.IVORY if a.ammo[i] else h.TEAMS[1],h.bold,true)
+ h.label(x+23,y+30,state,h.fit(state,h.bold,17,90),h.FAINT,h.bold)
+ var ammo=str(a.ammo[i])
+ h.box(x+119,y+9,1,30,h.LINE)
+ h.label(x+(170 if bomb else 146),y+34,ammo,h.fit(ammo,h.bold,31,45),h.IVORY if a.ammo[i] else h.TEAMS[1],h.bold,true)
+ if not bomb:
+  var reserve="/ "+str(a.reserve[i])
+  h.label(x+193,y+31,reserve,h.fit(reserve,h.bold,18,46),h.FAINT,h.bold,true)
  h.ShooterHUD.context_hint(h,a,i,bomb,h.size.y-98)
  if a.loading>0 or a.drawing>0:
   var fill=1.-a.loading/h.S.RELOAD_TIME[i] if a.loading>0 else 1.-a.drawing/h.S.DRAW_TIME
-  h.bar(x+3,y+35,163,3,fill,h.GOLD)
+  h.bar(x+5,y+44,216,3,fill,h.GOLD)
 
 static func order(h,r,name,tint):
  var p=r.get_center()
@@ -159,11 +295,12 @@ static func kingdom(h,sim,a):
  h.explain(h.village_action(0),"Build farm   ·   Y",Command.farm_help(sim,a.t)+"\nEach recruit costs %d food."%sim.Production.FOOD)
  h.explain(h.village_action(1),"Water   ·   L",h.city.growth(sim,a.t,n)+"\n"+sim.Pop.spring_help(sim,a.t))
  var court=h.court()
+ h.finish.deck(h,h.tools.dock(h).grow(4))
  plate(h,court)
- h.art.portrait(h,court.get_center(),15,a.role,crown.race,h.BRASS,a.hp<=0)
+ h.art.portrait(h,court.get_center(),22,a.role,crown.race,h.BRASS,a.hp<=0)
  var progress=f.study/sim.Fort.RESEARCH
- h.bar(court.position.x,court.end.y-3,44,3,progress,h.GOLD)
- if a.hp<a.cap: h.bar(court.position.x,court.position.y,44,3,a.hp/a.cap,h.TEAMS[1])
+ h.bar(court.position.x,court.end.y-3,court.size.x,3,progress,h.GOLD)
+ if a.hp<a.cap: h.bar(court.position.x,court.position.y,court.size.x,3,a.hp/a.cap,h.TEAMS[1])
  h.explain(court,"Locate King   ·   Space","%s   ·   %d%% research   ·   %d HP"%[h.Guide.AGES[f.age],progress*100,a.hp])
  h.tools.draw(h,sim,a,totals)
  if f.age>=2: h.FleetHUD.draw(h,sim,a)

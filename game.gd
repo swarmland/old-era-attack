@@ -993,6 +993,11 @@ func map_input(e):
    look_at_map(atlas.unproject(e.position))
    return true
   if e is InputEventMouseButton and e.pressed:
+   if eagle and not atlas.expanded and hud.objective_rect.has_point(e.position): return hud.sidebar_click(e.position,player_role)
+   var ally=hud.Field.ally_at(hud,e.position)
+   if ally>=0:
+    if e.button_index==1 and sim.u.has(ally): look_at_map(sim.u[ally].p)
+    return true
    if atlas.expanded:
     if e.button_index==1 and atlas.toggle_filter(e.position): return true
     if e.button_index==1 and atlas.switch_rect().has_point(e.position):
@@ -1484,7 +1489,7 @@ func _process(dt):
  camera(dt)
  if me>=0: play_effects()
  world.preview_race=selection() if me<0 and pick==Roster.KING else -1
- world.showcase(selection() if me<0 else -1,side,elapsed,pick)
+ world.showcase(selection() if me<0 and hud.customizing else -1,side,elapsed,pick)
  preview_spell()
  if me>=0: world.adapt(dt)
  world.inspect_aura=comms.inspecting

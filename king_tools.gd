@@ -10,7 +10,6 @@ const SETTLE=13
 const TRAINING=[P.VILLAGER,P.SOLDIER,P.ARCHER,P.SCOUT,P.CAVALRY,P.SIEGE,RESERVE]
 const BUILDINGS=[P.FARM,SETTLE,P.ARMORY,P.STABLE,P.ACADEMY,P.TOWER,WALL]
 const NAMES=["","Orders","Train","Build"]
-const ICONS=["","flag","soldier","settle"]
 const HELP=["","Select a squad or direct your selected units.",
  "Recruit soldiers and villagers or deploy the royal guard.","Place farms, settlements, military buildings and defenses."]
 var page=CLOSED
@@ -21,7 +20,7 @@ func current(h):
  return page
 
 func tab(h,i):
- return Rect2(h.court().end.x+6+(i-1)*106,h.court().position.y,102,36)
+ return Rect2(h.court().end.x+6+(i-1)*128,h.court().position.y,122,h.court().size.y)
 
 func dock(h):
  return h.court().merge(h.city.button(h))
@@ -81,13 +80,12 @@ func draw(h,sim,a,totals):
  for i in [ORDERS,TRAIN,BUILD]:
   var r=tab(h,i)
   var active=current(h)==i
-  var tint=h.GOLD if active else h.IVORY
-  h.Field.plate(h,r)
-  if active or h.hovered(r):
-   h.draw_rect(r,Color(h.GOLD,.14 if active else .07))
-   h.box(r.position.x,r.position.y,r.size.x,2,h.GOLD)
-  h.glyph(ICONS[i],r.position.x+21,r.get_center().y,h.GOLD if active else h.Field.LIFE,.81)
-  h.label(r.position.x+41,r.position.y+23,NAMES[i],16,tint,h.bold)
+  var tint=h.Build.RED if active else h.IVORY
+  if active: h.finish.parchment(h,r)
+  else: h.finish.face(h,r,h.hovered(r))
+  var art_id=[0,h.art.ROLE,h.art.TROOPS.soldier,h.art.TROOPS.armory][i]
+  h.art.badge(h,r.position+Vector2(28,28),art_id,38,h.GOLD if active else h.BRASS)
+  h.label(r.position.x+55,r.position.y+34,NAMES[i],19,tint,h.title)
   var hint="Click to locate your selection. Esc clears it." if i==ORDERS and ui.ids.size() else HELP[i]
   h.explain(r,NAMES[i],hint)
  if current(h)==ORDERS:
@@ -96,7 +94,7 @@ func draw(h,sim,a,totals):
   ui.draw_drag(h)
  h.Field.Command.selection(h)
  if items(h).is_empty(): return
- h.Field.plate(h,tray(h))
+ h.finish.deck(h,tray(h))
  var crown=sim.crowns[a.t]
  for j in items(h):
   var r=tile(h,j)
@@ -120,7 +118,7 @@ func draw(h,sim,a,totals):
   elif crown.fort.reinforced:
    icon="check"
    hint="Already deployed"
-  h.draw_rect(r,Color(h.GOLD,.15 if h.hovered(r) else .05))
+  h.finish.face(h,r,h.hovered(r))
   var center=Vector2(r.get_center().x,r.position.y+20)
   if icon=="check": h.glyph(icon,center.x,center.y,h.TEAMS[0])
   else: h.art.badge(h,center,h.art.TROOPS[icon],32,h.BRASS)

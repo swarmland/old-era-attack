@@ -19,7 +19,7 @@ var last_kind=""
 var last_id=-1
 
 func button(h):
- if h.focused(): return Rect2(h.court().end.x+324,h.court().position.y,160,36)
+ if h.focused(): return Rect2(h.tools.tab(h,h.tools.BUILD).end.x+6,h.court().position.y,162,h.court().size.y)
  return Rect2(284,84,160,36)
 
 func wall_button(h):
@@ -153,12 +153,20 @@ func draw(h,sim,a):
   h.explain(wall,"Stone wall   ·   R",cost+"\nClick the start and end near a keep or settlement. Leave a gap for troops.")
  var b=button(h)
  var p=b.position
- h.Field.plate(h,b)
- h.glyph("academy",p.x+17,p.y+17,h.GOLD,.78)
- h.label(p.x+34,p.y+22,"City   F2",16,h.IVORY,h.bold)
- h.label(p.x+124,p.y+22,["I","II","III"][f.age],14,SEA,h.bold,true)
- h.label(p.x+145,p.y+22,"×" if opened else ("!" if pending else "+"),17,h.GOLD,h.bold,true)
- h.bar(p.x+1,b.end.y-4,158,3,f.study/sim.Fort.RESEARCH,h.GOLD)
+ if h.focused() and opened: h.finish.parchment(h,b)
+ else: h.finish.face(h,b,h.hovered(b),opened)
+ if h.focused():
+  h.art.badge(h,p+Vector2(27,28),h.art.TROOPS.academy,38,h.BRASS)
+  h.label(p.x+55,p.y+34,"City",19,h.Build.RED if opened else h.IVORY,h.title)
+  h.keycap(p.x+95,p.y+17,"F2")
+  h.label(p.x+138,p.y+33,["I","II","III"][f.age],16,h.Build.BROWN if opened else SEA,h.bold,true)
+  if pending: h.diamond(p.x+145,p.y+11,5,h.Build.RED if opened else h.GOLD)
+ else:
+  h.glyph("academy",p.x+17,p.y+17,h.GOLD,.78)
+  h.label(p.x+34,p.y+22,"City   F2",16,h.IVORY,h.bold)
+  h.label(p.x+124,p.y+22,["I","II","III"][f.age],14,SEA,h.bold,true)
+  h.label(p.x+145,p.y+22,"×" if opened else ("!" if pending else "+"),17,h.GOLD,h.bold,true)
+ h.bar(p.x+1,b.end.y-4,b.size.x-2,3,f.study/sim.Fort.RESEARCH,h.GOLD)
  if not opened:
   h.explain(b,"City   ·   "+h.Guide.AGES[f.age],"Locate units, check siege requirements and manage population.\n"+next_age(sim,f))
   return
@@ -166,7 +174,7 @@ func draw(h,sim,a):
  var x=area.position.x
  var y=area.position.y
  h.frame(x,y,400,area.size.y)
- h.box(x+2,y+2,396,area.size.y-4,h.BASE)
+ h.box(x+5,y+5,390,area.size.y-10,Color(h.BASE,.52))
  if investments.active:
   investments.draw(h,sim,a,area)
   return

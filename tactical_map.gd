@@ -92,9 +92,9 @@ func line(p,q,c,w=1.):
  hud.draw_line(p,q,c,w,true)
 
 func tag(p,text):
- if not expanded: return
+ if not expanded and not (hud.focused() and hud.hovered(bounds)): return
  var d=p.distance_to(hud.pointer)
- if d<18 and d<hover_distance:
+ if d<(18 if expanded else 7) and d<hover_distance:
   hover_text=text
   hover_distance=d
 
@@ -351,13 +351,22 @@ func draw_units(a):
   var known=assigned.has(b.id) or game.world.in_sight(b.p)
   var empty=known and b.stock==0
   if not expanded and hud.focused():
-   disc(p,3.,INK)
+   disc(p,4.7 if b.rich else 3.,INK)
+   if b.rich:
+    ring(p,4.2,GOLD,1.2)
+    if b.claim_end>sim.clock: ring(p,5.8,hud.TEAMS[b.owner],1.4)
    if empty:
     ring(p,3.,hud.TEAMS[1],1.5)
     line(p-Vector2(2,0),p+Vector2(2,0),hud.TEAMS[1],1.)
-   elif b.rich: hud.diamond(p.x,p.y,3.2,RESOURCE_COLORS[i])
+   elif b.rich: hud.diamond(p.x,p.y,2.7,RESOURCE_COLORS[i])
    else: disc(p,1.9,RESOURCE_COLORS[i])
-   if b.rich and b.claim_end>sim.clock: ring(p,3.6,hud.TEAMS[b.owner],1.4)
+   if hud.hovered(bounds) and p.distance_squared_to(hud.pointer)<36.:
+    var label=Vale.RESOURCES[i].capitalize()
+    if b.rich: label="Rich "+label.to_lower()
+    if empty: label+="   ·   Depleted"
+    elif known: label+="   ·   %d left"%b.stock
+    if b.claim_end>sim.clock: label+="   ·   "+Roster.TEAMS[b.owner]
+    tag(p,label)
   else:
    if b.rich:
     disc(p,12*s,INK)
@@ -375,7 +384,10 @@ func draw_units(a):
      hud.label(p.x,p.y+23,"%ds"%seconds,11,hud.TEAMS[1],hud.bold,true)
     hud.draw_arc(p,6*s,-PI/2,TAU*clampf(1.-(b.ready_at-sim.clock)/Vale.REST,0.,1.)-PI/2,24,WATER,2.)
    else: resource(p,i,s*(.85 if i==1 else 1.))
-  if assigned.has(b.id): ring(p,13*s if b.rich else 9*s,Color("70ffed"),2.)
+  if assigned.has(b.id):
+   var marker=13*s if b.rich else 9*s
+   if not expanded and hud.focused(): marker=7.5 if b.rich else 4.5
+   ring(p,marker,Color("70ffed"),1.5)
   if b==picked:
    var caption=Vale.description(sim,b,a.t,assigned.get(b.id,0),known)
    if b.rich and b.k=="water":
@@ -431,8 +443,9 @@ func draw_units(a):
  var color=GOLD if shrine.owner<0 else hud.TEAMS[shrine.owner]
  if shrine.contested: color=Color("ffac61")
  if sim.shrine_open():
-  ring(center,sim.SHRINE_RADIUS*scale,color,2.)
-  ring(center,sim.SHRINE_RADIUS*scale+sin(sim.clock*4.)*3.,Color(color,.48))
+  var radius=maxf(6.,sim.SHRINE_RADIUS*scale)
+  ring(center,radius,color,2.)
+  ring(center,radius+3.+sin(sim.clock*4.)*2.,Color(color,.48))
  hud.diamond(center.x,center.y,10*s,INK)
  hud.diamond(center.x,center.y,8*s,color)
  hud.diamond(center.x,center.y,5*s,INK)
@@ -531,6 +544,7 @@ func draw_units(a):
   var angle=a.face if not Roster.mouse_look(a.role) else game.yaw+PI
   var dir=Vector2(sin(angle),cos(angle))
   var side=dir.orthogonal()
+  if not expanded: s=.67
   ring(p,(12.+sin(game.elapsed*4)*1.35)*s,Color("fff7c9ed"),1.8)
   disc(p,10*s,INK)
   for layer in 2:
@@ -632,7 +646,7 @@ func draw_legend(a,plan):
  for i in 4:
   var row=filter_row(i)
   var chosen=filter_index==i
-  hud.draw_rect(row,Color("285452") if chosen else (hud.LINE if row.has_point(hud.pointer) else hud.INK))
+  hud.finish.face(hud,row,row.has_point(hud.pointer),chosen)
   if chosen: hud.glyph("check",x+191,row.get_center().y,GOLD,.7)
   resource(Vector2(x+13,y+405+i*32),i,1.35)
   hud.label(x+39,y+411+i*32,Vale.RESOURCES[i],17,PAPER)
@@ -744,7 +758,7 @@ func water_layer(a):
   var zone=Vale.Isles.NAMES[Vale.Isles.region(b.p)]
   if zone=="Crownlands":
    zone=("North" if b.p.y<0 else "South")+("west" if b.p.x<0 else "east")
-  hud.box(x,r.position.y,238,r.size.y,Color("23455a") if selected else hud.PANEL)
+  hud.finish.face(hud,r,hud.hovered(r),selected)
   hud.label(x+14,r.position.y+17,letter,14,tone,hud.bold,true)
   hud.label(x+32,r.position.y+17,zone,14,PAPER,hud.bold)
   hud.glyph(icon,x+138,r.position.y+12,tone if known or held else MUTED,.64)
@@ -767,6 +781,20 @@ func water_layer(a):
  hud.label(x+4,y+586,"Hover a spring for details" if game.tutorial_paused() else action,15,GOLD,hud.bold)
 
 
+func compact_trim(a):
+ for dx in [-1,1]:
+  for dy in [-1,1]:
+   var c=bounds.get_center()+bounds.size*.5*Vector2(dx,dy)
+   line(c,c-Vector2(12*dx,0),GOLD,2.)
+   line(c,c-Vector2(0,12*dy),GOLD,2.)
+ if not hud.hovered(bounds): return
+ var region=Vale.Isles.region(unproject(hud.pointer))
+ var title=Vale.Isles.NAMES[region] if region>=0 else "Sea"
+ if not hover_text.is_empty(): title=hover_text
+ var hint="Click to inspect   ·   M   Full map"
+ if a.role==Roster.SHOOTER and not game.eagle: hint="F   Eagle view   ·   M   Full map"
+ hud.explain(bounds,title,hint)
+
 func draw():
  game=hud.game
  layout()
@@ -775,7 +803,7 @@ func draw():
  hover_distance=INF
  var x=panel.position.x
  var y=panel.position.y
- if expanded: hud.box(0,0,hud.size.x,hud.size.y,Color("03101ebd"))
+ if expanded: hud.box(0,0,hud.size.x,hud.size.y,Color("150b06bd"))
  hud.frame(x,y,panel.size.x,panel.size.y)
  if expanded or not hud.focused():
   if expanded: hud.label(x+24,y+44,"The Sundered Vale",31,PAPER,hud.title)
@@ -803,6 +831,7 @@ func draw():
  fleet_target(a)
  if not expanded or not water_view: hud.RescueHUD.map_icons(self,a)
  hud.draw_rect(bounds,Color("ffdf9975"),false,1.)
+ if not expanded and hud.focused(): compact_trim(a)
  if expanded or not hud.focused():
   var north=bounds.position+Vector2(16,16)
   hud.label(north.x,north.y+2,"N",12,PAPER,hud.bold,true)

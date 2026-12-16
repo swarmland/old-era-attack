@@ -74,8 +74,7 @@ func draw(h,sim,a,area):
   var locked=i/2<tier and not owned
   var marked=owned or selected==i
   var color=SEA if marked else (h.FAINT if locked else h.IVORY)
-  h.draw_rect(r,Color(SEA,.16 if marked else (.09 if h.hovered(r) and not locked else .035)))
-  h.draw_rect(r,SEA if marked else h.LINE,false)
+  h.finish.face(h,r,h.hovered(r) and not locked,marked,SEA)
   if i==I.GRANARIES and not owned: h.wheat(Vector2(mid-72,top+15),color,.74)
   else: h.glyph("check" if owned else item.icon,mid-72,top+15,color,.74)
   h.label(mid+6,top+20,item.title,14,color,h.bold,true)

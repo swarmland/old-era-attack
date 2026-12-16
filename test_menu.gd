@@ -29,6 +29,26 @@ func refresh():
  await process_frame
  await process_frame
 
+func check_targets(screen):
+ var h=g.hud
+ var valid=true
+ var targets=[]
+ if g.address.visible: targets.append(Rect2(g.address.position,g.address.size))
+ for button in h.buttons:
+  var rect=button[0]
+  valid=valid and Rect2(Vector2.ZERO,h.size).encloses(rect)
+  for prior in targets:
+   if prior.intersects(rect): valid=false
+  targets.append(rect)
+ check(valid,screen+" has separate on-screen controls")
+
+func check_hero_bar(h,margin):
+ var bounds=h.action_bounds()
+ for i in 4:
+  var card=h.skill_box(i)
+  check(bounds.grow_individual(-margin,0,-margin,0).encloses(card),"Skill %d clears portrait and resource displays"%i)
+  if i: check(not card.intersects(h.skill_box(i-1)),"Skill %d has a separate click target"%i)
+
 func check_art():
  var h=g.hud
  var art=h.art
@@ -83,10 +103,16 @@ func run():
  check_art()
  check(not g.address.visible and g.hud.lobby_mode==0,"Solo hides connection settings")
  var h=g.hud
+ for job in [1,2,3,0]:
+  click(job)
+  await refresh()
+  check(g.pick==job and not h.customizing,"Banner selects role %d"%job)
+  check_targets("Role %d"%job)
  check(not h.customizing and h.buttons.all(func(b):return b[1] not in [4,5,11,12,13,14]),"Opening screen skips team and race decisions")
  check(h.buttons.any(func(b):return b[1]==36) and h.buttons.any(func(b):return b[1]==6),"Practice and a full bot match are both one click away")
  click(h.Welcome.CUSTOMIZE)
  await refresh()
+ check_targets("Character preview")
  click(12)
  click(5)
  click(h.Welcome.CUSTOMIZE)
@@ -100,6 +126,7 @@ func run():
  check(not h.customizing and g.mode=="menu","Escape returns to the role overview")
  click(22)
  await refresh()
+ check_targets("Join")
  check(g.address.visible,"Join reveals the host address")
  g.address.text=""
  click(6)
@@ -160,8 +187,7 @@ func run():
  g.set_build(true)
  h.Build.click(h,book_origin+h.Build.COVER.position-Vector2.ONE)
  check(not g.build_open,"Clicking outside the cover closes the book")
- for j in 4:
-  check(g.hud.action_bounds().encloses(g.hud.skill_box(j)),"Compact skill fits the bar")
+ check_hero_bar(h,94)
  check(g.hud.atlas.panel.size.y<140,"Compact map omits the legend")
  key(KEY_F7)
  check(not g.hud.focused(),"F7 restores detailed controls")
@@ -243,6 +269,7 @@ func run():
  var goal=g.sim.u[g.me].goal
  g._unhandled_input(event)
  check(g.hud.focused() and g.sim.u[g.me].goal==goal,"HUD toggle does not move Warrior")
+ check_hero_bar(h,8)
  check(not g.hud.sidebar_click(Vector2(60,139),0),"Hidden shop rows release the battlefield")
  event.position=g.hud.Field.SHOP.get_center()
  g._unhandled_input(event)
@@ -279,6 +306,13 @@ func run():
  key(KEY_ESCAPE)
  key(KEY_F7)
  var tools=g.hud.tools
+ var dock=tools.dock(h)
+ var previous=h.court()
+ for page in [tools.ORDERS,tools.TRAIN,tools.BUILD]:
+  var tab=tools.tab(h,page)
+  check(dock.encloses(tab) and not previous.intersects(tab),"Command tab %d fits the King deck"%page)
+  previous=tab
+ check(not previous.intersects(h.city.button(h)) and dock.size.x==616,"City and orders share the tray width")
  check(tools.current(g.hud)==tools.CLOSED and not g.hud.city_bounds().has_area(),"King starts with trays folded")
  g.hud.sidebar_click(tools.tab(g.hud,tools.ORDERS).get_center(),3)
  check(g.hud.sidebar_click(g.hud.squad_box(2).get_center(),3) and g.army==2,"Compact King retains army buttons")

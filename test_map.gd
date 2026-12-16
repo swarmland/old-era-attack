@@ -62,9 +62,15 @@ func run():
  var target=Vector2(-15,11)
  var king=g.sim.u[3]
  var old=king.goal
+ var portraits=g.hud.Field
+ for i in 3:
+  var box=portraits.ally_box(g.hud,3,i)
+  check(not box.intersects(atlas.panel),"Ally portrait leaves the map clear")
+  mouse(box.get_center(),1)
+  check(g.focus==g.sim.u[i].p and not g.squad_ui.drag and king.goal==old,"King can inspect ally %d without ordering troops"%i)
  var strip=g.hud.objective_rect
  check(strip.has_area(),"Opening objective strip is visible")
- mouse(strip.get_center(),1)
+ mouse(strip.end-Vector2(20,14),1)
  check(atlas.expanded and king.goal==old and g.placement<0,"Objective opens the checklist without issuing a command")
  key(KEY_M)
  check(not g.hud.FleetHUD.bounds(g.sim.crowns[0].fort).has_point(g.hud.FleetHUD.button(0).get_center()),"Locked fleet leaves the field clickable")
@@ -268,6 +274,9 @@ func run():
  learn.pressed=true
  g._unhandled_input(learn)
  check(g.sim.u[0].ranks==[0,1,0,0] and g.sim.u[0].cd[1]==0,"Ctrl E learns without casting")
+ mouse(portraits.ally_box(g.hud,0,1).get_center(),1)
+ check(g.focus==g.sim.u[2].p and g.sim.u[0].goal==before,"Warrior scouts the Wizard without walking")
+ key(KEY_SPACE)
  mouse(g.hud.objective_rect.get_center(),1)
  check(atlas.expanded and g.sim.u[0].goal==before,"Warrior opens the checklist without moving")
  key(KEY_M)
@@ -333,6 +342,8 @@ func run():
    check(not g.tap_fire,"Losing application focus discards a pending shot")
    mouse(center,MOUSE_BUTTON_LEFT,false)
    key(KEY_F)
+   mouse(portraits.ally_box(g.hud,1,0).get_center(),1)
+   check(g.focus==g.sim.u[0].p and not g.tap_fire,"Eagle portrait inspection does not fire")
    mouse(atlas.project(target),1)
    mouse(atlas.project(target),1,false)
    g.camera(.05)
@@ -388,6 +399,11 @@ func run():
    var same_view=cam.projection==Camera3D.PROJECTION_PERSPECTIVE and cam.basis.is_equal_approx(orientation) and cam.fov==fov
    check(same_view and (cam.position-g.world.pos(hero.p)).is_equal_approx(offset),"Wizard and Warrior use the same follow camera")
    check(absf(cam.rotation.x)<atan2(39.,29.),"Hero angle is lower than the King camera")
+   var party_goal=hero.goal
+   mouse(portraits.ally_box(g.hud,2,1).get_center(),1)
+   check(g.focus==g.sim.u[1].p and hero.goal==party_goal,"Wizard party row inspects Shooter without moving")
+   key(KEY_SPACE)
+   g.camera(.05)
    var goal=hero.p+Vector2(2.,-2.)
    var screen=cam.unproject_position(g.world.pos(goal))
    mouse(screen,MOUSE_BUTTON_LEFT)

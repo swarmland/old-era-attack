@@ -18,6 +18,7 @@ static func score(h,sim,a):
   var edge=PackedVector2Array([Vector2(mid+dir*331,0),Vector2(mid+dir*304,48),Vector2(mid,48),Vector2(mid,0)])
   h.draw_colored_polygon(edge,DARK)
   h.draw_polyline(edge,h.BRASS,1.3,true)
+  h.finish.surface(h,Rect2(x,0,248,42),h.finish.WALNUT,.72)
   h.gradient(Rect2(x,0,248,42),Color(tint,.22),Color(tint,0.))
   var badge=mid+dir*282
   if alive: h.crest(Vector2(badge,20),race,.68)
@@ -31,7 +32,7 @@ static func score(h,sim,a):
   h.box(x+(248*(1.-health) if team==0 else 0.),41,248*health,5,tint)
   h.explain(Rect2(x,0,248,48),Roster.TEAMS[team]+"   ·   "+Roster.RACES[race],("Your keep" if team==a.t else "Enemy keep")+"   ·   "+percent+" health")
  var face=PackedVector2Array([Vector2(mid-65,0),Vector2(mid-54,48),Vector2(mid+54,48),Vector2(mid+65,0)])
- h.draw_colored_polygon(face,Color("101823"))
+ h.draw_colored_polygon(face,Color("4b1610"))
  h.draw_polyline(face,h.GOLD,1.5,true)
  h.label(mid,32,"%02d:%02d"%[int(sim.clock/60),int(sim.clock)%60],24,h.IVORY,h.bold,true)
 

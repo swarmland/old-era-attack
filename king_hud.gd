@@ -35,8 +35,7 @@ static func command_panel(h,a,counts):
  for i in 4:
   var r=h.squad_box(i)
   var selected=h.game.army==i
-  h.gradient(r,Color(h.GOLD,.24) if selected else Color(h.IVORY,.1 if h.hovered(r) else .045),h.BASE)
-  h.draw_rect(r,h.GOLD if selected else h.LINE,false,1.)
+  h.finish.face(h,r,h.hovered(r),selected)
   if h.focused():
    h.glyph(["flag","soldier","archer","cavalry"][i],r.get_center().x,r.position.y+12,h.GOLD if selected else h.IVORY,.72)
    h.label(r.get_center().x,r.end.y-2,str(counts[i]),11,h.TEAMS[a.t],h.bold,true)
@@ -48,8 +47,7 @@ static func command_panel(h,a,counts):
   var r=h.order_box(i)
   var hot=h.hovered(r) or h.game.placement==h.order_action(i)
   var tint=h.GOLD if hot else (Color("83dcc7") if i<2 else h.IVORY)
-  h.draw_rect(r,Color(tint,.13 if hot else .05))
-  h.draw_rect(r,tint if hot else h.LINE,false)
+  h.finish.face(h,r,h.hovered(r),h.game.placement==h.order_action(i),tint)
   if h.focused():
    h.Field.order(h,r,ORDER_NAMES[i],tint)
   else:

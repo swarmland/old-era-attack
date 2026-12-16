@@ -38,7 +38,7 @@ static func confirm_disconnect(h):
  h.buttons.clear()
  var x=h.size.x*.5
  var y=h.size.y*.5
- h.box(0,0,h.size.x,h.size.y,Color("030c18b0"))
+ h.box(0,0,h.size.x,h.size.y,Color("120806b0"))
  h.frame(x-290,y-134,580,268)
  h.crown(Vector2(x,y-88),h.GOLD,.91)
  var action=disconnect_label(game)
@@ -98,7 +98,7 @@ static func draw(h):
  var y=h.size.y*.5-308
  var host=game.mode=="host"
  var lobby=game.lobby
- h.box(0,0,h.size.x,h.size.y,Color("030c18bd"))
+ h.box(0,0,h.size.x,h.size.y,Color("120806bd"))
  h.frame(x,y,844,616)
  h.crown(Vector2(x+422,y+42),h.GOLD,.9)
  h.label(x+422,y+97,"Private lobby" if lobby.key!="" else "Open lobby",42,h.IVORY,h.title,true)
@@ -113,8 +113,7 @@ static func draw(h):
    var taken=game.sim.humans.has(id)
    var mine=id==game.me
    var seat=Rect2(left,top,376,48)
-   h.gradient(seat,c.darkened(.76) if taken else h.PANEL,h.BASE,true)
-   h.draw_rect(seat,Color(c,.55) if taken else h.LINE,false,1.5)
+   h.finish.face(h,seat,false,taken,c)
    if mine: h.box(left,top,3,48,h.GOLD)
    h.art.badge(h,Vector2(left+30,top+24),h.art.ROLE+role,36,c if taken else h.LINE,Color.WHITE if taken else h.FAINT)
    h.label(left+60,top+32,h.role_names[role],23,h.IVORY,h.title)
@@ -153,7 +152,7 @@ static func draw_picker(h):
  var x=h.size.x*.5-422
  var y=h.size.y*.5-311
  var sizes=Matching.counts(m.states)
- h.box(0,0,h.size.x,h.size.y,Color("030c18ce"))
+ h.box(0,0,h.size.x,h.size.y,Color("120806ce"))
  h.frame(x,y,844,622)
  h.crown(Vector2(x+422,y+43),h.GOLD,.9)
  h.label(x+422,y+98,"Choose your seat",42,h.IVORY,h.title,true)
@@ -172,7 +171,7 @@ static func draw_picker(h):
    var rect=Rect2(left,top,376,56)
    if free: h.tile(rect,PICK+slot,selected,c)
    else: h.box(left,top,376,56,h.BASE)
-   h.role_icon(Vector2(left+31,top+28),r,c if free else h.FAINT)
+   h.art.badge(h,Vector2(left+31,top+28),h.art.ROLE+r,38,c if free else h.LINE,Color.WHITE if free else h.FAINT)
    h.label(left+62,top+36,h.role_names[r],23,h.IVORY if free else h.FAINT,h.title)
    var info="Held" if state==Matching.HELD else "Joined"
    if free: info="Best fit" if m.recommended==slot else "Open"

@@ -1,0 +1,292 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Old Era Attack • Interface studies</title>
+<style>
+@font-face{font-family:bar;src:url(../../../ui/fonts/BarlowSemiBold.ttf)}
+@font-face{font-family:roman;src:url(../../../ui/fonts/Cinzel.ttf)}
+@font-face{font-family:book;src:url(../../../ui/fonts/Alegreya.ttf)}
+*{box-sizing:border-box}
+body{background:#121314;color:#efe9de;font:16px bar;margin:0}
+main{max-width:1480px;width:min(96vw,141vh);margin:auto;padding:14px 0}
+header,footer,nav,.row{display:flex;align-items:center;gap:12px}
+header,footer{justify-content:space-between;flex-wrap:wrap}
+nav{gap:4px;flex-wrap:wrap}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;padding:0}
+nav button{background:#25272a;padding:8px 12px;border-radius:4px}
+nav .on,nav button:hover{color:#171717;background:#ead2a2}
+header strong{font:20px roman}
+footer{margin:12px 0;color:#bbb}
+footer b{color:white;font:23px book}
+small{font:14px bar;letter-spacing:1px;color:#e3c18c}
+#window{overflow:hidden;position:relative;aspect-ratio:16/9;margin-top:12px}
+#stage{width:1280px;height:720px;position:absolute;transform-origin:0 0;overflow:hidden;background:#141314;color:#fff7e4;font:20px bar;--a:#f3cf86;--p:#171714f5;--f:roman;--r:0px;--edge:#cda75c77}
+.at,.bg{position:absolute}
+.bg{inset:0;background-size:cover;background-position:center}
+i{display:inline-block;background-size:400% 400%;flex:none;vertical-align:middle}
+h1,h2,h3,p{margin:0;font-weight:normal}
+h1,h2,h3{font-family:var(--f)}
+h1{font-size:57px;line-height:1.04}
+h2{font-size:38px}
+h3{font-size:25px}
+.tag{font:17px bar;letter-spacing:3px;text-transform:uppercase;color:var(--a)}
+.pane,.key,.face{background-color:var(--p);border:1px solid var(--edge);border-radius:var(--r);box-shadow:0 5px 18px #0006,inset 0 1px #fff2}
+.face i{border:1px solid #ffdf9c77}
+.play{padding:14px 36px;background:var(--a);color:#191611;font: bold 23px var(--f);border-radius:var(--r);box-shadow:inset 0 0 0 2px #0003,0 4px 18px #0005}
+.play:hover{filter:brightness(1.22)}
+.copy{font:23px book;line-height:1.24;margin:12px 0 22px}
+.center{text-align:center}
+.score,.vitals,.spellbar,.radar,.party,.quest,.cash,.stock{display:flex;align-items:center;gap:13px;padding:10px 16px}
+.score{justify-content:center;font-size:18px;white-space:nowrap}
+.score b{font:24px bar;color:#fff}
+.tide{color:#71e6e3}
+.ember{color:#ff987f}
+.vitals{gap:12px}
+.face{position:relative}
+.face b,.key b{position:absolute;bottom:-6px;right:-5px;color:white;background:#100f0d;border:1px solid var(--edge);font:16px bar;padding:1px 5px}
+.life{width:188px}
+.life div{display:flex;justify-content:space-between;font:17px bar}
+.meter{height:13px;background:linear-gradient(90deg,#2bd39c 76%,#132b27 76%);margin:5px 0;border:1px solid #fff3}
+.xp{height:4px;background:linear-gradient(90deg,var(--a) 60%,#fff2 60%)}
+.spellbar{gap:10px;padding:12px 16px 17px}
+.key{position:relative;border-color:var(--edge)}
+.key i,.face i{border-radius:var(--r)}
+.key:last-child{border-color:var(--a)}
+.radar{padding:5px}
+.radar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.party{gap:9px}
+.party i{border-bottom:3px solid #54e0b2;border-radius:var(--r)}
+.quest,.cash,.stock{font-size:18px}
+.cash,.stock{color:var(--a)}
+.quest b{color:var(--a)}
+.stock{gap:19px}
+.n1{--f:book!important;--a:#ffdf8a!important;--p:#261a13!important}
+.n1 .pane{background-image:linear-gradient(#16080066,#1c0e0599),url(../../../ui/bindings.webp);background-size:200%;background-position:left bottom;border:3px ridge #a48354}
+.n2{--a:#ffaf40!important;--f:bar!important;--p:#0e1216bf!important;--edge:transparent!important}
+.n2 h1,.n2 h2,.n2 h3,.n2 .play{text-transform:uppercase;font-style:italic}
+.n2 .pane{box-shadow:none;border-left:3px solid var(--a);transform:skew(-5deg)}
+.n3{--r:16px!important;--f:book!important;--a:#ffdc75!important;--p:#190f1ae8!important;--edge:#b69961!important}
+.n3 .pane,.n3 .play{border:3px ridge #b19467;border-radius:16px}
+.n3 .play{background:linear-gradient(#aa3021,#530e0c);color:#ffdf92}
+.n3 .face i,.n3 .face,.n3 .party i{border-radius:50%}
+.n4{--a:#ffe2a7!important;--p:#1c2026ee!important;--edge:#99764a!important}
+.n4 .pane{background:linear-gradient(#383c40,#14171b);border:3px double var(--edge)}
+.n5{--a:#65ffdc!important;--p:#101824d9!important;--f:bar!important;--edge:#79f3d34a!important}
+.n5 .pane,.n5 .play{clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.n5 h1{font-size:105px;text-transform:uppercase}
+.n6{--a:#e6d4af!important;--p:transparent!important;--edge:transparent!important;--f:book!important}
+.n6 .pane{box-shadow:none;text-shadow:0 2px 5px black}
+.n6 .play{background:linear-gradient(90deg,transparent,#e9cf9266,transparent);color:#fff4ce;border-block:1px solid #ad926666}
+.n7{--a:#f8d18e!important;--p:#141112ef!important;--edge:#896646!important}
+.n7 .pane{box-shadow:inset 0 0 15px black,0 4px 15px #0009;border:3px ridge #705843}
+.n7 .play{background:linear-gradient(#982a19,#460e07);color:#f3d7ad;border:2px ridge #b6875c}
+.n8{--f:bar!important;--a:#fdff68!important;--p:#14141afa!important;--edge:transparent!important}
+.n8 .play{background:var(--a);color:#141313}
+.n8 h1{font-size:90px;letter-spacing:-4px}
+.n8 .pane{border-bottom:3px solid var(--a)}
+.n8 .key,.n8 .key i{border-radius:50%}
+.n9{--a:#efc585!important;--p:#152723ee!important;--edge:#b79760!important;--r:5px!important}
+.n9 .pane,.n9 .play{border:3px double #b69d73}
+.n9 .party i,.n9 .face i{border-radius:50%}
+.n0 .copy{margin:6px 0;font-size:21px}
+.n1 .copy{font-size:21px;margin:10px 0 14px}
+.n9 .play{font-size:19px;padding:12px 16px;white-space:nowrap}
+.n9 .copy{font-size:20px;margin:8px 0 15px}
+.n9 h2{font-size:31px}
+.choices{display:flex;justify-content:center;gap:16px}
+.choices button{position:relative;transition:filter .16s,background .16s}
+.choices span{display:block;font:18px bar}
+.choices button:hover{filter:brightness(1.35)}
+.choices .selected{color:var(--a)}
+.n0 .choices,.n8 .choices{justify-content:flex-start}
+.n0 .choices i,.n8 .choices i{display:block;margin-bottom:9px}
+.n0 .choices button{border-bottom:3px solid transparent;padding-bottom:7px}
+.n0 .choices .selected{border-color:#ff7050}
+.n0 .play{background:linear-gradient(#b43621,#731912);border:1px solid #eb8963;color:#fff}
+.n1 .choices button{width:215px;height:386px;background:linear-gradient(#23161188,#21150f),url(../../../ui/bindings.webp) right top/200%;clip-path:polygon(0 0,100% 0,100% 78%,50% 100%,0 78%);border-top:7px ridge #e3c28c;box-shadow:inset 0 0 0 10px #20100888,inset 0 0 0 12px #d7bc7155;padding-bottom:67px}
+.n1 .choices i{border-radius:50%;border:5px ridge #bd9864;margin-bottom:12px}
+.n1 .choices .selected{transform:translateY(26px);background:linear-gradient(#95282799,#610b0f),url(../../../ui/bindings.webp) top right/200%}
+.n2 .choices,.n4 .choices,.n5 .choices,.n9 .choices{display:grid;grid-template-columns:100%;gap:8px}
+:is(.n2,.n4,.n5,.n9) .choices button,.enemy{display:flex;gap:18px;align-items:center;padding:10px 17px;background:#030405aa;border-left:3px solid #ffffff36}
+.choices span,.enemy span{margin-left:auto}
+.n2 .choices button{height:65px;transform:skew(-6deg)}
+.n2 .choices .selected{background:var(--a);color:#131313}
+.n3 .choices i{border:4px ridge #a38963;border-radius:50%;margin:0 12px 10px}
+.n3 .choices .selected i{box-shadow:0 0 27px #ffcb53;border-color:#fff3b6}
+.n4 .choices button{background:transparent;border-bottom:1px solid #58281150}
+.n4 .choices .selected{background:#772212;color:#fff2cc}
+.grid{background:repeating-linear-gradient(90deg,#7de8e40b 0 1px,transparent 1px 38px),repeating-linear-gradient(#7de8e40b 0 1px,transparent 1px 38px),radial-gradient(ellipse at top,#153438,#080d11)}
+.n5 .choices .selected{background:#135457;border-color:var(--a)}
+.n6 .choices button{padding:10px 35px;border-block:1px solid #d6caae66}
+.n6 .choices .selected{background:linear-gradient(90deg,transparent,#efc18a66,transparent)}
+.n7 .choices button{border-radius:130px 130px 0 0;overflow:hidden;border:3px ridge #7c5941;padding-bottom:12px;background:#170909}
+.n7 .choices button:not(.selected){filter:grayscale(.93) brightness(.7)}
+.n7 .choices button:hover{filter:none}
+.n7 .choices .selected{border-color:#efbd6e;box-shadow:0 0 25px #ff633444}
+.n8 .choices i{transform:skew(-7deg)}
+.n8 .choices .selected i{outline:5px solid #ff522a}
+.n8 .play{background:#f65026;color:white;transform:skew(-7deg);padding:17px 56px}
+.n9 .choices .selected{background:#17554c;border-color:#e4cb89}
+.enemy{margin-bottom:8px;border-color:#b65942;background:#371d1baa}
+.n0 .vitals,.n0 .spellbar{background:linear-gradient(#321b19,#120e0e);border-top:3px solid #a44830}
+.n0 .face i{height:76px!important;width:76px!important}
+.n0 .score{clip-path:polygon(0 0,100% 0,94% 100%,6% 100%)}
+.n1 .face i{width:98px!important;height:98px!important}
+.n1 .life{width:146px}
+.n1 .score{border-bottom:5px ridge #cbb47e}
+.n2 .vitals,.n8 .vitals{background:transparent;box-shadow:none;border:0;text-shadow:0 2px 5px black}
+.n2 .face,.n8 .face{display:none}
+.n2 .life,.n8 .life{width:255px}
+.n2 .life div,.n8 .life div{font-size:26px;align-items:center}
+.n2 .life span,.n8 .life span{font-size:37px}
+.n2 .meter,.n8 .meter{background:repeating-linear-gradient(90deg,transparent 0 23px,#17171a 23px 26px),linear-gradient(90deg,var(--a) 76%,#232323 76%);height:17px}
+.n3 .party{align-items:flex-start;gap:15px;background:none;box-shadow:none;border:none}
+.ally{display:flex;gap:8px;align-items:center;background:#100b0bd6;border-radius:25px;padding:3px 13px 3px 3px;font-size:16px}
+.ally div{width:102px}
+.ally .meter{height:6px}
+.n3 .key,.n3 .key i{border-radius:50%}
+.n3 .spellbar{border-radius:45px}
+.n4 .score,.n4 .cash,.n4 .stock,.n4 .party{background:#272126;border-bottom:2px solid #dfb979;box-shadow:none}
+.n4 .vitals,.n4 .spellbar{background:linear-gradient(#e1ba7eaa,#efcf96dd),url(../../../ui/bindings.webp) bottom right/200%;color:#2a1c13}
+.n5 .spellbar{display:grid;grid-template-columns:auto auto}
+.n5 .meter{background:linear-gradient(90deg,#65ffdc 76%,#18332e 76%)}
+.n5 .key{border-color:#88eedd}
+.n6 .face,.n6 .face i{border-radius:50%;border:2px solid #c5a967}
+.n6 .meter{background:linear-gradient(90deg,#aa2923 76%,#17090b 76%);border:1px solid #cfb17c}
+.n6 .life{width:270px}
+.n6 .key{transform:rotate(45deg);overflow:hidden;border:2px solid #c7ae80}
+.n6 .key i{transform:rotate(-45deg) scale(1.38)}
+.n6 .key b{transform:rotate(-45deg);bottom:10px;right:8px}
+.n6 .spellbar{gap:29px}
+.n7 .spellbar{background:linear-gradient(#1a1010aa,#160908),url(../../../ui/bindings.webp) top right/200%}
+.n8 .score{background:linear-gradient(110deg,#17252d 45%,#2c1820 50%);transform:skew(-12deg)}
+.n8 .spellbar{background:transparent;border:0;box-shadow:none;text-shadow:0 2px 3px #000}
+.n8 .key{border:3px solid #fffc}
+.n9 .party{box-shadow:none;border:0;background:transparent}
+.n9 .party i{border:2px solid #c9b47e;box-shadow:0 3px 9px #000}
+.n9 .score{border-radius:0 0 45px 45px}
+</style>
+<main><header><strong>Old Era Attack</strong><nav id="numbers"></nav><nav id="mode"></nav></header>
+<div id="window"><div id="stage"></div></div>
+<footer><div><small id="ref"></small><br><b id="title"></b></div><nav id="roles"></nav></footer>
+<div id="note"></div><p style="color:#989998;margin:10px 0;font-size:14px">Concept preview   ·   ← → Change design   /   Space Switch screen   /   1–4 Change role   ·   Match controls are illustrative.</p></main>
+<script>
+const designs=[
+['The Crucible','Dota 2','Keep the map, hero and shop along one edge. The middle stays clear for team fights.'],
+['The Keep','Warcraft III','Build the interface into a carved command bar with a portrait, orders and a large map.'],
+['Strike Team','Counter-Strike 2','Put the radar and squad together. Separate health from actions so the eye can find each corner by habit.'],
+['Adventurers’ Hall','World of Warcraft','Pick a portrait from the carousel. Follow allies with party portraits and keep abilities near the character.'],
+['Royal Atlas','Age of Empires IV','Pick your role beside the island map. Group the economy and production tools along the edges.'],
+['Deployment','StarCraft II','Use a high-contrast command deck. Orders sit on the right with unit information in the middle.'],
+['Ash & Mist','Elden Ring','Let the landscape fill the menu. Hide the full map until requested and use a compass for travel.'],
+['Blood Oath','Diablo IV','Choose among four arched portraits. Large globes show health and a second role-specific resource.'],
+['Quickplay','Overwatch 2','Lead with the playable character and reserve a separate oversized indicator for the most important action.'],
+['The War Council','Age of Mythology + League of Legends','Choose which bot to replace, then keep allies beside the map and the player’s tools in one compact strip.']
+]
+const names=['Warrior','Shooter','Wizard','King'],kind=['Melee hero','First person','Spellcaster','Strategy'],desc=['Lead the charge. Draw enemies close and shield your allies.','Cover your team from a distance. Buy weapons and watch your ammo.','Heal your allies and reshape the battlefield with magic.','Direct villagers, raise an army and lay siege to the enemy castle.']
+const $=id=>document.getElementById(id),ui='../../../ui/',cast='../../cast/'
+let n=0,r=0,h=false
+function icon(sheet,k,size){return '<i style="width:'+size+'px;height:'+size+'px;background-image:url('+ui+sheet+'.webp);background-position:'+k%4*100/3+'% '+Math.floor(k/4)*100/3+'%"></i>'}
+function at(x,y,body,cls='',style=''){return '<div class="at '+cls+'" style="left:'+x+'px;top:'+y+'px;'+style+'">'+body+'</div>'}
+const tag=s=>'<div class="tag">'+s+'</div>',hero=k=>cast+names[k].toLowerCase()+'0.webp'
+function menu(){
+ const name=names[r], scene=ui+'view'+r+'.webp'
+ const play='<button class="play" onclick="show(n,r,true)">Play with bots　›</button>'
+ const copy='<p class="copy">'+desc[r]+'</p>'
+ const roles=(render,style='')=>'<div class="choices" style="'+style+'">'+names.map((v,k)=>'<button class="'+(r===k?'selected':'')+'" aria-pressed="'+(r===k)+'" onclick="show(n,'+k+',false)">'+render(v,k)+'</button>').join('')+'</div>'
+ const strip=(size=72)=>roles((v,k)=>icon('portraits',k*4,size)+'<span>'+v+'</span>')
+ const bg=(url,filter)=>'<div class="bg" style="background-image:'+filter+',url('+url+')"></div>'
+ const panel=(url,w,h,style='')=>'<div style="width:'+w+'px;height:'+h+'px;background:url('+url+') center/cover;'+style+'"></div>'
+ const title='<h1>Old Era Attack</h1>'
+ const center=(y,body)=>at(0,y,body,'center','width:100%')
+ const field='../../valley-light/after-'+['pass','river','forest','city'][r]+'.png'
+ const portrait=(v,k)=>panel(hero(k),238,345)+'<h3>'+v+'</h3>'+kind[k]
+ switch(n){
+ case 0:
+  return bg(cast+'veyra.webp','linear-gradient(90deg,#100d0dfc 4%,#190d0dc9 34%,transparent 68%),linear-gradient(0deg,#120b09,transparent 36%)')
+   +at(68,64,tag('The Sundered Vale　 /　 4v4')+'<h1 style="font-size:93px;margin:32px 0">Old Era<br>Attack</h1>'+strip(84)+copy+play,'','width:535px')
+ case 1:
+  return bg('../../realism/citadel.png','linear-gradient(#191009d9,transparent 58%,#150d06fa)')
+   +center(33,title)+center(124,roles((v,k)=>'<div>'+icon('portraits',k*4,112)+'<h2>'+v+'</h2>'+kind[k]+'</div>'))
+   +center(554,copy+play)
+ case 2:
+  return bg(field,'linear-gradient(90deg,#101113 35%,transparent 70%),linear-gradient(0deg,#101113,transparent 44%)')
+   +at(54,46,tag('Old Era Attack　 /　 Squad 01')+'<h1 style="margin:27px 0;font-size:78px">Deploy</h1>'+roles((v,k)=>'<b>0'+(k+1)+'</b><h3>'+v+'</h3><span>'+kind[k]+'</span>')+copy+play,'','width:422px')
+   +at(913,484,tag('Tide　 /　 West approach')+panel('map.webp',285,155,'margin-top:9px;border:1px solid #ffbb54'),'','text-shadow:0 2px 3px black')
+ case 3:
+  return bg(hero(r),'linear-gradient(0deg,#08040c 2%,transparent 53%),linear-gradient(90deg,#110a1dd9,transparent 44%)')
+   +at(52,52,tag('Old Era Attack')+'<h1 style="margin:22px 0">'+name+'</h1>'+copy+play,'','width:354px;text-shadow:0 2px 4px #170e18')
+   +center(539,strip(99))
+ case 4:
+  return '<div class="bg" style="background:url('+ui+'codex.webp) center/100% 100%"></div>'
+   +at(80,75,'<h2>The Sundered Vale</h2><br>'+panel('map.webp',476,285,'filter:sepia(1) invert(1);mix-blend-mode:multiply')+'<br><h3>Two kingdoms, eight players</h3><p class="copy">Secure the islands. Defend your King or lead an assault on the enemy castle.</p>','','width:490px;color:#402310')
+   +at(716,78,'<h2>Choose a role</h2><br>'+roles((v,k)=>icon('portraits',4*k,49)+'<h3>'+v+'</h3><span>'+kind[k]+'</span>')+copy+play,'','width:473px;color:#412414;--a:#c89948')
+ case 5:
+  return '<div class="bg grid"></div>'+at(55,46,tag('Command link　 //　 Tide')+'<h2 style="margin-top:14px">Old Era Attack</h2><br>'+roles((v,k)=>icon('portraits',4*k,63)+'<h3>'+v+'</h3>')+'<br>'+play,'','width:320px')
+   +at(404,53,panel(scene,811,450,'border:2px solid #78ebd799;clip-path:polygon(5% 0,100% 0,100% 92%,95% 100%,0 100%,0 8%)')+'<br>'+tag(kind[r])+'<h2>'+name+'</h2>'+copy,'','width:810px')
+ case 6:
+  return bg('../../realism/crossing.png','linear-gradient(#11130fa8,transparent 38%,#080e0dfc 94%)')
+   +center(73,'<h1 style="font-size:79px;letter-spacing:13px;text-shadow:0 3px 18px #000">Old Era Attack</h1>'+tag('◆　 The Sundered Vale　 ◆'))
+   +center(450,roles(v=>'<h3>'+v+'</h3>')+copy+play)
+ case 7:
+  return '<div class="bg" style="background:radial-gradient(ellipse at 50% 30%,#651f13c9,#090504 73%),url('+ui+'bindings.webp) top right/200%"></div>'
+   +center(28,tag('Old Era Attack')+'<h2>Choose your calling</h2>')+center(118,roles(portrait))+center(553,copy+play)
+ case 8:
+  return '<div class="bg" style="background:#f6eee1"></div>'+at(556,0,panel(hero(r),724,720,'clip-path:polygon(20% 0,100% 0,100% 100%,0 100%)'))
+   +at(60,65,tag('Old Era Attack　 /　 4v4')+'<h1 style="font-size:116px;transform:skew(-7deg);margin-top:60px">'+name+'</h1>'+copy+'<br>'+strip(88)+'<br><br>'+play,'','width:550px;color:#181822;--a:#ad301b')
+ case 9:
+  return bg('../../valley-light/after-city.png','linear-gradient(#071a19dc,#071612f7)')
+   +center(48,tag('Old Era Attack　 /　 Practice lobby')+'<h2 style="margin:12px 0">Choose your seat</h2>')
+   +at(90,184,'<h3 class="tide">Tide　 /　 Your team</h3><br>'+roles((v,k)=>icon('portraits',4*k,55)+'<h3>'+v+'</h3><span>'+(r===k?'You':'Bot')+'</span>'),'','width:511px')
+   +at(679,184,'<h3 class="ember">Ember　 /　 Opponents</h3><br>'+names.map((v,k)=>'<div class="enemy">'+icon('portraits',4*k+1,55)+'<h3>'+v+'</h3><span>Bot</span></div>').join(''),'','width:511px')
+   +at(92,598,copy,'','width:649px')+at(900,593,play)
+ }
+}
+function hud(){
+const scene=ui+'view'+r+'.webp'
+let out='<div class="bg" style="background-image:linear-gradient(#05060885,transparent 26%,transparent 68%,#05060899),url('+scene+')"></div>'
+let add=(x,y,s,c,style='')=>out+=at(x,y,s,c+' pane',style)
+function score(x=460,y=12){add(x,y,'<span class="tide">TIDE　100%</span><b>13:55</b><span class="ember">100%　EMBER</span>','score','width:360px')}
+function map(x,y,w=217,round=false){add(x,y,'<img src="map.webp" alt="Map">','radar','width:'+w+'px;height:'+(round?w:Math.round(w*.58))+'px;'+(round?'border-radius:50%':''))}
+function party(x,y,vertical=false){add(x,y,names.map((a,k)=>k===r?'':n===3?'<div class="ally">'+icon('portraits',4*k,42)+'<div>'+a+'<div class="meter" style="width:'+(70+k*9)+'px"></div></div></div>':icon('portraits',4*k,37)).join(''),'party',vertical?'flex-direction:column;padding:10px':'')}
+const hp=['3,002','2,698','2,280','3,040'][r],level=['12','','12','III'][r]
+let life='<div class="life"><div>'+names[r]+'<span>'+hp+' HP</span></div><div class="meter"></div><div class="xp"></div></div>'
+function health(x,y){add(x,y,'<div class="face">'+icon('portraits',r*4,54)+(level?'<b>'+level+'</b>':'')+'</div>'+life,'vitals')}
+let kit=[[['valor',0],['valor',1],['valor',2],['valor',3]],[['guild',0],['guild',1],['guild',2],['guild',3]],[['realm',0],['realm',1],['realm',2],['realm',3]],[['realm',8],['realm',9],['realm',10],['realm',11]]][r]
+let labels=[['Battle Cry','Stomp','Shield','Axe Dance'],['Helmet','Body armor','Bracelet','Gloves'],['Destruction','Fireball','Arcane Shield','Mountains'],['Villager','Infantry','Archer','Cavalry']][r]
+function spells(x,y,size=52,extra=''){
+let content=kit.map(([s,k],j)=>'<div class="key" title="'+labels[j]+'">'+icon(s,k,size)+(r===1?'':'<b>'+(r===3?'1234':'QEFR')[j]+'</b>')+'</div>').join('')
+if(r===1)content='<div style="width:'+(size*4+38)+'px;display:flex;align-items:center;justify-content:space-between"><div><strong style="font-size:31px">18</strong> / 54<br>Rifle</div><div>'+kit.slice(0,3).map(([s,k])=>icon(s,k,36)).join(' ')+'</div></div>'
+add(n===5&&r===1?900:x,n===5&&r===1?595:y,content,'spellbar',extra)}
+function objective(x,y){add(x,y,'<b>◇</b> North shrine　 15s','quest')}
+function gold(x,y){add(x,y,'◆　608　 '+(r===3?'Build':'Shop'),'cash')}
+if(r===1)out+=at(627,337,'＋','','font:26px bar;text-shadow:0 1px 2px black')
+switch(n){
+case 0:score();map(16,540,275);party(18,15);health(305,600);spells(625,608,72);gold(1101,647);objective(530,69);break
+case 1:out+=at(0,552,'','pane','width:100%;height:168px');score();map(12,559,255);party(16,20,true);health(286,571);spells(918,591,64);gold(47,490);objective(1050,12);break
+case 2:score();map(20,20,178,true);party(21,210);health(24,594);spells(940,611,58);gold(1100,22);objective(24,275);break
+case 3:score();map(1070,18,188,true);party(23,117,true);health(20,18);spells(477,604,63);gold(1092,640);objective(1040,219);break
+case 4:out+=at(0,0,'','','height:79px;width:100%;background:#272126;border-bottom:3px double #ddba82');score();map(1019,555,246);party(1088,15);health(20,620);spells(336,606,60);gold(20,19);objective(1042,501);break
+case 5:score();map(15,554,257);party(17,18);health(492,617);spells(1068,508,74);gold(1100,16);objective(300,647);break
+case 6:health(23,22);out+=at(420,26,'W　　 ·　　 NW　　 ◆　　 N　　 ·　　 NE','center','width:440px;border-bottom:1px solid #fff9;text-shadow:0 2px 4px black');objective(543,57);spells(39,586,58);gold(1100,635);out+=at(1162,46,'M　Map');break
+case 7:score();map(1046,16,213);party(16,18,true);objective(1050,151);gold(1104,642);spells(490,609,60)
+;[hp+' HP',['Lv 12','18 / 54','620 MP','42 / 90'][r]].forEach((s,j)=>add(343+j*465,557,s,'center','width:130px;height:130px;line-height:125px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ffffff70,transparent 18%),linear-gradient(#100909 24%,'+(j?'#417697,#122741':'#bb2523,#3c0b09')+' 90%);border:6px ridge #997651;text-shadow:1px 2px 4px black'));break
+case 8:score();health(35,587);spells(921,601,58);party(25,22);objective(531,74);map(1070,19,192);gold(35,521);add(592,581,r===1?'18':r===3?'III':'R','center','font-size:36px;width:96px;height:96px;line-height:88px;border:4px solid var(--a);border-radius:50%');break
+case 9:score();map(1015,553,248);party(1099,486);health(309,613);spells(614,607,58);objective(20,16);gold(21,649);break
+}
+if(n===1)add(627,584,tag('Orders')+'<p style="margin-top:9px">'+['Guard the bridge','Watch the crossing','Protect the front line','Secure the wells'][r]+'</p>','center','width:242px;padding:18px')
+
+if(n===5&&r!==1)add(835,624,tag(r===3?'Train':'Skills'),'center','padding:8px')
+if(r===3)add(473,n===4?78:130,'♟ 42 / 90　　Wood 180　　Food 95','stock')
+return out}
+function show(index,role,match){
+n=(index+10)%10;r=role;h=match
+let nav=(id,arr,k,action)=>$(id).innerHTML=arr.map((v,j)=>'<button class="'+(j===k?'on':'')+'" onclick="'+action(j)+'">'+v+'</button>').join('')
+nav('numbers',designs.map((_,j)=>('0'+(j+1)).slice(-2)),n,j=>'show('+j+',r,h)')
+nav('mode',['Menu','HUD'],+h,j=>'show(n,r,'+!!j+')')
+nav('roles',names,r,j=>'show(n,'+j+',h)')
+$('stage').className='n'+n;$('stage').innerHTML=h?hud():menu()
+;['title','ref','note'].forEach((id,j)=>$(id).textContent=designs[n][j])
+}
+function resize(){$('stage').style.transform='scale('+$('window').clientWidth/1280+')'}
+window.onresize=resize;window.onkeydown=e=>{if(e.key===' '){e.preventDefault();show(n,r,!h)}else if(e.key==='ArrowRight'||e.key==='ArrowLeft')show(n+(e.key==='ArrowRight'?1:-1),r,h);else if(/^[1-4]$/.test(e.key))show(n,+e.key-1,h)}
+resize();show(0,0,false)
+</script>

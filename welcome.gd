@@ -44,24 +44,27 @@ static func overview(h,x,y):
  var g=h.game
  var role=g.pick
  var race=g.selection()
- h.label(x,y+39,"Your first match",26,h.GOLD,h.display)
- h.label(x,y+66,CONTROLS[role],17,h.FAINT)
- h.button(x+634,y+6,214,42,CUSTOMIZE,"Team & character   ›")
+ h.finish.parchment(h,Rect2(x-16,y+2,853,318))
+ h.label(x,y+39,h.role_names[role],32,h.Build.RED,h.title)
+ h.label(x+136,y+37,ROLES[role][1],18,h.Build.INK,h.bold)
+ h.label(x,y+66,CONTROLS[role],17,h.Build.BROWN)
+ h.button(x+608,y+10,214,42,CUSTOMIZE,"Team & character   ›")
  var choice=h.Roster.TEAMS[g.side]+"   ·   "+h.Roster.RACES[race]
- h.label(x+741,y+70,choice,15,h.TEAMS[g.side],h.bold,true)
+ h.label(x+715,y+74,choice,15,[Color("11554a"),h.Build.RED][g.side],h.bold,true)
  var preview=Rect2(x,y+94,328,205)
  h.draw_texture_rect(h.art.views[role],preview,false)
- h.draw_rect(preview,h.BRASS,false,1.5)
+ h.draw_rect(preview,h.Build.BROWN,false,2.)
+ h.box(x+349,y+87,470,1,Color(h.Build.RULE,.55))
  var actions=steps(role,race)
  for i in actions.size():
   var line=y+120+i*75
-  var c=h.GOLD if i==0 else h.TEAMS[g.side]
-  var center=Vector2(x+374,line+5)
+  var c=h.Build.RED
+  var center=Vector2(x+361,line+5)
   h.draw_circle(center,16,Color(c,.1))
   h.draw_arc(center,16,0,TAU,40,Color(c,.68),1.4,true)
   h.label(center.x,center.y+6,str(i+1),16,c,h.bold,true)
-  h.label(x+407,line,actions[i][0],21,h.IVORY,h.title)
-  h.label(x+407,line+25,actions[i][1],16,h.FAINT)
+  h.label(x+389,line,actions[i][0],21,h.Build.INK,h.title)
+  h.label(x+389,line+25,actions[i][1],16,h.Build.BROWN)
 
 static func team(h,mid):
  var g=h.game
@@ -76,7 +79,7 @@ static func team(h,mid):
 static func sidebar(h,y):
  var g=h.game
  var rail=Rect2(0,0,532,h.size.y)
- h.finish.surface(h,rail,h.finish.LEATHER)
+ h.finish.surface(h,rail,h.finish.WALNUT)
  h.finish.surface(h,Rect2(0,0,532,252+y),h.finish.DAMASK)
  h.gradient(rail,Color("1304012a"),Color("0b0503bd"))
  h.gradient(Rect2(0,176+y,532,76),Color("1b0c0700"),h.BASE)
@@ -94,12 +97,82 @@ static func sidebar(h,y):
   var top=y+287+73*j
   var selected=g.pick==j
   h.tile(Rect2(46,top,440,66),j,selected,h.GOLD)
-  h.art.badge(h,Vector2(79,top+33),h.art.ROLE+j,48,h.GOLD if selected else h.LINE)
+  h.art.portrait(h,Vector2(79,top+33),23,j,g.choices[j],h.GOLD if selected else h.LINE)
   h.label(114,top+27,h.role_names[j],20,h.IVORY,h.display)
   h.label(231,top+26,ROLES[j][0],15,h.GOLD if selected else h.FAINT,h.bold)
   h.label(114,top+51,ROLES[j][1],16,h.IVORY)
  h.section(46,y+613,440,"MATCH")
+
+static func hall(h,y):
+ var g=h.game
+ var mid=h.size.x*.5
+ var span=h.size.x
+ h.box(0,0,span,h.size.y,Color("160c0638"))
+ h.gradient(Rect2(0,0,span,y+270),Color("110805f7"),Color("11080500"))
+ h.gradient(Rect2(0,y+310,span,h.size.y-y-310),Color("14080300"),Color("140803eb"))
+ h.crown(Vector2(mid,y+33),h.GOLD,.82)
+ for side in [-1,1]: h.ornament(mid+side*132,y+34,168,h.BRASS)
+ h.game_title(mid,y+99,680,62,true)
+ h.label(mid,y+132,"4  vs  4     ·     CHOOSE YOUR ROLE",17,h.IVORY,h.bold,true)
+ h.gradient(Rect2(0,y+471,span,80),Color("14080300"),Color("100502ea"))
+ h.label(mid,y+534,"Gather resources together. Destroy the enemy castle or defeat their King.",20,h.IVORY,h.bold,true)
+ for j in 4:
+  banner(h,mid+(j-1.5)*256,y+164,j)
+ var lower=Rect2(mid-676,y+551,1352,336)
+ h.finish.deck(h,lower)
+ h.box(mid-197,y+561,1,314,h.BRASS)
+ h.section(mid-654,y+592,440,"MATCH")
+ overview(h,mid-172,y+559)
+
+static func banner(h,mid,y,role):
+ var g=h.game
+ var active=g.pick==role
+ var rect=Rect2(mid-112,y,224,322)
+ var drop=14 if active else 0
+ y+=drop
+ rect.position.y=y
+ var hover=rect.has_point(h.pointer)
+ h.buttons.append([rect,role])
+ h.finish.pennant(h,rect,active,hover)
+ var center=Vector2(mid,y+92)
+ var trim=h.GOLD if active or hover else h.BRASS
+ h.draw_circle(center,63,h.INK,true,-1,true)
+ h.draw_arc(center,61,0,TAU,64,trim,2,true)
+ h.art.portrait(h,center,55,role,g.choices[role],trim)
+ h.label(mid,y+194,h.role_names[role],36,h.IVORY,h.title,true)
+ h.label(mid,y+224,ROLES[role][0],19,trim,h.bold,true)
+ h.ornament(mid,y+245,115,trim)
+ h.role_icon(Vector2(mid,y+273),role,trim)
+ if active:
+  h.draw_circle(Vector2(mid+43,y+132),15,h.GOLD,true,-1,true)
+  h.glyph("check",mid+43,y+132,h.INK,.83)
+
+static func match_controls(h,x,y):
+ var g=h.game
  for j in 3:
-  h.button(46+j*148,y+630,144,43,20+j,["Solo","Host game","Join game"][j],h.lobby_mode==j)
+  h.button(x+j*148,y,144,43,20+j,["Solo","Host game","Join game"][j],h.lobby_mode==j)
  var help=["You and 3 bots against 4 bots.","Create a lobby, then share the invite with friends.","Paste a friend’s invite or enter the host address."]
- h.label(266,y+706,help[h.lobby_mode],16,h.FAINT,h.body,true)
+ h.label(x+220,y+74,help[h.lobby_mode],16,h.FAINT,h.body,true)
+ g.address.position=Vector2(x,y+96)
+ g.address.size=Vector2(334,40)
+ if h.lobby_mode==0:
+  h.button(x,y+96,440,40,36,"Start "+h.role_names[g.pick]+" tutorial")
+ elif h.lobby_mode==1:
+  h.button(x,y+96,216,40,40,"Invite only",g.locked)
+  h.button(x+224,y+96,216,40,41,"Open by IP",not g.locked)
+ else:
+  h.button(x+344,y+96,96,40,42,"Paste")
+ if g.mode=="connecting":
+  var phase="Syncing match" if g.joining_slot>=0 else "Connecting"
+  if g.retry.until>0.:
+   var left=ceili(maxf(0.,g.retry.until-g.elapsed))
+   phase="Reconnecting   %d:%02d"%[left/60,left%60]
+  h.button(x,y+147,440,59,23,phase+"     /     Cancel")
+ else:
+  h.button(x,y+147,440,59,6,["PLAY WITH 7 BOTS","CREATE LOBBY","JOIN LOBBY"][h.lobby_mode]+"     ›")
+ if g.status!="" and g.mode!="connecting":
+  h.label(x+220,y+237,g.status,h.fit(g.status,h.bold,16,437),h.TEAMS[1],h.bold,true)
+ else:
+  h.button(x,y+219,148,34,9,"F8   "+g.GRAPHICS[g.graphics])
+  h.button(x+155,y+219,130,34,24,"Sound   "+("Off" if g.sound.muted else "On"))
+  h.button(x+292,y+219,148,34,44,"Music   "+g.sound.score.caption())
