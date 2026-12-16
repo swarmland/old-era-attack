@@ -5,6 +5,8 @@ extends MultiMeshInstance3D
 const Isles=preload("res://archipelago.gd")
 const CELL=2.5
 const EXTENT=8
+const FAR_CELL=6.25
+var distant=MultiMeshInstance3D.new()
 var paint=ShaderMaterial.new()
 
 func build(paths,noise):
@@ -13,44 +15,90 @@ func build(paths,noise):
  paint.set_shader_parameter("trails",paths)
  paint.set_shader_parameter("surface",ImageTexture.create_from_image(Isles.surface))
  paint.set_shader_parameter("town",Isles.TOWN)
- paint.set_shader_parameter("cell_size",CELL)
  var rng=RandomNumberGenerator.new()
  rng.seed=31923
  var blades=SurfaceTool.new()
  blades.begin(Mesh.PRIMITIVE_TRIANGLES)
  blades.set_material(paint)
- for i in 31:
-  var origin=Vector2(rng.randf_range(-1.16,1.16),rng.randf_range(-1.16,1.16))
-  var growth=rng.randf_range(.15,.39)
+ blades.set_uv2(Vector2(CELL,0.))
+ # Stratify the roots to fill gaps without making a visible grid.
+ for i in 100:
+  var origin=(Vector2(i%10,floori(i/10.))+Vector2(rng.randf(),rng.randf()))*.25-Vector2.ONE*CELL*.5
+  var growth=rng.randf_range(.16,.42)
   var gold=rng.randf()
-  for j in 6:
-   var axis=Vector2.from_angle(rng.randf_range(0,TAU))
+  for j in 7:
+   var axis=Vector2.from_angle(j*2.4+rng.randf_range(-.6,.6))
    var d=Vector3(axis.x,0.,axis.y)
-   var w=Vector3(-axis.y,0.,axis.x)*rng.randf_range(.008,.018)
-   var height=growth*rng.randf_range(.56,1.19)
-   var root=origin+axis*rng.randf_range(.016,.24)
-   var knee=Vector3.UP*height*.64+d*height*.13
-   var tip=Vector3.UP*height+d*height*rng.randf_range(.31,.79)
-   var shade=rng.randf()
-   # UV stores the shared ground anchor, independent of vertex bending.
+   var w=Vector3(-axis.y,0.,axis.x)*rng.randf_range(.005,.013)
+   var height=growth*rng.randf_range(.57,1.21)
+   var root=origin+axis*rng.randf_range(.008,.124)
+   var lean=rng.randf_range(.23,.95)
+   var knee=(Vector3.UP*.63+d*lean*.22)*height
+   var tip=(Vector3.UP*(1.-lean*.23)+d*lean)*height
    blades.set_uv(root)
-   for v in [-w,w,knee+w*.58,-w,knee+w*.58,knee-w*.58,knee-w*.58,knee+w*.58,tip]:
-    blades.set_color(Color(shade,gold,clampf(v.y/height,0.,1.)))
-    blades.add_vertex(v)
+   # Red encodes exposure, green ripeness, blue bend, alpha plant part.
+   var tone=Color(rng.randf(),gold,0.,1.)
+   ribbon(blades,Vector3.ZERO,w*.76,knee,w*.68,tip,tone,.63)
+  if i%5==0:
+   var head=Vector3(rng.randf_range(-.14,.14),growth*1.62,.05)
+   blades.set_uv(origin)
+   var stem=Vector3(.004,0.,.004)
+   ribbon(blades,Vector3.ZERO,stem,head*.72,stem*.73,head,Color(.6,gold,0.,.5),.72)
+   for k in 6:
+    var ray=Vector3(cos(k*2.4),0.,sin(k*2.4))
+    var along=.78+.038*k
+    var base=head*along
+    var ear=ray*.021+Vector3.UP*.052
+    var side=ray.cross(Vector3.UP)*.009
+    ribbon(blades,base,side*.18,base+ear*.55,side,base+ear,Color(.8,gold,0.,0.),along+.025,along,along+.05)
+ blades.index()
+ grid(self,blades.commit(),CELL)
+ # A second, much sparser layer retains silhouettes past the close grid
+ # and across the zoomed-in strategy view. Both layers share masks and wind.
+ var stems=SurfaceTool.new()
+ stems.begin(Mesh.PRIMITIVE_TRIANGLES)
+ stems.set_material(paint)
+ stems.set_uv2(Vector2(FAR_CELL,1.))
+ for i in 128:
+  var root=(Vector2(rng.randf(),rng.randf())-Vector2.ONE*.5)*FAR_CELL
+  var gold=rng.randf()
+  for j in 4:
+   var axis=Vector2.from_angle(rng.randf_range(0.,TAU))
+   var side=Vector3(-axis.y,0.,axis.x)*rng.randf_range(.016,.041)
+   stems.set_uv(root+axis*.074)
+   var tone=Color(rng.randf(),gold,0.)
+   stems.set_color(tone)
+   stems.add_vertex(-side)
+   stems.add_vertex(side)
+   tone.b=1.
+   stems.set_color(tone)
+   stems.add_vertex(Vector3(axis.x*.13,rng.randf_range(.15,.41),axis.y*.13))
+ grid(distant,stems.commit(),FAR_CELL)
+
+func grid(node,mesh,spacing):
  var batch=MultiMesh.new()
  batch.transform_format=MultiMesh.TRANSFORM_3D
- batch.mesh=blades.commit()
+ batch.mesh=mesh
  batch.instance_count=(2*EXTENT+1)**2
  var slot=0
  for x in range(-EXTENT,EXTENT+1):
   for z in range(-EXTENT,EXTENT+1):
-   batch.set_instance_transform(slot,Transform3D(Basis.IDENTITY,Vector3(x,0,z)*CELL))
+   batch.set_instance_transform(slot,Transform3D(Basis.IDENTITY,Vector3(x,0,z)*spacing))
    slot+=1
- multimesh=batch
- var span=(EXTENT+1)*CELL
- custom_aabb=AABB(Vector3(-span,-.2,-span),Vector3(span*2.,1.2,span*2.))
- cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
- visible=false
+ node.multimesh=batch
+ var span=(EXTENT+1)*spacing
+ node.custom_aabb=AABB(Vector3(-span,-.2,-span),Vector3(span*2.,1.7,span*2.))
+ node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ node.visible=false
+
+# Keep each seed attached to its stem as the wind bends the plant.
+func ribbon(mesh,root,w,knee,edge,tip,tone,bend,start=0.,end=1.):
+ var points=[root-w,root+w,knee+edge,knee-edge,tip]
+ var flex=[start,start,bend,bend,end]
+ for index in [0,1,2,0,2,3,3,2,4]:
+  tone.b=flex[index]
+  mesh.set_color(tone)
+  mesh.add_vertex(points[index])
 
 # Punch holes only in the grass mask. The map and its walkability stay unchanged.
 static func grass_mask(sites):
@@ -64,9 +112,15 @@ func exclude_springs(sites):
  paint.get_shader_parameter("surface").update(grass_mask(sites))
 
 func follow(cam,level,menu):
- visible=level>=2 and not menu and cam.projection==Camera3D.PROJECTION_PERSPECTIVE and cam.position.y<21.
- if not visible: return
- var anchor=cam.position-cam.basis.z*clampf(cam.position.y*1.52,4.,17.)
+ var overhead=cam.projection==Camera3D.PROJECTION_ORTHOGONAL
+ var active=level>=2 and not menu
+ visible=active and not overhead and cam.position.y<21.
+ distant.visible=active and (not overhead or cam.size<37.)
+ if not distant.visible: return
+ var reach=cam.position.y/maxf(.1,cam.basis.z.y) if overhead else clampf(cam.position.y*1.52,8.,17.)
+ var anchor=cam.position-cam.basis.z*reach
  anchor.y=0.
  position=anchor.snapped(Vector3(CELL,1.,CELL))
+ distant.position=anchor.snapped(Vector3(FAR_CELL,1.,FAR_CELL))
  paint.set_shader_parameter("center",Vector2(anchor.x,anchor.z))
+ paint.set_shader_parameter("map_cover",1.-smoothstep(28.,37.,cam.size) if overhead else 0.)

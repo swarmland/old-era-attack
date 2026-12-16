@@ -1,66 +1,78 @@
 shader_type spatial;
 #include "res://sky_light.gdshaderinc"
 #include "res://swell.gdshaderinc"
+#include "res://water_light.gdshaderinc"
 uniform sampler2D noise_map : repeat_enable,filter_linear_mipmap;
 uniform sampler2D watershed : filter_linear_mipmap,repeat_disable;
+uniform sampler2D seabed : repeat_enable,filter_linear_mipmap_anisotropic;
 uniform vec2 map_extent;
 uniform bool chop=true;
 varying vec2 point;
 void vertex(){point=(MODEL_MATRIX*vec4(VERTEX,1.)).xz;}
 void fragment(){
  vec2 p=point;
+ float footprint=length(fwidth(p));
  vec4 habitat=texture(watershed,p/map_extent+.5);
- float depth=max(0.,(.5-habitat.r)*36.);
+ float offshore=max(0.,(.5-habitat.r)*36.);
  vec3 bands;
  vec2 caustics;
- vec3 up=ocean_normal(noise_map,p,TIME,chop,length(fwidth(p)),bands,caustics);
- float swell=bands.x;
- float eddy=bands.y;
- float detail=bands.z;
+ vec3 up=ocean_normal(noise_map,p,TIME,chop,footprint,bands,caustics);
  NORMAL=mat3(VIEW_MATRIX)*up;
  vec3 ray=mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL);
  float mu=clamp(dot(NORMAL,VIEW),0.,1.);
- float fresnel=.072+.85*pow(1.-mu,4.);
- // A static submerged shelf under the moving wave field. The sand
- // edge is broken by outcrops that stay still as the water passes.
+ float fresnel=water_reflectance(mu);
+
+ // Coast distance is not water depth. Keep the submerged banks fixed
+ // while refraction displaces only the view of the bottom.
  float floor_noise=texture(noise_map,p*.013).r;
- float d=depth+2.4*(floor_noise-.5)+1.25*(swell-.5)+.31*(eddy-.5)+2.*(habitat.a-.5);
- float shoal=1.-smoothstep(1.,16.,d);
- vec3 body=mix(vec3(.044,.174,.226),vec3(.10,.41,.407),shoal);
- body=mix(body,vec3(.41,.51,.385),.76*(1.-smoothstep(.6,5.4,d)));
- body*=.9+.61*(swell-.5)+.22*(eddy-.5)+.38*(floor_noise-.5);
- // Arcs of white water break in shallow water and disperse seaward.
- float breaker=.5+.5*sin(2.62*d+TIME*1.69+detail*2.2);
- float lace=smoothstep(.33,.69,detail*.54+eddy*.46);
- float foam=(.14+.84*lace)*(1.-smoothstep(1.09,2.93,d));
- float comb=smoothstep(.64,.94,breaker)*smoothstep(.25,.68,lace);
- float surf=smoothstep(.24,.76,.62*floor_noise+.38*eddy);
- foam+=comb*(.39+.58*surf)*(1.-smoothstep(1.4,6.8,d));
- foam*=.54+.46*surf;
+ float shelf=offshore+2.5*(floor_noise-.5)+2.*(habitat.a-.5);
+ float sandbar=texture(noise_map,p*vec2(.0038,.0061)).r-.5;
+ float depth=.12+max(0.,shelf-1.)*(.167+.019*offshore)*(.99+.94*sandbar);
+ float sunlit=smoothstep(.21,.62,texture(noise_map,p*.009+TIME*vec2(.003,.001)).r);
+ float shoal=1.-smoothstep(.5,5.6,depth);
+ vec3 body=mix(vec3(.027,.139,.205),vec3(.044,.412,.425),shoal);
+ body*=.91+.36*(bands.x-.5)+.21*(bands.y-.5)+.15*sunlit;
+ float clarity=1.-smoothstep(1.2,3.6,depth);
  if(chop){
-  // Refraction shifts the bed under ripples while the intertidal
-  // rocks stay anchored to the same coastline as the beach shader.
-  vec2 bed=p+up.xz*min(3.,depth)*.52;
+  vec2 bed=p+up.xz*min(2.1,depth)*.85;
   float pebble=texture(noise_map,bed*.37).r;
   float reef=smoothstep(.41,.68,pebble*.63+floor_noise*.37);
-  float shelf=mu*(1.-smoothstep(.5,6.7,depth));
-  vec3 sand=mix(vec3(.65,.573,.406),vec3(.139,.23,.181),reef);
-  body=mix(body,sand*(.76+.42*pebble),.69*shelf);
-  float wash=depth+.45*(pebble-.5)+.26*sin(TIME*1.69+detail*2.2);
-  foam+=.58*(1.-smoothstep(.025,.31,abs(wash-.36)))*(.28+.72*lace);
-  float focus=mix(caustics.x,caustics.y,smoothstep(1.,6.,d));
-  float clarity=mu*mu*(1.-smoothstep(3.,10.,d));
-  body*=1.+clamp(1.63*(focus-.39),-.27,.91)*clarity;
-  body+=vec3(.13,.17,.125)*smoothstep(.47,.81,focus)*clarity;
-  float crests=abs(.5-swell);
-  foam+=.38*smoothstep(.206,.39,crests)*smoothstep(.5,.78,detail);
-  body+=vec3(.067,.098,.092)*smoothstep(.5,.81,eddy)*shoal;
+  vec3 sand=texture(seabed,bed*.32).rgb*vec3(1.32,1.23,.99);
+  sand=mix(sand,sand*vec3(.31,.52,.51),reef);
+  float focus=mix(caustics.x,caustics.y,smoothstep(.54,1.51,depth));
+  sand*=1.+clamp(2.72*(focus-.39),-.38,1.23)*sunlit;
+  // The refracted path through the water is longer at grazing angles.
+  float path=depth*inversesqrt(.4375+.5625*mu*mu);
+  vec3 transmission=exp(-path*vec3(1.38,.74,.58));
+  body=mix(body,sand,transmission*clarity);
+  body+=vec3(.057,.102,.096)*smoothstep(.5,.81,bands.y)*shoal;
+ }else{
+  body=mix(body,vec3(.45,.53,.393),.76*clarity*exp(-depth));
+ }
+
+ // Advect the broken wave front toward the dry edge. The backwash
+ // leaves a wider, perforated veil on its seaward side.
+ float phase=offshore*1.72+TIME*1.83+2.9*(floor_noise-.5)+1.13*(bands.y-.5);
+ float aa=clamp(footprint*.38,.016,.24);
+ float crest=.5+.5*cos(phase);
+ float front=smoothstep(.84-aa,1.,crest);
+ float wash=smoothstep(.13,.92,crest)*smoothstep(-.32,.41,sin(phase));
+ float broken=smoothstep(.29,.68,.48*bands.y+.52*bands.z);
+ float surf=1.-smoothstep(2.6,7.3,offshore+1.7*(floor_noise-.5));
+ float foam=surf*(front*(.17+.69*broken)+wash*broken*.44);
+ float line=offshore+.36*sin(TIME*1.83+bands.y*2.3)+.52*(bands.z-.5);
+ foam+=(1.-smoothstep(1.34,2.68,line))*(.28+.71*broken);
+ if(chop){
+  float bubbles=texture(noise_map,p*.93+up.xz*.14+vec2(.015,.064)*TIME).r;
+  float holes=smoothstep(.26,.57,.65*bubbles+.35*bands.z);
+  foam*=.32+.84*holes;
+  foam+=.56*smoothstep(.65,.83,bands.x)*smoothstep(.54,.79,bands.z)*holes;
  }
  foam=clamp(foam,0.,1.);
- vec3 sun=normalize(vec3(-.67,.485,.562));
- vec3 glint=vec3(1.,.86,.61)*pow(max(dot(ray,sun),0.),360.)*2.4;
- ALBEDO=mix(body*(1.-fresnel),vec3(.79,.86,.82),foam);
- EMISSION=(sky_light(ray,1.4)*fresnel+glint)*(1.-foam)+body*.08;
- ROUGHNESS=mix(.21,.78,foam);
- SPECULAR=.38;
+ vec3 sky=sky_light(ray,1.17+1.66*smoothstep(.03,.57,footprint));
+ vec3 glint=water_glint(ray,footprint)*(.39+.61*sunlit);
+ ALBEDO=mix(body*(1.-fresnel),vec3(.83,.903,.887),foam);
+ EMISSION=(sky*fresnel+glint)*(1.-foam)+body*.095;
+ ROUGHNESS=mix(.195,.79,foam);
+ SPECULAR=.32;
 }

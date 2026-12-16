@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley;
 #include "res://sky_light.gdshaderinc"
+#include "res://water_light.gdshaderinc"
 uniform sampler2D cliff_diff : repeat_enable,filter_linear_mipmap;
 uniform sampler2D cliff_nor_gl : repeat_enable,filter_linear_mipmap;
 uniform sampler2D blocks_diff : repeat_enable,filter_linear_mipmap_anisotropic;
@@ -31,7 +32,12 @@ void vertex(){
   float gust=TIME*2.34+dot((MODEL_MATRIX*vec4(VERTEX,1.)).xz,vec2(.87,1.53));
   VERTEX.xz+=vec2(.084,.035)*VERTEX.y*VERTEX.y*(sin(gust)+.36*cos(1.75*gust));
  }
- if(UV.y>0.){
+ if(UV.x< -1.5){
+  float u=-UV.x-2.;
+  float phase=TIME*3.6-7.5*u+MODEL_MATRIX[3].x*.51;
+  VERTEX.z+=u*(.17*sin(phase)+.058*sin(phase*1.89+UV.y));
+  VERTEX.y+=u*.062*sin(phase+.47);
+ }else if(UV.y>0.){
   // Robe pleats follow the leg underneath, with the belt pinned in place.
   float side=smoothstep(-.156,.156,VERTEX.x)*2.-1.;
   vec2 step_dir=stride_drape.xy*side;
@@ -203,17 +209,26 @@ void fragment(){
   height=.038*rough;
  }
  if(roof){
-  // Individual staggered slate courses, fading out below a pixel.
-  vec2 sl=vec2(n.x>n.z?p.z:p.x,-p.y)*vec2(4.1,4.9);
-  if(COLOR.r>.59) sl=vec2(p.z*5.3,abs(p.x)*3.84);
+  // Project the rows down the pitch and offset alternate courses.
+  // The dormers run perpendicular to the ridge of the main hall.
+  float along=n.x>=n.z?p.z:p.x;
+  float down=n.x>=n.z?abs(p.x):abs(p.z);
+  vec2 sl=vec2(along*3.94,(down*n.y-p.y*max(n.x,n.z))*3.55);
+  vec2 pixel=fwidth(sl);
   sl.x+=.5*mod(floor(sl.y),2.);
   vec2 tile=floor(sl);
   vec2 st=fract(sl);
   float variance=fract(52.982*fract(dot(tile,vec2(.06711056,.00583715))));
-  float lod=1.-smoothstep(.23,1.04,max(fwidth(sl.x),fwidth(sl.y)));
-  float join=smoothstep(.0,.075,min(st.x,1.-st.x))*smoothstep(.0,.13,st.y);
-  base*=.89+lod*(.18+.43*(variance-.5)-.52*(1.-join))+.29*(grain-.5);
-  height+=lod*(.009*st.y+.006*join);
+  float lod=1.-smoothstep(.26,1.04,max(pixel.x,pixel.y));
+  float lip=st.y+.036*abs(st.x-.5)+.038*(variance-.5);
+  float bevel=smoothstep(.01,.093,min(st.x,1.-st.x));
+  float joint=smoothstep(.012,.14,lip)*bevel;
+  float shine=smoothstep(.82,.97,lip)*bevel;
+  float patina=smoothstep(.36,.76,grain+.23*(pores-.5));
+  base=mix(base,base*vec3(.82,1.04,1.08),patina*.58);
+  base*=1.13+.26*(grain-.5)+lod*(.39*(variance-.5)-.54*(1.-joint)+.19*shine);
+  height+=lod*(.014*st.y+.009*joint);
+  rough-=.19*shine*lod;
  }
  if(wood){
   map_uv=map_uv.yx*.44;
@@ -277,6 +292,11 @@ void fragment(){
   rough+=.25*(silk.g-.43);
   NORMAL=relief(VERTEX,NORMAL,silk.g*.0012);
  }
+ float pool_pixel=length(fwidth(p.xz));
+ if(pool && COLOR.a>.107){
+  vec2 tilt=spring_slope(p.xz,TIME,pool_pixel);
+  NORMAL=mat3(VIEW_MATRIX)*normalize(vec3(tilt.x,1.,tilt.y));
+ }
  float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
  float lamp=step(.99,COLOR.r)*step(.88,COLOR.g)*step(.46,COLOR.b)*step(COLOR.b,.56);
  ALBEDO=base*(bridge?1.:mix(.69,1.,smoothstep(0.,.78,p.y)));
@@ -300,7 +320,9 @@ void fragment(){
  if(pool){
   ROUGHNESS=.23;
   SPECULAR=.52;
-  EMISSION=light*(.24+.54*rim)+base*.41;
+  float reflected=water_reflectance(dot(NORMAL,VIEW));
+  ALBEDO*=1.-reflected;
+  EMISSION=light*reflected+base*.27+water_glint(r,pool_pixel);
  }
  // Stone receives sky fill from above and earth bounce below.
  if(kind==2.){
@@ -385,14 +407,40 @@ void fragment(){
   ALBEDO*=.53+.5*pores;
   EMISSION+=vec3(1.68,.326,.032)*pulse*(vein+.19*exp(-seam*9.));
  }
+ if(UV.x< -1.5){
+  vec2 insignia=vec2((-UV.x-2.-.393)*1.95,UV.y-.5);
+  float diamond=abs(insignia.x)+abs(insignia.y);
+  float border=abs(diamond-.264);
+  float aa=clamp(fwidth(diamond)*.5,.001,.085);
+  float gold=1.-smoothstep(.027,.032+aa,border);
+  gold=max(gold,1.-smoothstep(.112,.12+aa,diamond));
+  float fold=.92+.17*cos((-UV.x-2.)*8.+.55*UV.y-TIME*3.6);
+  ALBEDO=mix(COLOR.rgb,vec3(.95,.687,.261),gold)*fold;
+  EMISSION=ALBEDO*.205;
+  ROUGHNESS=.77;
+  METALLIC=0.;
+ }
  float cavity=smoothstep(.07,1.,UV2.x);
  ALBEDO*=1.-.47*cavity;
  EMISSION*=1.-.38*cavity;
+ // Leaded diamond panes. Fade the lattice before subpixel bars shimmer.
+ if(COLOR.a>.915 && COLOR.a<.93){
+  vec2 pane=vec2(n.x>n.z?p.z:p.x,p.y)*vec2(4.9,3.24);
+  vec2 lattice=vec2(pane.x+pane.y,pane.x-pane.y);
+  vec2 aa=fwidth(lattice);
+  vec2 seam=abs(fract(lattice)-.5);
+  float lead=1.-smoothstep(.017,.058+.33*max(aa.x,aa.y),min(seam.x,seam.y));
+  lead*=1.-smoothstep(.22,.76,max(aa.x,aa.y));
+  float glow=.73+.21*grain+.06*sin(1.82*TIME+p.x*5.+p.z);
+  ALBEDO=mix(vec3(.215,.118,.048),vec3(.069,.061,.055),lead);
+  EMISSION=vec3(1.16,.679,.239)*glow*(1.-.91*lead)+light*rim*.16;
+  ROUGHNESS=.21+.48*lead;
+ }
  if(COLOR.a>.93 && COLOR.a<.96){
   float pane=.9+.1*sin(TIME*2.4+dot(MODEL_MATRIX[3].xz,vec2(.87,.35)))+.21*rough;
   ALBEDO=vec3(.44,.21,.06);
   EMISSION=vec3(1.16,.68,.23)*pane;
  }
- if(COLOR.a>.86 && COLOR.a<.93) EMISSION+=vec3(.87,.45,.08);
+ if(COLOR.a>.86 && COLOR.a<.915) EMISSION+=vec3(.87,.45,.08);
 
 }

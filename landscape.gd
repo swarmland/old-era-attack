@@ -24,6 +24,8 @@ func material(path):
  var m=ShaderMaterial.new()
  m.shader=load("res://"+path+".gdshader")
  if path=="riverstone": Surfaces.bind_maps(m,["cliff"])
+ if path=="water":
+  Surfaces.bind(m,"seabed","res://art/surfaces/"+Surfaces.MAPS.soil+"_diff_1k.jpg")
  if path=="meadow":
   Surfaces.bind_maps(m,["turf","soil","pavers"])
   Surfaces.bind(m,"sward","res://art/surfaces/sward.png")
@@ -89,7 +91,7 @@ func setup(world):
  sea.material_override=material("water")
  world.ocean=sea.material_override
  world.ocean.set_shader_parameter("map_extent",Vale.EXTENT)
- for paint in [world.meadow,world.ocean]:
+ for paint in [world.meadow,world.ocean,world.low_meadow]:
   Surfaces.bind(paint,"watershed","res://art/surfaces/watershed.png")
  sea.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  ground.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -159,7 +161,9 @@ func setup(world):
  falling_leaves(world)
  world.add_child(world.grasses)
  world.pasture.build(paths,noise_map)
+ Surfaces.bind(world.pasture.paint,"watershed","res://art/surfaces/watershed.png")
  world.grasses.add_child(world.pasture)
+ world.grasses.add_child(world.pasture.distant)
  tussocks(world)
  undergrowth(world)
  waysides(world)

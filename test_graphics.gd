@@ -16,6 +16,9 @@ func run():
  g.pick=3
  g.start("solo",false)
  var world=g.world
+ for key in ["water","meadow","low_ground","daylight","enamel"]:
+  var shader=load("res://"+key+".gdshader")
+  check(not shader.get_shader_uniform_list().is_empty(),key+" shader compiles with its includes")
  var m=g.sim
  world.fog.fill(Color.WHITE)
  world.reveal_disk(Vector2i(1,1),4)
@@ -65,6 +68,27 @@ func run():
      else: valid_shade=false
   if costume: check(dressed,"Wardrobe mapped on "+model)
   check(valid_shade and shaded,"Baked shading without wind on "+model)
+ var roof_colors={}
+ for kind in ["armory","stable","academy","palace"]:
+  var mesh=world.kit[kind+"0"]
+  var geometry=mesh.surface_get_arrays(0)
+  var cloth=0
+  var pins=0
+  var panes=0
+  var roof={}
+  for i in geometry[Mesh.ARRAY_VERTEX].size():
+   var uv=geometry[Mesh.ARRAY_TEX_UV][i]
+   if uv.x<=-2.:
+    cloth+=1
+    if uv.x==-2.: pins+=1
+   var color=geometry[Mesh.ARRAY_COLOR][i]
+   if color.a>.915 and color.a<.93: panes+=1
+   if color.a>.635 and color.a<.69 and geometry[Mesh.ARRAY_VERTEX][i].z>1.6:
+    roof[color.to_html(false)]=true
+  check(pins>0 and cloth>pins and panes>0,kind+" has anchored cloth and glazed windows")
+  check(mesh.get_surface_count()==1 and mesh.surface_get_array_len(0)==world.kit[kind+"5"].surface_get_array_len(0),kind+" shares one silhouette across factions")
+  if kind!="palace": roof_colors[hash(roof)]=true
+ check(roof_colors.size()==3,"Production roof palettes are distinct from above")
  var span=world.kit.bridge2
  var fixtures=span.surface_get_arrays(0)
  var sockets={}
@@ -111,7 +135,7 @@ func run():
  check(bounded,"Reeds and lilies are culled in short river sections without shadow draws")
  check(world.low_meadow.get_shader_parameter("noise_map")==world.daylight.mesh.material.get_shader_parameter("clouds"),"Both skies share the meadow cloud field")
  var turf=world.pasture
- check(turf.multimesh.instance_count==289 and turf.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,"Pasture stays in a single bounded shadow-free batch")
+ check(turf.multimesh.instance_count==289 and turf.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,"Close grass uses one bounded shadow-free batch")
  check(turf.paint.get_shader_parameter("trails")==world.meadow.get_shader_parameter("trails"),"Grass and roads share their exclusion field")
  var pixels=world.range_map.get_image()
  var clear=true
@@ -223,7 +247,11 @@ func run():
   check(world.meadow.get_shader_parameter("turf_diff").get_width()==(256 if level==0 else 1024),"Surface resolution matches tier")
   var field=world.meadow.get_shader_parameter("watershed")
   check(field==world.ocean.get_shader_parameter("watershed"),"Shallows and strand use the same coast")
+  check(field==turf.paint.get_shader_parameter("watershed") and field==world.low_meadow.get_shader_parameter("watershed"),
+   "Grass habitats follow the same drainage across quality changes")
+  check(world.ocean.get_shader_parameter("seabed")==world.meadow.get_shader_parameter("soil_diff"),"Intertidal gravel shares the beach texture")
   var waves=world.ocean.get_shader_parameter("swell_map")
+  check(waves==world.meadow.get_shader_parameter("swell_map"),"River caustics use the shared wave atlas across tiers")
   check(waves==world.daylight.mesh.material.get_shader_parameter("swell_map"),"Water and reflection rays share wave slopes")
   check(waves.get_width()==(256 if level==0 else 1024),"Wave field follows quality")
   var stonework=world.kit.king0.surface_get_material(0).get_shader_parameter("blocks_diff")
@@ -248,6 +276,7 @@ func run():
  world.render(m,g.me,.016)
  check(world.impacts.lights.size()==3 and world.impacts.lights.all(func(light): return not light.shadow_enabled),"Blast lighting uses a fixed shadowless pool")
  world.render(m,g.me,1.)
+ check(not turf.distant.is_visible_in_tree(),"Wide strategy skips the sparse grass layer")
  check(world.ground_cover.all(func(node): return not node.visible),"Wide strategy view skips tiny grass")
  g.focus=m.u[3].p
  g.camera(.016)
@@ -280,6 +309,7 @@ func run():
  g.camera(.016)
  world.render(m,g.me,.016)
  check(world.models[ally.id].visible and not world.models[ally.id].get_meta("instanced",false),"Zoom restores articulated troops")
+ check(turf.distant.is_visible_in_tree() and not turf.visible,"Zoomed strategy uses only the sparse grass layer")
  check(world.ground_cover.all(func(node): return node.visible and node.visibility_range_end==0.),"Close overhead view uses frustum alone")
  world.cam.projection=Camera3D.PROJECTION_PERSPECTIVE
  world.render(m,g.me,.016)

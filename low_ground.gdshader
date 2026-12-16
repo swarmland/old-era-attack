@@ -5,6 +5,8 @@ uniform sampler2D turf_diff : repeat_enable, filter_linear_mipmap;
 uniform sampler2D soil_diff : repeat_enable, filter_linear_mipmap;
 uniform sampler2D pavers_diff : repeat_enable, filter_linear_mipmap;
 #include "res://citadel.gdshaderinc"
+#include "res://grassland.gdshaderinc"
+uniform sampler2D watershed : repeat_disable,filter_linear_mipmap;
 uniform sampler2D trails : repeat_disable,filter_linear;
 varying vec2 p;
 void vertex(){p=(MODEL_MATRIX*vec4(VERTEX,1.)).xz;}
@@ -14,7 +16,10 @@ void fragment(){
  vec3 grass=texture(turf_diff,p*.244).rgb*vec3(.67,.8,.53);
  vec3 dirt=texture(soil_diff,p*.285).rgb*vec3(1.16,1.,.89);
  vec3 stone=texture(pavers_diff,p*.211).rgb;
- float fleck=texture(noise_map,p*.035).r;
+ float fleck=texture(noise_map,p*.045).r;
+ float moisture=texture(watershed,p/vec2(textureSize(trails,0))+.5).a;
+ vec3 stand=grassland(moisture,fleck,texture(noise_map,p*.34).r);
+ grass*=mix(mix(vec3(1.),vec3(.81,.89,1.21),stand.x),vec3(1.46,1.17,1.27),stand.y);
  float cloud=texture(noise_map,p*.009+TIME*vec2(.003,.001)).r;
  grass*=mix(vec3(.73,.83,.75),vec3(1.09,1.08,.98),smoothstep(.13,.87,fleck));
  float fork=abs(q.y-15.*(1.-smoothstep(9.,69.,q.x)));
@@ -32,9 +37,13 @@ void fragment(){
  float yard_cover;
  land=courtyard(p,land,stone,yard_cover);
  land*=mix(vec3(.63,.71,.83),vec3(1.07,1.02,.96),smoothstep(.2,.68,cloud));
- float ripple=texture(soil_diff,p*vec2(.27,.69)+vec2(0.,TIME*.14)).g;
+ vec2 channel=vec2(p.x-1.45*sin(p.y*.24),p.y);
+ float ripple=texture(noise_map,channel*vec2(.21,.39)+vec2(.021,.24)*TIME).r;
  float shore=bank+.27*(ripple-.5)+.19*(dirt.r-.5);
- vec3 stream=mix(vec3(.046,.236,.295),vec3(.22,.48,.445),smoothstep(.25,2.3,shore));
+ float ford=1.-smoothstep(1.25,3.35,abs(q.y-15.));
+ float shelf=smoothstep(.38,2.39,shore);
+ vec3 stream=mix(vec3(.046,.236,.264),dirt*vec3(.68,.92,.89),.75*shelf+.23*ford);
+ stream+=vec3(.022,.087,.075)*(shelf+ford);
  stream+=.26*(ripple-.46)+.29*smoothstep(.36,.64,ripple)*(1.-smoothstep(.01,.103,abs(shore-2.09)));
  land*=mix(.68,1.,smoothstep(2.32,2.98,shore));
  ALBEDO=mix(stream,land,smoothstep(2.21,2.49,shore));

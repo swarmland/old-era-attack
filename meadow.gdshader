@@ -1,4 +1,7 @@
 shader_type spatial;
+#include "res://water_light.gdshaderinc"
+#include "res://swell.gdshaderinc"
+#include "res://grassland.gdshaderinc"
 #include "res://sky_light.gdshaderinc"
 #include "res://citadel.gdshaderinc"
 uniform sampler2D watershed : repeat_disable,filter_linear_mipmap;
@@ -38,11 +41,20 @@ void fragment(){
  vec3 tuft=min(texture(sward,sward_uv).rgb*vec3(2.32,2.22,2.47),vec3(.87));
  // Pasture, dry thatch and richer low patches on island scale.
  float wet_soil=smoothstep(.045,.96,basin_map.a+(grain-.5)*.31);
- float wild=smoothstep(.05,.97,.46*(1.-wet_soil)+.33*noise(p*.0047)+.21*n);
- vec3 grass=mix(turf,tuft,.48+.22*wet_soil)*mix(vec3(.50,.736,.70),vec3(.956,.883,.758),wild);
- grass=mix(grass,texture(soil_diff,soil_uv*1.09).rgb*.78,smoothstep(.56,.77,split*.42+n*.29+wild*.29)*.38);
- float cushion=smoothstep(.19,.79,.32*n+.68*noise(p*.0127));
- grass*=mix(vec3(.84,.87,.83),vec3(1.11,1.115,1.05),cushion);
+ vec3 stand=grassland(basin_map.a,n,grain);
+ // A second, rotated cut of the bake breaks up repeating rosettes.
+ vec2 cross_uv=mat2(vec2(.81,.59),vec2(-.59,.81))*sward_uv*1.43;
+ vec3 thatch=texture(sward,cross_uv).rgb*vec3(2.57,2.28,2.12);
+ vec3 grass=mix(turf,mix(tuft,thatch,.24+.5*stand.y),.59+.23*stand.z);
+ vec3 dye=mix(vec3(.70,.825,.65),vec3(.55,.719,.683),stand.x);
+ dye=mix(dye,vec3(1.065,.952,.787),stand.y);
+ grass*=dye*mix(.86,1.12,stand.z);
+ // Ripple highlights survive the loss of individual silhouettes at map scale.
+ vec2 breeze=vec2(.83,.55);
+ float wave=noise(wind_uv(p,TIME));
+ float glint=smoothstep(.52,.78,wave)*stand.z;
+ grass+=vec3(.074,.067,.029)*glint;
+ grass=mix(grass,texture(soil_diff,soil_uv*1.09).rgb*.78,smoothstep(.55,.79,split*.53+n*.23+stand.y*.24)*.36);
  // Pebbly strands interrupted by small pockets of salt-tolerant grass.
  float spray=1.-smoothstep(.35,3.4,shore_m+edge*2.6+1.22*(split-.5));
  float strand=spray*(1.-smoothstep(.35,.65,n*.6+.4*grain)*smoothstep(.2,2.2,shore_m));
@@ -59,7 +71,6 @@ void fragment(){
  trail=min(trail,trail_dist);
  float river=length(vec2(p.x-1.45*sin(p.y*.24),p.y-clamp(p.y,-32.,60.)));
  float shore=river+edge*.26;
- float ford=1.-smoothstep(2.9,3.35,abs(q.y-15.));
  float ruts=trail-.78+.29*(grain-.5)+.38*(n-.5);
  float track=1.-smoothstep(.06,.37,abs(ruts));
  float rut=abs(q.y-1.08+.19*(grain-.5)+.32*(n-.5));
@@ -107,50 +118,58 @@ void fragment(){
  vec2 slope=(grass_n*turf_weight*.55+rock_n*stone_weight*.85+dirt_n*(1.-turf_weight-stone_weight)*.71)*vec2(-1.,1.);
  // Bind the broad catchment to the same sun as the fine surface normals.
  vec2 drainage=(basin_map.gb-.5)*1.16;
+ slope+=breeze*(glint*.21+.27*(grain-.5))*turf_weight;
  slope+=drainage*(.96*turf_weight+.28*fork);
  slope=mix(slope,rock_n*vec2(-.67,.67),yard_cover);
  slope=mix(slope,dirt_n*.33,basin);
  slope*=1.-puddle*.87;
  vec2 dpdx=dFdx(p),dpdy=dFdy(p);
  vec3 stream=vec3(0.);
- float ripple=.5,drift=.5;
+ float footprint=length(fwidth(p));
+ float foam=0.;
+ float current=.5;
+ vec3 sky=vec3(0.);
  slope=clamp(slope,vec2(-.45),vec2(.45));
  if(wet>.0){
-  ripple=textureGrad(noise_map,vec2(p.x*.18,p.y*.46+TIME*.16),dpdx*vec2(.18,.46),dpdy*vec2(.18,.46)).r;
-  drift=textureGrad(noise_map,vec2(p.x*.41+sin(p.y*.88)*.075,p.y*.17+TIME*.077),dpdx*vec2(.41,.17),dpdy*vec2(.41,.17)).r;
-  float eddy=textureGrad(noise_map,p*vec2(.85,1.7)+vec2(drift*.34,TIME*.41),dpdx*vec2(.85,1.7),dpdy*vec2(.85,1.7)).r;
-  float foam=smoothstep(.64,.83,ripple*.42+drift*.35+eddy*.23)*(ford*.6+.4);
-  float bend=shore+.22*(drift-.5)+.07*sin(p.y*4.+TIME*1.8);
-  float lace=1.-smoothstep(.01,.076,abs(bend-2.08+.1*sin(4.*TIME+drift*7.)));
-  float light=pow(max(0.,1.-abs(drift-ripple)*6.),5.);
-  stream=mix(vec3(.035,.205,.239),vec3(.157,.465,.389),smoothstep(.4,2.42,shore));
-  stream=mix(stream,vec3(.31,.59,.52),ford*.32)+.08*(ripple-.5);
-  stream=mix(stream,vec3(.87,1.,.92),min(1.,foam*.54+smoothstep(2.12,2.33,bend)*.43+lace*(.12+eddy*.62)+light*.085));
-  // The shelf of wet gravel remains visible through the shallows.
-  vec2 shift=vec2(drift-.5,ripple-.5)*.071;
-  vec3 gravel=textureGrad(soil_diff,p*.47+shift,dpdx*.47,dpdy*.47).rgb*vec3(.66,.93,.91);
-  float shelf=smoothstep(.52,2.31,shore);
-  stream=mix(stream,gravel*(.8+.25*eddy)+light*.16,shelf*.66);
-  stream+=vec3(.22,.31,.23)*smoothstep(.71,.92,eddy)*shelf;
-  vec2 waves=vec2(ripple+drift-1.,drift-ripple)*vec2(.19,.26);
-  waves.x+=(eddy-.5)*.055;
-  waves.y+=.047*sin(p.y*12.+TIME*2.7+ripple*4.);
-  slope=mix(slope,waves,wet);
+  vec4 flow;
+  vec2 tilt=river_slope(noise_map,p,TIME,footprint,flow);
+  slope=mix(slope,-tilt,wet);
+  current=flow.x;
+  float ripple=flow.y;
+  float ford=flow.w;
+  float gravel_bar=clamp(ford+.61*(n-.5)+.29*(grain-.5),0.,1.);
+  float shallows=smoothstep(.38,2.39,shore+.31*(current-.5));
+  // The bottom rises at both crossings. Red light dies away first in
+  // the deeper run, leaving visible gravel in the margins.
+  float depth=mix(1.42,.09,shallows)*(1.-.7*gravel_bar);
+  vec2 bed=p*.51+tilt*min(depth,.73)*.67;
+  vec3 gravel=textureGrad(soil_diff,bed,dpdx*.51,dpdy*.51).rgb;
+  vec3 trans=exp(-depth*vec3(3.65,2.12,1.91));
+  float caustic=clamp((flow.z-.39)*2.6,-.32,1.);
+  vec3 stones=gravel*vec3(.86,.96,.81)*(1.+caustic);
+  stream=mix(vec3(.035,.225,.241),stones,trans);
+  stream+=vec3(.036,.129,.116)*(shallows+.42*gravel_bar)*(1.-trans);
+  stream*=.91+.24*current+.16*(ripple-.5);
+  // Froth gathers against irregular banks and breaks over the fords.
+  float lip=shore+.26*(current-.5)+.12*(ripple-.5);
+  float edge_foam=1.-smoothstep(.01,.094+.25*footprint,abs(lip-2.17));
+  float bubbles=smoothstep(.41,.77,.63*ripple+.37*current);
+  float rapid=smoothstep(.59,.84,.56*ripple+.44*flow.z);
+  foam=clamp(edge_foam*(.12+.68*bubbles)+rapid*(.19+.68*ford)+.27*smoothstep(2.18,2.36,lip),0.,1.);
  }
  vec3 up=normalize(vec3(-slope.x,1.,-slope.y));
  NORMAL=mat3(VIEW_MATRIX)*up;
  vec3 ray=mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL);
- float fresnel=.135+.78*pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
- vec3 sky=vec3(0.);
+ float fresnel=water_reflectance(dot(NORMAL,VIEW));
+ vec3 water=mix(stream*(1.-fresnel),vec3(.81,.894,.857),foam);
+ ALBEDO=mix(land*(.93+.07*n),water,wet);
+ EMISSION=vec3(.47,.58,.68)*puddle*fresnel*.56*(1.-wet);
  if(wet>.001){
-  sky=sky_light(ray,1.6);
-  float canopy=smoothstep(.19,.36,ray.y+.09*drift);
-  sky=mix(vec3(.142,.197,.15)+.119*ripple,sky,canopy);
-  sky+=vec3(1.,.85,.59)*pow(max(0.,dot(ray,normalize(vec3(-.67,.485,.562)))),185.)*1.4;
+  sky=sky_light(ray,1.35+smoothstep(.04,.36,footprint));
+  float canopy=smoothstep(.19,.36,ray.y+.09*current);
+  sky=mix(vec3(.142,.197,.15)+.119*current,sky,canopy);
+  EMISSION+=wet*(stream*.085+(fresnel*sky+water_glint(ray,footprint))*(1.-foam));
  }
-
- ALBEDO=mix(land*(.93+.07*n),stream*(1.-fresnel),wet);
- EMISSION=wet*(stream*.06+fresnel*sky)+vec3(.47,.58,.68)*puddle*fresnel*.56*(1.-wet);
- ROUGHNESS=mix(.94-.28*damp_track-.10*strand-.38*puddle,.29,wet);
- SPECULAR=mix(.15,.46,wet);
+ ROUGHNESS=mix(.94-.28*damp_track-.10*strand-.38*puddle,.225+.55*foam,wet);
+ SPECULAR=mix(.15,.35,wet);
 }

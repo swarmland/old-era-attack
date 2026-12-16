@@ -5,6 +5,7 @@ uniform sampler2D scene : hint_screen_texture, repeat_disable, filter_linear;
 uniform sampler2D depth : hint_depth_texture, repeat_disable, filter_nearest;
 #include "res://range.gdshaderinc"
 #include "res://swell.gdshaderinc"
+#include "res://water_light.gdshaderinc"
 uniform bool terrain_rays=true;
 uniform sampler2D clouds : repeat_enable,filter_linear_mipmap;
 uniform int samples=12;
@@ -93,23 +94,28 @@ vec3 stream_reflection(vec3 color,vec3 p,vec3 wp,mat4 view,mat4 proj,mat4 inv_pr
  float bank=abs(wp.x-1.45*sin(.24*wp.z));
  bool river=abs(wp.y)<.009 && bank<2.27 && wp.z>=-32. && wp.z<60.8 && abs(wp.z)>2.78;
  bool spring=false;
+ vec2 pool=vec2(0.);
  if(abs(wp.y-.04)<.006){
   for(int k=0;k<20;k++){
-   if(distance(wp.xz,springs[k])<2.){spring=true;break;}
+   if(distance(wp.xz,springs[k])<2.){spring=true;pool=wp.xz-springs[k];break;}
   }
  }
  if(!ocean && !river && !spring) return color;
- vec2 drift=wp.xz*vec2(3.6,7.)+vec2(TIME*.33,TIME*.96);
- float wind=sin(drift.x+sin(drift.y))*.017+sin(2.61*drift.y+.83*drift.x)*.007;
- vec3 normal=normalize(mat3(view)*vec3(wind,1.,.014*sin(drift.y*1.64+drift.x*.41)+.007*cos(drift.y*.55)));
+ vec3 normal;
  if(ocean){
   vec3 bands;
   vec2 caustics;
   normal=mat3(view)*ocean_normal(clouds,wp.xz,TIME,true,footprint,bands,caustics);
+ }else{
+  vec4 flow;
+  vec2 slope;
+  if(spring) slope=spring_slope(pool,TIME,footprint);
+  else slope=river_slope(clouds,wp.xz,TIME,footprint,flow);
+  normal=mat3(view)*normalize(vec3(slope.x,1.,slope.y));
  }
  vec3 incoming=ortho>.5?vec3(0.,0.,-1.):normalize(p);
  vec3 dir=reflect(incoming,normal);
- float weight=(spring||ocean?1.:1.-smoothstep(1.84,2.27,bank))*(.29+.62*pow(1.-abs(dot(normal,incoming)),2.));
+ float weight=(spring||ocean?1.:1.-smoothstep(1.84,2.27,bank))*(.12+.83*water_reflectance(-dot(normal,incoming)));
  // A nearby reflection replaces the distant one. Trace the range only
  // for missing rays and at the edge of the screen.
  if(ocean) weight*=.74*(1.-smoothstep(55.,98.,-p.z));

@@ -1,6 +1,7 @@
 extends Node3D
 signal effects_ready(events,visibility)
 signal footstep(hero)
+const Architecture=preload("res://architecture.gd")
 const Landscape=preload("res://landscape.gd")
 const Isles=preload("res://archipelago.gd")
 const ShipModel=preload("res://ship_model.gd")
@@ -252,9 +253,9 @@ func surface_type(k,key):
   if key=="326c74": return .1
  if k=="hoard" and key in ["be691b","ffdd67","de8c1c","ffbc38"]: return .2
  if k=="dragon": return Veyra.SURFACES.get(key,1.)
- if key in ["534f4a","68524a","824a36","304654","3b5261","425866","344959","3c5463"]: return .66
+ if key in ["534f4a","68524a","824a36","304654","3b5261","425866","344959","3c5463"] or Architecture.ROOFS.values().has(key): return .66
  if k=="bridge" and key in ["a99385","ab9689","c3afa0","d2c2ac","e5cc9f"]: return .45
- if key in ["ffbb56","ffea85"]: return .94
+ if key in ["ffbb56","ffea85"]: return .925 if k in Architecture.BUILDINGS else .94
  if key=="ffe965": return .9
  if key in ["ffb733","bc743a","ffe6a4","ffda54","ed9429"]: return .2
  if k=="golem": return .045
@@ -264,13 +265,14 @@ func surface_type(k,key):
  if key=="623a31" and k!="bridge": return 1.
  if key in ["e5cc9f","a99385","d2c2ac","dfcbb2","c3afa0","ab9689"]: return .4
  if key in ["864734","623a31","544038"]: return .6
- if key=="353534": return .8
- if key in ["46526a","8ea5b6","30344b","576473"]: return .8
+ if key in ["353534","46526a","8ea5b6","30344b","576473"]: return .8
  return 1.
 
 # All palettes share geometry. Split the body and leg pivots and calculate
 # face normals once per Blender model, then only recolor each variant.
 func build_meshes(k,data,material):
+ if k in Architecture.BUILDINGS:
+  data=Architecture.new().finish(k,data)
  # Keep the same runtime key for both palette-only and sculpted lineages.
  var first_variant=0
  if k.ends_with("_elf") or k.ends_with("_dwarf"):
@@ -370,6 +372,13 @@ func build_meshes(k,data,material):
       tex.append(corners[int(tri[j])])
      else: tex.append(Vector2(-1,-1))
    arrays[Mesh.ARRAY_TEX_UV]=tex
+  if k in Architecture.HALLS or k=="palace":
+   var banner_uv=PackedVector2Array()
+   for tri in faces:
+    for j in [1,3,2]:
+     var point=data[0][int(tri[j])]
+     banner_uv.append(point[3] if point.size()==4 else Vector2.ZERO)
+   arrays[Mesh.ARRAY_TEX_UV]=banner_uv
   if part==0 and parts.has(2):
    var cloth=PackedVector2Array()
    for tri in faces:
@@ -493,7 +502,7 @@ func _ready():
  pass_material.shader=preload("res://daylight.gdshader")
  pass_material.set_shader_parameter("relief_map",range_map)
  pass_material.set_shader_parameter("clouds",landscape.noise_map)
- for surface in [ocean,pass_material]: Surfaces.bind(surface,"swell_map","res://art/surfaces/swell.png")
+ for surface in [ocean,meadow,pass_material]: Surfaces.bind(surface,"swell_map","res://art/surfaces/swell.png")
  pass_material.render_priority=-120
  screen.material=pass_material
  daylight=mesh_node(screen,Vector3.FORWARD,cam)

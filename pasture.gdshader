@@ -1,11 +1,13 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://grassland.gdshaderinc"
+uniform sampler2D watershed : repeat_disable,filter_linear_mipmap;
 uniform sampler2D surface : repeat_disable,filter_nearest;
 uniform sampler2D trails : repeat_disable,filter_linear;
 uniform sampler2D noise_map : repeat_enable,filter_linear_mipmap;
 uniform vec2 town;
 uniform vec2 center;
-uniform float cell_size;
+uniform float map_cover;
 varying vec3 tint;
 
 float mask(vec2 p){
@@ -25,31 +27,60 @@ float mask(vec2 p){
 
 void vertex(){
  vec2 base=MODEL_MATRIX[3].xz;
- vec2 id=round(base/cell_size);
+ vec2 id=round(base/UV2.x);
  float hash=fract(52.982*fract(dot(id,vec2(.06711056,.00583715))));
  float angle=TAU*hash;
  mat2 rot=mat2(vec2(cos(angle),sin(angle)),vec2(-sin(angle),cos(angle)));
- vec2 offset=rot*UV;
+ // A quarter turn preserves square coverage. Rotate leaves freely.
+ float turn=floor(hash*4.)*PI*.5;
+ vec2 axis=vec2(cos(turn),sin(turn));
+ vec2 offset=mat2(axis,vec2(-axis.y,axis.x))*UV;
  vec2 p=base+offset;
- float falloff=1.-smoothstep(12.,18.5,length(center-p));
- float cover=mask(p)*falloff*(1.-smoothstep(15.,21.,CAMERA_POSITION_WORLD.y));
- vec2 variation=vec2(textureLod(noise_map,p*.029,1.5).r,textureLod(noise_map,p*.118,1.).r);
- float clump=smoothstep(.24,.79,dot(variation,vec2(.58,.42)));
- float height=cover*(.21+1.03*clump);
- float tip=COLOR.b;
- float wind=sin(dot(p,vec2(.62,.41))-TIME*1.93)+.42*sin(dot(p,vec2(1.54,-.61))-TIME*2.47);
- VERTEX.xz=offset+rot*VERTEX.xz*min(1.,height*2.7)+vec2(.042,.029)*wind*tip*tip*height;
- VERTEX.y=VERTEX.y*height-.012;
- float yellow=smoothstep(.4,.9,.51*COLOR.g+.49*variation.x);
- vec3 green=mix(vec3(.32,.405,.161),vec3(.676,.59,.29),yellow);
- float back=max(0.,dot(normalize(CAMERA_POSITION_WORLD-vec3(p.x,.2,p.y)),vec3(.67,-.49,-.56)));
- tint=green*(.72+.39*COLOR.r)*mix(vec3(.41,.49,.35),vec3(1.14,1.12,.98),tip);
- tint+=vec3(.14,.09,.027)*back*back*tip;
+ float radius=length(center-p);
+ float close=(1.-smoothstep(9.,18.5,radius))*(1.-smoothstep(15.,21.,CAMERA_POSITION_WORLD.y));
+ float falloff=close;
+ if(UV2.y>.5){
+  float fill=mix(1.-smoothstep(.24,.95,close),map_cover,PROJECTION_MATRIX[3][3]);
+  falloff=fill*(1.-smoothstep(30.,48.,radius));
+ }
+ float cover=falloff<=0.?0.:mask(p)*falloff;
+ if(cover<=.001){
+  VERTEX=vec3(0.,-.05,0.);
+  tint=vec3(0.);
+ }else{
+  vec2 uv=p/vec2(textureSize(surface,0))+.5;
+  float moisture=textureLod(watershed,uv,0.).a;
+  float patch_noise=textureLod(noise_map,p*.045,1.).r;
+  float grain=textureLod(noise_map,p*.34,2.).r;
+  vec3 stand=grassland(moisture,patch_noise,grain);
+  float seed=1.-step(.75,COLOR.a);
+  float head=1.-step(.25,COLOR.a);
+  float height=cover*(1.-.32*map_cover)*(.49+.92*stand.z+.32*stand.x+.29*stand.y);
+  height*=mix(1.,smoothstep(.12,.74,stand.y+.28*stand.z),seed);
+  float tip=COLOR.b;
+  float light_tip=mix(tip,.47+.53*tip,UV2.y);
+  float gust=textureLod(noise_map,wind_uv(p,TIME),1.).r;
+  float wind=2.4*(gust-.5)+.61*sin(dot(p,vec2(.62,.41))-TIME*1.93)+.42*sin(dot(p,vec2(1.54,-.61))-TIME*2.47);
+  float width=mix(1.+.44*stand.x-.21*stand.y,1.,seed);
+  VERTEX.xz=offset+rot*VERTEX.xz*width*min(1.,height*2.7);
+  VERTEX.xz+=vec2(.049,.029)*(wind+.54)*tip*tip*height;
+  VERTEX.y=VERTEX.y*height-.008;
+  vec3 leaf=mix(vec3(.386,.481,.174),vec3(.283,.423,.194),stand.x);
+  float dry=smoothstep(.14,1.,stand.y*.86+.45*COLOR.g);
+  leaf=mix(leaf,vec3(.69,.612,.328),dry);
+  leaf=mix(leaf,vec3(.96,.806,.466),head*.85);
+  float back=max(0.,dot(normalize(CAMERA_POSITION_WORLD-vec3(p.x,.2,p.y)),vec3(.67,-.49,-.56)));
+  tint=leaf*(.68+.51*COLOR.r)*mix(vec3(.44,.48,.35),vec3(1.23,1.17,1.03),light_tip);
+  tint+=vec3(.075,.066,.032)*tip*smoothstep(.52,.78,gust);
+  tint+=vec3(.18,.129,.038)*back*back*tip;
+ }
 }
 void fragment(){
- NORMAL=mat3(VIEW_MATRIX)*vec3(0.,1.,0.);
+ vec3 up=mat3(VIEW_MATRIX)*vec3(0.,1.,0.);
+ vec3 face=normalize(cross(dFdx(VERTEX),dFdy(VERTEX)));
+ NORMAL=normalize(up+face*.37);
  ALBEDO=tint;
- EMISSION=tint*.105;
- ROUGHNESS=1.;
- SPECULAR=.08;
+ EMISSION=tint*.16;
+ ROUGHNESS=.83;
+ SPECULAR=.12;
 }
