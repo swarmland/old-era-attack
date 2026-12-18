@@ -1,6 +1,6 @@
 extends RefCounted
-const Stream=preload("res://state_stream.gd")
-const Snapshot=preload("res://snapshot.gd")
+const Stream=preload("res://net/state_stream.gd")
+const Snapshot=preload("res://net/snapshot.gd")
 
 # Archived authoritative frames carry both teams' full spells. A POV
 # snapshot exposes only the opposing cast clock, as in TeamView.

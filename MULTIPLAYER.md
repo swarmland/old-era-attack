@@ -16,7 +16,7 @@ The host keeps the roster current on the ordered snapshot channel every 400 ms w
 
 Menu clients authenticate before browsing. The server sends a compact board once per second for up to 60 seconds. Each seat indicates availability, occupancy, a reconnect hold or an available character with a fixed lineage. Only the match phase and remaining selection time accompany the board. Browsing allocates no gameplay stream, reveals no world state and leaves an empty dedicated server idle. Two extra transport connections allow browsing when all eight seats are occupied.
 
-[Seat ranking](matchmaking.gd) runs locally. Held seats count toward a team's human population. King preference takes precedence, followed by smaller team, matching hero role, compatible lineage and preferred banner. Slot order settles remaining ties. Recommendations never move existing players. This is a choice within one addressed session, with no skill ratings or cross-server queue.
+[Seat ranking](net/matchmaking.gd) runs locally. Held seats count toward a team's human population. King preference takes precedence, followed by smaller team, matching hero role, compatible lineage and preferred banner. Slot order settles remaining ties. Recommendations never move existing players. This is a choice within one addressed session, with no skill ratings or cross-server queue.
 
 The host checks the chosen seat and expected lineage again on confirmation. A stale or contested choice refreshes the board on the same connection and needs a fresh selection. The first valid claim uses the same admission path as a direct connection. Command-line clients and automatic reconnects skip browsing. A reconnect still requires the original slot and ticket. During staging the roster includes a bit mask of held seats, with no tickets or deadlines.
 
@@ -35,12 +35,12 @@ The host owns the match at 20 Hz. Clients send requests, never a replacement mat
 
 ## Visibility contract
 
-1. Build one [team view](team_view.gd) per active side from the live simulation. Keep the views read-only. Friendly units and city state are shared within a team.
+1. Build one [team view](net/team_view.gd) per active side from the live simulation. Keep the views read-only. Friendly units and city state are shared within a team.
 2. Retain public score, role, lineage, King survival, fixed landmarks, resource claims and objective information. Mask unseen hero slots with inert records for the scoreboard. Omit unseen mobile enemies and neutral patrols. Visible opponents expose presentation fields through an allowlist.
 3. Send visible hazards without their caster's tracking data. Suppress effects crossing fog if either endpoint is hidden. Send team orders and notices only to the recipients' side.
 4. Run full, incremental and recovery encoding on the filtered view. Never reuse an opposing team's baseline. A unit leaving sight must disappear or become an inert scoreboard entry. A field disappearing from a visible record requires replacement of that record.
 
-When adding a mechanic, decide which values are public, friendly, visible to enemies, or server-only. Use [test_authority.gd](test_authority.gd) for both sides and verify the actual serialized state across sight transitions. Run `make verify` and the [network benchmark](DEVOPS.md#multiplayer-checks).
+When adding a mechanic, decide which values are public, friendly, visible to enemies, or server-only. Use [test_authority.gd](tests/test_authority.gd) for both sides and verify the actual serialized state across sight transitions. Run `make verify` and the [network benchmark](DEVOPS.md#multiplayer-checks).
 
 ## Pause votes
 

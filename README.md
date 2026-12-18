@@ -4,9 +4,9 @@
 
 An original 4v4 fantasy strategy and action prototype for Godot 4.7.2. The Sundered Vale is a single fixed map with [two victory routes](#win-a-match). Tide starts west and Ember starts east.
 
-[![Watch the Old Era Attack gameplay demo featuring Veyra](recordings/promo/dragon.jpg)][demo]
+[![Old Era Attack gameplay with a first-person shooter, settlement building and a mage battle side by side](art/gameplay-demo.jpg)][demo]
 
-**[▶ Watch the 60-second Ultra gameplay trailer][demo]** · [Download the MP4](recordings/promo/Old-Era-Attack-Gameplay.mp4) · [Run a headless agent match](playtest/README.md)
+**[▶ Watch the narrated 4v4 gameplay demo (1:14)][demo]** · [Download the MP4](recordings/promo/Old-Era-Attack-Gameplay.mp4) · [Run a headless agent match](playtest/README.md)
 
 [demo]: https://github.com/swarmland/old-era-attack/raw/refs/heads/main/recordings/promo/Old-Era-Attack-Gameplay.mp4
 
@@ -14,13 +14,13 @@ An original 4v4 fantasy strategy and action prototype for Godot 4.7.2. The Sunde
 
 [Compare the woodland pass](art/craft/compare.html#elder) · [Scenery and portraits](art/craft/compare.html) · [Compare the new lighting](art/valley-light/compare.html) · [Wizard](art/valley-light/play-wizard.png) · [King](art/valley-light/play-king.png) · [Earlier preset comparison](art/alpine/compare.html) · [Dragon breath](art/alpine/ultra-play-dragon-breath.png) · [Spells](art/alpine/ultra-spells.png) · [Graphics settings and benchmarks](#performance)
 
-[Watch the particle comparison](Crownfall-Particles.mp4) for fire, frost, renewal, storm magic, radiant bursts, river crossings and dragon breath. Recreate the seven scripted scenes with `godot --fixed-fps 30 --script render_particles.gd -- latest`. Use `potato` in place of `latest` for the lowest preset. Each run writes 315 numbered frames to `.tmp/particles/<name>/`.
+[Watch the particle comparison](Crownfall-Particles.mp4) for fire, frost, renewal, storm magic, radiant bursts, river crossings and dragon breath. Recreate the seven scripted scenes with `godot --fixed-fps 30 --script tools/render_particles.gd -- latest`. Use `potato` in place of `latest` for the lowest preset. Each run writes 315 numbered frames to `.tmp/particles/<name>/`.
 
-[Watch the 15-second animation comparison](Crownfall-Animations.mp4) for the Warrior, Wizard, Shooter, King and cavalry. The reel drives each rig with scripted movement and combat events. Run `godot --fixed-fps 30 --script render_motion.gd` to capture the current 450 frames in `.tmp/motion-reel/`. A new run replaces those numbered frames.
+[Watch the 15-second animation comparison](Crownfall-Animations.mp4) for the Warrior, Wizard, Shooter, King and cavalry. The reel drives each rig with scripted movement and combat events. Run `godot --fixed-fps 30 --script tools/render_motion.gd` to capture the current 450 frames in `.tmp/motion-reel/`. A new run replaces those numbered frames.
 
-[Compare the playable lineages, troops and guardians](art/cast/index.html) in Godot renders of the previous and current builds. Choose a group and drag across the image. Open the concept sheet or a Godot portrait below the slider. Run `godot --script render_cast.gd -- latest` to reproduce all eight lineups in `.tmp/cast/latest/`. Append group names such as `warriors riders` to render a subset. See the [character pipeline](art/champions/README.md) for source art, rigging, LODs and the motion review.
+[Compare the playable lineages, troops and guardians](art/cast/index.html) in Godot renders of the previous and current builds. Choose a group and drag across the image. Open the concept sheet or a Godot portrait below the slider. Run `godot --script tools/render_cast.gd -- latest` to reproduce all eight lineups in `.tmp/cast/latest/`. Append group names such as `warriors riders` to render a subset. See the [character pipeline](art/champions/README.md) for source art, rigging, LODs and the motion review.
 
-The current build pairs the Blender kit with [bundled surfaces and an HDR sky](art/surfaces/README.md), wind-driven spruces and a mountain range shared by rendering and water reflections. Run `godot --script render_review.gd -- alpine` to capture the staged gameplay views in `.tmp/review/`. Add `potato` after `alpine` to capture the low-end preset. The [walled towns](art/wards/compare.html) and [first visual pass](art/realism/compare.html) comparisons are archived separately.
+The current build pairs the Blender kit with [bundled surfaces and an HDR sky](art/surfaces/README.md), wind-driven spruces and a mountain range shared by rendering and water reflections. Run `godot --script tools/render_review.gd -- alpine` to capture the staged gameplay views in `.tmp/review/`. Add `potato` after `alpine` to capture the low-end preset. The [walled towns](art/wards/compare.html) and [first visual pass](art/realism/compare.html) comparisons are archived separately.
 
 Earlier builds · [30-second trailer](recordings/promo/Old-Era-Attack.mp4) · [Watch the autumn gameplay demo](Crownfall-autumn.mp4) · [Original prototype](Crownfall-demo.mp4)
 
@@ -165,13 +165,13 @@ The King’s camera overlooks 64 additional troops with 24 bursts and 24 trails 
 
 Godot 4.7.2 OpenGL on Apple M5 Pro. Each camera warms up for 30 frames and measures 120. Stationary results average two runs per build with the order reversed on the second pair. Panning used one pair. Frame times varied between launches, especially in the Wizard view. One Potato Wizard run slowed from 11.66 to 12.36 ms. Both presets ran on the same Mac, so these figures do not predict performance on low-end hardware.
 
-Reproduce with `godot --windowed --resolution 1152x720 --fixed-fps 60 --script benchmark.gd -- ultra storm capture`. Replace `ultra` with `potato` or append `pan` for the moving camera. Capture mode explicitly draws each frame and saves the last image per camera to `.tmp/bench/`. The fixed step controls simulation time. Frame timings use elapsed wall time.
+Reproduce with `godot --windowed --resolution 1152x720 --fixed-fps 60 --script tools/benchmark.gd -- ultra storm capture`. Replace `ultra` with `potato` or append `pan` for the moving camera. Capture mode explicitly draws each frame and saves the last image per camera to `.tmp/bench/`. The fixed step controls simulation time. Frame timings use elapsed wall time.
 
 ### Archipelago graphics review
 
 Open the [interactive gallery](art/realism/index.html) locally. Eleven matched cameras compare the previous and current Ultra builds. All seventeen views support Potato and Ultra side by side. The fleet, portrait, knight and Veyra detail shots use staged cameras. The raid includes the HUD. Wind, water and idle motion can differ between captures.
 
-Capture the views with `godot --windowed --resolution 1440x900 --fixed-fps 60 --script render_review.gd -- realism ultra`. Substitute `potato`, `balanced` or `high` for other presets. Copy images out of `.tmp/review` before running another preset.
+Capture the views with `godot --windowed --resolution 1440x900 --fixed-fps 60 --script tools/render_review.gd -- realism ultra`. Substitute `potato`, `balanced` or `high` for other presets. Copy images out of `.tmp/review` before running another preset.
 
 Ocean shelves, loose stone, ground cover and additional trees are decorative. Ultra reuses three shadowless lights for visible spell bursts, merging nearby flashes. Ships share a single mesh per design and team. See the [graphics measurements](art/realism/README.md) for frame costs and limitations.
 
@@ -179,17 +179,17 @@ Ocean shelves, loose stone, ground cover and additional trees are decorative. Ul
 
 The [earlier valley comparison](art/valley-light/compare.html) opens at the fortress gate. Choose **Lamp towers · Ultra** or **Lamp towers · Potato** and drag the divider to see the changes. The new slate lantern roofs and warm windows appear on every setting. Potato uses moving cloud shadows and worn tracks in the ground material. Balanced and higher add trailing ivy, wildflowers, curved reeds and lilies. High and Ultra also sample the cloud field along the camera ray for low-lying mist in perspective views. The river plants use four independently culled sections and never cast shadows.
 
-[Stress test measurements](art/valley-light/lanterns/timings.csv) compare one run per build and preset on an Apple M5 Pro at 1152 × 720 in Godot 4.7.2 OpenGL. Army mean frame time changed from 15.34 to 15.77 ms on Ultra and 14.56 to 14.83 ms on Potato. Army p95 changed from 19.60 to 18.51 ms on Ultra and 17.77 to 19.41 ms on Potato. Run-to-run variation and actual low-end hardware remain worth checking. Reproduce with `godot --windowed --resolution 1152x720 --script benchmark.gd -- ultra storm` or `potato storm`.
+[Stress test measurements](art/valley-light/lanterns/timings.csv) compare one run per build and preset on an Apple M5 Pro at 1152 × 720 in Godot 4.7.2 OpenGL. Army mean frame time changed from 15.34 to 15.77 ms on Ultra and 14.56 to 14.83 ms on Potato. Army p95 changed from 19.60 to 18.51 ms on Ultra and 17.77 to 19.41 ms on Potato. Run-to-run variation and actual low-end hardware remain worth checking. Reproduce with `godot --windowed --resolution 1152x720 --script tools/benchmark.gd -- ultra storm` or `potato storm`.
 
-Compare the previous citadel and landscape on [Ultra](art/valley-light/compare.html#high) and [Potato](art/valley-light/compare.html#low). Both use animated faction banners, inlaid courtyard stone and the same mountain relief map. Potato uses fewer than a fifth of the mountain triangles and skips cliff texture layers. The ground fog softens with distance in perspective views. The minimap still reads the original mask. Reproduce the shots with `godot --windowed --resolution 1152x720 --script render_review.gd -- citadel`.
+Compare the previous citadel and landscape on [Ultra](art/valley-light/compare.html#high) and [Potato](art/valley-light/compare.html#low). Both use animated faction banners, inlaid courtyard stone and the same mountain relief map. Potato uses fewer than a fifth of the mountain triangles and skips cliff texture layers. The ground fog softens with distance in perspective views. The minimap still reads the original mask. Reproduce the shots with `godot --windowed --resolution 1152x720 --script tools/render_review.gd -- citadel`.
 
 [Citadel stress tests](art/valley-light/citadel/timings.csv) used Godot 4.7.2 with OpenGL on an Apple M5 Pro at 1152 × 720. In the army scene, mean frame times went from 15.40 to 15.92 ms on Ultra and 14.49 to 15.09 ms on Potato. The 95th percentile went from 17.70 to 19.86 ms and 17.77 to 19.65 ms respectively. These are one baseline run and averages of two updated runs using `benchmark.gd -- ultra storm` and `benchmark.gd -- potato storm`. Low-end hardware remains untested.
 
-The earlier [valley lighting comparison](art/valley-light/compare.html#valley) uses staged Godot captures with matching cameras. Drag the divider to compare the new mountain snow, valley haze, river shallows and foliage. Wind and water move independently on each run. Reproduce the views with `godot --resolution 1280x720 --script render_review.gd -- valley`.
+The earlier [valley lighting comparison](art/valley-light/compare.html#valley) uses staged Godot captures with matching cameras. Drag the divider to compare the new mountain snow, valley haze, river shallows and foliage. Wind and water move independently on each run. Reproduce the views with `godot --resolution 1280x720 --script tools/render_review.gd -- valley`.
 
 Grass is split into 24 m cells and fades before culling. Distant backdrop trees and buildings skip shadow submission. The water shader rejects bad depth matches and skips the mountain trace where a valid nearby reflection fills the pixel. The HUD builds a single tintable texture from its icon paths. Unit visibility, positions, health and objective status remain live.
 
-[Measured runs](art/valley-light/timings.csv) on an Apple M5 Pro using Godot 4.7.2, OpenGL Compatibility and a 1280 × 720 window. Use `godot --audio-driver Dummy --resolution 1280x720 --script benchmark.gd -- ultra storm` or replace `ultra` with `potato`. The King stress scene adds 64 troops and triggers repeated bursts and trails. Frame times are in milliseconds. Lower is better.
+[Measured runs](art/valley-light/timings.csv) on an Apple M5 Pro using Godot 4.7.2, OpenGL Compatibility and a 1280 × 720 window. Use `godot --audio-driver Dummy --resolution 1280x720 --script tools/benchmark.gd -- ultra storm` or replace `ultra` with `potato`. The King stress scene adds 64 troops and triggers repeated bursts and trails. Frame times are in milliseconds. Lower is better.
 
 | Scene | Mean before → after | p95 before → after | Median draws before → after |
 | --- | ---: | ---: | ---: |
@@ -202,7 +202,7 @@ Ultra averages two run means and two run p95 values for each build, in previous 
 
 ### Earlier alpine combat stress test
 
-Run `godot --script benchmark.gd -- storm ultra` and substitute each preset name. The test uses 30 warmup frames and 120 measured frames per camera at 1280 × 800. The King overlooks 64 additional troops with 24 area bursts and 24 trails requested every eight frames. The Wizard stands near the crossing. The benchmark advances the game by a fixed 1/60 second per frame so the time-based quality reduction stays off. It requests VSync off.
+Run `godot --script tools/benchmark.gd -- storm ultra` and substitute each preset name. The test uses 30 warmup frames and 120 measured frames per camera at 1280 × 800. The King overlooks 64 additional troops with 24 area bursts and 24 trails requested every eight frames. The Wizard stands near the crossing. The benchmark advances the game by a fixed 1/60 second per frame so the time-based quality reduction stays off. It requests VSync off.
 
 | Build | Wizard mean / p95 ms | King mean / p95 ms | King median draws | King median primitives |
 | --- | ---: | ---: | ---: | ---: |
@@ -214,7 +214,7 @@ Run `godot --script benchmark.gd -- storm ultra` and substitute each preset name
 
 These are single local runs on an Apple M5 Pro, Godot 4.7.2, OpenGL Compatibility. The prior build used the same effect injection and scene. Timing varies with system load, particularly around 16.7 ms. Potato reduces submitted geometry by about 88% from the previous build in this fight. Its frame rate on actual low-end hardware remains untested.
 
-Run `godot --headless --script test_graphics.gd` to verify burst limits, visibility, quality recovery and simulation independence. Regenerate the mountain data with `python3 art/bake_range.py` using NumPy. The generated field ships with the game.
+Run `godot --headless --script tests/test_graphics.gd` to verify burst limits, visibility, quality recovery and simulation independence. Regenerate the mountain data with `python3 art/bake_range.py` using NumPy. The generated field ships with the game.
 
 ### Walled towns and river update
 
@@ -252,13 +252,13 @@ The earlier [benchmark results](performance.csv) cover the optimization work pre
 
 The frame test uses 30 warmup frames and 120 measured frames per scene, with a fixed gameplay step and VSync requested off. Frame timings vary with system load. One baseline army run averaged 123 ms despite a 32 ms 95th percentile. The CSV retains that run and one separate Performance mode sample. These measurements cover local play only.
 
-To repeat the comparison on this build, run the following commands from the project root. The standard headless run measures 300 simulation ticks each for the opening, 64 extra mixed troops and a battle with 260 extra soldiers. Compare mean and 95th percentile tick times on the same machine. Each scenario prints a hash of the final units, resources, shrine and pending attacks. [The turn index test](test_turn_index.gd) also compares movement, targeting and combat effects with full scans on every tick. The network run measures compression on changing match states and checks snapshot round trips without connecting to a server.
+To repeat the comparison on this build, run the following commands from the project root. The standard headless run measures 300 simulation ticks each for the opening, 64 extra mixed troops and a battle with 260 extra soldiers. Compare mean and 95th percentile tick times on the same machine. Each scenario prints a hash of the final units, resources, shrine and pending attacks. [The turn index test](tests/test_turn_index.gd) also compares movement, targeting and combat effects with full scans on every tick. The network run measures compression on changing match states and checks snapshot round trips without connecting to a server.
 
 ```sh
-godot --script benchmark.gd
-godot --script benchmark.gd -- fast
-godot --headless --script benchmark.gd
-godot --headless --script benchmark.gd -- network
+godot --script tools/benchmark.gd
+godot --script tools/benchmark.gd -- fast
+godot --headless --script tools/benchmark.gd
+godot --headless --script tools/benchmark.gd -- network
 ```
 
 ## Tactical map
@@ -811,30 +811,60 @@ WASD movement and dashes stay directional. A narrow entrance can still slow a cr
 
 ## Project
 
-- **warrior.gd**, **shooter.gd** and **wizard.gd** define hero races, skills and combat bonuses.
-- **[production.gd](production.gd)** defines city prices, prerequisites, staffing and placement. The King’s production grid and bot rulers read the same catalog. **[test_production.gd](test_production.gd)** verifies the cost and population effects of all eleven orders on both teams.
-- **population.gd** manages spring staffing, population capacity and grain delivery.
-- **stronghold.gd** handles site claims, development, courtyard movement, alarms and assault eligibility.
-- **kingdoms.gd** defines the three city races, troop groups and standing orders.
-- **veyra.gd** poses the boss and hatchlings. **wyrm.gdshader** projects the scale texture in model space and lights each creature independently. The texture ships with the game. Rebuild it with `python3 art/scales.py` in an environment with NumPy.
-- **dragon.gd** runs the northern raid, hatchlings, hoard and timed armor bonus.
-- **guardians.gd** defines camp patrols, pursuit, recovery and special attacks.
-- **vale.gd** defines the terrain routes, deposits, guardians and gathering rules.
-- **[reconnect.gd](reconnect.gd)** manages temporary seat reservations and retry timing.
-- **bots.gd** selects lineups, manages seat handoffs, chooses city investments and assigns AI escorts and shrine runners.
-- **[roster.gd](roster.gd)** defines team membership, player slot IDs, role and race identifiers, and lineage colors. Use `Roster.members(team)` for all four players or `Roster.heroes(team)` for the three field heroes.
-- **[loadouts.gd](loadouts.gd)** handles player seat claims, inheritance, and the ability names, descriptions and cooldowns used by the HUD. The role scripts implement the abilities. **[test_roster.gd](test_roster.gd)** checks both teams and every playable lineage.
-- **commands.gd** defines the action IDs shared by controls, menus, bots and multiplayer. Use `production(index)` to translate a city menu row into an action. Farm construction uses ID 39 because ID 30 orders the whole army to advance.
-- **[navigation.gd](navigation.gd)** runs A* searches on the host when direct steering hits a solid obstacle. It shares grids by clearance and castle access, limits searches to six per simulation tick and keeps routes out of network snapshots. Run `godot --headless --script test_navigation.gd` for movement fixtures.
-- **match.gd** runs the authoritative simulation at 20 ticks per second. Keep unit processing order stable when editing turn planning, targeting, attacks or movement.
-- **[replication.gd](replication.gd)** tracks each remote player's outstanding snapshots, acknowledgements and timeout. The host skips full queues and sends the latest world when space opens. Cosmetic events during missed frames may be skipped.
-- **[state_stream.gd](state_stream.gd)** builds a separate unit delta per active team and sends a complete frame on join, recovery, every two seconds and at victory.
-- **snapshot.gd** defines the shared state sent every second tick under normal conditions. The host sends rally orders separately for each team. Keep the field order compatible with the fixture in **test_protocol.gd**. The host filters visibility in **team_view.gd** before encoding. The renderer uses the same **sight.gd** rules for the fog overlay.
-- **game.gd** handles input, cameras, ENet and bot handoff.
-- **world.gd** builds the meshes and renders combat effects. **gait.gd** poses the limbs, head and rider. **formation.gd** shares the stride cycle with distant troops. **arc.gd** animates the Shooter’s first-person equipment.
-- **landscape.gd** places scenery and builds grass patches and a seamless noise texture. **meadow**, **field**, **horizon**, **water** and **pulse** shaders render the terrain, wind, sky, shoreline and spells. **canopy** and **drift** animate treetops and falling leaves. **enamel** shades the heroes, bridge and mineral deposits. **telegraph.gdshader** draws the shrine, recall and delayed attacks.
-- **hud.gd** lays out match controls. **hud_canvas.gd** draws shared widgets and tooltips, **hud_art.gd** maps portraits and abilities to the four WebP sheets in **ui/**, **hud_icons.gd** defines vector icons and **sound.gd** synthesizes audio.
+`project.godot` starts `main.tscn`, whose script is `game/game.gd`. GDScript and shaders are grouped by responsibility. `game` wires everything together. Presentation (`render`, `hud`, `audio`) reads `sim` and `net`. `sim` depends on nothing outside itself, and `net` depends only on `sim`, so the authoritative rules and the wire format never reach into rendering, interface or input code.
+
+| Directory | Responsibility |
+| --- | --- |
+| `game/` | Orchestration. The main scene script, local input routing, cameras, the King's selection controls and the tutorial. |
+| `sim/` | The authoritative 20 Hz simulation and the rules shared with the HUD, bots and network: roster, command IDs, roles, economy, map and pathfinding. |
+| `net/` | Multiplayer. Team views, snapshots, state streams, replication, seats, reconnects, lobby, pause votes, chat and voice. |
+| `render/` | 3D presentation: world, landscape, characters, animation and effects. `render/shaders/` holds every `.gdshader` and `.gdshaderinc`. |
+| `hud/` | 2D interface: match HUD panels, menus, tactical map, results and icons. |
+| `audio/` | Synthesized sound effects and the adaptive score. |
+| `tools/` | Offline bakes, render reels, benchmarks, balance runs and the renderer smoke check. Run with `godot --script tools/<name>.gd`. |
+| `tests/` | Headless suites. `run_tests.py` runs `tests/test.gd` and every `tests/test_*.gd`. `tests/suite.gd` provides the shared `check()` helper. |
+
+Art, audio and interface assets stay in `art/`, `sfx/`, `music/` and `ui/`. `playtest/` drives headless agent matches.
+
+### Game
+
+- **[game/game.gd](game/game.gd)** owns the match lifecycle, cameras, ENet and bot handoff. Every RPC lives here so node paths and method names stay compatible. **[game/player_input.gd](game/player_input.gd)** routes local keyboard and mouse events into the same `issue` path and command IDs used by remote players.
+- **game/camera_motion.gd** moves the follow and overview cameras. **game/rts_controls.gd** handles the King's unit selection, groups and placement. **game/tutorial.gd** runs the guided lessons.
+
+### Simulation
+
+- **sim/match.gd** runs the authoritative simulation at 20 ticks per second. It extends **sim/turn_index.gd**, the private broad phase. Keep unit processing order stable when editing turn planning, targeting, attacks or movement.
+- **sim/warrior.gd**, **sim/shooter.gd** and **sim/wizard.gd** define hero races, skills and combat bonuses.
+- **[production.gd](sim/production.gd)** defines city prices, prerequisites, staffing and placement. The King’s production grid and bot rulers read the same catalog. **[test_production.gd](tests/test_production.gd)** verifies the cost and population effects of all eleven orders on both teams.
+- **sim/population.gd** manages spring staffing, population capacity and grain delivery.
+- **sim/stronghold.gd** handles site claims, development, courtyard movement, alarms and assault eligibility.
+- **sim/kingdoms.gd** defines the three city races, troop groups and standing orders.
+- **sim/dragon.gd** runs the northern raid, hatchlings, hoard and timed armor bonus.
+- **sim/guardians.gd** defines camp patrols, pursuit, recovery and special attacks.
+- **sim/vale.gd** defines the terrain routes, deposits, guardians and gathering rules.
+- **sim/bots.gd** selects lineups, manages seat handoffs, chooses city investments and assigns AI escorts and shrine runners.
+- **[roster.gd](sim/roster.gd)** defines team membership, player slot IDs, role and race identifiers, and lineage colors. Use `Roster.members(team)` for all four players or `Roster.heroes(team)` for the three field heroes.
+- **[loadouts.gd](sim/loadouts.gd)** handles player seat claims, inheritance, and the ability names, descriptions and cooldowns used by the HUD. The role scripts implement the abilities. **[test_roster.gd](tests/test_roster.gd)** checks both teams and every playable lineage.
+- **sim/commands.gd** defines the action IDs shared by controls, menus, bots and multiplayer. Use `production(index)` to translate a city menu row into an action. Farm construction uses ID 39 because ID 30 orders the whole army to advance.
+- **[navigation.gd](sim/navigation.gd)** runs A* searches on the host when direct steering hits a solid obstacle. It shares grids by clearance and castle access, limits searches to six per simulation tick and keeps routes out of network snapshots. Run `godot --headless --script tests/test_navigation.gd` for movement fixtures.
+- **sim/sight.gd** holds the visibility rules shared by team snapshots, fog and scouting.
+
+### Network
+
+- **[reconnect.gd](net/reconnect.gd)** manages temporary seat reservations and retry timing.
+- **[replication.gd](net/replication.gd)** tracks each remote player's outstanding snapshots, acknowledgements and timeout. The host skips full queues and sends the latest world when space opens. Cosmetic events during missed frames may be skipped.
+- **[state_stream.gd](net/state_stream.gd)** builds a separate unit delta per active team and sends a complete frame on join, recovery, every two seconds and at victory.
+- **net/snapshot.gd** defines the shared state sent every second tick under normal conditions. The host sends rally orders separately for each team. Keep the field order compatible with the fixture in **tests/test_protocol.gd**. The host filters visibility in **net/team_view.gd** before encoding. The renderer uses the same **sim/sight.gd** rules for the fog overlay.
+
+### Presentation
+
+- **render/world.gd** builds the scene and renders combat effects. **render/kit_meshes.gd** turns the Blender kit into palette variants. **render/gait.gd** poses the limbs, head and rider. **render/formation.gd** shares the stride cycle with distant troops. **render/arc.gd** animates the Shooter’s first-person equipment.
+- **render/veyra.gd** poses the boss and hatchlings. **render/shaders/wyrm.gdshader** projects the scale texture in model space and lights each creature independently. The texture ships with the game. Rebuild it with `python3 art/scales.py` in an environment with NumPy.
+- **render/landscape.gd** places scenery and builds grass patches and a seamless noise texture. The **meadow**, **field**, **horizon**, **water** and **pulse** shaders render the terrain, wind, sky, shoreline and spells. **canopy** and **drift** animate treetops and falling leaves. **enamel** shades the heroes, bridge and mineral deposits. **telegraph.gdshader** draws the shrine, recall and delayed attacks.
+- **hud/hud.gd** lays out match controls. **hud/hud_canvas.gd** draws shared widgets and tooltips, **hud/hud_art.gd** maps portraits and abilities to the four WebP sheets in **ui/** and **hud/hud_icons.gd** defines vector icons. **hud/roster_board.gd** draws the Tab field roster.
+- **audio/sound.gd** synthesizes audio and **audio/score.gd** mixes the regional music.
 - **art/Crownfall.blend** contains the editable low-poly models. Blender 5.2 generated it and **kit.json** from **art/forge.py**. The runtime reads the JSON. Regenerating overwrites both files. Preserve manual edits separately.
+
 
 ## Testing
 
@@ -854,9 +884,9 @@ The runner launches each suite in a separate headless process and writes logs un
 To run just the protocol tests or benchmark the simulation with Godot on your PATH, use
 
 ```sh
-godot --headless --script test_protocol.gd
-godot --headless --script benchmark.gd
-godot --headless --script benchmark.gd -- network
+godot --headless --script tests/test_protocol.gd
+godot --headless --script tools/benchmark.gd
+godot --headless --script tools/benchmark.gd -- network
 ```
 
-Run `godot --script preview.gd` with a display to capture the menu and all four roles in `.tmp/`. The scenery export includes a third array of per-vertex occlusion values for scenery and characters in their rest poses. Godot packs these into UV2.x. UV2.y marks crops that bend in the wind. To regenerate the models, run `blender --background --python art/forge.py` after backing up any manual edits to the Blender file and JSON.
+Run `godot --script tools/preview.gd` with a display to capture the menu and all four roles in `.tmp/`. The scenery export includes a third array of per-vertex occlusion values for scenery and characters in their rest poses. Godot packs these into UV2.x. UV2.y marks crops that bend in the wind. To regenerate the models, run `blender --background --python art/forge.py` after backing up any manual edits to the Blender file and JSON.

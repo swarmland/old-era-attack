@@ -1,6 +1,6 @@
 extends SceneTree
-const Match=preload("res://match.gd")
-const Stream=preload("res://state_stream.gd")
+const Match=preload("res://sim/match.gd")
+const Stream=preload("res://net/state_stream.gd")
 const ARCHIVE="res://recordings/squad/"
 const PAUSES=[0,240,1100,2160,2390,2700,3300,3900]
 var pilot=preload("res://playtest/controller.gd").new()

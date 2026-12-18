@@ -20,9 +20,9 @@ Run from the project root. The packaged GLBs already include the clips. Repackin
 
 ```sh
 python3 art/pack_champion.py rig.glb walking.glb running.glb art/champions/soldier.glb
-godot --headless --script bake_formation.gd
-godot --headless --script test_champion.gd
-godot --headless --script test_motion.gd
+godot --headless --script tools/bake_formation.gd
+godot --headless --script tests/test_champion.gd
+godot --headless --script tests/test_motion.gd
 ```
 
 The horse uses the unmodified quadruped rig. Its supplied animation files contained no tracks. The steed controller drives diagonal pairs and rider bounce. Bake again after changing troop skins, held objects, or the mounted pose. This generates four indexed vertex-colour meshes for distant formations.
@@ -32,17 +32,17 @@ Rebuild the royal guards with Python 3.10+ and ImageMagick 7 after changing thei
 ```sh
 python3 art/pack_household.py
 blender --background --factory-startup --python-exit-code 1 --python art/bake_cast.py
-godot --headless --script test_champion.gd
-godot --headless --script test_graphics.gd
+godot --headless --script tests/test_champion.gd
+godot --headless --script tests/test_graphics.gd
 ```
 
 ## Review
 
 ```sh
-godot --windowed --resolution 1440x810 --script render_cast.gd -- latest
-godot --windowed --resolution 1440x810 --script render_cast.gd -- latest portraits
-godot --windowed --resolution 1440x810 --script render_cast.gd -- latest distance
-godot --windowed --resolution 1440x810 --script render_cast.gd -- motion reel
+godot --windowed --resolution 1440x810 --script tools/render_cast.gd -- latest
+godot --windowed --resolution 1440x810 --script tools/render_cast.gd -- latest portraits
+godot --windowed --resolution 1440x810 --script tools/render_cast.gd -- latest distance
+godot --windowed --resolution 1440x810 --script tools/render_cast.gd -- motion reel
 ffmpeg -framerate 30 -i .tmp/cast/motion/%04d.jpg -c:v libx264 -crf 16 -pix_fmt yuv420p -movflags +faststart Crownfall-Cast.mp4
 ```
 

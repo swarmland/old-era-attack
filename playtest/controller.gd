@@ -1,6 +1,6 @@
 extends RefCounted
-const C=preload("res://commands.gd")
-const P=preload("res://production.gd")
+const C=preload("res://sim/commands.gd")
+const P=preload("res://sim/production.gd")
 var locations={
  "spring":Vector2(-438,15),"gold":Vector2(-475,-6),"wood":Vector2(-426,-44),"stone":Vector2(-373,-60),
  "plain":Vector2(-181,149),"grove":Vector2(-120,91),"quarry":Vector2(-81,164),"lake":Vector2(-35,193),
@@ -8,13 +8,13 @@ var locations={
  "gate":Vector2(401,-240),"court":Vector2(407,-240),"king":Vector2(408,-240)}
 const BUILD={"academy":[28,-413,254],"stable":[27,-413,226],"armory":[26,-409,222]}
 const TROOPS={"soldier":21,"archer":22,"scout":23,"cavalry":24,"siege":25}
-var view=preload("res://team_view.gd").new()
+var view=preload("res://net/team_view.gd").new()
 var orders=[]
 var clear={}
 var stage=[0,0,0]
 var intent=["","","",""]
 var training=0
-var navigation=preload("res://navigation.gd").new()
+var navigation=preload("res://sim/navigation.gd").new()
 var last=Vector2.INF
 var destination=Vector2.ZERO
 var counters=[0,0,0,0]

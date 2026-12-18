@@ -30,7 +30,7 @@ Godot 4.7.2 Compatibility on Apple M5 Pro at 1440 × 900. One final run per pres
 Both army runs exceeded the 16.67 ms frame budget for 60 fps at the 95th percentile. The benchmark supplies a fixed time step, so adaptive quality is tested separately in `test_graphics.gd`.
 
 ```sh
-godot --windowed --resolution 1440x900 --script benchmark.gd -- ultra capture pan storm
-godot --windowed --resolution 1440x900 --script benchmark.gd -- potato capture pan storm
-godot --resolution 1440x900 --fixed-fps 60 --script render_review.gd -- realism ultra
+godot --windowed --resolution 1440x900 --script tools/benchmark.gd -- ultra capture pan storm
+godot --windowed --resolution 1440x900 --script tools/benchmark.gd -- potato capture pan storm
+godot --resolution 1440x900 --fixed-fps 60 --script tools/render_review.gd -- realism ultra
 ```

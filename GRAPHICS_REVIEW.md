@@ -7,14 +7,14 @@ This pass follows [the art plan](GRAPHICS_PLAN.md). The comparisons use Godot 4.
 Run these from the project root with Godot on your path. The display-backed checks need a graphics driver. No server or other players are required.
 
 ```sh
-godot --windowed --resolution 1440x900 --audio-driver Dummy --fixed-fps 60 --script render_review.gd -- ultra route
-godot --windowed --resolution 1440x900 --audio-driver Dummy --fixed-fps 60 --script benchmark.gd -- ultra review storm
-godot --windowed --resolution 1440x900 --audio-driver Dummy --fixed-fps 60 --script benchmark.gd -- ultra review storm pan muster
-godot --headless --script benchmark.gd -- muster
+godot --windowed --resolution 1440x900 --audio-driver Dummy --fixed-fps 60 --script tools/render_review.gd -- ultra route
+godot --windowed --resolution 1440x900 --audio-driver Dummy --fixed-fps 60 --script tools/benchmark.gd -- ultra review storm
+godot --windowed --resolution 1440x900 --audio-driver Dummy --fixed-fps 60 --script tools/benchmark.gd -- ultra review storm pan muster
+godot --headless --script tools/benchmark.gd -- muster
 python3 run_graphics.py --route --seconds 3600 --resolution 1440x900
 python3 run_graphics.py --cycle --tier potato --seconds 3600 --resolution 1280x720
 python3 run_graphics.py --cycle --client --adaptive --tier ultra --seconds 3600
-godot --headless --script test_champion.gd -- endurance
+godot --headless --script tests/test_champion.gd -- endurance
 ```
 
 The first command saves 20 staged images in `.tmp/review/`. Preserve a copy outside that folder before changing the build. Compare matching filenames. The simulation is held for these views. Shader time can change wind, glints and water. The route test in the Python launcher is a different test. It exercises the render path without saving any frames. It moves the actors through six locations over 72 seconds, changes presets and lineages every lap, and reruns the same actions with each camera. The separate bot cycle follows the actual match and starts a new one after victory. The simulated client projects one team's snapshots at 4.6× simulation speed and deliberately drops updates. Its frame rate includes the cost of running the host locally.

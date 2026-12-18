@@ -12,7 +12,7 @@ In the [24 revised bot matches](castle-balance.csv), siege won 10 and regicide w
 * For the 14 regicides, the median delay from the eventual winner's first recorded courtyard entry to victory was 13.5 seconds. Six ended within ten seconds. First entry can be an earlier failed attempt. The median from gate breach was 38.5 seconds. A defender needs a reason to start rotating before the King is in danger.
 * In nine of 12 side-swapped pairs the same lineup won both games. In six pairs the finishing method changed. A healthy split of finishes can coexist with a predictable winner. We need to test whether a losing lineup can reverse a rematch by changing its decisions.
 
-These are archived simulations with shared bot policies. The [recorder](balance.gd) samples entry and breach every half second and stores rounded seconds. Reproduce the comparisons with the revised rows, treating −1 as unobserved, grouping by pair, and using the winning side's event times.
+These are archived simulations with shared bot policies. The [recorder](tools/balance.gd) samples entry and breach every half second and stores rounded seconds. Reproduce the comparisons with the revised rows, treating −1 as unobserved, grouping by pair, and using the winning side's event times.
 
 ## Read the opponent
 
@@ -70,7 +70,7 @@ Human backup and rally assignments, shrine duty, an active dragon expedition and
 
 ### Replaying a strategic matchup
 
-Run `godot --headless --script balance.gd -- siege second 0` to let only the second lineup use these decisions. Replace `second` with `first`, `both` or `neither` to isolate the response. The number selects a pair in [balance.gd](balance.gd). Each run swaps sides and keeps the behavior with the lineup. Use `escort` or `intercept` to isolate just one behavior across both teams. Normal games use `both`. The switch exists only in the offline recorder.
+Run `godot --headless --script tools/balance.gd -- siege second 0` to let only the second lineup use these decisions. Replace `second` with `first`, `both` or `neither` to isolate the response. The number selects a pair in [balance.gd](tools/balance.gd). Each run swaps sides and keeps the behavior with the lineup. Use `escort` or `intercept` to isolate just one behavior across both teams. Normal games use `both`. The switch exists only in the offline recorder.
 
 ## Choosing a response at 36:30
 

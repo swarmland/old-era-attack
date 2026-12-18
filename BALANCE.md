@@ -4,9 +4,11 @@ Siege now requires a paid training order for every engine. Earlier match results
 
 ## Role matchups
 
+After aligning Shooter hits with the animated models, Warriors won **18 of 72** endgame duels starting 48 m apart (17 Vanguard, 1 Shade). This falls below the 40–60% target. At 2.8 m Warriors won 24 of 24 against Shooters. Shooters won 8 of 18 against 40 troops at 48 m, as in the previous run. These tests swap initiative across lineages and aim relative to the target's size. The earlier figures below used the old hitboxes and aim points.
+
 The default eight-bot match finished in **44:34**. This is a single run against a 45-minute target. The duel and army results below measure controlled scenarios, not player win rates.
 
-The table counts wins for the first role. Both sides play every opposing lineage. The opening uses one selected ability or the starting pistol. The next two columns give each side 400 or 3,000 gold and use bot purchases. Only Warriors and Wizards level up. Reproduce the first two columns with `godot --headless --script fight_times.gd -- matrix` and the last with `godot --headless --script test_matchups.gd`.
+The table counts wins for the first role. Both sides play every opposing lineage. The opening uses one selected ability or the starting pistol. The next two columns give each side 400 or 3,000 gold and use bot purchases. Only Warriors and Wizards level up. Reproduce the first two columns with `godot --headless --script tools/fight_times.gd -- matrix` and the last with `godot --headless --script tests/test_matchups.gd`.
 
 | Starting 2.8 m apart | Opening | Level 10 | Level 30 |
 | --- | ---: | ---: | ---: |
@@ -20,7 +22,7 @@ Across the 220 opening and level 10 duels including mirrors, the median duration
 
 ### Field armies
 
-Each [field test](test_matchups.gd) pits one fully equipped hero against five rows. Cavalry leads two rows of soldiers, a row of archers and a final row alternating archers and siege engines. Kings use Siege works, all three races and either Plate or Field drills. A distant formation marches into sight. Closer formations immediately focus the hero. The hero attacks the nearest troop and uses skills without retreating or resupplying. Distances are measured to the front rank.
+Each [field test](tests/test_matchups.gd) pits one fully equipped hero against five rows. Cavalry leads two rows of soldiers, a row of archers and a final row alternating archers and siege engines. Kings use Siege works, all three races and either Plate or Field drills. A distant formation marches into sight. Closer formations immediately focus the hero. The hero attacks the nearest troop and uses skills without retreating or resupplying. Distances are measured to the front rank.
 
 | Hero | Units | Start | Hero wins |
 | --- | ---: | ---: | ---: |
@@ -31,7 +33,7 @@ Each [field test](test_matchups.gd) pits one fully equipped hero against five ro
 | Shooter | 40 | 48 m | 18/18 |
 | Wizard | 45 | 14 m | 24/24 |
 
-The 45-unit Warrior case is an additional size check. These are scripted open-field trials. Unit composition matters. In the separate [elite test](test_king_army.gd), 16 cavalry, eight archers and 16 siege engines won all 66 encounters at 14 m, while 16 soldiers and 24 archers lost all 66.
+The 45-unit Warrior case is an additional size check. These are scripted open-field trials. Unit composition matters. In the separate [elite test](tests/test_king_army.gd), 16 cavalry, eight archers and 16 siege engines won all 66 encounters at 14 m, while 16 soldiers and 24 archers lost all 66.
 
 ## Earlier skill unlocks and pistol starts
 
@@ -43,7 +45,7 @@ Shooters open with only a Swift pistol and 80 gold. A carbine costs 90 and an ex
 
 ### Scripted duels
 
-Run `godot --headless --script fight_times.gd -- matrix`. The [220 results](skill-balance.csv) pair each duel with its result before these changes at 7eda3e8. The opening uses one bot-selected skill or the pistol. The second stage uses 400 gold and level 10 for leveling roles. Fighters start 2.8 m apart. Both sides play every matchup. These tests measure close-range pressure without retreats, terrain or support.
+Run `godot --headless --script tools/fight_times.gd -- matrix`. The [220 results](skill-balance.csv) pair each duel with its result before these changes at 7eda3e8. The opening uses one bot-selected skill or the pistol. The second stage uses 400 gold and level 10 for leveling roles. Fighters start 2.8 m apart. Both sides play every matchup. These tests measure close-range pressure without retreats, terrain or support.
 
 | Matchup | Opening wins | Second-stage wins |
 | --- | --- | --- |
@@ -85,13 +87,13 @@ Vanguard bots now hold Stomp and Axe Dance during Dark Side. Shade keeps its mov
 
 Sunmark protects its owner against the marked target. Stoneguard refreshes a smaller barrier. Shooters start with 350 less HP and gain 100 more HP per passive item, finishing 50 HP ahead at four slots. Opening Shooter wins against Warriors fell from 16 to 12 of 24. Opening Wizards won only 2 of 24 against Shooters, down from 6. With Prism raising the Runekeeper barrier from 16 to 18 HP, geared Warriors beat stationary Shooters in 20 of 24 duels, while geared Warriors and Wizards split their 32 duels evenly.
 
-Run `godot --headless --script fight_times.gd -- shooter` for the separate 2,400-gold test against level 30 heroes. Starting 28 m away and retreating for up to 20 seconds, Shooters won 4 of 24 against Warriors with body aim and 16 with periodic critical aim. Against Wizards those counts were 11 and 20. Stationary Shooters won zero against Warriors at both distances. The value of mobility is substantial.
+Run `godot --headless --script tools/fight_times.gd -- shooter` for the separate 2,400-gold test against level 30 heroes. Starting 28 m away and retreating for up to 20 seconds, Shooters won 4 of 24 against Warriors with body aim and 16 with periodic critical aim. Against Wizards those counts were 11 and 20. Stationary Shooters won zero against Warriors at both distances. The value of mobility is substantial.
 
 The 14 m King army regression still passes all 132 cases. The other distances and mastery comparisons below are historical. In the [December 15 QA run](QA-2026-12-15.md), all 12 side-swapped bot matches finished. They averaged 49:31 against the 45-minute target. Ember won 10, and all 12 ended by regicide. Only one match registered keep damage. Retest how bots escort and intercept paid siege engines before adjusting the cost or durability of the engines.
 
 ## A 40-unit army against one hero
 
-The [King army test](test_king_army.gd) gives the King one focus order in open terrain. The heavy formation has 16 cavalry, 8 archers and 16 trained siege. The cheaper formation has 16 soldiers and 24 archers. Both deploy in five rows of eight. The hero targets the closest troop and uses abilities. The trial runs at 20 Hz with no reinforcements, structures, retreat or resupply.
+The [King army test](tests/test_king_army.gd) gives the King one focus order in open terrain. The heavy formation has 16 cavalry, 8 archers and 16 trained siege. The cheaper formation has 16 soldiers and 24 archers. Both deploy in five rows of eight. The hero targets the closest troop and uses abilities. The trial runs at 20 Hz with no reinforcements, structures, retreat or resupply.
 
 Each column counts army wins across 66 matchups. These cover three King races, both Steel upgrades, four Warrior lineages, four Wizard lineages and three Shooter lineages. Warriors and Wizards have level 30, maximum skill ranks, seven Strength and seven Fortitude purchases, and four forged items. Shooters have four items, maximum armor and maximum upgrades on the carbine and Ember orb. These are deterministic matchups. Human play, alternative builds and terrain can change the outcome.
 
@@ -102,7 +104,7 @@ Each column counts army wins across 66 matchups. These cover three King races, b
 | 17 m | Siege works | 61 | 1 |
 | 14 m | Citadel watch | 0 | 0 |
 
-Run `godot --headless --script test_king_army.gd` for the 14 m regression. Append `-- 10`, `-- 17` or `-- 14 watch` for the comparison runs. At 17 m, the Arcanist won five of six fights against the heavy formation. The one cheaper army win came from Human troops with Field drills against a Wildkeeper.
+Run `godot --headless --script tests/test_king_army.gd` for the 14 m regression. Append `-- 10`, `-- 17` or `-- 14 watch` for the comparison runs. At 17 m, the Arcanist won five of six fights against the heavy formation. The one cheaper army win came from Human troops with Field drills against a Wildkeeper.
 
 ## Earlier balance pass
 
@@ -112,7 +114,7 @@ The Shooter bot now saves the 12 gold needed for one standard refill when buying
 
 ### Controlled duels
 
-Run `godot --headless --script fight_times.gd -- matrix` for all [220 before-and-after duels](hero-balance.csv). Role IDs 0, 1 and 2 mean Warrior, Shooter and Wizard. Lineages 0–3 mean Human, Elf, Dwarf and Orc. Winners 0 and 1 mean A and B regardless of side. A value of −1 means the duel timed out. Each pairing plays both sides. Opening heroes start at level 1. Geared heroes have 400 gold and leveling classes reach level 10. All begin 2.8 m apart, with no resupply, retreat or terrain.
+Run `godot --headless --script tools/fight_times.gd -- matrix` for all [220 before-and-after duels](hero-balance.csv). Role IDs 0, 1 and 2 mean Warrior, Shooter and Wizard. Lineages 0–3 mean Human, Elf, Dwarf and Orc. Winners 0 and 1 mean A and B regardless of side. A value of −1 means the duel timed out. Each pairing plays both sides. Opening heroes start at level 1. Geared heroes have 400 gold and leveling classes reach level 10. All begin 2.8 m apart, with no resupply, retreat or terrain.
 
 | Outcome | Previous | Current |
 | --- | ---: | ---: |
@@ -125,7 +127,7 @@ The five exceptions were two 98-second Vanguard mirrors, two 25.30-second Sunwat
 
 ### Map and workers
 
-Six additional guarded springs bring the total to 16. Four are on the mainland and the other two are on Westwatch and Northreach. The [route tests](test_vale.gd) compare shortest paths from the muster points. After clearing the nearest mainland camps, two starting villagers reach and staff them in about 48 seconds for Tide and 49 seconds for Ember without combat.
+Six additional guarded springs bring the total to 16. Four are on the mainland and the other two are on Westwatch and Northreach. The [route tests](tests/test_vale.gd) compare shortest paths from the muster points. After clearing the nearest mainland camps, two starting villagers reach and staff them in about 48 seconds for Tide and 49 seconds for Ember without combat.
 
 | Spring | Tide | Ember |
 | --- | ---: | ---: |
@@ -136,7 +138,7 @@ In the seven-minute opening probe before the six new springs, draft 3101 vs 0212
 
 ### Final match sample
 
-Run `godot --headless --script balance.gd -- 2` for the two side swaps and `godot --headless --script test.gd -- full` for the standard simulation.
+Run `godot --headless --script tools/balance.gd -- 2` for the two side swaps and `godot --headless --script tests/test.gd -- full` for the standard simulation.
 
 | Tide vs Ember | Duration | Assault unlock, Tide / Ember | Peak population | Finish |
 | --- | ---: | --- | --- | --- |
@@ -149,15 +151,15 @@ Neither city suffered starvation in these runs. Before the western swap the same
 
 Bot Kings now secure a spring first and rank cleared camps by distance from the muster point. Previously, the order in which sites spawned could send a worker into midfield while a closer camp was available. In the opening of draft 3101 vs 0212, the study gap at seven minutes fell from 72 to 34. Both teams had three active claims by then.
 
-Repeat the mirrored games with `godot --headless --script balance.gd -- pace 2 0` and `godot --headless --script balance.gd -- pace 2 1`. Lineup 3101 won by regicide on both sides in 42:21 and 45:52. The standard bot test finished in 43:18. This small sample still leaves a 20–24 second Tide advantage in unlocking the assault in the mirrored games.
+Repeat the mirrored games with `godot --headless --script tools/balance.gd -- pace 2 0` and `godot --headless --script tools/balance.gd -- pace 2 1`. Lineup 3101 won by regicide on both sides in 42:21 and 45:52. The standard bot test finished in 43:18. This small sample still leaves a 20–24 second Tide advantage in unlocking the assault in the mirrored games.
 
-The duel harness now follows the same backup equipment selection as live bots. In `godot --headless --script fight_times.gd -- matrix`, the two late Windrunner vs Runekeeper duels resolved in 59.95 and 58.90 seconds. Of 220 trials, 213 ended within 30–90 seconds. One late Windrunner vs Wildkeeper trial reached the 120-second ceiling after all carried ammunition ran out. This arena has no resupply or recall. The timeout counts as an unresolved duel.
+The duel harness now follows the same backup equipment selection as live bots. In `godot --headless --script tools/fight_times.gd -- matrix`, the two late Windrunner vs Runekeeper duels resolved in 59.95 and 58.90 seconds. Of 220 trials, 213 ended within 30–90 seconds. One late Windrunner vs Wildkeeper trial reached the 120-second ceiling after all carried ammunition ran out. This arena has no resupply or recall. The timeout counts as an unresolved duel.
 
 ## Earlier Shooter armory and supply tests
 
 The equal-gear Shooter duel exhausted the original 120 carbine rounds before either player won. With 24 loaded and 168 in reserve, the opening and geared tests finished in 38.55 and 37.80 seconds. A full refill costs 12 gold, covered by a single 20-gold assist. The free pistol refill gives a player with no gold a way back into play.
 
-Run `godot --headless --script fight_times.gd -- shooter` to repeat the late-game sample. Both sides get 2,400 gold and automated purchases. The leveling opponent reaches 30. Each cell counts Shooter wins in 24 duels covering every opposing lineage on both sides. The accurate variant aims at the head on every fourth carbine round. Movement, defenses and missed shots can change the actual critical rate. The opponent always closes distance.
+Run `godot --headless --script tools/fight_times.gd -- shooter` to repeat the late-game sample. Both sides get 2,400 gold and automated purchases. The leveling opponent reaches 30. Each cell counts Shooter wins in 24 duels covering every opposing lineage on both sides. The accurate variant aims at the head on every fourth carbine round. Movement, defenses and missed shots can change the actual critical rate. The opponent always closes distance.
 
 | Starting separation and Shooter movement | Warrior, body aim | Warrior, mixed aim | Wizard, body aim | Wizard, mixed aim |
 | --- | ---: | ---: | ---: | ---: |
@@ -186,7 +188,7 @@ The close-range test in `test_fights.gd` gives each side 400 gold and spends poi
 
 The close-range arena runs at 20 ticks per second. It starts heroes within melee reach and excludes retreats, terrain, external troops and respawns. All 24 late Warrior versus Shooter pairings across lineages and team sides finished in the 30–90 second window after reducing Knife Motion from 125 every eight seconds to 100 every ten, shortening Swift of Grace to four seconds and limiting the echo to 450. One late Shade versus Shooter sample moved from 26.30 to 30.40 seconds.
 
-In the standard fight sample, eight Warrior duels ran 57.90–87.00 seconds. Seven of eight team fights ended within target. The remaining starting-gear team fight lasted 105.35 seconds. This measures time to wipe the opposing team. First deaths occurred earlier, from 11.75 to 23.05 seconds. Run `godot --headless --script test_fights.gd` for the duration checks and `godot --headless --script fight_times.gd` for individual times.
+In the standard fight sample, eight Warrior duels ran 57.90–87.00 seconds. Seven of eight team fights ended within target. The remaining starting-gear team fight lasted 105.35 seconds. This measures time to wipe the opposing team. First deaths occurred earlier, from 11.75 to 23.05 seconds. Run `godot --headless --script tests/test_fights.gd` for the duration checks and `godot --headless --script tools/fight_times.gd` for individual times.
 
 ## Tide Council playtest
 
@@ -228,7 +230,7 @@ The previous layout kept seven 9 m wide bridges and the same regional deposits. 
 | Trained engine from muster to keep range via bridges | 7:52 | 8:01 |
 | Loaded transport from launch to the enemy flank | 1:39 | 1:41 |
 
-The sea test ends outside the starting towers’ range. It excludes research, assembly, boarding, unloading and the final approach. A single transport carries one engine and loses it if sunk. The [archipelago tests](test_archipelago.gd) check both landings and the assault requirement. A new full-match average remains unmeasured.
+The sea test ends outside the starting towers’ range. It excludes research, assembly, boarding, unloading and the final approach. A single transport carries one engine and loses it if sunk. The [archipelago tests](tests/test_archipelago.gd) check both landings and the assault requirement. A new full-match average remains unmeasured.
 
 The simulations below predate the removal of King powers. Their race win rates include the old active abilities.
 
@@ -246,7 +248,7 @@ Research sets the pace without changing combat damage, movement or respawns. Thr
 
 **Balance remains uneven.** Tide unlocked first in all 12 final games. Ember never unlocked in two, and only one game ended in regicide. Check the two sides' routes to early harvests and the bots' courtyard decisions in follow-up playtests. These are six deterministic drafts played on both sides, with the same bot policies and no naval play. Human teams may contest supply more often, use transports or coordinate an earlier courtyard attack. The sample measures bot pacing and cannot establish a multiplayer win rate.
 
-Run `godot --headless --script balance.gd -- pace` for all six current drafts at 20 Hz, or append a pair ID and swap flag (for example `pace 2 1`) for one orientation. The CSV combines the first trial's tuning pairs 2, 3 and 5 with validation pairs 1, 4 and 6. The final pass repeats all six. Winner 0 is Tide and 1 is Ember. Event times are seconds from match start, with −1 for unobserved events. Breach, entry and palace hit record the earliest occurrence on either side.
+Run `godot --headless --script tools/balance.gd -- pace` for all six current drafts at 20 Hz, or append a pair ID and swap flag (for example `pace 2 1`) for one orientation. The CSV combines the first trial's tuning pairs 2, 3 and 5 with validation pairs 1, 4 and 6. The final pass repeats all six. Winner 0 is Tide and 1 is Ember. Event times are seconds from match start, with −1 for unobserved events. Breach, entry and palace hit record the earliest occurrence on either side.
 
 The following sections preserve earlier experiments. Their map layouts and timings can differ from the current build.
 
@@ -268,7 +270,7 @@ The previous build's 24 recorded matches are the baseline. We tried 22:00 first,
 
 The median remaining buff at first courtyard entry was just five seconds across the 19 games with a kill, counting missed entries as zero. The advantage mostly covers the approach. Hero deaths including Kings changed from 1,794 to 1,788. The standard 46 duels and eight team fights produced identical times to the previous build, with 3v3 fights lasting 30.05–89.80 seconds. A team strong enough to secure the dragon may already be ahead. These bot matches cannot isolate the causal effect of armor or predict human win rates.
 
-[Per-game results](raid-balance.csv) use 0 for West and 1 for East. Times are rounded seconds. A missing event uses −1. The at_ready, at_breach and at_entry columns give remaining Scale seconds at the specified event, or zero if inactive. Run `godot --headless --script balance.gd -- raid 1290 0` for the first pair and repeat through index 11. Substitute 1200 for the baseline or 1320 for the 22:00 trial (indices 0–5). This override only changes the first spawn in the balance harness. Use `godot --headless --script fight_times.gd` to check arena pacing.
+[Per-game results](raid-balance.csv) use 0 for West and 1 for East. Times are rounded seconds. A missing event uses −1. The at_ready, at_breach and at_entry columns give remaining Scale seconds at the specified event, or zero if inactive. Run `godot --headless --script tools/balance.gd -- raid 1290 0` for the first pair and repeat through index 11. Substitute 1200 for the baseline or 1320 for the 22:00 trial (indices 0–5). This override only changes the first spawn in the balance harness. Use `godot --headless --script tools/fight_times.gd` to check arena pacing.
 
 ## Castle assaults after the pathfinding update (previous build)
 
@@ -298,11 +300,11 @@ The first change opened more opportunities for regicide, but West won 10 of 12 t
 
 **Fight pacing.** All 54 standard arena times were unchanged. All eight 3v3 fights finished in 30.05–89.80 seconds.
 
-[Match results](assault-balance.csv) use 0 for West and 1 for East. Breach and entry columns name the attacking team, and −1 means the event did not happen. Times are rounded seconds. Reproduce the final rules with `godot --headless --script balance.gd -- 0` through index 11. Run `test_stronghold.gd` for isolated castle checks and `fight_times.gd` for the arena.
+[Match results](assault-balance.csv) use 0 for West and 1 for East. Breach and entry columns name the attacking team, and −1 means the event did not happen. Times are rounded seconds. Reproduce the final rules with `godot --headless --script tools/balance.gd -- 0` through index 11. Run `test_stronghold.gd` for isolated castle checks and `fight_times.gd` for the arena.
 
 ## Earlier four-kit Warrior auras
 
-The eight team fights in `godot --headless --script fight_times.gd` lasted 30.05–89.80 seconds with a median of 57.18 seconds, previously 56.95. All 46 standard duel times were unchanged. The Warrior cannot benefit from their own aura.
+The eight team fights in `godot --headless --script tools/fight_times.gd` lasted 30.05–89.80 seconds with a median of 57.18 seconds, previously 56.95. All 46 standard duel times were unchanged. The Warrior cannot benefit from their own aura.
 
 The first pass gave Vanguard a bonus throughout combat and Sun Knight healing at any injury level. One team fight lasted 93.30 seconds and another ended in 29.30 seconds. The current bonuses favor different phases of a fight. Vanguard helps open a fight above half HP, Sun Knight rescues allies below half, and Reaver helps finish enemies below a quarter. Stonewarden rewards keeping a formation against distant attacks and slows. These scripted fights do not test large player-led armies.
 
@@ -327,7 +329,7 @@ Reaver's Frenzy now doubles attack speed for 2.5 seconds, with half a second of 
 
 The team fights lasted 31.05–89.30 seconds. Median time to the first elimination rose from 14.55 to 17.03 seconds. The [duels](duel-balance.csv) deliberately start at melee range with body aim, repeated abilities and no deliberate retreat. Warriors still won 22/24 late duels against Shooters and 32/32 against Wizards. This measures survival under pressure. It cannot establish human win rates or the value of fighting from range.
 
-Run `godot --headless --script fight_times.gd -- matrix` for 55 distinct pairings at two stages with sides swapped. Roles 0/1/2 mean Warrior/Shooter/Wizard. Winner 0/1 identifies hero A/B even when swapped. Late heroes spend all available talent points at level ten and use the bot item builds. Omit `-- matrix` for the standard rotation including team fights.
+Run `godot --headless --script tools/fight_times.gd -- matrix` for 55 distinct pairings at two stages with sides swapped. Roles 0/1/2 mean Warrior/Shooter/Wizard. Winner 0/1 identifies hero A/B even when swapped. Late heroes spend all available talent points at level ten and use the bot item builds. Omit `-- matrix` for the standard rotation including team fights.
 
 ### Full matches
 
@@ -335,11 +337,11 @@ The [first six pairs](progression-matches.csv) played on both sides before and a
 
 In the additional six pairs East won 5 of 12 games. Across all 24 current games, West won 10 and East won 14. There were 15 sieges and 9 regicides with a median duration of 26:57.0. This small deterministic sample warrants monitoring side bias in human play.
 
-Run `godot --headless --script balance.gd -- 0` and repeat through pair 11. Winner 0 means West and 1 means East. Blank baseline cells mark the additional fixtures.
+Run `godot --headless --script tools/balance.gd -- 0` and repeat through pair 11. Winner 0 means West and 1 means East. Blank baseline cells mark the additional fixtures.
 
 ## Resurrection timing (previous build)
 
-Both lineups played on each side using the same simulation as the 10× castle setup below. The old clock-based returns are compared with level and equipment timers plus bot rescues. Reproduce with `godot --headless --script balance.gd -- 0` and repeat with pair 1.
+Both lineups played on each side using the same simulation as the 10× castle setup below. The old clock-based returns are compared with level and equipment timers plus bot rescues. Reproduce with `godot --headless --script tools/balance.gd -- 0` and repeat with pair 1.
 
 | Pair | Swap | Before | With rescues | Winner | Route |
 | --- | --- | ---: | ---: | --- | --- |
@@ -362,7 +364,7 @@ The goal is a typical engagement lasting 30–90 seconds, measured from first co
 
 The median first elimination in a team fight was 14.55 seconds. A concentrated attack can still punish an isolated hero. The shortest duel was a fully equipped Warrior against a Shooter starting within melee range.
 
-Run `godot --headless --script fight_times.gd` to print the current matchup, equipment stage, lineage rotation, first elimination and end time. The arena uses 50 ms simulation ticks, continuous body aim, offensive abilities and defensive cooldowns. Fighters start 2.8 m apart and prioritize the lowest remaining health fraction. The rotation sets the first team's lineage index and the other side takes the next index, wrapping within each class. Late builds use the bot shopping list and maximum level where applicable. The round cuts off at 120 seconds. There are no respawns, external troops, terrain, disengagements or deliberate headshots. These are controlled pressure tests. Actual players can kite, take cover, chain blinds or focus fire more effectively.
+Run `godot --headless --script tools/fight_times.gd` to print the current matchup, equipment stage, lineage rotation, first elimination and end time. The arena uses 50 ms simulation ticks, continuous body aim, offensive abilities and defensive cooldowns. Fighters start 2.8 m apart and prioritize the lowest remaining health fraction. The rotation sets the first team's lineage index and the other side takes the next index, wrapping within each class. Late builds use the bot shopping list and maximum level where applicable. The round cuts off at 120 seconds. There are no respawns, external troops, terrain, disengagements or deliberate headshots. These are controlled pressure tests. Actual players can kite, take cover, chain blinds or focus fire more effectively.
 
 ### Castle checks with the new health pools
 
@@ -377,7 +379,7 @@ Each [castle trial](fight-matches.csv) uses pairs 0–3 from `balance.gd` with a
 
 The selected row was closest to the half-hour target while retaining both victory routes. A reinforced castle still falls to three fully equipped heroes left uncontested in the courtyard regression. The side split is a concern. These small deterministic samples cannot establish fairness or player win rates.
 
-**Additional lineups.** After selecting the tuning, pairs 4–7 ran twice each with sides swapped. West and east won four games each, with four sieges and four assassinations. Across all 16 matches using the selected rules, the median was 28:07 with 10 sieges and 6 assassinations. East led 11–5 overall. Run `godot --headless --script balance.gd -- 4` to reproduce both sides of pair 4.
+**Additional lineups.** After selecting the tuning, pairs 4–7 ran twice each with sides swapped. West and east won four games each, with four sieges and four assassinations. Across all 16 matches using the selected rules, the median was 28:07 with 10 sieges and 6 assassinations. East led 11–5 overall. Run `godot --headless --script tools/balance.gd -- 4` to reproduce both sides of pair 4.
 
 ## Earlier balance passes
 
@@ -403,9 +405,9 @@ Defenders have another chance to recall at the instant the gate falls. The norma
 
 **What remains unresolved.** The team that unlocked assault first won all 11 games with a clear lead across the 12 final games. The other game had simultaneous unlocks. Four matches ended before the losing side unlocked assault. In five of eight regicides, seven seconds or less elapsed between the winning team's first recorded courtyard entry and victory. A first entry can also be an unsuccessful attempt. This makes early scouting and a preemptive return important. The side split alone cannot establish fairness. Each of pairs 1 and 2 still favored one side on both runs.
 
-**Other comparisons.** With the original opening on pairs 0 and 2, running only the Shooter escort produced two siege wins in four games. Interception alone produced one. Both active produced zero. This is too small a sample to single out either behavior. The recorder accepts `godot --headless --script balance.gd -- siege escort 2` and `intercept` to repeat these comparisons using current rules.
+**Other comparisons.** With the original opening on pairs 0 and 2, running only the Shooter escort produced two siege wins in four games. Interception alone produced one. Both active produced zero. This is too small a sample to single out either behavior. The recorder accepts `godot --headless --script tools/balance.gd -- siege escort 2` and `intercept` to repeat these comparisons using current rules.
 
-To repeat the final fixtures, run `godot --headless --script balance.gd -- 0` through index 5. Rows labeled `rotation` and `holdout` use the current build. Other rows are historical steps. Times are rounded seconds, −1 means unobserved, and breach and entry are recorded for the attacking side. These are bot tests on a single map.
+To repeat the final fixtures, run `godot --headless --script tools/balance.gd -- 0` through index 5. Rows labeled `rotation` and `holdout` use the current build. Other rows are historical steps. Times are rounded seconds, −1 means unobserved, and breach and entry are recorded for the attacking side. These are bot tests on a single map.
 
 ## Shooter rotations and counterplay
 
@@ -441,7 +443,7 @@ The previous village economy tests produced one siege victory in 12 games. Royal
 
 In the matched games, assault unlock times and dragon captures were unchanged. Pair 1’s first game ended with Ember killing the King while its own keep had 99 HP left. In pair 4’s first game, Tide won by siege without a hero entering the courtyard. The two changes were tested together. The results cannot isolate their individual effects or predict human win rates.
 
-Run `godot --headless --script balance.gd -- 0` with indices 0 through 11 for both sides of each pair. Run `godot --headless --script test_stronghold.gd` for guard clearance, damage progression, interruption and gate spillover. In the CSV, west is Tide (0), east is Ember (1). Breach and entry times refer to attacks by that side. A value of -1 means the event was never observed. Keep HP is the defending side’s remaining health at victory, rounded to an integer and unavailable for archived matches.
+Run `godot --headless --script tools/balance.gd -- 0` with indices 0 through 11 for both sides of each pair. Run `godot --headless --script tests/test_stronghold.gd` for guard clearance, damage progression, interruption and gate spillover. In the CSV, west is Tide (0), east is Ember (1). Breach and entry times refer to attacks by that side. A value of -1 means the event was never observed. Keep HP is the defending side’s remaining health at victory, rounded to an integer and unavailable for archived matches.
 
 ## Earlier village economy
 
@@ -449,13 +451,13 @@ These results predate wood-only farms and the removal of irrigation.
 
 [Population runs](population-results.csv) use the normal 20 Hz simulation. Lineup pairs 0, 2 and 3 with sides swapped had a median of **26:48.5** with the new economy and 1,850 research. At 2,000 research the median for those same games was **29:31**. Tide won all six, so the second round added pairs 1, 4 and 5 from both sides.
 
-Across all **12 games at 2,000 research**, the median was **29:03.5**. Matches lasted 24:54 to 31:50. Tide won 8 and Ember won 4. There were 11 regicide wins and one siege win. This sample favors the courtyard route. Human play and more lineups are needed to measure side and victory route balance. Run `godot --headless --script balance.gd -- 0` and repeat with 1 through 5 for the current build.
+Across all **12 games at 2,000 research**, the median was **29:03.5**. Matches lasted 24:54 to 31:50. Tide won 8 and Ember won 4. There were 11 regicide wins and one siege win. This sample favors the courtyard route. Human play and more lineups are needed to measure side and victory route balance. Run `godot --headless --script tools/balance.gd -- 0` and repeat with 1 through 5 for the current build.
 
-Peak resident counts sampled every ten seconds ranged from 24 to 105. Famine affected 4 of 24 cities and claimed 55 residents in total. Food columns count cumulative deliveries, excluding starting stock. A separate controlled test runs seven farms with no stored water for seven harvests in a 120-person city. It tests delivery capacity without combat or supply disruption. Reproduce it with `godot --headless --script test_population.gd`.
+Peak resident counts sampled every ten seconds ranged from 24 to 105. Famine affected 4 of 24 cities and claimed 55 residents in total. Food columns count cumulative deliveries, excluding starting stock. A separate controlled test runs seven farms with no stored water for seven harvests in a 120-person city. It tests delivery capacity without combat or supply disruption. Reproduce it with `godot --headless --script tests/test_population.gd`.
 
 ## Castle breaches and supply after the dragon update
 
-[Matched results](siege-results.csv) compare the previous dragon build with the revised assault rules. Each build ran the same three lineup pairs on both sides at 20 Hz. Repeat the current games with `godot --headless --script balance.gd -- 0`, replacing 0 with 2 and 3 for the other pairs.
+[Matched results](siege-results.csv) compare the previous dragon build with the revised assault rules. Each build ran the same three lineup pairs on both sides at 20 Hz. Repeat the current games with `godot --headless --script tools/balance.gd -- 0`, replacing 0 with 2 and 3 for the other pairs.
 
 | Measure | Previous | Revised |
 | --- | ---: | ---: |
@@ -474,7 +476,7 @@ Times in the CSV are rounded simulation seconds. The west and east gate, entry a
 
 ## Earlier expanded Vale and castle victories
 
-[Six bot games](stronghold-results.csv) ran at the normal 20 Hz simulation rate using three starting lineups with sides reversed. Use `godot --headless --script balance.gd -- 0`, then repeat with 2 and 3. The timeout is 45 minutes. The CSV uses 0 for Tide and 1 for Ember.
+[Six bot games](stronghold-results.csv) ran at the normal 20 Hz simulation rate using three starting lineups with sides reversed. Use `godot --headless --script tools/balance.gd -- 0`, then repeat with 2 and 3. The timeout is 45 minutes. The CSV uses 0 for Tide and 1 for Ember.
 
 | Pair | First game | Sides swapped |
 | --- | ---: | ---: |
@@ -641,9 +643,9 @@ Each entry counts the wins and appearances of teams that fielded that race in th
 Run these benchmarks from the project root. All three use 20 simulation steps per second and reverse the sides for each matchup.
 
 ```sh
-godot --headless --script balance.gd
-godot --headless --script balance.gd -- control
-godot --headless --script balance.gd -- heroes
+godot --headless --script tools/balance.gd
+godot --headless --script tools/balance.gd -- control
+godot --headless --script tools/balance.gd -- heroes
 ```
 
 The first command runs the 24 mixed pairings. The second tests every pair of Shooter races and every pair of King races with four fixed supporting lineups each. The third tests all six race pairings for each of Warrior and Wizard. The other three roles are all Human, all Elf or all Dwarf. Append `-- 0` to the first command or ` 0` to either of the others for just the opening pairing. Each RESULT line contains one game. SUMMARY includes win methods, games with a breach, median seconds after the first breach in completed games and wins and appearances in Human, Elf, Dwarf, Orc order, omitting Orc where unavailable. The control summary counts only the role that changed. The runner exits with a failure if a match reaches 75 minutes without a winner. On any timeout, the overall mean and median are null. The completed-game mean is reported separately.

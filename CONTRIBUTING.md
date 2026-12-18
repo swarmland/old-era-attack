@@ -14,9 +14,10 @@ Setup creates a local virtual environment in `.tmp/lint-env`. Repeat it after ch
 ## Making changes
 
 - Keep changes focused. Use one space per GDScript nesting level to match the project, snake_case for functions and variables, and uppercase names for numeric constants. Give preloaded scripts descriptive PascalCase names.
-- Keep authoritative rules in the simulation. Input, HUD and bots should use the same command IDs from `commands.gd`. Preserve the 20 Hz simulation and unit update order unless deliberately changing behavior.
-- For multiplayer changes, read [Multiplayer authority](MULTIPLAYER.md) and review `team_view.gd`, `replication.gd`, `state_stream.gd`, `snapshot.gd` and the RPCs in `game.gd`. Update the protocol and loopback tests, bump `Replication.VERSION` for incompatible changes, and document the upgrade. Keep team-only data out of shared snapshots.
-- Add a regression case near the affected system. New root-level `test_*.gd` scripts should extend SceneTree, print a line beginning with `PASS ` for each successful check and exit nonzero on failure. Keep default tests offline. Register any new network-only suite as opt-in in `run_tests.py`.
+- Put code in the directory that owns its responsibility (see the [project map](README.md#project)): `game/` for orchestration and input, `sim/` for authoritative rules, `net/` for multiplayer, `render/` and `render/shaders/` for 3D presentation, `hud/` for the interface, `audio/` for sound, `tools/` for offline scripts and `tests/` for suites. Simulation code must not depend on `render/`, `hud/` or `audio/`. Reference scripts and shaders by their full `res://` path.
+- Keep authoritative rules in the simulation. Input, HUD and bots should use the same command IDs from `sim/commands.gd`. Preserve the 20 Hz simulation and unit update order unless deliberately changing behavior.
+- For multiplayer changes, read [Multiplayer authority](MULTIPLAYER.md) and review `net/team_view.gd`, `net/replication.gd`, `net/state_stream.gd`, `net/snapshot.gd` and the RPCs in `game/game.gd`. Keep every RPC on the game node so node paths and method names stay compatible. Update the protocol and loopback tests, bump `Replication.VERSION` for incompatible changes, and document the upgrade. Keep team-only data out of shared snapshots.
+- Add a regression case near the affected system. New `tests/test_*.gd` scripts should extend `"res://tests/suite.gd"` (or SceneTree), print a line beginning with `PASS ` for each successful check and exit nonzero on failure. Keep default tests offline. Register any new network-only suite as opt-in in `run_tests.py`.
 - For balance changes, compare the same lineups from both sides and record the results in [BALANCE.md](BALANCE.md). For rendering changes, inspect Ultra and Potato with the same camera views.
 - Keep source art, generated files and attribution together. Document the origin and license of new materials. Exclude local logs, caches and unrelated generated captures.
 
@@ -24,17 +25,17 @@ Setup creates a local virtual environment in `.tmp/lint-env`. Repeat it after ch
 
 Use the shared modules instead of adding a second role switch to the menus or networking code.
 
-1. Use `Roster.Race` for lineage IDs. Preserve the existing order in `roster.gd`. Keep the playable subset in the relevant role’s title list. The menu and host both use `Loadouts.count(role)`.
+1. Use `Roster.Race` for lineage IDs. Preserve the existing order in `sim/roster.gd`. Keep the playable subset in the relevant role’s title list. The menu and host both use `Loadouts.count(role)`.
 2. Implement the role’s behavior and update its ability data. Check the four slots through `Loadouts.skill`, `Loadouts.description` and `Loadouts.cooldown`. For the King, use `Loadouts.lineage(sim, actor)` to read the city’s race.
 3. Route human joins through `Loadouts.take_seat`. A bot can hold a previously claimed seat. A replacement inherits that seat’s lineage and progression.
-4. Update the expected roster counts in `test_roster.gd` and add focused ability tests. Check the character preview, HUD and role guide, then run `make verify`.
+4. Update the expected roster counts in `tests/test_roster.gd` and add focused ability tests. Check the character preview, HUD and role guide, then run `make verify`.
 
 ## Changing city production
 
-- Edit the relevant entry in `Production.CATALOG` for prices, stone surcharges, required buildings and unit types. `Production.FOOD` sets the food cost per recruit. The first ten entries follow the numbered shortcuts. Keep existing command IDs stable in `commands.gd`.
+- Edit the relevant entry in `Production.CATALOG` for prices, stone surcharges, required buildings and unit types. `Production.FOOD` sets the food cost per recruit. The first ten entries follow the numbered shortcuts. Keep existing command IDs stable in `sim/commands.gd`.
 - Use `Production.affordable` for a budget check and `Production.prerequisite_error` for costs, development and technology checks. Neither reserves resources. Use `Production.order` to validate food, population and location and commit the purchase. A rejected order may notify the King but must leave the treasury, population and units intact.
-- Keep strategic priorities and extra treasury reserves in the bot policy. Keep drawing and input hit testing together through `hud.gd`’s `production_row`. Hover text comes from `Production.hint`.
-- For an intentional balance change, update the independent expected prices in `test_production.gd` and the player guide. Run the population, King, map and protocol suites as well as the production tests.
+- Keep strategic priorities and extra treasury reserves in the bot policy. Keep drawing and input hit testing together through `hud/hud.gd`’s `production_row`. Hover text comes from `Production.hint`.
+- For an intentional balance change, update the independent expected prices in `tests/test_production.gd` and the player guide. Run the population, King, map and protocol suites as well as the production tests.
 
 ## Before review
 

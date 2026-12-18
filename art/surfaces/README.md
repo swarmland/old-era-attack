@@ -45,3 +45,13 @@ blender -b --factory-startup -P art/bake_carapace.py
 The linear limestone relief stores XY normals in RG and height over mortar in B. The meadow and limestone tiles cover 4.8 m and the gravel covers 3.8 m. The leaf masks place the stem at the top of the texture. Potato uses procedural branch masks with coverage in red, while higher presets read the baked alpha. The overlapping plates share one texture across the dragon and hatchlings. Their animation parameters remain independent.
 
 Run `make graphics` on a machine with a display after changing shader inputs. A material can link on one graphics driver and exceed the texture limit on another. The Compatibility renderer also reserves slots for engine textures.
+
+## Summit relief
+
+Regenerate `ledge.png` with `godot --headless --path . --script tools/bake_summit.gd`
+after changing the summit profile or fragment mesh. Each pixel samples
+the centre of a cell in summit-local XZ. Red stores sky visibility, green
+measures distance from a fracture, blue varies plate tone and alpha encodes
+stone height above the smooth profile in half metres. Keep all channels
+linear and preserve the original 512 × 512 grid. The grass, body shadows
+and rock material share this data. Foot placement still uses the triangles.

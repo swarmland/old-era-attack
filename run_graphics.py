@@ -32,7 +32,7 @@ def main():
                "--resolution", args.resolution]
     if args.position:
         command.extend(["--position", args.position])
-    command.extend(["--script", "graphics_check.gd", "--", str(args.seconds)])
+    command.extend(["--script", "tools/graphics_check.gd", "--", str(args.seconds)])
     if args.client:
         command.append("--client")
     command.append(args.tier)

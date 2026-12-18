@@ -6,12 +6,12 @@ Local tests on macOS with Godot 4.7.2. This pass builds on the [earlier QA run](
 
 | Area | Reproduction and expected result | Coverage |
 | --- | --- | --- |
-| Shooter input | Click and release between simulation ticks, open a panel, then resume. The buffered click must expire. Tested pause, scoreboard, map, inspection, chat and the build panel. | [Map and controls](test_map.gd) |
-| Window and match changes | Switch applications during a drag or pending shot. Both gestures should stop. Changing matches after a move order should clear its marker. | [Map and controls](test_map.gd) |
-| Wizard channels | Both teams should see healing rain, meditation and drain cues when the caster and target are visible. Hiding the caster or target should hide the cue. Private pulse data stays on the caster's team. | [Forest](test_forest.gd), [graphics](test_graphics.gd) |
-| Summoned mountains | A hidden enemy mountain should neither render nor alter cursor targeting. The edge becomes visible when allied vision reaches it. | [Graphics](test_graphics.gd) |
-| Fang | Finish a tower, wall or vine. The final blow should give no healing. Finishing a soldier should still restore 10% of actual damage dealt. | [Progression](test_progression.gd) |
-| Reflected damage | Die to a reflected hit. The hit must leave the fallen Shooter's charge and hit timer cleared. | [Shooter](test_shooter.gd) |
+| Shooter input | Click and release between simulation ticks, open a panel, then resume. The buffered click must expire. Tested pause, scoreboard, map, inspection, chat and the build panel. | [Map and controls](tests/test_map.gd) |
+| Window and match changes | Switch applications during a drag or pending shot. Both gestures should stop. Changing matches after a move order should clear its marker. | [Map and controls](tests/test_map.gd) |
+| Wizard channels | Both teams should see healing rain, meditation and drain cues when the caster and target are visible. Hiding the caster or target should hide the cue. Private pulse data stays on the caster's team. | [Forest](tests/test_forest.gd), [graphics](tests/test_graphics.gd) |
+| Summoned mountains | A hidden enemy mountain should neither render nor alter cursor targeting. The edge becomes visible when allied vision reaches it. | [Graphics](tests/test_graphics.gd) |
+| Fang | Finish a tower, wall or vine. The final blow should give no healing. Finishing a soldier should still restore 10% of actual damage dealt. | [Progression](tests/test_progression.gd) |
+| Reflected damage | Die to a reflected hit. The hit must leave the fallen Shooter's charge and hit timer cleared. | [Shooter](tests/test_shooter.gd) |
 
 ## Stress runs
 
@@ -32,4 +32,4 @@ Run `python3 run_graphics.py --client --seconds 750` with a local display. The d
 
 ### Open observation
 
-One 128-second client run reported eight ObjectDB instances still allocated on exit. Two more 128-second runs with verbose logging completed without that warning, as did the full-match run. The affected object types are unknown. If it recurs, run Godot with `--verbose --script graphics_check.gd -- 128 --client` and retain the shutdown log.
+One 128-second client run reported eight ObjectDB instances still allocated on exit. Two more 128-second runs with verbose logging completed without that warning, as did the full-match run. The affected object types are unknown. If it recurs, run Godot with `--verbose --script tools/graphics_check.gd -- 128 --client` and retain the shutdown log.

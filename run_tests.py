@@ -30,13 +30,14 @@ def main():
         parser.error("Set GODOT to the path of the Godot executable.")
     logs = ROOT / ".tmp" / "tests"
     logs.mkdir(parents=True, exist_ok=True)
-    suites = [ROOT / "test.gd", *sorted(ROOT.glob("test_*.gd"))]
+    tests = ROOT / "tests"
+    suites = [tests / "test.gd", *sorted(tests.glob("test_*.gd"))]
     if not args.network:
-        suites.remove(ROOT / "test_comms.gd")
+        suites.remove(tests / "test_comms.gd")
     failed = []
     total = 0
     for suite in suites:
-        command = [args.godot, "--headless", "--script", suite.name]
+        command = [args.godot, "--headless", "--script", suite.relative_to(ROOT).as_posix()]
         full = args.full and suite.name == "test.gd"
         if full:
             command.extend(["--", "full"])

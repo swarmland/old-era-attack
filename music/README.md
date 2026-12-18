@@ -17,7 +17,7 @@ The score follows the hero, or the camera for the King and eagle view. Staying i
 
 After 112 peaceful seconds in one region, the music settles into Stillwater for 48 seconds. This cycle is 32 seconds shorter than the score, so different passages surface on successive stays. Moving into a new region or building combat pressure brings the local theme back. The client samples visible hits within 32 m ten times per game second. Repeated damage brings in Pursuit and then Siege. A lull lets both recede.
 
-Use `godot --headless --script test_score.gd` to check timing, region changes, interludes, combat visibility, loop boundaries and mute behavior.
+Use `godot --headless --script tests/test_score.gd` to check timing, region changes, interludes, combat visibility, loop boundaries and mute behavior.
 
 ## Rebuild on macOS
 

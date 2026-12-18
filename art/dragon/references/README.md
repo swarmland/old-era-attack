@@ -39,7 +39,7 @@ The reference still has finer creases around the mouth and more irregular leathe
 From the project root with a graphical Godot build, run
 
 ```sh
-godot --resolution 1440x900 --fixed-fps 30 --script render_veyra.gd
+godot --resolution 1440x900 --fixed-fps 30 --script tools/render_veyra.gd
 ```
 
 Compare `.tmp/scale-review/latest/alpine.png` and `raid.png` with the rows above. Inspect the other angles for clipping and silhouette changes. Add `-- motion` for the 150-frame attack sequence. Keep the original PNG and previous comparison images fixed.
@@ -53,7 +53,7 @@ The dragon uses five mesh parts and 44,234 triangles, down from 44,328. The comp
 Run the four-hatchling benchmark in a graphical session with vertical sync disabled by the script.
 
 ```sh
-godot --resolution 1440x900 --fixed-fps 30 --script benchmark_veyra.gd
+godot --resolution 1440x900 --fixed-fps 30 --script tools/benchmark_veyra.gd
 ```
 
 Local measurements used Godot 4.7.2 Compatibility on an Apple M5 Pro. Each preset had 30 warm-up frames followed by 120 timed frames. The benchmark measures the full frame during the scripted raid. The table shows the previous build once and the range of two runs with the new mesh and vertex indexing. Lower is faster.

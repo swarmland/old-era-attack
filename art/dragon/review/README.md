@@ -49,10 +49,10 @@ Technical gates for the whole review include clean Godot shader compilation, unc
 Run these commands from the project root with Godot 4.7.2, FFmpeg and NumPy available.
 
 ```sh
-godot --resolution 1440x900 --fixed-fps 30 --script render_veyra.gd -- motion
+godot --resolution 1440x900 --fixed-fps 30 --script tools/render_veyra.gd -- motion
 python3 art/dragon/review/measure.py
-godot --headless --script test_graphics.gd
-godot --headless --script test_dragon.gd
+godot --headless --script tests/test_graphics.gd
+godot --headless --script tests/test_dragon.gd
 ```
 
 The capture script writes the current build to `.tmp/scale-review/latest/`. The originals above were captured before editing the model. The camera cuts from portrait to full body at frame 90. The clip has 150 frames at 30 fps with no HUD. Stills use the Ultra preset except for the Potato comparison. The review uses scripted encounter poses, not live combat. The video combines the original PNG sequence and revised quality-98 JPEG sequence. Pixel checks use the revised frames before video compression.

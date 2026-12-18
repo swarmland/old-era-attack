@@ -7,7 +7,7 @@ import numpy as np
 from bake_range import noise, smooth, soften, write_png
 
 # Two texels per metre. Sample the pixel centre, including the map's gutter.
-SOURCE = (Path(__file__).resolve().parents[1] / "archipelago.gd").read_text()
+SOURCE = (Path(__file__).resolve().parents[1] / "sim" / "archipelago.gd").read_text()
 SIZE = np.array([int(v)*2+12 for v in re.search(r"LIMIT=Vector2\((\d+),(\d+)\)", SOURCE).groups()])
 COASTS = ast.literal_eval(SOURCE.split("const COASTS=")[1].split("\n]")[0] + "]")
 SCALE = 2

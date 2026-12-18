@@ -25,9 +25,9 @@ These are planning estimates for one full-time generalist familiar with Godot an
 
 ## First five days
 
-1. **Baseline.** Extend [render_review.gd](render_review.gd) with saved positions, yaw, pitch, zoom, weather state and a repeatable camera path. Use an identical match seed, orders, animation phase and effect timing. Include the existing HUD in the gameplay comparisons. Pin the requested quality tier for cost measurements and log the actual tier in adaptive runs.
-2. **Light and contact.** Tune [world.gd](world.gd), [daylight.gdshader](daylight.gdshader) and [sky_light.gdshaderinc](sky_light.gdshaderinc) together. Use a warm directional key, cooler sky fill, softer distant contrast and localized contact shading at feet, walls, rocks and roots. Check a dark armored figure in shade and a pale robe in direct sun. Protect detail in both.
-3. **Ground and stone.** In Blender make a modular wall corner, foundation, road shoulder and three rock clusters. Bake normal, roughness and occlusion maps with consistent world scale. Model the edges that break the silhouette. Blend ruts, grit, weeds and damp soil into the road using [field.gdshader](field.gdshader). Keep paths visible from the King camera.
+1. **Baseline.** Extend [render_review.gd](tools/render_review.gd) with saved positions, yaw, pitch, zoom, weather state and a repeatable camera path. Use an identical match seed, orders, animation phase and effect timing. Include the existing HUD in the gameplay comparisons. Pin the requested quality tier for cost measurements and log the actual tier in adaptive runs.
+2. **Light and contact.** Tune [world.gd](render/world.gd), [daylight.gdshader](render/shaders/daylight.gdshader) and [sky_light.gdshaderinc](render/shaders/sky_light.gdshaderinc) together. Use a warm directional key, cooler sky fill, softer distant contrast and localized contact shading at feet, walls, rocks and roots. Check a dark armored figure in shade and a pale robe in direct sun. Protect detail in both.
+3. **Ground and stone.** In Blender make a modular wall corner, foundation, road shoulder and three rock clusters. Bake normal, roughness and occlusion maps with consistent world scale. Model the edges that break the silhouette. Blend ruts, grit, weeds and damp soil into the road using [field.gdshader](render/shaders/field.gdshader). Keep paths visible from the King camera.
 4. **Trees, coast and distance.** Group trees by age and species, expose roots at the edge of paths and vary the canopy height. Replace one repeated ridge with broad shelves, erosion channels and talus. Break up the straight beach with inlets, wet stone and shallow water color. Keep visual detail inside existing movement boundaries.
 5. **Review in motion.** Walk the Shooter along the wall, follow the Warrior through tree cover, cast a Wizard area spell at the crossing and pan the King from the city to a 40-unit formation. Compare Ultra and Potato at identical camera positions. If the improvement disappears at normal zoom, revisit shapes and lighting before adding more texture detail.
 
@@ -36,9 +36,9 @@ These are planning estimates for one full-time generalist familiar with Godot an
 ### World, scale and weathering
 
 - Give Tide and Ember distinctive rooflines, masonry and timber construction. Use a common doorway, stair and wall scale. Share material atlases and vary dirt, chipped edges and repairs per instance. Preserve the same playable footprint on both sides.
-- Author mountain silhouettes at three distances. Use real geometry in the playable den, simplified middle ridges and cheap distant silhouettes. Reduce repetition in [ridge.gdshader](ridge.gdshader). Carry the same forms into the water reflection fallback.
+- Author mountain silhouettes at three distances. Use real geometry in the playable den, simplified middle ridges and cheap distant silhouettes. Reduce repetition in [ridge.gdshader](render/shaders/ridge.gdshader). Carry the same forms into the water reflection fallback.
 - Vary foliage by altitude and moisture. Match crown shape and average brightness across detail levels. Use stable distance bands so trees do not blink out when the camera reverses. Preserve trunks at tactical distances.
-- Improve [water.gdshader](water.gdshader) with depth-colored shallows, shore foam driven by the coastline, hull wakes and stable reflections as objects leave the screen. Retain the existing Compatibility renderer for the first milestone. Evaluate an optional higher-end renderer only through a matched test on supported hardware.
+- Improve [water.gdshader](render/shaders/water.gdshader) with depth-colored shallows, shore foam driven by the coastline, hull wakes and stable reflections as objects leave the screen. Retain the existing Compatibility renderer for the first milestone. Evaluate an optional higher-end renderer only through a matched test on supported hardware.
 
 ### Four cameras, four different priorities
 
@@ -49,11 +49,11 @@ These are planning estimates for one full-time generalist familiar with Godot an
 | Shooter | Articulated gloves, sleeves, prop materials and natural transitions between movement states | Sprint, crouch, switch equipment and cross the bridge. Check near-camera clipping, arm stretch and excessive camera movement. |
 | King | Unit silhouettes, formation spacing, banner movement and age-specific architecture | Select archers among infantry, follow cavalry and identify siege at maximum zoom. Preserve team colors in shadow. |
 
-Keep the shared skeleton and private actor poses in [champion.gd](champion.gd). Prototype Blender-authored movement clips on one rig, then layer procedural aiming and hand placement over them. Check [gait.gd](gait.gd) and [formation.gd](formation.gd) for synchronized motion across ranks. Offset idle and walk cycles while preserving the timing of gameplay events. Use the close model where players can see faces and fingers. Spend the distant model budget on readable shapes.
+Keep the shared skeleton and private actor poses in [champion.gd](render/champion.gd). Prototype Blender-authored movement clips on one rig, then layer procedural aiming and hand placement over them. Check [gait.gd](render/gait.gd) and [formation.gd](render/formation.gd) for synchronized motion across ranks. Offset idle and walk cycles while preserving the timing of gameplay events. Use the close model where players can see faces and fingers. Spend the distant model budget on readable shapes.
 
 ### Dragon and combat
 
-- Inspect the current joint chain in [veyra.gd](veyra.gd). Sculpt a continuous transition from chest to shoulder to wing. Vary scale size by anatomy, break up the wing edge and add membrane tension between fingers. Reduce the bright seam beneath the throat. Test a silhouette render before further texture work.
+- Inspect the current joint chain in [veyra.gd](render/veyra.gd). Sculpt a continuous transition from chest to shoulder to wing. Vary scale size by anatomy, break up the wing edge and add membrane tension between fingers. Reduce the bright seam beneath the throat. Test a silhouette render before further texture work.
 - Animate breath through the ribs, jaw and throat. Lead turns with the eyes and neck, then shoulders, hips and tail. Give landings a compressed pose and visible weight transfer. Keep claws planted during recovery. Tie the breath warning, attack and damage window to the same simulation event.
 - Give each effect a readable anticipation, impact and decay. Use small dust, leaf or water responses at contact. Reserve bright highlights for meaningful hits, kills and level-ups. When the particle budget fills, drop decorative sparks first. Always draw hazard boundaries, team markers and cast warnings.
 
@@ -68,10 +68,10 @@ The local December 15 review recorded these figures on an Apple M5 Pro at 1440 Ã
 | Potato Wizard on the same Mac | 8.27 / 10.63 ms | 12 ms |
 | Potato army on the same Mac | 11.50 / 16.65 ms | 18 ms |
 
-- Use [benchmark.gd](benchmark.gd) for stationary and moving views. Match the review's 90 warmup and 300 measured frames, three runs each. Extend the harness if needed. Report medians of run means and p95 values, p99, draw calls, memory and tier changes. The army view has little spare time. Recover cost through batching, culling and simpler distant shadows before adding expensive passes.
+- Use [benchmark.gd](tools/benchmark.gd) for stationary and moving views. Match the review's 90 warmup and 300 measured frames, three runs each. Extend the harness if needed. Report medians of run means and p95 values, p99, draw calls, memory and tier changes. The army view has little spare time. Recover cost through batching, culling and simpler distant shadows before adding expensive passes.
 - Add a separate stress case with **90 residents per side**, all heroes, water, spells and siege. Measure rendering and simulation separately. Verify that no preset changes the simulation result. Keep HUD resolution native. On a real lower-end machine, target p95 below 33.3 ms at 1280 Ã— 720 on Potato. Record the hardware and leave that target unverified until tested.
 - Run a 60-minute camera cycle through all four roles. Include rapid zoom, occluded heroes, equipment swaps, repeated respawns and shoreline turns. Check for stretched triangles, flicker, missing scenery, growth in node counts and shader failures. Log the frame, actor, pose, camera and detail tier on abnormal mesh bounds. Review the surrounding frames visually.
-- Use [run_graphics.py](run_graphics.py) and [test_graphics.gd](test_graphics.gd) alongside the live runs. Keep fixed-tier numbers separate from adaptive tests. The previous high-resolution run sometimes dropped to Balanced.
+- Use [run_graphics.py](run_graphics.py) and [test_graphics.gd](tests/test_graphics.gd) alongside the live runs. Keep fixed-tier numbers separate from adaptive tests. The previous high-resolution run sometimes dropped to Balanced.
 
 ## How to decide whether the improvement is significant
 
