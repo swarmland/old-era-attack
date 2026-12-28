@@ -1,0 +1,33 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Level seven locks a 24 second timer
+PASS Fatal damage still gives one impact cue
+PASS A body cannot sustain combat music after its hit flash expires
+PASS Posthumous level change leaves deadline alone
+PASS Natural revival restores the hero on schedule
+PASS Shooter gear determines delay without granting levels
+PASS East spawn is also on the shrine
+PASS Client coordinates cannot fake pickup range
+PASS Enemies and Kings cannot take the body
+PASS Picking up interrupts recall
+PASS Recall cannot bypass transport
+PASS Second rescuer cannot steal the body
+PASS Wrong shrine does not revive
+PASS Manual drop leaves the body in place
+PASS Delivery immediately restores hero at own shrine
+PASS Immediate delivery clears fatal impact and previous attack delay
+PASS Delivery preserves progression and consumes one death
+PASS Carrier is released
+PASS Construction protects the revival area
+PASS Carrier death drops the body without extending its timer
+PASS Fallen players cannot rescue
+PASS One teammate per trip
+PASS Timeout in transit revives normally
+PASS Available nearby bot volunteers
+PASS Bot completes a real walk to the shrine
+PASS Network restricts rescue to field roles
+PASS A teammate joining in transit gets the rescue link and timer
+PASS Opponent never gets private rescue state
+PASS Cross-team carrier rejected

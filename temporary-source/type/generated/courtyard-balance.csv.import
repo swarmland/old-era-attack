@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bltpu0stctvmh"
+
+[deps]
+
+files=["res://courtyard-balance.pair.translation", "res://courtyard-balance.swap.translation", "res://courtyard-balance.west.translation", "res://courtyard-balance.east.translation", "res://courtyard-balance.winner.translation", "res://courtyard-balance.method.translation", "res://courtyard-balance.seconds.translation", "res://courtyard-balance.west.translation", "res://courtyard-balance.east.translation", "res://courtyard-balance.west.translation", "res://courtyard-balance.east.translation", "res://courtyard-balance.west.translation", "res://courtyard-balance.east.translation", "res://courtyard-balance.west.translation", "res://courtyard-balance.east.translation"]
+
+source_file="res://courtyard-balance.csv"
+dest_files=["res://courtyard-balance.pair.translation", "res://courtyard-balance.swap.translation", "res://courtyard-balance.west.translation", "res://courtyard-balance.east.translation", "res://courtyard-balance.winner.translation", "res://courtyard-balance.method.translation", "res://courtyard-balance.seconds.translation", "res://courtyard-balance.west.translation", "res://courtyard-balance.east.translation", "res://courtyard-balance.west.translation", "res://courtyard-balance.east.translation", "res://courtyard-balance.west.translation", "res://courtyard-balance.east.translation", "res://courtyard-balance.west.translation", "res://courtyard-balance.east.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

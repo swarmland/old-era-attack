@@ -1,0 +1,4 @@
+".tmp/lint-env/bin/gdlint" .
+./test_arsenal.gd:95: Error: Function-scope preload variable name "snap" is not valid (function-preload-variable-name)
+Failure: 1 problem found
+make: *** [lint] Error 1

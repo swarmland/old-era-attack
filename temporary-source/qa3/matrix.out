@@ -1,0 +1,120 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+Testing 0 15 failures 0 of 0
+Testing 0 17 failures 0 of 50
+Testing 0 20 failures 0 of 100
+Testing 0 24 failures 0 of 150
+Testing 0 55 failures 0 of 200
+Testing 0 57 failures 0 of 250
+Testing 0 60 failures 0 of 300
+Testing 0 64 failures 0 of 350
+Testing 0 109 failures 0 of 400
+Testing 0 112 failures 0 of 450
+Testing 0 115 failures 0 of 500
+Testing 0 118 failures 0 of 550
+FAIL 0 from 118 (-22.61229, 30.987) to  15 gold (-23.0, -14.0) reached (-21.91274, 20.45478) gap 34.4719276428223 searches 74
+Testing 0 146 failures 1 of 600
+Testing 0 149 failures 1 of 650
+Testing 0 152 failures 1 of 700
+Testing 0 155 failures 1 of 750
+FAIL 0 from 155 (22.00132, -34.79029) to  55 gold (23.0, 14.0) reached (22.14705, -21.10452) gap 35.1148834228516 searches 75
+Testing 0 192 failures 2 of 800
+Testing 0 202 failures 2 of 850
+Testing 0 212 failures 2 of 900
+Testing 0 222 failures 2 of 950
+Testing 0 232 failures 2 of 1000
+Testing 0 242 failures 2 of 1050
+Testing 0 252 failures 2 of 1100
+Testing 0 262 failures 2 of 1150
+Testing 0 272 failures 2 of 1200
+Testing 0 282 failures 2 of 1250
+Testing 0 292 failures 2 of 1300
+Testing 0 302 failures 2 of 1350
+Testing 0 312 failures 2 of 1400
+Testing 0 322 failures 2 of 1450
+Testing 0 332 failures 2 of 1500
+Testing 0 342 failures 2 of 1550
+FAIL 0 from 342 (-476.8603, -5.138714) to  349 tree (-426.0, -44.0) reached (-477.3585, -3.033173) gap 65.6961059570312 searches 67
+FAIL 0 from 342 (-476.8603, -5.138714) to  398 gold (-499.0, -324.0) reached (-215.7722, -166.1248) gap 324.256927490234 searches 1
+FAIL 0 from 342 (-476.8603, -5.138714) to  430 gold (-470.0, -284.0) reached (-215.7722, -166.1248) gap 280.225494384766 searches 1
+Testing 0 349 failures 5 of 1600
+FAIL 0 from 349 (-427.9683, -44.57286) to  430 gold (-470.0, -284.0) reached (-243.2937, -195.8557) gap 243.238876342773 searches 1
+Testing 0 356 failures 6 of 1650
+Testing 0 363 failures 6 of 1700
+Testing 0 370 failures 6 of 1750
+FAIL 0 from 370 (-50.4426, -306.333) to  398 gold (-499.0, -324.0) reached (-116.6032, -86.84306) gap 449.967529296875 searches 1
+FAIL 0 from 370 (-50.4426, -306.333) to  406 tree (-457.0, -340.0) reached (-116.6032, -86.84306) gap 424.215087890625 searches 1
+FAIL 0 from 370 (-50.4426, -306.333) to  414 mountain (-423.0, -305.0) reached (-116.6032, -86.84306) gap 376.126953125 searches 1
+FAIL 0 from 370 (-50.4426, -306.333) to  422 water (-373.0, -332.0) reached (-116.6032, -86.84306) gap 354.741149902344 searches 1
+FAIL 0 from 370 (-50.4426, -306.333) to  438 tree (-404.0, -355.0) reached (-116.6032, -86.84306) gap 393.071350097656 searches 1
+Testing 0 377 failures 11 of 1800
+Testing 0 384 failures 11 of 1850
+Testing 0 391 failures 11 of 1900
+Testing 0 398 failures 11 of 1950
+Testing 0 406 failures 11 of 2000
+Testing 0 414 failures 11 of 2050
+Testing 0 422 failures 11 of 2100
+Testing 0 430 failures 11 of 2150
+FAIL 0 from 430 (-471.8896, -283.2051) to  342 gold (-475.0, -6.0) reached (-186.812, 28.38528) gap 290.232055664062 searches 1
+Testing 0 438 failures 12 of 2200
+Testing 0 446 failures 12 of 2250
+Testing 0 449 failures 12 of 2300
+Testing 0 452 failures 12 of 2350
+Testing 0 455 failures 12 of 2400
+Testing 0 458 failures 12 of 2450
+Testing 0 461 failures 12 of 2500
+Team 0 failed 12 of 2550
+Testing 1 15 failures 0 of 0
+Testing 1 17 failures 0 of 50
+Testing 1 20 failures 0 of 100
+Testing 1 24 failures 0 of 150
+Testing 1 55 failures 0 of 200
+Testing 1 57 failures 0 of 250
+Testing 1 60 failures 0 of 300
+Testing 1 64 failures 0 of 350
+Testing 1 109 failures 0 of 400
+Testing 1 112 failures 0 of 450
+Testing 1 115 failures 0 of 500
+Testing 1 118 failures 0 of 550
+Testing 1 146 failures 0 of 600
+Testing 1 149 failures 0 of 650
+Testing 1 152 failures 0 of 700
+Testing 1 155 failures 0 of 750
+Testing 1 192 failures 0 of 800
+Testing 1 202 failures 0 of 850
+Testing 1 212 failures 0 of 900
+Testing 1 222 failures 0 of 950
+Testing 1 232 failures 0 of 1000
+Testing 1 242 failures 0 of 1050
+Testing 1 252 failures 0 of 1100
+Testing 1 262 failures 0 of 1150
+Testing 1 272 failures 0 of 1200
+Testing 1 282 failures 0 of 1250
+Testing 1 292 failures 0 of 1300
+Testing 1 302 failures 0 of 1350
+Testing 1 312 failures 0 of 1400
+Testing 1 322 failures 0 of 1450
+Testing 1 332 failures 0 of 1500
+Testing 1 342 failures 0 of 1550
+Testing 1 349 failures 0 of 1600
+Testing 1 356 failures 0 of 1650
+Testing 1 363 failures 0 of 1700
+Testing 1 370 failures 0 of 1750
+Testing 1 377 failures 0 of 1800
+Testing 1 384 failures 0 of 1850
+Testing 1 391 failures 0 of 1900
+Testing 1 398 failures 0 of 1950
+Testing 1 406 failures 0 of 2000
+Testing 1 414 failures 0 of 2050
+Testing 1 422 failures 0 of 2100
+Testing 1 430 failures 0 of 2150
+Testing 1 438 failures 0 of 2200
+Testing 1 446 failures 0 of 2250
+Testing 1 449 failures 0 of 2300
+Testing 1 452 failures 0 of 2350
+Testing 1 455 failures 0 of 2400
+Testing 1 458 failures 0 of 2450
+Testing 1 461 failures 0 of 2500
+Team 1 failed 0 of 2550

@@ -1,0 +1,213 @@
+extends RefCounted
+const Cmd=preload("res://commands.gd")
+const Roster=preload("res://roster.gd")
+
+const TITLES=["Grove Sage","Archon","Geomancer","Stormbinder"]
+const SKILLS=[
+ ["Mend","Nova","Awaken","Rampart"],
+ ["Bloom","Spark","Elder oak","Bastion"],
+ ["Ward","Rift","Golem","Citadel"],
+ ["Surge","Tempest","Wildling","Snare"]]
+const TIMES=[[5,4,12,9],[5,4,12,9],[7,6,21,14],[6,4,11,12]]
+const DETAILS=[
+ ["Heal 85 HP within 5 m.","Deal 95 damage in a 5 m circle.","Turn a tree into a treant for 38s.","Raise a straight wall for 10s."],
+ ["Heal 60 HP within 8 m.","Deal 132 damage in a tight 2.5 m circle.","Awaken a 360 HP elder for 22s.","Raise a wide five-piece wall for 7s."],
+ ["Heal 45 HP and shield allies for 1.5s.","Deal 75 damage and slow foes for 3s.","Summon a golem on open ground for 16s.","Raise a reinforced V-shaped wall for 12s."],
+ ["Heal 50 HP and hasten allies for 3s.","Deal 85 damage and drain up to 45 HP.","Awaken a fast treant for 18s.","Curve a wall around your target for 6s."]]
+const HEAL=[85,60,45,50]
+const HEAL_RADIUS=[5.,8.,4.,5.]
+const DAMAGE=[95,132,75,85]
+const RADIUS=[5.,2.5,5.,4.]
+const LIFE=[38.,22.,16.,18.]
+const HEALTH=[260,360,300,230]
+const WALL_LIFE=[10.,7.,12.,6.]
+const COST=20
+const REFUND=4
+const REACH=18.
+# Alternate spells occupy the same four cooldowns as the lineage kit.
+const SHIFT_NAMES=["Self heal","Frost pulse","Purify","Shatter"]
+const SHIFT_HELP=[
+ "Center your healing spell on yourself.",
+ "Deal 45 damage around you and slow enemy troops and heroes by 40% for 2s.",
+ "Clear blindness, slows and Sunmark from allies in the circle.",
+ "Break conjured wall sections in the circle, including your own."]
+const SHIFT_RADIUS=[0.,6.,5.,5.]
+const SHIFT_COLOR=[Color.AQUAMARINE,Color("7cdaff"),Color("76ffbd"),Color("ffb369")]
+
+static func afflicted(sim,b):
+ return b.blind>0 or b.get("slow_until",0.)>sim.clock or b.get("mark_end",0.)>sim.clock
+
+static func alternate(sim,a,action,p):
+ var slot=action-Cmd.FROST+1
+ if a.blind>0 or a.cd[slot]>0: return
+ if a.mana<COST: return sim.note(a,"Need 20 mana")
+ var q=a.p if action==Cmd.FROST else aim(sim,a,p)
+ var radius=SHIFT_RADIUS[slot]
+ var hit=false
+ for b in sim.u.values():
+  if not sim.active(b) or b.p.distance_squared_to(q)>radius*radius: continue
+  match action:
+   Cmd.FROST:
+    if b.t==a.t or b.t==2 or sim.solid(b) or not sim.Fort.permitted(sim,a,b): continue
+    b.slow_until=maxf(b.get("slow_until",0.),sim.clock+2.)
+    sim.hurt(a,b,45)
+   Cmd.PURIFY:
+    if b.t!=a.t or sim.solid(b) or not afflicted(sim,b): continue
+    b.blind=0.
+    b.slow_until=0.
+    b.mark_end=0.
+    sim.helped(a,b)
+   Cmd.SHATTER:
+    if b.k!="wall" or not b.has("summoner") or not sim.seen(b.p,a.t): continue
+    b.hp=0
+  hit=true
+ if not hit:
+  return sim.note(a,["","No enemies within 6 m","No afflicted allies","Aim at a conjured wall"][slot])
+ sim.interrupt(a)
+ sim.fx(q,q,SHIFT_COLOR[slot],radius)
+ a.mana-=COST
+ a.cd[slot]=TIMES[a.lineage][slot]
+
+static func bot_response(sim,a,enemy,gap):
+ if a.mana<2*COST: return
+ if a.cd[2]<=0:
+  for id in Roster.members(a.t):
+   var ally=sim.u[id]
+   if ally.hp>0 and afflicted(sim,ally) and a.p.distance_to(ally.p)<=REACH:
+    sim.command(a.id,Cmd.PURIFY,ally.p)
+    return
+ if enemy.k=="wall" and enemy.has("summoner") and a.cd[3]<=0 and gap<REACH:
+  sim.command(a.id,Cmd.SHATTER,enemy.p)
+ elif a.hp<a.cap*.4 and a.p.distance_to(a.home)<12 and gap<4 and enemy.t!=2 and not sim.solid(enemy) and a.cd[1]<=0:
+  sim.command(a.id,Cmd.FROST,a.p)
+
+
+static func setup(a):
+ a.merge({lineage=a.t,claimed=false,refund_until=0.})
+
+static func claim(a,choice):
+ if a.k!="wizard" or a.claimed or choice<0 or choice>=TITLES.size(): return false
+ a.claimed=true
+ a.lineage=choice
+ for i in 4: a.cd[i]=minf(a.cd[i],TIMES[choice][i])
+ return true
+
+static func aim(sim,a,p):
+ return a.p+(sim.clamp_map(p)-a.p).limit_length(REACH)
+
+static func summon_site(sim,a,q):
+ if a.lineage==Roster.Race.DWARF:
+  return {p=q} if sim.open_space(q,sim.STATS.treant[5]) else {}
+ var nearest={}
+ var distance=4.
+ for b in sim.u.values():
+  if b.k!="tree" or b.hp<=0 or a.p.distance_to(b.p)>REACH or sim.Vale.guarded(sim,b): continue
+  var d=b.p.distance_to(q)
+  if d<distance:
+   distance=d
+   nearest=b
+ return nearest
+
+static func bot_site(sim,a,enemy):
+ if a.lineage==Roster.Race.DWARF:
+  return summon_site(sim,a,a.p+a.p.direction_to(enemy.p)*3.)
+ var nearest={}
+ var distance=12.
+ for b in sim.u.values():
+  if b.k!="tree" or b.hp<=0 or a.p.distance_to(b.p)>REACH or sim.Vale.guarded(sim,b): continue
+  var d=b.p.distance_to(enemy.p)
+  if d<distance:
+   nearest=b
+   distance=d
+ return nearest
+
+# The preview and server use the same ground samples. Sections can join each
+# other, but must leave room for every unit already on the field.
+static func layout(sim,a,q,preview=false):
+ var line=[]
+ var forward=a.p.direction_to(q)
+ if forward==Vector2.ZERO: return line
+ var side=forward.orthogonal()
+ var race=a.lineage
+ var half=1 if race==Roster.Race.HUMAN else 2
+ for j in range(-half,half+1):
+  var at=q+side*3.3*j
+  if race==Roster.Race.DWARF: at=q+side*2.8*j-forward*1.8*abs(j)
+  if race==Roster.Race.ORC: at=q+forward.rotated(j*.88)*3.9
+  var free=sim.clamp_map(at)==at and not sim.Rescue.reserved(at,sim.STATS.wall[5])
+  for b in sim.u.values():
+   if b.hp>0 and at.distance_to(b.p)<b.r+sim.STATS.wall[5]:
+    if preview and b.t!=a.t and sim.active(b) and not sim.seen(b.p,a.t): continue
+    free=false
+    break
+  line.append({p=at,free=free})
+ return line
+
+static func heal(sim,a,q,rad):
+ var race=a.lineage
+ var reach=HEAL_RADIUS[race]+rad
+ sim.fx(q,q,Color.AQUAMARINE,reach)
+ for b in sim.u.values():
+  if b.t!=a.t or not sim.active(b) or b.p.distance_to(q)>reach+b.r: continue
+  if b.hp<b.cap: sim.helped(a,b)
+  var assist=b.id<sim.Roster.SIZE and b.id!=a.id
+  b.hp=minf(b.cap,b.hp+HEAL[race]*(2 if assist else 1))
+  if sim.solid(b): continue
+  if race==Roster.Race.DWARF:
+   b.shield=maxf(b.shield,1.5)
+   sim.helped(a,b)
+  if race==Roster.Race.ORC:
+   b.boost=maxf(b.boost,3.)
+   sim.helped(a,b)
+
+static func resolve(sim,a,strike):
+ var race=strike.school
+ var drain=0.
+ sim.fx(strike.p,strike.p,Roster.COLORS[race],strike.r)
+ for b in sim.u.values():
+  if b.t==a.t or not sim.active(b) or b.p.distance_to(strike.p)>strike.r+b.r: continue
+  var mobile=not sim.solid(b)
+  if mobile and race==Roster.Race.DWARF: b.slow_until=maxf(b.get("slow_until",0.),sim.clock+3.)
+  var before=b.hp
+  sim.hurt(a,b,strike.damage)
+  if mobile and race==Roster.Race.ORC: drain+=minf(25.,before-b.hp)
+ if drain>0 and a.hp>0:
+  a.hp=minf(a.cap,a.hp+minf(45.,drain))
+  sim.fx(a.p,a.p,Color.AQUAMARINE,1.6)
+
+static func cast(sim,a,i,q,rad):
+ if a.mana<COST: return sim.note(a,"Need 20 mana")
+ var race=a.lineage
+ match i:
+  0: heal(sim,a,q,rad)
+  1:
+   sim.windup(a,q,RADIUS[race]+rad,DAMAGE[race],.65)
+   sim.strikes.back().school=race
+  2:
+   var site=summon_site(sim,a,q)
+   if site.is_empty(): return sim.note(a,"Choose open ground" if race==Roster.Race.DWARF else "Aim near an unguarded tree within 18 m")
+   if race!=Roster.Race.DWARF: site.hp=0
+   var ally=sim.spawn("treant",a.t,site.p)
+   ally.summoner=a.id
+   ally.school=race
+   ally.life=LIFE[race]
+   ally.cap=HEALTH[race]
+   ally.hp=ally.cap
+   if race==Roster.Race.ORC: ally.boost=ally.life
+   sim.fx(site.p,site.p,Roster.COLORS[race],2.5)
+  3:
+   var count=0
+   for section in layout(sim,a,q):
+    if not section.free: continue
+    var wall=sim.spawn("wall",a.t,section.p)
+    wall.life=WALL_LIFE[race]
+    wall.summoner=a.id
+    wall.school=race
+    if race==Roster.Race.DWARF:
+     wall.cap=450
+     wall.hp=450
+    sim.fx(section.p,section.p,Roster.COLORS[race],1.8)
+    count+=1
+   if count==0: return sim.note(a,"No open ground for a wall")
+ a.mana-=COST
+ a.cd[i]=TIMES[race][i]

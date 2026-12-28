@@ -1,0 +1,42 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS Contested shrine pauses capture
+PASS Shrine grants team rewards once
+PASS Roster credits a shrine once to its kingdom
+PASS Shrine sends two timed treants
+PASS Shrine rotates and resets
+PASS Damage breaks recall
+PASS Move order breaks recall
+PASS Recall restores health at home
+PASS Recall cooldown enforced
+PASS Area damage starts with a warning
+PASS Leaving warning avoids damage
+PASS Fireball hits once after windup
+PASS Healing and damage assists pay separately from kills
+PASS Roster counts one hero kill and death
+PASS Roster credits damage and support once each
+PASS Shooter gets gold only
+PASS Assist window expires
+PASS Army kills count as deaths without inventing a hero kill
+PASS Assign one villager
+PASS Gather all still works
+PASS Invalid rampart costs no mana or cooldown
+PASS Missing armory blocks conversion
+PASS Armory construction finishes
+PASS Build armory
+PASS Convert worker
+PASS Stable construction finishes
+PASS University gates cavalry
+PASS University construction finishes
+PASS University unlocks cavalry
+PASS Awaken tree
+PASS Wizard wall spends mana
+PASS Surge heal
+PASS Stomp spends no mana
+PASS Headshot multiplier
+PASS Wall intercepts shot
+PASS An early attack cannot kill the King
+PASS Heroes cannot destroy the keep
+PASS Siege victory with a living King
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)

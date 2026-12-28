@@ -1,0 +1,97 @@
+def sleeve(x,y,z,k,lineage,hero,s):
+    mage=k=='wizard'
+    ranged=k=='shooter'
+    X=x+.394*s
+    worker=k=='villager'
+    elbow=(X+s*.053,y+.889,z+.006)
+    hand=(x+s*.416,y+.862,z+.36)
+    if worker: hand=(X,y+.675,z+.122)
+    if ranged: hand=(x+.244,y+.963,z+.296) if s==1 else (x+.092,y+1.017,z+.762)
+    if k=='archer' and s<0: hand=(X,y+.971,z+.588)
+    if mage and s<0: hand=(X,y+.755,z+.206)
+    if k in ('scout','cavalry') and s<0: hand=(x-.209,y+.84,z+.475)
+    sleeve_color='a08865' if worker else (team if mage else slate)
+    sweep([sleeve_color,sleeve_color,navy],[(X,y+1.145,z,.114),(X,y+.997,z,.125),(*elbow,.116),
+          (*Vector(elbow).lerp(Vector(hand),.22),.112)],10)
+    sweep([leather,brass,leather if worker else slate,brass,leather],
+          [(*Vector(elbow).lerp(Vector(hand),t),r) for t,r in [(0,.094),(.21,.124),(.28,.125),(.72,.09),(.78,.095),(1,.076)]],10)
+    if not worker:
+        for j in range(3 if hero else 2):
+            h=1.003+j*.077
+            radius=(.168+.013*j)*(.87 if ranged or mage else 1.)*(1.13 if lineage==2 else 1.)
+            loft([brass if hero else navy,sleeve_color,sleeve_color],[(X+s*(.045-.022*j),y+h+a,z,radius*r,radius*r*1.14)
+                 for a,r in [(-.046,1),(-.023,1.01),(.058,.85),(.106,.32)]],14 if hero else 9)
+        if hero:
+            for a in [-.67,0,.67]:
+                orb(gold,X+.167*sin(a),y+1.147,z+.204*cos(a),.018,.018,n=5)
+            if lineage in (1,3):
+                for j in range(3):
+                    sweep(['418960' if lineage==1 else '563486', '94f4ac' if lineage==1 else 'ad72de'],
+                          [(X+s*a,y+b,z+d-j*.138,r) for a,b,d,r in [
+                            (.044,1.169,.121,.084),(.139,1.243,.065,.071),(.246+j*.038,1.381-.044*j,-.014,.002)]])
+    a,b,c=hand
+    orb(leather,a,b,c,.096,.093,.096,10)
+    if hero:
+        for j in range(4):
+            orb('754739',a+s*.04,b+.049-.033*j,c+.054,.066,.021,.058,6)
+        orb('96604a',a-s*.058,b+.061,c+.033,.046,.041,.069,7)
+    return hand
+
+def focus_staff(x,y,z,race):
+    jewel=['36c5cc','53b56d','e87126','ab36ed'][race]
+    core=['a8fff5','ceff8b','ffd77e','f4aaff'][race]
+    loft([brass,wood,brass,leather,brass,wood,brass,gold],[(x,y+h,z,r,r) for h,r in [
+         (.014,.022),(.107,.048),(.665,.034),(.692,.051),(.997,.051),(1.023,.042),(1.68,.04),(1.733,.068),(1.794,.041)]],12)
+    for s in [-1,1]:
+        sweep([brass,gold,brass,gold],[(x+s*a,y+h,z+d,r) for a,h,d,r in [
+            (0,1.718,0,.055),(.126,1.829,0,.036),(.184,1.962,-.019,.027),(.142,2.106,-.045,.021),(.076,2.19,-.068,.003)]])
+    loft([jewel,core,core],[(x,y+h,z,r,r) for h,r in [(1.785,.007),(1.945,.112),(2.004,.099),(2.163,.004)]],6)
+
+def equipment(x,y,z,k,race,hero,hands):
+    if k=='villager': return
+    first=len(f)
+    a,b,c=hands[1]
+    if k=='wizard': focus_staff(a,y,c,race)
+    elif k=='shooter':
+        # A single fantasy prop held across the body, matching the cyan inlay in first person.
+        start=len(v)
+        for h,r,col in [(-.3,.105,leather),(-.168,.096,slate),(.013,.086,team),(.425,.062,navy),(.66,.046,steel),(.856,.037,brass),(.93,.042,navy)]:
+            part(col,0,.115,h,r,.28 if h<.42 else .196,n=12,rot=(pi/2,0,0))
+        for h in [-.174,.068,.38,.64,.89,1.067]:
+            part(brass,0,.115,h,.105 if h<.42 else .071,.035,n=12,rot=(pi/2,0,0))
+        for s in [-1,1]:
+            sweep('77ffdf',[(s*.094,.124,.119,.014),(s*.094,.124,.378,.014)])
+        orb('5fded6',0,.115,1.109,.039,.039,.018)
+        loft(navy,[(0,h,d,.07,.081) for h,d in [(-.106,-.034),(.023,0),(.117,.04)]],8)
+        for j in range(start,len(v)):
+            u,h,d=v[j]
+            v[j]=(round(a+u*.95-.31*d,4),round(b+h,4),round(c+.95*d+.31*u,4))
+    elif k=='archer':
+        a,b,c=hands[-1]
+        for s in [-1,1]:
+            sweep([leather,wood,wood,brass],[(a,b+s*h,c+d,r) for h,d,r in [
+                (0,0,.04),(.17,.03,.032),(.41,-.028,.027),(.615,-.205,.014),(.697,-.188,.009)]])
+            sweep('c9b593',[(a,b,c-.271,.006),(a,b+s*.69,c-.188,.006)],5)
+        sweep(leather,[(x+.221,y+.725,z-.273,.123),(x+.381,y+1.347,z-.321,.119)])
+        for j in range(4):
+            sweep([wood,team],[(x+.313+j*.047,y+1.32,z-.326,.014),(x+.334+j*.05,y+1.484,z-.33,.014),(x+.364+j*.054,y+1.589,z-.329,.032)],5)
+    else:
+        part(leather,a,b-.177,c,.043,.31,n=10)
+        orb(brass,a,b-.178,c,.067,.066)
+        for s in (-1,1):
+            sweep(gold,[(a,b+.131,c,.047),(a+s*.129,b+.147,c,.032),(a+s*.247,b+.119,c,.014)],6)
+        loft([steel,steel,'bccada'],[(a,h,c,r,d) for h,r,d in [
+            (b+.136,.075,.037),(b+.241,.091,.044),(y+1.7,.049,.029),(y+1.937,.002,.003)]],6)
+        if hero: orb(team,a,b+.14,c+.04,.052,.069,.032)
+        if hero: joints.update({j:2 for j in range(first,len(f))})
+        first=len(f)
+        if k in ('scout','cavalry'):
+            for s in (-1,1):
+                sweep(leather,[(x-.209,y+.84,z+.475,.021),(x+s*.35,y+.74,z+1.041,.022),
+                       (x+s*.36,y+.842,z+1.597,.018),(x+s*.27,y+.854,z+2.299,.02)],6)
+            return
+        heraldry(x-.427,y+.831,z+.555,race,hero,k=='king')
+        if hero: joints.update({j:-2 for j in range(first,len(f))})
+        return
+    if hero: joints.update({j:2 for j in range(first,len(f))})
+

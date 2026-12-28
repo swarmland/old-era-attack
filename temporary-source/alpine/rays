@@ -1,0 +1,28 @@
+#include "res://range.gdshaderinc"
+uniform bool terrain_rays=true;
+uniform int samples=12;
+uniform int ray_steps=26;
+uniform vec2 springs[8];
+// Trace the same world-space displacement field as the visible peaks.
+// The ray can continue past the edge of the frame or behind the camera.
+vec3 mountains(vec3 base,vec3 origin,vec3 ray,vec3 eye,float fresnel){
+ if(!terrain_rays || ray.y<.005 || ray.y>.91) return base;
+ float last=1.;
+ for(int i=1;i<=38;i++){
+  float t=1.+float(i)*2.+.151*float(i*i);
+  vec3 at=origin+t*ray;
+  if(at.y>114. || abs(at.x)>225. || abs(at.z)>184.) break;
+  if(range_sample(at.xz).r*114.-1.>at.y){
+   for(int j=0;j<5;j++){
+    float mid=(last+t)*.5;
+    vec3 q=origin+ray*mid;
+    if(range_sample(q.xz).r*114.-1.>q.y) t=mid;
+    else last=mid;
+   }
+   at=origin+ray*t;
+   return mix(base,alpine(at,range_sample(at.xz),vec3(1.),.51,eye)*vec3(.82,.93,.96),fresnel);
+  }
+  last=t;
+ }
+ return base;
+}

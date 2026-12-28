@@ -1,0 +1,212 @@
+extends Node3D
+const COLORS = [Color("087f99"),Color("bb2e36"),Color("9c4abb")]
+var kit = {}
+var shade = PlaneMesh.new()
+var models = {}
+var view_model = preload("res://arc.gd").new()
+var cam = Camera3D.new()
+var fog = Image.create(108,62,false,Image.FORMAT_RGBA8)
+var veil
+var fog_time = 0.
+var effects = []
+var flash = StandardMaterial3D.new()
+
+func mat(c):
+ var m = StandardMaterial3D.new()
+ m.albedo_color=c
+ return m
+
+func mesh_node(mesh,position_3d,parent=self):
+ var node = MeshInstance3D.new()
+ node.mesh=mesh
+ parent.add_child(node)
+ node.position=position_3d
+ return node
+
+func block(p,s,c):
+ var b = BoxMesh.new()
+ b.size=s
+ b.material=mat(c)
+ return mesh_node(b,p)
+
+func pos(p,h=0.):
+ return Vector3(p.x,h,p.y)
+
+func _ready():
+ var data = JSON.parse_string(FileAccess.get_file_as_string("res://kit.json"))
+ var paint = mat(Color.WHITE)
+ paint.vertex_color_use_as_albedo=true
+ paint.cull_mode=BaseMaterial3D.CULL_DISABLED
+ flash.albedo_color=Color("ffb789")
+ flash.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+ for k in data:
+  var points = []
+  for v in data[k][0]: points.append(Vector3(v[0],v[1],v[2]))
+  for t in 3:
+   var parts = {}
+   for tri in data[k][1]:
+    var part = int(tri[4])
+    if not parts.has(part):
+     var surface = SurfaceTool.new()
+     surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+     surface.set_material(paint)
+     parts[part]=surface
+    var surf = parts[part]
+    var c = COLORS[t] if tri[0]=="team" else Color(tri[0])
+    var normal = (points[tri[2]]-points[tri[1]]).cross(points[tri[3]]-points[tri[1]]).normalized()
+    surf.set_color(c*(.9+.1*normal.y))
+    surf.set_normal(normal)
+    for i in [1,3,2]: surf.add_vertex(points[tri[i]])
+   for part in parts:
+    var name_key=k+str(t)+("" if part==0 else str(part))
+    kit[name_key]=parts[part].commit()
+   if k in ["tree","maple","peak","mountain","gold","water","wall"]:
+    kit[k+"2"]=kit[k+"0"]
+    break
+ add_child(cam)
+ cam.current=true
+ cam.add_child(view_model)
+ view_model.rotation.y=.16
+ preload("res://landscape.gd").new().setup(self)
+ var gradient=GradientTexture2D.new()
+ gradient.fill=GradientTexture2D.FILL_RADIAL
+ gradient.fill_from=Vector2(.5,.5)
+ gradient.fill_to=Vector2(1,.5)
+ gradient.gradient=Gradient.new()
+ gradient.gradient.colors=PackedColorArray([Color(.06,.045,.08,.78),Color(.05,.04,.07,.36),Color(.05,.04,.07,0.)])
+ gradient.gradient.offsets=PackedFloat32Array([0,.43,1])
+ shade.material=mat(Color.WHITE)
+ shade.material.albedo_texture=gradient
+ shade.material.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+ shade.material.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+ veil=mesh_node(PlaneMesh.new(),Vector3.UP*.07)
+ veil.mesh.size=Vector2(108,62)
+ var m = mat(Color.WHITE)
+ m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+ m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+ m.albedo_texture=ImageTexture.create_from_image(fog)
+ veil.material_override=m
+ veil.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func render(sim,me,dt):
+ var menu = me<0
+ var overhead=cam.projection==Camera3D.PROJECTION_ORTHOGONAL
+ cam.environment.fog_enabled=not overhead
+ cam.environment.fog_depth_end=143 if not menu else 106
+ var t = 0 if menu else sim.u[me].t
+ view_model.visible=not menu and me%4==1 and not sim.u[me].scope
+ if view_model.visible:
+  var a = sim.u[me]
+  view_model.position=Vector3(.328,-.381+sin(sim.clock*11)*a.move.length()*.012,-.78+minf(.115,a.wait*.65))
+ veil.visible=not menu
+ fog_time-=dt
+ if not menu and fog_time<=0:
+  fog_time=.18
+  fog.fill(Color(.04,.08,.17,.72))
+  for b in sim.u.values():
+   if b.t!=t or b.hp<=0: continue
+   var r = 38 if b.k=="shooter" else (25 if b.k=="scout" else 18)
+   for j in range(-r,r+1):
+    var w = int(sqrt(r*r-j*j))
+    fog.fill_rect(Rect2i(int(b.p.x)+54-w,int(b.p.y)+31+j,w*2+1,1),Color.TRANSPARENT)
+  veil.material_override.albedo_texture.update(fog)
+ for id in models.keys():
+  if not sim.u.has(id):
+   models[id].queue_free()
+   models.erase(id)
+ for b in sim.u.values():
+  if not models.has(b.id):
+   var model_key = b.k+str(b.t)
+   if b.k=="tree" and b.id%5<2: model_key="maple2"
+   var node = mesh_node(kit[model_key],pos(b.p))
+   node.rotation.y=b.face
+   if kit.has(model_key+"-1"):
+    for side in [-1,1]:
+     var pivot=Node3D.new()
+     node.add_child(pivot)
+     pivot.position.y=.58
+     mesh_node(kit[model_key+str(side)],Vector3.DOWN*.58,pivot)
+   var shadow=mesh_node(shade,Vector3.UP*.034,node)
+   shadow.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+   shadow.scale*=maxf(.69,b.r*1.53)
+   if b.k=="tree": node.scale*=.89+.035*(b.id%6)
+   if b.job==-2: node.scale*=1.4
+   if b.id<8: node.scale*=1.43
+   models[b.id]=node
+  var n = models[b.id]
+  n.visible=b.hp>0 and (menu or b.t==t or b.k in sim.SITES or b.k=="palace" or sim.seen(b.p,t))
+  if b.id==me and b.k=="shooter": n.visible=false
+  if not menu and me%4==2 and sim.solid(b):
+   var eye = Vector2(cam.position.x,cam.position.z)
+   var nearest = Geometry2D.get_closest_point_to_segment(b.p,eye,sim.u[me].p)
+   if nearest.distance_to(b.p)<b.r+1.25: n.visible=false
+  if not menu and me%4==1 and b.t==t and b.p.distance_to(sim.u[me].p)<.95: n.visible=false
+  if not n.visible: continue
+  var goal = pos(b.p)
+  if goal.distance_to(n.position)>5: n.position=goal
+  var walking=n.position.distance_to(goal)>.07
+  if n.get_child_count()==3:
+   var stride=sin(sim.clock*13+b.id)*.79 if walking else 0.
+   for leg in 2:
+    var pivot=n.get_child(leg)
+    pivot.rotation.x=lerpf(pivot.rotation.x,stride*(1-2*leg),minf(1,dt*21))
+   if walking: goal.y=abs(stride)*.045
+   n.get_child(2).position.y=.032/n.scale.y-n.position.y/n.scale.y
+  elif walking: goal.y=abs(sin(sim.clock*10+b.id))*.05
+  n.position=n.position.lerp(goal,minf(1,dt*20))
+  if b.k in sim.SITES: n.rotation.y=b.id*2.4
+  else: n.rotation.y=lerp_angle(n.rotation.y,b.face,1. if menu or b.k in sim.BASES else minf(dt*16,1.))
+  n.material_override=flash if b.hit>0 else null
+ for e in sim.effects:
+  if menu or not sim.seen(e[1],t): continue
+  var obj
+  if e[3]>0:
+   var plane=PlaneMesh.new()
+   plane.size=Vector2.ONE*e[3]*2.
+   obj=mesh_node(plane,pos(e[1],.14))
+   obj.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+   var pulse=ShaderMaterial.new()
+   pulse.shader=preload("res://pulse.gdshader")
+   pulse.set_shader_parameter("tint",e[2])
+   obj.material_override=pulse
+   sparks(obj,e[2],e[3])
+   effects.append([obj,.61,e[3]])
+   continue
+  else:
+   var length = e[0].distance_to(e[1])
+   if length<.05: continue
+   obj=block(pos((e[0]+e[1])*.5,1.24),Vector3(.065,.065,length),e[2])
+   obj.look_at(pos(e[1],1.24))
+  obj.material_override=mat(e[2])
+  obj.material_override.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+  effects.append([obj,.34 if e[3]>0 else .1,e[3]])
+ sim.effects.clear()
+ for e in effects.duplicate():
+  e[1]-=dt
+  if e[1]<=0:
+   e[0].queue_free()
+   effects.erase(e)
+  elif e[2]>0:
+   var a=1.-e[1]/.61
+   e[0].material_override.set_shader_parameter("age",a)
+   for j in e[0].get_child_count():
+    var shard=e[0].get_child(j)
+    var dir=Vector2.from_angle(j*2.4)
+    shard.position=pos(dir*e[2]*(.12+.85*a),4*a*(1.-a)*(1.+j%5*.34))
+    shard.rotation.z=a*6+j
+    shard.scale=Vector3.ONE*(1.-a)
+
+func sparks(parent,c,r):
+ var shape=PrismMesh.new()
+ shape.size=Vector3(.13,.28,.105)
+ shape.material=mat(c.lightened(.29))
+ shape.material.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+ for j in mini(int(r*5),28):
+  var shard=mesh_node(shape,Vector3.ZERO,parent)
+  shard.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func point(pixel):
+ var origin = cam.project_ray_origin(pixel)
+ var ray = cam.project_ray_normal(pixel)
+ var v = origin+ray*(origin.y/maxf(.001,-ray.y))
+ return Vector2(v.x,v.z)

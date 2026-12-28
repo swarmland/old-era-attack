@@ -1,0 +1,60 @@
+test.gd — 38 passed
+test_arcana.gd — 29 passed
+test_archipelago.gd — 149 passed
+test_arsenal.gd — 112 passed
+test_authority.gd — 68 passed
+test_bake_cache.gd — 2 passed
+test_balance.gd — 35 passed
+test_bots.gd — 57 passed
+test_champion.gd — 299 passed
+test_dragon.gd — 32 passed
+test_fights.gd — 30 passed
+test_forest.gd — 40 passed
+test_graphics.gd — 806 passed
+test_guardians.gd — 38 passed
+test_investments.gd — 46 passed
+test_king.gd — 36 passed
+test_king_army.gd — 132 passed
+test_king_ui.gd — 118 passed
+test_lobby.gd — 18 passed
+test_map.gd — 196 passed
+test_masonry.gd — 26 passed
+test_matchmaking.gd — 16 passed
+FAIL test_matchups.gd (exit 1) — see /Users/nicco/Documents/ChatGPT/pewpew/.tmp/tests/test_matchups.log
+PASS warrior vs 35 troops at 14.0 m   24/24
+PASS shooter vs 25 troops at 2.8 m   18/18
+PASS shooter vs 40 troops at 2.8 m   6/18
+ERROR: shooter vs 40 troops at 48.0 m   8/18
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://test_matchups.gd:13)
+       [1] field (res://test_matchups.gd:48)
+       [2] _initialize (res://test_matchups.gd:59)
+PASS wizard vs 45 troops at 14.0 m   24/24
+test_menu.gd — 428 passed
+test_meta.gd — 26 passed
+test_motion.gd — 444 passed
+test_navigation.gd — 40 passed
+test_population.gd — 88 passed
+test_production.gd — 119 passed
+test_progression.gd — 164 passed
+test_protocol.gd — 53 passed
+test_recording.gd — 30 passed
+test_recovery.gd — 17 passed
+test_resonance.gd — 76 passed
+test_resurrection.gd — 43 passed
+test_roster.gd — 129 passed
+test_rts.gd — 120 passed
+test_score.gd — 32 passed
+test_scouting.gd — 25 passed
+test_shooter.gd — 78 passed
+test_shooter_motion.gd — 26 passed
+test_sound.gd — 73 passed
+test_squad.gd — 39 passed
+test_stronghold.gd — 132 passed
+test_turn_index.gd — 3 passed
+test_tutorial.gd — 283 passed
+test_vale.gd — 47 passed
+test_warrior.gd — 128 passed
+test_wizard.gd — 185 passed
+5159 checks passed across 49 suites, 1 suites failed

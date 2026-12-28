@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://cx6t2x0bqeu3o"
+
+[deps]
+
+files=["res://siege-results.pair.translation", "res://siege-results.swap.translation", "res://siege-results.west.translation", "res://siege-results.east.translation", "res://siege-results.seconds.translation", "res://siege-results.winner.translation", "res://siege-results.method.translation", "res://siege-results.west.translation", "res://siege-results.east.translation", "res://siege-results.west.translation", "res://siege-results.east.translation", "res://siege-results.west.translation", "res://siege-results.east.translation", "res://siege-results.west.translation", "res://siege-results.east.translation", "res://siege-results.west.translation", "res://siege-results.east.translation", "res://siege-results.dragon.translation", "res://siege-results.dragon.translation", "res://siege-results.hero.translation"]
+
+source_file="res://siege-results.csv"
+dest_files=["res://siege-results.pair.translation", "res://siege-results.swap.translation", "res://siege-results.west.translation", "res://siege-results.east.translation", "res://siege-results.seconds.translation", "res://siege-results.winner.translation", "res://siege-results.method.translation", "res://siege-results.west.translation", "res://siege-results.east.translation", "res://siege-results.west.translation", "res://siege-results.east.translation", "res://siege-results.west.translation", "res://siege-results.east.translation", "res://siege-results.west.translation", "res://siege-results.east.translation", "res://siege-results.west.translation", "res://siege-results.east.translation", "res://siege-results.dragon.translation", "res://siege-results.dragon.translation", "res://siege-results.hero.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

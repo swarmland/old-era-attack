@@ -1,0 +1,8 @@
+232 initial max slide/frame cm 7.64, median 0.00, minimum clearance cm -1.08, heading range 0.168, frames without contact 0
+232 turn max slide/frame cm 10.59, median 9.01, minimum clearance cm -1.79, heading range 1.716, frames without contact 0
+232 march max slide/frame cm 9.66, median 6.15, minimum clearance cm -0.74, heading range 0.001, frames without contact 0
+232 halt max slide/frame cm 7.15, median 0.01, minimum clearance cm 0.40, heading range 0.223, frames without contact 0
+236 initial max slide/frame cm 0.00, median 0.00, minimum clearance cm -1.04, heading range 0.000, frames without contact 0
+236 turn max slide/frame cm 9.66, median 5.72, minimum clearance cm -0.71, heading range 1.554, frames without contact 2
+236 march max slide/frame cm 8.84, median 0.93, minimum clearance cm 0.34, heading range 0.000, frames without contact 7
+236 halt max slide/frame cm 2.92, median 0.01, minimum clearance cm 0.40, heading range 0.060, frames without contact 2

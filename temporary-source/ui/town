@@ -1,0 +1,74 @@
+func wheat(p,c,s=1.):
+ draw_set_transform(p,0,Vector2.ONE*s)
+ draw_line(Vector2(0,11),Vector2(0,-9),c,2,true)
+ for i in 3:
+  for side in [-1,1]:
+   var y=6-i*5
+   draw_colored_polygon(PackedVector2Array([Vector2(0,y),Vector2(6*side,y-2),Vector2(7*side,y-7),Vector2(2*side,y-5)]),c)
+ diamond(0,-10,3,c)
+ draw_set_transform(Vector2.ZERO)
+
+func village_action(index):
+ return Rect2(size.x-346+index*176,417,168 if index==0 else 138,39)
+
+func town_panel(a,sim):
+ var x=size.x-358
+ var town=sim.crowns[a.t].town
+ var n=sim.Pop.census(sim,a.t)
+ var cap=sim.Pop.capacity(sim,a.t)
+ var plots=mini(sim.Pop.plots(town),floori(maxi(0,sim.banks[a.t][3]-ceili(n/10.))/float(sim.Pop.IRRIGATION)))
+ var farms=0
+ var cargo=0
+ var farmers=0
+ for b in sim.u.values():
+  if b.t!=a.t or b.hp<=0: continue
+  if b.k=="farm": farms+=1
+  if b.k=="villager":
+   cargo+=b.cargo
+   if sim.u.has(b.job) and sim.u[b.job].k=="farm": farmers+=1
+ var net=town.food-n
+ var warn=Color("ff9368")
+ var aqua=Color("75deea")
+ var status=""
+ var rate=sim.Pop.rate(town,n)
+ if net<0:
+  status="Assign a farmer"
+  if farms==0: status="Build a farm"
+  elif plots==0: status="Gather water"
+  elif cargo>=-net: status="Awaiting delivery"
+ elif n>=sim.Pop.LIMIT: status="Population full"
+ elif n>=cap: status="Claim a spring" if cap==15+45*town.claims else "Gather water"
+ elif rate<=0.: status="Grow more food"
+ else: status="Birth in ~%ds"%ceili((1.-town.progress)/rate)
+ var tint=warn if net<0 else (GOLD if n>=cap else aqua)
+ frame(x,263,338,205)
+ gradient(Rect2(x+2,265,334,57),Color(tint,.15),Color(tint,0.),true)
+ draw_circle(Vector2(x+32,295),20,BASE)
+ draw_arc(Vector2(x+32,295),19,-PI/2,TAU*town.progress-PI/2,40,tint,3,true)
+ crown(Vector2(x+32,295),tint,.48)
+ label(x+63,290,"Population",19,IVORY,title)
+ label(x+63,311,"%d idle"%town.idle,14,FAINT,bold)
+ label(x+251,291,"%d / %d"%[n,cap],21,IVORY,bold,true)
+ label(x+251,311,status,14,tint,bold,true)
+ box(x+13,322,312,1,LINE)
+ var c=warn if net<0 else GOLD
+ wheat(Vector2(x+24,342),c,.8)
+ label(x+42,347,"Food   %d"%town.food,16,IVORY,bold)
+ label(x+166,347,("%d short"%-net if net<0 else "%d spare"%net),15,c,bold)
+ label(x+267,347,"%ds"%ceili(maxf(0.,town.meal-sim.clock)),15,c,bold)
+ bar(x+14,355,310,4,float(town.food)/maxi(n,1),c)
+ label(x+15,378,"Meal costs %d   ·   %d in transit   ·   %d farming"%[n,cargo,farmers],14,FAINT)
+ atlas.resource(Vector2(x+24,399),3,1.3)
+ label(x+42,404,"Springs   %d/4"%town.claims,15,aqua,bold)
+ label(x+166,404,"Irrigation   %d/%d"%[mini(plots,farms),farms],15,warn if farms>plots else IVORY,bold)
+ for i in 2:
+  var r=village_action(i)
+  var active=r.has_point(get_local_mouse_position()) or (i==0 and game.placement==20+sim.Pop.FIELD)
+  var tone=GOLD if i==0 else aqua
+  draw_rect(r,Color(tone,.22 if active else .08))
+  draw_rect(r,Color(tone,1. if active else .4),false,1.)
+  keycap(r.position.x+7,425,"Y" if i==0 else "L",tone)
+  label(r.position.x+39,442,"Farm" if i==0 else "Water map",15,IVORY,bold)
+ label(x+131,442,str(sim.COST[sim.Pop.FIELD]),15,GOLD,bold,true)
+ atlas.resource(Vector2(x+161,436),1,1.1)
+

@@ -1,0 +1,53 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+Old Era Attack solo slot 3
+PASS Marquee preview matches released selection
+PASS Save a selection with the plus chip
+PASS Isolate a troop type
+PASS Recall and locate a saved group
+PASS Shift-click removes only the chosen type
+PASS Right-click on control groups never moves troops
+PASS Saved groups drop fallen members
+PASS Ctrl-click empty selection clears group
+PASS Jump to an idle villager
+PASS Raised resource pin dispatches to the deposit instead of the ground behind it
+PASS Select farmers without recalling the army
+PASS Second click locates farmers
+PASS Zoom anchors the ground under the pointer
+PASS Middle drag pans without disturbing orders
+PASS Preview catches missing wood without assigning a builder
+PASS Rejected placement stays active at no cost
+PASS Retry sends the selected builder and charges once
+PASS City opens the water map directly
+PASS F2 opens city
+PASS Select deployed villagers and jump to first
+PASS Cycle worker locations
+PASS Close city with Escape
+PASS Locked siege opens checklist
+PASS Checklist starts missing armory placement
+PASS Buildings alone do not unlock siege
+PASS City explains first rich harvest
+PASS Checklist identifies missing hero levels
+PASS Closed checklist leaves the field usable
+PASS Unmet goals open the assault map
+PASS Food shortage explains direct recruitment
+PASS City explains spring staffing
+PASS City reports available slots
+PASS Siege purchase preserves the selected worker
+PASS Preview upgrade without spending
+PASS Explicit City confirmation purchases the selected upgrade
+PASS Extra clicks cannot buy another tier
+PASS Recruit repeatedly while preserving the selection
+PASS Train only shows recruits
+PASS Switch tools without issuing an order
+PASS Escape releases the tray area before opening the menu
+PASS Wall button starts a new line
+PASS First wall click anchors without payment
+PASS Second click builds two wall sections
+PASS Right-clicking the platform dispatches a selected archer
+PASS Arrival staffs tower without duplicating unit or losing population
+PASS 6 trains one engine after readiness
+PASS Train menu uses the same paid order
+PASS No siege when the treasury is empty

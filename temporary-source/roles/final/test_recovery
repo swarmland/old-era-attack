@@ -1,0 +1,21 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Active seat cannot be displaced
+PASS Guest cannot take held seat
+PASS Tickets are seat specific
+PASS Original player can return before expiry
+PASS Reservation expires at deadline
+PASS Replacement and new match invalidate old ticket
+PASS First retry waits half a second
+PASS Retries back off without extending deadline
+PASS Atomic rejection of missing unit position
+PASS Atomic rejection of missing cooldown
+PASS Atomic rejection of invalid health
+PASS Atomic rejection of malformed rally
+PASS Atomic rejection of incomplete event
+PASS Reject truncated stream
+PASS Next complete update restores sync
+PASS Rally targets a forest
+PASS Removed camp releases rally

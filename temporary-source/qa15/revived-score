@@ -1,0 +1,30 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS crown shares the downbeat
+PASS vale shares the downbeat
+PASS sea shares the downbeat
+PASS isles shares the downbeat
+PASS den shares the downbeat
+PASS pursuit shares the downbeat
+PASS siege shares the downbeat
+PASS Both capitals
+PASS Eldergold and mainland
+PASS Bridge and dragon den
+PASS No cue from hidden damage or redacted opponents
+PASS Observed hero damage
+PASS Menu plays the castle theme
+PASS Menu music advances before the match
+PASS Brief camera moves cannot switch the region
+PASS King hears the surveyed field
+PASS Sustained combat brings in both layers
+PASS Battle stays in time with the region
+PASS Release idle layers after combat
+PASS Even power at the midpoint
+PASS Interrupted crossings preserve the regional level
+PASS Quiet travel retires both previous regions
+PASS Late joins stay in the second movement
+PASS Both regions wrap together
+PASS Master mute stops all music
+PASS Music off is independent of master mute

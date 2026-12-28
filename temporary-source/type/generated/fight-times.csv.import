@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://b603ov0kq2xu1"
+
+[deps]
+
+files=["res://fight-times.build.translation", "res://fight-times.rotation.translation", "res://fight-times.first.translation", "res://fight-times.fight.translation", "res://fight-times.first.translation", "res://fight-times.fight.translation"]
+
+source_file="res://fight-times.csv"
+dest_files=["res://fight-times.build.translation", "res://fight-times.rotation.translation", "res://fight-times.first.translation", "res://fight-times.fight.translation", "res://fight-times.first.translation", "res://fight-times.fight.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

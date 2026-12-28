@@ -1,0 +1,10 @@
+Frame, mean absolute max-channel difference, pixels >16 across image, pixels >16 around squad (x400–793 y270–415), mean positive RGB change within squad region, brightest increase
+start 0.0 0 0 0.0 0.0
+windup 6.1 76693 4546 2.219 106.3
+burst 7.43 106379 6967 2.63 75.3
+reaction 7.36 107011 6407 2.242 72.3
+brace 7.37 107803 6234 2.143 96.0
+recover 7.35 107181 6028 2.192 60.0
+fight 7.8 115834 7528 2.525 74.0
+clash 8.08 124361 7881 2.682 85.0
+end 7.96 119559 6943 2.291 56.3

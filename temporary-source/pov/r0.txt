@@ -1,0 +1,12 @@
+file 'r0-00.mp4'
+duration 600
+file 'r0-01.mp4'
+duration 600
+file 'r0-02.mp4'
+duration 600
+file 'r0-03.mp4'
+duration 600
+file 'r0-04.mp4'
+duration 600
+file 'r0-05.mp4'
+duration 52.1

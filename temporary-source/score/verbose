@@ -1,0 +1,56 @@
+WorkerThreadPool: 15 threads, 4 max low-priority.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+TextServer: Added interface "Dummy"
+TextServer: Added interface "ICU / HarfBuzz / Graphite (Built-in)"
+SDL: Init OK!
+Using "default" pen tablet driver...
+
+TextServer: Primary interface set to: "ICU / HarfBuzz / Graphite (Built-in)".
+CORE API HASH: 2004498165
+EDITOR API HASH: 1696660745
+Loading resource: res://test_score.gd remapped: res://test_score.gd
+Completed load for: 'res://test_score.gd' remapped 'res://test_score.gd' at thread -1
+SceneTreeFTI: traversal method DEFAULT
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+Loaded builtin CA certificates
+PASS crown shares the downbeat
+PASS vale shares the downbeat
+PASS sea shares the downbeat
+PASS isles shares the downbeat
+PASS den shares the downbeat
+PASS pursuit shares the downbeat
+PASS siege shares the downbeat
+PASS Both capitals
+PASS Eldergold and mainland
+PASS Bridge and dragon den
+PASS No cue from hidden damage or redacted opponents
+PASS Observed hero damage
+PASS Menu plays the castle theme
+PASS Brief camera moves cannot switch the region
+PASS King hears the surveyed field
+PASS Sustained combat brings in both layers
+PASS Battle stays in time with the region
+PASS Release idle layers after combat
+PASS Master mute stops all music
+PASS Music off is independent of master mute
+WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+XR: Clearing primary interface
+XR: Removed interface "Native mobile"
+XR: Removed interface "OpenXR"
+Leaked instance: AudioStreamOggVorbis:9223372068060399078 - Reference count: 1
+Leaked instance: OggPacketSequence:9223372068077176295 - Reference count: 3
+Leaked instance: AudioStreamOggVorbis:9223372068463052270 - Reference count: 1
+Leaked instance: OggPacketSequence:9223372068479829487 - Reference count: 3
+Leaked instance: AudioStreamOggVorbis:9223372068563715568 - Reference count: 1
+Leaked instance: OggPacketSequence:9223372068580492785 - Reference count: 3
+Leaked instance: AudioStreamPlaybackOggVorbis:9223372068714710520 - Reference count: 1
+Leaked instance: OggPacketSequencePlayback:9223372068731487737 - Reference count: 1
+Leaked instance: AudioStreamPlaybackOggVorbis:9223372068748264954 - Reference count: 1
+Leaked instance: OggPacketSequencePlayback:9223372068765042171 - Reference count: 1
+Leaked instance: AudioStreamPlaybackOggVorbis:9223372068781819388 - Reference count: 1
+Leaked instance: OggPacketSequencePlayback:9223372068798596605 - Reference count: 1
+Hint: Leaked instances typically happen when nodes are removed from the scene tree (with `remove_child()`) but not freed (with `free()` or `queue_free()`).
+Orphan StringName: Master (static: 0, total: 6)
+StringName: 1 unclaimed string names at exit.

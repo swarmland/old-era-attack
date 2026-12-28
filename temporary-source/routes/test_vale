@@ -1,0 +1,35 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Equal approach to paired camps for warrior
+PASS Equal approach to paired camps for shooter
+PASS Equal approach to paired camps for wizard
+PASS Equal approach to paired camps for king
+PASS Starting carriers mirror in assignment order
+PASS Mirrored deposits keep the siege road clear
+PASS Each half holds two rich deposits of each type
+PASS Worker 10 can reach every home-side site on the opening map
+PASS Worker 13 can reach every home-side site on the opening map
+PASS Worker 50 can reach every home-side site on the opening map
+PASS Worker 53 can reach every home-side site on the opening map
+PASS Bridge keeps lane speed
+PASS Shrine trail crossing
+PASS River slows wading
+PASS Side trail bonus
+PASS Shrine trail crossing
+PASS River slows wading
+PASS Side trail bonus
+PASS Guarded orders are free and preserve jobs
+PASS Cannot harvest through living guards
+PASS Cleared site combines regional and kingdom bonuses
+PASS Manual group assignment
+PASS Harvest cooldown applies
+PASS Last harvest pays only remaining stock
+PASS Assigned worker waits for replenishment
+PASS Auto worker switches to available reserves
+PASS Reserves refill without resurrecting guards
+PASS Visible site reports reserves
+PASS King can restore automatic work
+PASS Awakened trees release workers
+PASS Unseen sites conceal live reserves

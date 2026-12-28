@@ -1,0 +1,19 @@
+func highlands(world):
+ var rock=material("ridge")
+ world.range_map=preload("res://surface_maps.gd").read("res://art/surfaces/vale_range.png")
+ rock.set_shader_parameter("relief_map",world.range_map)
+ rock.set_shader_parameter("cliff_diff",preload("res://surface_maps.gd").read("res://art/surfaces/rock_face_03_diff_1k.jpg"))
+ # Independent patches cull the ranges behind the player. The den gets
+ # finer sampling without tessellating the empty valley floor.
+ for tile in [Rect2(-225,-184,180,129),Rect2(-45,-184,90,86),Rect2(-45,-98,90,43),Rect2(45,-184,180,129),Rect2(-225,55,450,129),Rect2(-225,-55,120,110),Rect2(105,-55,120,110)]:
+  var step=.45 if tile.size.y==43 else 1.85
+  var mesh=PlaneMesh.new()
+  mesh.size=tile.size
+  mesh.subdivide_width=ceili(tile.size.x/step)
+  mesh.subdivide_depth=ceili(tile.size.y/step)
+  mesh.material=rock
+  var node=world.mesh_node(mesh,world.pos(tile.get_center()))
+  node.custom_aabb=AABB(Vector3(-tile.size.x*.5,-2.,-tile.size.y*.5),Vector3(tile.size.x,116.,tile.size.y))
+  node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+  world.ranges.append(node)
+

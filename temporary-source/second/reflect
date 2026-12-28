@@ -1,0 +1,40 @@
+// Trace only river pixels. Reject surfaces behind the camera and fade to
+// the sky already drawn by meadow when a reflection leaves the viewport.
+vec3 stream_reflection(vec3 color,vec3 p,vec3 wp,mat4 view,mat4 proj,mat4 inv_proj){
+ float bank=abs(wp.x-1.45*sin(.24*wp.z));
+ if(abs(wp.y)>.009 || bank>2.27 || abs(wp.z)>29.8 || abs(wp.z)<2.78) return color;
+ vec2 drift=wp.xz*vec2(5.,9.)+vec2(TIME*.29,TIME*.93);
+ float wind=sin(drift.x+sin(drift.y))*.031+sin(2.61*drift.y+.83*drift.x)*.017;
+ vec3 normal=normalize(mat3(view)*vec3(wind,1.,.031*sin(drift.y*1.64+drift.x*.41)));
+ vec3 dir=reflect(normalize(p),normal);
+ float weight=(1.-smoothstep(1.35,2.27,bank))*(.21+.48*pow(1.-abs(dot(normal,normalize(p))),2.));
+ float last=.08;
+ for(int i=1;i<=22;i++){
+  float t=.09+float(i*i)*.052;
+  vec3 sample_pos=p+dir*t;
+  if(sample_pos.z>-.1) break;
+  vec4 clip=proj*vec4(sample_pos,1.);
+  vec2 uv=clip.xy/clip.w*.5+.5;
+  vec2 edge=min(uv,1.-uv);
+  float fade=smoothstep(.005,.085,min(edge.x,edge.y));
+  if(fade<=0.) break;
+  float gap=reconstruct(uv,inv_proj).z-sample_pos.z;
+  if(gap>=0.){
+   if(gap>.51+.17*t) break;
+   // Bisect the segment to recover thin contacts along the bank.
+   for(int j=0;j<4;j++){
+    float mid=(last+t)*.5;
+    vec3 q=p+dir*mid;
+    clip=proj*vec4(q,1.);
+    uv=clip.xy/clip.w*.5+.5;
+    if(reconstruct(uv,inv_proj).z>q.z) t=mid;
+    else last=mid;
+   }
+   vec3 reflected=textureLod(scene,uv,0.).rgb*vec3(.84,.94,.99);
+   color=mix(color,reflected,fade*weight);
+   break;
+  }
+  last=t;
+ }
+ return color;
+}

@@ -1,0 +1,3 @@
+from pathlib import Path
+s=Path('hill194.py').read_text().replace('<option selected value="193">Road on the slope','<option selected value="195">Paving at the foot of the slope</option><option value="193">Road over the summit').replace('193:[192,193,193]','193:[192,193,193],195:[192,195,192]').replace('193 preserved more of the road.', '193 carried the road over the crest. Trial 195 limits it to the slope base.').replace('190,191,192,193]', '190,191,192,193,195]').replace('!==42','!==48').replace('194','195').replace('(193,193,192)]','(193,193,192),(195,192,195)]').replace('186,195\'','186,194,195\'')
+exec(s)

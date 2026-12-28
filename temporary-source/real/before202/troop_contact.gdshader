@@ -1,0 +1,92 @@
+shader_type spatial;
+render_mode unshaded, shadows_disabled, depth_draw_never, cull_disabled, depth_test_disabled;
+#include "res://contact_surface.gdshaderinc"
+
+// One footprint per soldier or mount. The narrower inner lobes anchor
+// the soles and hooves while the broad lobe softens the body shadow.
+varying flat float mounted;
+varying flat float hoof;
+varying flat float boots;
+varying flat float grounded;
+varying vec2 plane;
+varying flat vec2 extent;
+uniform vec4 summits;
+uniform vec3 sun_ray;
+varying flat vec2 cast_direction;
+uniform int summit_count;
+uniform float radius;
+uniform float height;
+#include "res://summit_profile.gdshaderinc"
+void vertex(){
+ mounted=INSTANCE_CUSTOM.x;
+ hoof=INSTANCE_CUSTOM.y;
+ boots=INSTANCE_CUSTOM.w;
+ grounded=INSTANCE_CUSTOM.z;
+ plane=VERTEX.xz;
+ extent=hoof>0.?vec2(MODEL_MATRIX[3].y>.04?.5:.34):mix(vec2(.86,.77),vec2(1.08,1.59),mounted);
+ VERTEX.xz*=extent;
+ vec3 p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+ float y=0.;
+ if(summit_count>0) y=profile(p.xz-summits.xy);
+ if(summit_count>1 && y==0.) y=profile(p.xz-summits.zw);
+ // Hoof origins already include the top of any protruding stone.
+ // Follow the local slope around that centre and fade at the edge.
+ if(hoof>0. && summit_count>0){
+  vec3 anchor=MODEL_MATRIX[3].xyz;
+  float centre=profile(anchor.xz-summits.xy);
+  if(summit_count>1 && centre==0.) centre=profile(anchor.xz-summits.zw);
+  y+=max(0.,anchor.y-centre);
+ }
+ p.y=y+(hoof>0.?.021:.032);
+ patch_world=p;
+ patch_right=MODEL_MATRIX[0].xyz/max(.001,dot(MODEL_MATRIX[0].xyz,MODEL_MATRIX[0].xyz));
+ patch_forward=MODEL_MATRIX[2].xyz/max(.001,dot(MODEL_MATRIX[2].xyz,MODEL_MATRIX[2].xyz));
+ cast_direction=normalize(vec2(dot(sun_ray,patch_right),dot(sun_ray,patch_forward))+vec2(.00001));
+ POSITION=PROJECTION_MATRIX*VIEW_MATRIX*vec4(p,1.);
+}
+void fragment(){
+ vec3 offset=surface_offset(SCREEN_UV,INV_PROJECTION_MATRIX,INV_VIEW_MATRIX);
+ // Account for the footprint of a pixel projected obliquely on rock.
+ float margin=min(.09,fwidth(patch_world.y)*1.5);
+ // On a slope the camera often sees the lower leg in front of the
+ // receiving surface. Reject elevated pixels before they darken the shin.
+ float elevated=step(.04,patch_world.y);
+ float receive=1.-smoothstep(.13+margin,.36+margin,abs(offset.z));
+ receive*=1.-elevated*smoothstep(.038+margin,.157+margin,offset.z);
+ vec2 q=abs(plane+offset.xy/extent);
+ float feather=1.-smoothstep(.76,1.,dot(plane,plane));
+ float body=1.-smoothstep(.0,1.,dot(q,q));
+ vec2 sole=(q-mix(vec2(.185,.05),vec2(.21,.43),mounted))*vec2(4.6,3.75);
+ float contact=1.-smoothstep(0.,1.,dot(sole,sole));
+ ALBEDO=vec3(.065,.062,.058);
+ float kernel=body*body;
+ // The depth pass already shades most of the space beneath a body.
+ // Keep only a faint wash there and concentrate the weight at the feet.
+ float broad=mix(.095,.083,mounted)*body+mix(.16,.132,mounted)*kernel+.48*contact*(1.-mounted)*(1.-boots);
+ float opacity=grounded>0.?grounded*kernel*.77:broad*(1.+.43*elevated);
+ if(hoof>0.){
+  // A short directional penumbra reaches beyond the sharp contact.
+  // The main cascades supply the longer shadow of the leg and body.
+  vec2 d=plane*extent+offset.xy;
+  vec2 shoe=d/mix(vec2(.085,.115),vec2(.075,.136),boots);
+  float pressure=1.-smoothstep(.0,1.25,dot(shoe,shoe));
+  float along=dot(d,cast_direction);
+  // Estimate where the sun ray meets the slope from the change in
+  // patch height across the footprint. A downhill shadow is longer.
+  float dx=dFdx(d.x), dz=dFdx(d.y);
+  float ex=dFdy(d.x), ez=dFdy(d.y);
+  float det=dx*ez-ex*dz;
+  vec2 rise=vec2(ez,-ex)*dFdx(patch_world.y)+vec2(-dz,dx)*dFdy(patch_world.y);
+  float slope=dot(rise,cast_direction)*sign(det)/max(.0000001,abs(det));
+  float reach=clamp(.19/max(.21,-sun_ray.y+.86*slope),.14,.46);
+  float t=clamp(along/reach,0.,1.);
+  vec2 lateral=d-cast_direction*(reach*t);
+  float softness=mix(.074,.118,t);
+  float penumbra=(1.-smoothstep(.017,softness,length(lateral)))*(1.-smoothstep(.1,1.,t));
+  vec2 surround=d/mix(vec2(.16,.19),vec2(.132,.19),boots);
+  float occlusion=1.-smoothstep(.0,1.,dot(surround,surround));
+  // A planted hoof shades the shallow joints around a broken slab.
+  opacity=hoof*((.23+.16*elevated)*occlusion+.72*pressure+.47*penumbra);
+ }
+ ALPHA=receive*feather*min(.89,opacity);
+}

@@ -1,0 +1,160 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Humans heavy plate vs warrior Vanguard   10.20s   18 troops left   0 hero HP
+PASS Humans heavy plate vs warrior Shade   12.05s   25 troops left   0 hero HP
+PASS Humans heavy plate vs warrior Shade   12.05s   25 troops left   0 hero HP
+PASS Humans heavy plate vs warrior Vanguard   10.20s   18 troops left   0 hero HP
+PASS Humans heavy plate vs shooter Sunwatch   9.25s   16 troops left   0 hero HP
+PASS Humans heavy plate vs shooter Windrunner   13.65s   11 troops left   0 hero HP
+PASS Humans heavy plate vs shooter Runekeeper   15.65s   11 troops left   0 hero HP
+ERROR: Humans heavy plate vs wizard Arcanist   17.80s   0 troops left   1065 hero HP
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://test_king_army.gd:17)
+       [1] _initialize (res://test_king_army.gd:100)
+PASS Humans heavy plate vs wizard Wildkeeper   10.75s   20 troops left   0 hero HP
+PASS Humans heavy plate vs wizard Geomancer   15.95s   10 troops left   0 hero HP
+PASS Humans heavy plate vs wizard Stormbinder   15.60s   10 troops left   0 hero HP
+PASS Humans heavy drills vs warrior Vanguard   10.20s   18 troops left   0 hero HP
+PASS Humans heavy drills vs warrior Shade   12.05s   24 troops left   0 hero HP
+PASS Humans heavy drills vs warrior Shade   12.05s   24 troops left   0 hero HP
+PASS Humans heavy drills vs warrior Vanguard   10.20s   18 troops left   0 hero HP
+PASS Humans heavy drills vs shooter Sunwatch   9.25s   15 troops left   0 hero HP
+PASS Humans heavy drills vs shooter Windrunner   12.70s   9 troops left   0 hero HP
+PASS Humans heavy drills vs shooter Runekeeper   16.85s   5 troops left   0 hero HP
+ERROR: Humans heavy drills vs wizard Arcanist   21.45s   0 troops left   1930 hero HP
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://test_king_army.gd:17)
+       [1] _initialize (res://test_king_army.gd:100)
+PASS Humans heavy drills vs wizard Wildkeeper   10.05s   20 troops left   0 hero HP
+PASS Humans heavy drills vs wizard Geomancer   16.85s   10 troops left   0 hero HP
+PASS Humans heavy drills vs wizard Stormbinder   15.45s   9 troops left   0 hero HP
+PASS Elves heavy plate vs warrior Vanguard   10.20s   18 troops left   0 hero HP
+PASS Elves heavy plate vs warrior Shade   12.05s   25 troops left   0 hero HP
+PASS Elves heavy plate vs warrior Shade   12.05s   25 troops left   0 hero HP
+PASS Elves heavy plate vs warrior Vanguard   10.20s   18 troops left   0 hero HP
+PASS Elves heavy plate vs shooter Sunwatch   9.25s   16 troops left   0 hero HP
+PASS Elves heavy plate vs shooter Windrunner   13.45s   12 troops left   0 hero HP
+PASS Elves heavy plate vs shooter Runekeeper   15.65s   11 troops left   0 hero HP
+ERROR: Elves heavy plate vs wizard Arcanist   17.80s   0 troops left   1051 hero HP
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://test_king_army.gd:17)
+       [1] _initialize (res://test_king_army.gd:100)
+PASS Elves heavy plate vs wizard Wildkeeper   10.55s   18 troops left   0 hero HP
+PASS Elves heavy plate vs wizard Geomancer   15.95s   10 troops left   0 hero HP
+PASS Elves heavy plate vs wizard Stormbinder   15.45s   10 troops left   0 hero HP
+PASS Elves heavy drills vs warrior Vanguard   10.20s   18 troops left   0 hero HP
+PASS Elves heavy drills vs warrior Shade   12.05s   24 troops left   0 hero HP
+PASS Elves heavy drills vs warrior Shade   12.05s   24 troops left   0 hero HP
+PASS Elves heavy drills vs warrior Vanguard   10.20s   18 troops left   0 hero HP
+PASS Elves heavy drills vs shooter Sunwatch   9.25s   15 troops left   0 hero HP
+PASS Elves heavy drills vs shooter Windrunner   12.70s   9 troops left   0 hero HP
+PASS Elves heavy drills vs shooter Runekeeper   16.85s   5 troops left   0 hero HP
+ERROR: Elves heavy drills vs wizard Arcanist   21.45s   0 troops left   1930 hero HP
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://test_king_army.gd:17)
+       [1] _initialize (res://test_king_army.gd:100)
+PASS Elves heavy drills vs wizard Wildkeeper   10.00s   18 troops left   0 hero HP
+PASS Elves heavy drills vs wizard Geomancer   16.85s   10 troops left   0 hero HP
+PASS Elves heavy drills vs wizard Stormbinder   15.45s   9 troops left   0 hero HP
+PASS Dwarves heavy plate vs warrior Vanguard   8.40s   19 troops left   0 hero HP
+PASS Dwarves heavy plate vs warrior Shade   10.60s   27 troops left   0 hero HP
+PASS Dwarves heavy plate vs warrior Shade   10.60s   27 troops left   0 hero HP
+PASS Dwarves heavy plate vs warrior Vanguard   8.40s   19 troops left   0 hero HP
+PASS Dwarves heavy plate vs shooter Sunwatch   7.65s   19 troops left   0 hero HP
+PASS Dwarves heavy plate vs shooter Windrunner   11.65s   14 troops left   0 hero HP
+PASS Dwarves heavy plate vs shooter Runekeeper   13.35s   12 troops left   0 hero HP
+PASS Dwarves heavy plate vs wizard Arcanist   16.85s   2 troops left   0 hero HP
+PASS Dwarves heavy plate vs wizard Wildkeeper   9.85s   20 troops left   0 hero HP
+PASS Dwarves heavy plate vs wizard Geomancer   13.15s   15 troops left   0 hero HP
+PASS Dwarves heavy plate vs wizard Stormbinder   13.15s   11 troops left   0 hero HP
+PASS Dwarves heavy drills vs warrior Vanguard   8.30s   20 troops left   0 hero HP
+PASS Dwarves heavy drills vs warrior Shade   10.25s   27 troops left   0 hero HP
+PASS Dwarves heavy drills vs warrior Shade   10.25s   27 troops left   0 hero HP
+PASS Dwarves heavy drills vs warrior Vanguard   8.30s   20 troops left   0 hero HP
+PASS Dwarves heavy drills vs shooter Sunwatch   7.65s   17 troops left   0 hero HP
+PASS Dwarves heavy drills vs shooter Windrunner   12.15s   10 troops left   0 hero HP
+PASS Dwarves heavy drills vs shooter Runekeeper   13.75s   10 troops left   0 hero HP
+ERROR: Dwarves heavy drills vs wizard Arcanist   21.45s   0 troops left   223 hero HP
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://test_king_army.gd:17)
+       [1] _initialize (res://test_king_army.gd:100)
+PASS Dwarves heavy drills vs wizard Wildkeeper   9.65s   20 troops left   0 hero HP
+PASS Dwarves heavy drills vs wizard Geomancer   14.05s   15 troops left   0 hero HP
+PASS Dwarves heavy drills vs wizard Stormbinder   13.25s   10 troops left   0 hero HP
+PASS Humans levy plate vs warrior Vanguard   5.90s   0 troops left   10998 hero HP
+PASS Humans levy plate vs warrior Shade   18.50s   0 troops left   9099 hero HP
+PASS Humans levy plate vs warrior Shade   18.50s   0 troops left   9099 hero HP
+PASS Humans levy plate vs warrior Vanguard   5.90s   0 troops left   10998 hero HP
+PASS Humans levy plate vs shooter Sunwatch   5.30s   0 troops left   7038 hero HP
+PASS Humans levy plate vs shooter Windrunner   5.30s   0 troops left   7163 hero HP
+PASS Humans levy plate vs shooter Runekeeper   5.30s   0 troops left   7188 hero HP
+PASS Humans levy plate vs wizard Arcanist   18.30s   0 troops left   9674 hero HP
+PASS Humans levy plate vs wizard Wildkeeper   36.30s   0 troops left   1740 hero HP
+PASS Humans levy plate vs wizard Geomancer   7.45s   0 troops left   10022 hero HP
+PASS Humans levy plate vs wizard Stormbinder   5.85s   0 troops left   9923 hero HP
+PASS Humans levy drills vs warrior Vanguard   5.90s   0 troops left   10876 hero HP
+PASS Humans levy drills vs warrior Shade   18.50s   0 troops left   8685 hero HP
+PASS Humans levy drills vs warrior Shade   18.50s   0 troops left   8685 hero HP
+PASS Humans levy drills vs warrior Vanguard   5.90s   0 troops left   10876 hero HP
+PASS Humans levy drills vs shooter Sunwatch   4.05s   0 troops left   7452 hero HP
+PASS Humans levy drills vs shooter Windrunner   4.05s   0 troops left   7452 hero HP
+PASS Humans levy drills vs shooter Runekeeper   4.05s   0 troops left   7482 hero HP
+PASS Humans levy drills vs wizard Arcanist   18.30s   0 troops left   9544 hero HP
+ERROR: Humans levy drills vs wizard Wildkeeper   32.90s   11 troops left   0 hero HP
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://test_king_army.gd:17)
+       [1] _initialize (res://test_king_army.gd:100)
+PASS Humans levy drills vs wizard Geomancer   7.45s   0 troops left   9944 hero HP
+PASS Humans levy drills vs wizard Stormbinder   5.85s   0 troops left   9824 hero HP
+PASS Elves levy plate vs warrior Vanguard   7.40s   0 troops left   10815 hero HP
+PASS Elves levy plate vs warrior Shade   15.55s   0 troops left   10291 hero HP
+PASS Elves levy plate vs warrior Shade   15.55s   0 troops left   10291 hero HP
+PASS Elves levy plate vs warrior Vanguard   7.40s   0 troops left   10815 hero HP
+PASS Elves levy plate vs shooter Sunwatch   4.30s   0 troops left   7122 hero HP
+PASS Elves levy plate vs shooter Windrunner   4.30s   0 troops left   7247 hero HP
+PASS Elves levy plate vs shooter Runekeeper   4.30s   0 troops left   7272 hero HP
+PASS Elves levy plate vs wizard Arcanist   14.30s   0 troops left   10036 hero HP
+PASS Elves levy plate vs wizard Wildkeeper   32.20s   0 troops left   5521 hero HP
+PASS Elves levy plate vs wizard Geomancer   7.50s   0 troops left   10022 hero HP
+PASS Elves levy plate vs wizard Stormbinder   5.85s   0 troops left   9854 hero HP
+PASS Elves levy drills vs warrior Vanguard   7.40s   0 troops left   10673 hero HP
+PASS Elves levy drills vs warrior Shade   15.55s   0 troops left   10056 hero HP
+PASS Elves levy drills vs warrior Shade   15.55s   0 troops left   10056 hero HP
+PASS Elves levy drills vs warrior Vanguard   7.40s   0 troops left   10673 hero HP
+PASS Elves levy drills vs shooter Sunwatch   3.05s   0 troops left   7403 hero HP
+PASS Elves levy drills vs shooter Windrunner   3.05s   0 troops left   7452 hero HP
+PASS Elves levy drills vs shooter Runekeeper   3.05s   0 troops left   7463 hero HP
+PASS Elves levy drills vs wizard Arcanist   14.30s   0 troops left   9960 hero HP
+PASS Elves levy drills vs wizard Wildkeeper   31.00s   0 troops left   4588 hero HP
+PASS Elves levy drills vs wizard Geomancer   7.50s   0 troops left   9944 hero HP
+PASS Elves levy drills vs wizard Stormbinder   5.85s   0 troops left   9744 hero HP
+PASS Dwarves levy plate vs warrior Vanguard   6.40s   0 troops left   10871 hero HP
+PASS Dwarves levy plate vs warrior Shade   15.65s   0 troops left   10053 hero HP
+PASS Dwarves levy plate vs warrior Shade   15.65s   0 troops left   10053 hero HP
+PASS Dwarves levy plate vs warrior Vanguard   6.40s   0 troops left   10871 hero HP
+PASS Dwarves levy plate vs shooter Sunwatch   5.30s   0 troops left   7038 hero HP
+PASS Dwarves levy plate vs shooter Windrunner   5.30s   0 troops left   7163 hero HP
+PASS Dwarves levy plate vs shooter Runekeeper   5.30s   0 troops left   7188 hero HP
+PASS Dwarves levy plate vs wizard Arcanist   13.80s   0 troops left   9994 hero HP
+PASS Dwarves levy plate vs wizard Wildkeeper   37.50s   0 troops left   4102 hero HP
+PASS Dwarves levy plate vs wizard Geomancer   7.50s   0 troops left   10022 hero HP
+PASS Dwarves levy plate vs wizard Stormbinder   5.85s   0 troops left   9952 hero HP
+PASS Dwarves levy drills vs warrior Vanguard   6.40s   0 troops left   10739 hero HP
+PASS Dwarves levy drills vs warrior Shade   15.65s   0 troops left   9782 hero HP
+PASS Dwarves levy drills vs warrior Shade   15.65s   0 troops left   9782 hero HP
+PASS Dwarves levy drills vs warrior Vanguard   6.40s   0 troops left   10739 hero HP
+PASS Dwarves levy drills vs shooter Sunwatch   4.05s   0 troops left   7452 hero HP
+PASS Dwarves levy drills vs shooter Windrunner   4.05s   0 troops left   7452 hero HP
+PASS Dwarves levy drills vs shooter Runekeeper   4.05s   0 troops left   7482 hero HP
+PASS Dwarves levy drills vs wizard Arcanist   13.80s   0 troops left   9912 hero HP
+PASS Dwarves levy drills vs wizard Wildkeeper   36.90s   0 troops left   3184 hero HP
+PASS Dwarves levy drills vs wizard Geomancer   7.50s   0 troops left   9944 hero HP
+PASS Dwarves levy drills vs wizard Stormbinder   5.85s   0 troops left   9857 hero HP

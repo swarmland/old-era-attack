@@ -1,0 +1,73 @@
+extends RefCounted
+
+# Solid silhouettes on a 48-unit tile. The second path adds a contrasting
+# detail, so the action remains identifiable when its colour is dimmed.
+const TILES={
+ # Vanguard: war horn, striking boot, braced shield, spinning axes.
+ 18:["ffb94e","M5 27L10 23Q16 28 27 9L39 29Q18 40 10 30L7 32Z","M30 8L41 28M36 10L40 6M39 16L45 14M15 25L19 32"],
+ 21:["ff7640","M17 6H32L30 19L39 25L38 30H13L12 24L17 18Z","M12 16L6 12L10 24M13 35H35M22 35L18 42M29 35L33 41M36 19L42 15"],
+ 2:["58c9ff","M24 4L41 11L39 26Q37 35 24 43Q10 35 9 26L7 11Z","M24 10V36M14 15L24 10L34 15L32 26L24 36"],
+ 0:["ff6045","M5 21Q6 10 17 6L21 13L13 23ZM43 21Q42 10 31 6L27 13L35 23Z","M14 14L34 38M34 14L14 38M7 27Q2 36 24 33Q46 30 41 23"],
+ # Shade: winged foot, traced cut, portal jump, departing shadow.
+ 26:["7cfad4","M5 8L34 16L28 24L30 31L39 35L37 39L18 36L21 28L12 26L8 21L21 22L9 17Z","M7 33H14M30 26L39 19M36 26L41 23"],
+ 24:["ff7299","M6 38Q26 14 41 6Q38 22 20 31L17 27Z","M8 15Q9 4 15 13Q24 32 39 32M33 28L40 32L35 38"],
+ 17:["77daff","M6 21H24V14L36 24L24 34V27H6Z","M20 12Q25 3 32 8Q46 22 32 39Q25 44 20 36M12 15H16M10 33H14"],
+ 27:["c998ff","M7 37Q9 15 25 6Q36 12 37 24L29 19L18 24L25 33L40 38L26 41L15 35Z","M23 24L26 26M31 24L33 22M33 9L41 17"],
+ # Human: drain, fireball, reflecting shield, mountain.
+ 8:["c293ff","M32 24A8 8 0 1 1 16 24A8 8 0 1 1 32 24M19 5L24 14L29 5M19 43L24 34L29 43M5 19L14 24L5 29M43 19L34 24L43 29","M10 14Q13 9 16 9M33 39L39 33"],
+ 9:["ff8038","M43 5Q35 13 35 23C36 42 10 47 7 31Q4 19 20 16L15 11L30 12Z","M16 31Q15 25 26 23Q28 34 19 35"],
+ 10:["79a4ff","M8 12L22 6L30 10L25 17L19 18L24 24L21 40Q9 34 8 12Z","M40 32L29 21L40 10M32 10H40V18"],
+ 11:["ffc375","M4 38L18 14L22 20L29 6L44 38Z","M14 26L18 21L21 27L29 14L35 26L29 23L26 28M22 33L18 39"],
+ # Elf: healing rain, tangling vines, meditation, marching tree.
+ 32:["61f1c4","M10 27C0 20 11 12 16 15C21 0 37 9 35 16C47 17 43 27 37 27Z","M24 13V23M19 18H29M13 33L11 38M24 33L22 40M35 33L33 38"],
+ 33:["a7eb69","M20 40Q25 25 10 22L6 10Q20 10 20 20L24 26Q24 7 41 6Q41 22 30 21L27 30L32 40Z","M7 37L15 30L36 35L42 26M14 41L22 35"],
+ 34:["71ead1","M29 11A5 5 0 1 1 19 11A5 5 0 1 1 29 11M18 19H30L32 28L41 34L35 39H13L7 34L16 28Z","M12 23L6 16M36 23L42 16M17 30L31 35M31 30L17 35"],
+ 35:["b8ed6a","M24 4L36 16H31L42 26H32L27 31V36L36 39L27 42L22 33L17 41L10 39L18 32L15 26H5L17 15H12Z","M19 21L21 23M29 21L27 23M10 30L6 27M37 30L42 25"],
+ # Dwarf: rune, fissure, stone guardian, battlements.
+ 36:["83e7ff","M24 4L40 13L37 32L24 43L11 32L8 13Z","M24 12L32 22L24 33L16 22ZM24 14V30"],
+ 37:["ffa65c","M7 11L21 6L16 20L23 24L10 38L13 22L6 24ZM29 10L42 6L35 25L42 24L23 42L30 26L24 21Z","M5 36L8 30M37 36L42 31"],
+ 38:["ffbe65","M17 8L23 5L31 9L29 17H19ZM14 19H34L31 34H17ZM5 20L12 16L13 32L6 35ZM36 16L43 20L42 35L35 32ZM17 36H23V42H15ZM26 36H31L34 42H26Z","M24 22L27 26L24 30L21 26Z"],
+ 39:["f9df83","M6 10H11V16H16V10H21V19H27V10H32V16H37V10H42V25H38V39H28V29H20V39H10V25H6Z","M12 23H17M31 23H36"],
+ # Orc: healing surge, chain, storm tree, lightning prison.
+ 40:["7af4d9","M19 7H29V17H39V27H29V37H19V27H9V17H19Z","M7 32L12 38M41 32L36 38M14 22H20L24 17L27 25L32 22"],
+ 41:["8ebdff","M27 4L10 27H21L17 44L38 18H26Z","M6 13L12 9M34 36L41 31M5 33L9 39"],
+ 42:["bb9bff","M10 25C-1 14 15 8 18 12C21 1 37 6 35 14C45 14 44 27 33 27L27 32L34 40H14L20 31Z","M25 11L18 21H26L22 28"],
+ 43:["cf96ff","M5 15L11 10L14 36L9 33ZM43 15L37 10L34 36L39 33ZM26 9L16 25H23L21 35L32 19H25Z","M10 36Q24 45 38 36M16 9L22 6L31 9"],
+ # Alternate spells and Shooter abilities.
+ 44:["71ffb7","M24 41L7 23C0 10 16 4 24 15C32 4 48 10 41 23Z","M24 18V31M18 24H30"],
+ 45:["8addff","M21 4H27V44H21ZM5 16L8 11L43 32L40 37ZM8 37L5 32L40 11L43 16Z","M15 7L24 14L33 7M15 41L24 34L33 41"],
+ 46:["ffe594","M24 4L29 18L43 23L29 28L24 43L19 28L5 23L19 18Z","M8 13L14 7M34 40L40 34"],
+ 47:["ff9e79","M5 9L19 6L15 21L5 24ZM25 9L39 5L42 19L31 23ZM9 30L22 23L19 42ZM28 29L39 25L43 40L30 38Z","M22 16L25 22L23 29"],
+ 4:["ff8859","M24 4L28 15L39 9L35 21L45 26L33 30L36 42L24 35L12 42L15 30L3 26L13 21L9 9L20 15Z","M24 17V31M17 24H31"],
+ 5:["ffe398","M24 3L28 20L44 24L28 28L24 45L20 28L4 24L20 20Z","M8 8L15 15M33 33L40 40M40 8L33 15M15 33L8 40"],
+ 6:["74d8ff","M24 5A19 19 0 1 1 23.9 5M24 11A13 13 0 1 0 24.1 11","M24 3V17M24 31V45M3 24H17M31 24H45"],
+ 7:["ffbb57","M12 40V6L28 10H41L35 18L41 26H27L17 22V40Z","M7 41H23M26 12V23"],
+ 28:["6af5df","M7 10L23 24L7 37H16L32 24L16 10ZM25 10L36 24L25 37H32L43 24L32 10Z","M5 24H12"],
+ 29:["bca1ff","M4 32A20 20 0 0 1 44 32L37 32A13 13 0 0 0 11 32Z","M6 37H42M24 23V33M19 28H29"]
+}
+const CELL=96
+const COLS=8
+var texture:ImageTexture
+
+func _init():
+ var svg='<svg xmlns="http://www.w3.org/2000/svg" width="768" height="576" viewBox="0 0 384 288">'
+ for id in TILES:
+  var tile=TILES[id]
+  var hue=tile[0]
+  svg+='<g transform="translate(%d %d)">'%[id%COLS*48,id/COLS*48]
+  svg+='<defs><radialGradient id="g%d"><stop stop-color="#%s" stop-opacity=".46"/>'%[id,hue]
+  svg+='<stop offset="1" stop-color="#0b1523"/></radialGradient></defs>'
+  svg+='<rect width="48" height="48" fill="#0b1523"/><rect width="48" height="48" fill="url(#g%d)"/>'%id
+  svg+='<path d="%s" fill="#%s" stroke="#091520" stroke-width="1" stroke-linejoin="round"/>'%[tile[1],hue]
+  svg+='<path d="%s" fill="none" stroke="#071220" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'%tile[2]
+  svg+='<path d="%s" fill="none" stroke="#fff8d8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></g>'%tile[2]
+ var img=Image.new()
+ if img.load_svg_from_string(svg+"</svg>")!=OK: return
+ img.generate_mipmaps()
+ texture=ImageTexture.create_from_image(img)
+
+func paint(h,rect,id,tint):
+ if not texture or not TILES.has(id): return false
+ var cell=Rect2(id%COLS*CELL,id/COLS*CELL,CELL,CELL)
+ h.draw_texture_rect_region(texture,rect,cell.grow(-1),tint)
+ return true

@@ -1,0 +1,56 @@
+test.gd — 38 passed
+test_arcana.gd — 29 passed
+test_archipelago.gd — 143 passed
+FAIL test_arsenal.gd (exit 0) — see /Users/nicco/Documents/ChatGPT/pewpew/.tmp/tests/test_arsenal.log
+ERROR: Failed to open 'user://logs/godot2026-12-17T15.10.34.log'.
+   at: copy (core/io/dir_access.cpp:429)
+ERROR: Failed to open log file for writing: user://logs/godot.log
+   at: rotate_file (core/io/logger.cpp:169)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FAIL test_authority.gd (exit 0) — see /Users/nicco/Documents/ChatGPT/pewpew/.tmp/tests/test_authority.log
+ERROR: Failed to open 'user://logs/godot2026-12-17T15.10.38.log'.
+   at: copy (core/io/dir_access.cpp:429)
+ERROR: Failed to open log file for writing: user://logs/godot.log
+   at: rotate_file (core/io/logger.cpp:169)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+test_bake_cache.gd — 2 passed
+test_balance.gd — 33 passed
+FAIL test_bots.gd (exit timeout) — see /Users/nicco/Documents/ChatGPT/pewpew/.tmp/tests/test_bots.log
+PASS Expired rally frees the bot
+PASS Worker waits for the camp to clear
+ rally marker
+PASS Disconnect removes the caller's flag
+PASS Bots and fallen players cannot request a rally
+PASS Simultaneous calls reserve different teammates
+PASS Fallen responder leaves the team marker intact
+PASS Bot holds a nearby rally instead of marching away
+PASS Expired rally frees the bot
+PASS Worker waits for the camp to clear
+FAIL test_champion.gd (exit timeout) — see /Users/nicco/Documents/ChatGPT/pewpew/.tmp/tests/test_champion.log
+PASS king2 animates under load
+PASS king4 boots with a skinned model
+PASS king4 has baked visibility on surface 0
+PASS king_dwarf uses the correct finish
+PASS king_dwarf signature dye
+PASS king_dwarf face visibility
+PASS king_dwarf both eyes align to the skinned face
+PASS king4 animates under load
+_elf both eyes align to the skinned face
+PASS king2 animates under load
+test_dragon.gd — 31 passed
+FAIL test_fights.gd (exit timeout) — see /Users/nicco/Documents/ChatGPT/pewpew/.tmp/tests/test_fights.log
+PASS Shooter duel resolves using backup equipment [2, 1]
+PASS Late Warrior versus Shooter duels in 30–90 seconds: 24/24
+PASS Warrior favored in opening melee, Shooter has counters
+PASS Warrior favored in geared melee, Shooter has counters
+, 2] fight, late=true, resolved in 79.25s
+PASS Shooter duel resolves using backup equipment [1, 2]
+PASS Shooter duel resolves using backup equipment [2, 1]
+PASS Late Warrior versus Shooter duels in 30–90 seconds: 24/24
+PASS Warrior favored in opening melee, Shooter has counters
+PASS Warrior favored in geared melee, Shooter has counters
+test_forest.gd — 43 passed
+test_graphics.gd — 804 passed
+test_guardians.gd — 34 passed

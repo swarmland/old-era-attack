@@ -1,0 +1,21 @@
+## Hero progression and melee pressure
+
+Warriors were ending late fights too quickly. Each level now adds 2% of base power and Strength adds 5%, down from 7% each. Wizard scaling stays at 7% for each, with 2,950 starting HP (+100). Shooters get 100 HP per paid slot, including Prism, for up to 400 extra HP. This gives them a durability curve without adding levels. The resurrection rules are unchanged.
+
+Reaver's Frenzy now doubles attack speed for 2.5 seconds, with half a second of protection and 15% healing from eligible basic damage. Reaver won 5 of 12 duels against other Warriors, down from 12 of 12, counting both builds and both starting sides.
+
+| Scenario | Median before | Median now | In 30–90 s before | In 30–90 s now |
+| --- | ---: | ---: | ---: | ---: |
+| All distinct hero pairs | 35.3 s | 43.6 s | 174/220 | 208/220 |
+| Late Warrior vs Shooter | 22.5 s | 35.8 s | 6/24 | 20/24 |
+| Late Warrior vs Wizard | 28.6 s | 39.7 s | 16/32 | 32/32 |
+| Three heroes per side | 48.8 s | 58.8 s | 8/8 | 8/8 |
+
+The team fights lasted 31.05–89.30 seconds. Median time to the first elimination rose from 14.55 to 17.03 seconds. The [duels](duel-balance.csv) deliberately start at melee range with body aim, repeated abilities and no deliberate retreat. Warriors still won 22/24 late duels against Shooters and 32/32 against Wizards. This measures survival under pressure. It cannot establish human win rates or the value of fighting from range.
+
+Run `godot --headless --script fight_times.gd -- matrix` for 55 distinct pairings at two stages with sides swapped. Roles 0/1/2 mean Warrior/Shooter/Wizard. Winner 0/1 identifies hero A/B even when swapped. Late heroes spend all available talent points at level ten and use the bot item builds. Omit `-- matrix` for the standard rotation including team fights.
+
+### Full matches
+
+The [first six pairs](progression-matches.csv) played on both sides before and after tuning. Median duration changed from 27:04.5 to 26:57. Siege and regicide went from 7–5 to 6–6. West and East went from 7–5 to 3–9. Recorded deaths fell from 921 to 835.
+

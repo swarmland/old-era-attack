@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://c17wgavr0gyrb"
+
+[deps]
+
+files=["res://population-results.pair.translation", "res://population-results.swap.translation", "res://population-results.west.translation", "res://population-results.east.translation", "res://population-results.seconds.translation", "res://population-results.winner.translation", "res://population-results.method.translation", "res://population-results.west.translation", "res://population-results.east.translation", "res://population-results.west.translation", "res://population-results.east.translation", "res://population-results.west.translation", "res://population-results.east.translation"]
+
+source_file="res://population-results.csv"
+dest_files=["res://population-results.pair.translation", "res://population-results.swap.translation", "res://population-results.west.translation", "res://population-results.east.translation", "res://population-results.seconds.translation", "res://population-results.winner.translation", "res://population-results.method.translation", "res://population-results.west.translation", "res://population-results.east.translation", "res://population-results.west.translation", "res://population-results.east.translation", "res://population-results.west.translation", "res://population-results.east.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

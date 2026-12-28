@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bme1e7teme0k4"
+
+[deps]
+
+files=["res://castle-balance.pair.translation", "res://castle-balance.swap.translation", "res://castle-balance.west.translation", "res://castle-balance.east.translation", "res://castle-balance.seconds.translation", "res://castle-balance.winner.translation", "res://castle-balance.method.translation", "res://castle-balance.west.translation", "res://castle-balance.east.translation", "res://castle-balance.west.translation", "res://castle-balance.east.translation", "res://castle-balance.west.translation", "res://castle-balance.east.translation", "res://castle-balance.west.translation", "res://castle-balance.east.translation"]
+
+source_file="res://castle-balance.csv"
+dest_files=["res://castle-balance.pair.translation", "res://castle-balance.swap.translation", "res://castle-balance.west.translation", "res://castle-balance.east.translation", "res://castle-balance.seconds.translation", "res://castle-balance.winner.translation", "res://castle-balance.method.translation", "res://castle-balance.west.translation", "res://castle-balance.east.translation", "res://castle-balance.west.translation", "res://castle-balance.east.translation", "res://castle-balance.west.translation", "res://castle-balance.east.translation", "res://castle-balance.west.translation", "res://castle-balance.east.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

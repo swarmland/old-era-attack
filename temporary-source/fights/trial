@@ -1,0 +1,34 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+FIGHT warrior,base,0,61.15,61.15
+FIGHT warrior,base,1,78.70,78.70
+FIGHT warrior,base,2,59.65,59.65
+FIGHT warrior,base,3,49.60,49.60
+FIGHT warrior,late,0,33.85,33.85
+FIGHT warrior,late,1,47.50,47.50
+FIGHT warrior,late,2,42.85,42.85
+FIGHT warrior,late,3,30.25,30.25
+FIGHT shooter,base,0,26.85,26.85
+FIGHT shooter,base,1,44.25,44.25
+FIGHT shooter,base,2,25.75,25.75
+FIGHT shooter,late,0,23.65,23.65
+FIGHT shooter,late,1,43.45,43.45
+FIGHT shooter,late,2,23.65,23.65
+FIGHT wizard,base,0,51.05,51.05
+FIGHT wizard,base,1,49.55,49.55
+FIGHT wizard,base,2,59.45,59.45
+FIGHT wizard,base,3,59.45,59.45
+FIGHT wizard,late,0,31.55,31.55
+FIGHT wizard,late,1,34.25,34.25
+FIGHT wizard,late,2,42.65,42.65
+FIGHT wizard,late,3,38.30,38.30
+FIGHT 3v3,base,0,16.55,69.05
+FIGHT 3v3,base,1,23.30,68.85
+FIGHT 3v3,base,2,12.05,53.25
+FIGHT 3v3,base,3,13.25,38.15
+FIGHT 3v3,late,0,7.85,30.05
+FIGHT 3v3,late,1,14.30,64.80
+FIGHT 3v3,late,2,8.30,32.25
+FIGHT 3v3,late,3,7.15,27.80

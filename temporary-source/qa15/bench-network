@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+Extra units 0, mean bytes per team snapshot 8937 -> 1132 (87.3% smaller)
+Both views mean 1.599 ms, p95 1.709 ms
+Both full encodes mean 1.610 ms, p95 1.693 ms
+Both stream encodes mean 0.577 ms, p95 0.591 ms
+Extra units 260, mean bytes per team snapshot 15019 -> 5365 (64.3% smaller)
+Both views mean 3.649 ms, p95 3.929 ms
+Both full encodes mean 2.312 ms, p95 2.391 ms
+Both stream encodes mean 1.946 ms, p95 2.050 ms

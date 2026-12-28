@@ -1,0 +1,208 @@
+extends Control
+var game
+var title = SystemFont.new()
+var body = SystemFont.new()
+var bold = SystemFont.new()
+const INK = Color("0d1b29")
+const PANEL = Color("152837")
+const IVORY = Color("fff3d9")
+const GOLD = Color("f5bf60")
+const FAINT = Color("a9bfc9")
+const TEAMS = [Color("49d8d2"),Color("ff7764"),Color("d79aff")]
+const NAMES = ["Warrior","Shooter","Wizard","King"]
+const NOTES = ["Front line   /   Click to move","First person   /   Precision fire","Third person   /   Shape terrain","Overhead   /   Build a kingdom"]
+const GUIDE = ["Click to move or chase  ·  Auto-strike nearby foes","WASD move  ·  Mouse aim  ·  Hold LMB fire  ·  RMB scope","WASD move  ·  Mouse aim  ·  Hold LMB cast  ·  Look down to mend yourself","WASD pan  ·  Wheel zoom  ·  Click moves King  ·  Space centers  ·  Aim Q at resources, E to send troops"]
+var buttons = []
+func _ready():
+ mouse_filter=MOUSE_FILTER_IGNORE
+ title.font_names=["Georgia","DejaVu Serif"]
+ body.font_names=["Avenir Next","Helvetica Neue","Arial"]
+ bold.font_names=body.font_names
+ bold.font_weight=700
+
+func box(x,y,w,h,c):
+ draw_rect(Rect2(x,y,w,h),c)
+
+func label(x,y,s,n=18,c=IVORY,f=body,center=false):
+ var align = f.get_string_size(str(s),HORIZONTAL_ALIGNMENT_LEFT,-1,n).x*.5 if center else 0.
+ draw_string(f,Vector2(x-align,y),str(s),HORIZONTAL_ALIGNMENT_LEFT,-1,n,c)
+
+func diamond(x,y,r,c):
+ draw_colored_polygon(PackedVector2Array([Vector2(x-r,y),Vector2(x,y-r),Vector2(x+r,y),Vector2(x,y+r)]),c)
+
+func button(x,y,w,h,id,txt,selected=false):
+ var rect = Rect2(x,y,w,h)
+ buttons.append([rect,id])
+ var hover = rect.has_point(get_local_mouse_position())
+ var fill = GOLD if id==6 else (Color("294354") if hover or selected else PANEL)
+ box(x,y,w,h,fill.lightened(.1) if hover else fill)
+ draw_rect(rect,GOLD if selected else Color("415465"),false,1)
+ label(x+w/2,y+h/2+6,txt,17,INK if id==6 else (GOLD if selected else IVORY),bold,true)
+
+func click(p):
+ for b in buttons:
+  if not b[0].has_point(p): continue
+  game.sound.cue(3)
+  var i = b[1]
+  if i in [9,10]: game.alt=i==10
+  elif i<4:
+   game.pick=i
+   game.alt=false
+  elif i<6: game.side=i-4
+  else: game.start(["solo","host","join"][i-6])
+  return
+
+func menu():
+ buttons.clear()
+ var y = (size.y-900)/2
+ box(0,0,532,size.y,Color("0c1926fc"))
+ box(530,0,2,size.y,GOLD)
+ for j in 80: box(532+j,0,1,size.y,Color(0,0,0,.25*(1-j/80.)))
+ var crown = PackedVector2Array([Vector2(53,51),Vector2(67,63),Vector2(78,44),Vector2(89,63),Vector2(103,51),Vector2(98,78),Vector2(58,78)])
+ for i in crown.size(): crown[i].y+=y
+ draw_colored_polygon(crown,GOLD)
+ box(58,82+y,40,3,GOLD)
+ label(122,y+73,"T H E   S U N D E R E D   V A L E",15,GOLD,bold)
+ label(48,y+157,"Crownfall",93,IVORY,title)
+ label(54,y+202,"4  v  4     /     Destroy the palace. Slay the King.",18,FAINT)
+ label(54,y+256,"01    CHOOSE YOUR BANNER",15,GOLD,bold)
+ button(54,y+275,206,46,4,"Tide  /  West",game.side==0)
+ button(270,y+275,206,46,5,"Ember  /  East",game.side==1)
+ label(54,y+365,"02    CHOOSE YOUR ROLE",15,GOLD,bold)
+ for j in 4:
+  var yy = y+382+j*65
+  button(54,yy,422,56,j,"",game.pick==j)
+  diamond(79,yy+28,8,GOLD if game.pick==j else FAINT)
+  if game.pick!=j: diamond(79,yy+28,5,PANEL)
+  label(102,yy+36,NAMES[j],23,IVORY,title)
+  label(221,yy+34,NOTES[j],15,FAINT)
+ button(54,y+669,422,58,6,"PLAY WITH BOTS     ›")
+ button(54,y+741,134,45,7,"Host 4v4")
+ button(198,y+741,106,45,8,"Join")
+ game.address.position=Vector2(314,y+741)
+ game.address.size=Vector2(162,45)
+ label(54,y+822,game.status if game.status!="" else "Open roles are filled by bots.   /   UDP 28470",16,FAINT)
+ if game.pick in [0,2]:
+  var names = ["Vanguard","Sun knight"] if game.pick==0 else ["Grove sage","Archon"]
+  var skills = game.sim.ALTERNATE if game.alt else game.sim.SKILLS
+  box(566,size.y-146,422,112,INK)
+  for i in 2: button(580+i*201,size.y-132,193,45,i+9,names[i],game.alt==(i==1))
+  label(777,size.y-54,"   /   ".join(skills[game.pick]),16,IVORY,body,true)
+ var x = size.x-358
+ box(x,size.y-114,310,68,Color("0c1926ed"))
+ diamond(x+30,size.y-80,10,TEAMS[game.side])
+ label(x+54,size.y-85,"THE SUNDERED VALE",15,GOLD,bold)
+ label(x+54,size.y-61,"Two citadels   /   Eight champions",15,IVORY)
+
+func bar(x,y,w,h,value,c):
+ box(x-1,y-1,w+2,h+2,INK)
+ box(x,y,w,h,Color("35414a"))
+ box(x,y,w*clampf(value,0,1),h,c)
+
+func _draw():
+ if game.me<0:
+  menu()
+  return
+ var sim = game.sim
+ var a = sim.u[game.me]
+ var cam = game.world.cam
+ var mid = size.x/2
+ var cy = size.y/2
+ var bottom = size.y
+ var r = a.role
+ var map_at = Vector2(size.x-246,24)
+ box(map_at.x-4,20,226,126,INK)
+ box(map_at.x,24,218,118,Color("274444"))
+ box(map_at.x,80,218,6,Color("7f7556"))
+ for b in sim.u.values():
+  if b.hp<=0 or not game.world.models.has(b.id): continue
+  if not game.world.models[b.id].visible and b.id!=a.id: continue
+  var pos = map_at+Vector2(109,59)+b.p*2
+  if b.k in sim.SITES:
+   draw_circle(pos,2,[GOLD,Color.YELLOW_GREEN,FAINT,Color.SKY_BLUE][sim.SITES.find(b.k)])
+   continue
+  var c = TEAMS[b.t] if b.id!=a.id else Color.WHITE
+  if b.k=="palace": diamond(pos.x,pos.y,8,c)
+  else: draw_circle(pos,4 if b.id<8 else 2,c)
+  var p = game.world.pos(b.p,7 if b.k=="palace" else (4.5 if sim.solid(b) else (3.4 if b.id<8 else 2.4)))
+  if cam.is_position_behind(p) or b.id==a.id and r in [1,2]: continue
+  var q = cam.unproject_position(p)
+  if q.y<70 or q.y>bottom-134: continue
+  var w = 65 if b.id<8 else 42
+  bar(q.x-w/2,q.y,w,5,b.hp/b.cap,c)
+  if b.id<8:
+   var text = NAMES[b.role] if b.id!=a.id else "YOU"
+   if b.shield>0: text+="  ◆"
+   box(q.x-44,q.y-23,88,22,INK)
+   label(q.x,q.y-6,text,14,c,bold,true)
+ if game.marker>0:
+  draw_arc(cam.unproject_position(game.world.pos(game.last_target)),9+game.marker*18,0,TAU,32,GOLD,3)
+ if r in [1,2]:
+  if a.scope:
+   box(0,0,size.x*.21,bottom,INK)
+   box(size.x*.79,0,size.x*.21,bottom,INK)
+  for j in 4:
+   var dir = Vector2.from_angle(j*PI/2)
+   draw_line(size*.5+dir*4,size*.5+dir*13,INK,4)
+   draw_line(size*.5+dir*4,size*.5+dir*13,IVORY,2)
+ box(mid-332,16,664,65,INK)
+ for t in 2:
+  var x = mid-307+365*t
+  var palace = 0.
+  for b in sim.u.values():
+   if b.t==t and b.k=="palace": palace=b.hp/b.cap
+  label(x,43,("TIDE" if t==0 else "EMBER")+("   /   YOU" if t==a.t else ""),15,TEAMS[t],bold)
+  label(x+149,43,"King "+("alive" if sim.u[3+t*4].hp>0 else "down"),15)
+  bar(x,55,246,9,palace,TEAMS[t])
+ label(mid,56,"%02d:%02d"%[int(sim.clock/60),int(sim.clock)%60],23,IVORY,bold,true)
+ box(18,19,236,64,INK)
+ label(32,45,game.mode.to_upper()+"    /    "+str(sim.humans.size())+"  OF  8  HUMAN",15,GOLD,bold)
+ label(32,68,"Esc   ·   Leave match",15,FAINT)
+ if sim.clock>115 and fmod(sim.clock+5,40)<10:
+  box(mid-153,84,306,34,INK)
+  label(mid,108,"ROYAL SIEGE   /   Reinforcements",16,GOLD,bold,true)
+ if r==3:
+  box(18,96,278,398,INK)
+  label(34,126,"City orders",24,IVORY,title)
+  var bank = sim.banks[a.t]
+  label(34,155,"%d gold    %d wood"%[bank[0],bank[1]],16,GOLD,bold)
+  label(34,180,"%d stone    %d water"%[bank[2],bank[3]],16,FAINT)
+  for j in 10:
+   var y = 214+26*j
+   label(34,y,str((j+1)%10),16,GOLD,bold)
+   label(61,y,"University" if j==8 else sim.ORDERS[j].capitalize(),16)
+   label(177,y,str(sim.COST[j])+("g" if j<6 else "w")+(" + 20s" if j in [5,8,9] else ""),15,FAINT)
+  label(34,480,"Aim at open ground to build",15,FAINT)
+ else:
+  box(18,92,259,128,INK)
+  label(32,119,"SHOP    /    %dg     ·     %d/4"%[a.gold,a.items.size()],16,GOLD,bold)
+  label(32,148,"1   Power        2   Vitality",16)
+  label(32,174,"3   Blast radius     ·    60g each",16)
+  label(32,202,"  ".join(a.items) if a.items else "Slots empty",13,FAINT)
+  if a.points>0:
+   box(18,225,304,43,INK)
+   label(32,253,"Talent    4  Strength    5  Fortitude",16,GOLD,bold)
+ box(mid-496,bottom-136,992,122,INK)
+ label(mid-474,bottom-99,NAMES[r]+("   Lv. "+str(a.level) if r in [0,2] else ""),24,IVORY,title)
+ bar(mid-474,bottom-84,207,11,a.hp/a.cap,TEAMS[a.t])
+ if r==2: bar(mid-474,bottom-68,207,5,a.mana/100.,Color.CORNFLOWER_BLUE)
+ label(mid-248,bottom-91,"%d / %d HP"%[a.hp,a.cap],15,IVORY,bold)
+ if r in [0,2]: label(mid-248,bottom-66,"%d / 100 XP"%a.xp,15,FAINT)
+ for j in 4:
+  var x = mid-116+j*151
+  box(x,bottom-120,139,61,PANEL)
+  label(x+12,bottom-97,["Q","E","F","R"][j],16,GOLD,bold)
+  label(x+12,bottom-72,(sim.ALTERNATE if a.alt and r in [0,2] else sim.SKILLS)[r][j],17,IVORY if a.cd[j]<=0 else FAINT)
+  if a.cd[j]>0: label(x+85,bottom-96,"%.1f"%a.cd[j],16,GOLD)
+ label(mid,bottom-29,GUIDE[r],16,FAINT,body,true)
+ if sim.notices.has(a.id) and sim.notices[a.id][1]>sim.clock:
+  box(mid-195,bottom-192,390,39,INK)
+  label(mid,bottom-166,sim.notices[a.id][0],17,GOLD,bold,true)
+ if a.blind>0: draw_rect(Rect2(Vector2.ZERO,size),Color(1,1,1,minf(1,a.blind)))
+ if a.hit>0: draw_rect(Rect2(Vector2.ZERO,size),Color(1,.2,.1,.17))
+ if a.hp<=0 or sim.winner>=0:
+  box(0,0,size.x,size.y,Color("081628bb"))
+  var msg = "Return in %d"%ceili(a.respawn)
+  if sim.winner>=0: msg="Victory" if sim.winner==a.t else "Defeat"
+  label(mid,cy,msg,77,GOLD,title,true)
+  label(mid,cy+61,"Esc to return to the hall" if sim.winner>=0 else "Your allies fight on",22,IVORY,body,true)

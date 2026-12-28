@@ -1,0 +1,46 @@
+extends "res://test_menu.gd"
+func snap(name):
+ await refresh()
+ await RenderingServer.frame_post_draw
+ var img=root.get_texture().get_image()
+ img.resize(1080,675)
+ img.save_png("res://.tmp/guide/"+name+".png")
+func run():
+ g=load("res://main.tscn").instantiate()
+ root.add_child(g)
+ await refresh()
+ g.pick=3
+ g.start_tutorial()
+ await snap("start")
+ key(KEY_M)
+ await snap("map")
+ key(KEY_L)
+ await snap("water")
+ key(KEY_M)
+ await snap("inspect")
+ key(KEY_F1)
+ g.hud.get_viewport().warp_mouse(g.hud.skill_box(1).get_center())
+ await refresh()
+ await snap("hover")
+ key(KEY_F1,false)
+ g.focus+=Vector2(4,0)
+ await refresh()
+ key(KEY_G)
+ g.issue(g.Cmd.ADVANCE,Vector2.ZERO)
+ for j in 13: g._process(.1)
+ await snap("farm")
+ g.reset()
+ g.pick=0
+ g.start_tutorial()
+ key(KEY_N)
+ key(KEY_N)
+ await snap("road")
+ g.reset()
+ g.pick=2
+ g.start_tutorial()
+ key(KEY_N)
+ key(KEY_N)
+ await snap("move")
+ g.tutorial.step=g.Tutorial.SPECIAL
+ await snap("wall")
+ quit()

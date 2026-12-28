@@ -1,0 +1,50 @@
+const AURA_RADIUS=8.
+const AURA_NAMES=["Vanguard's Call","Sunlight","Stone Veil + Sure Footing","Blood Hunt"]
+const AURA_TEXT=[
+ "Allies deal 6% more damage to units inside your aura.",
+ "Your basic hits heal the most injured ally for 10 HP (troops 4).",
+ "Allies take 8% less damage from beyond 6 m and suffer half slows.",
+ "Allies deal 12% more damage to units below 35% HP."]
+const AURA_UNITS=["shooter","wizard","soldier","archer","scout","cavalry","treant"]
+
+# Derive membership at the instant of impact. No replicated buffs to expire
+# when a unit moves, the Warrior dies or a bot hands over its seat.
+static func covers(leader,unit) -> bool:
+ return leader.hp>0 and unit.hp>0 and unit.t==leader.t and unit.k in AURA_UNITS and leader.p.distance_squared_to(unit.p)<=AURA_RADIUS*AURA_RADIUS
+
+static func damage(sim,source,target,amount):
+ if source.t<2 and source.k in AURA_UNITS and not sim.solid(target):
+  var leader=sim.u[Roster.slot(source.t,Roster.WARRIOR)]
+  if covers(leader,source):
+   var bonus=1.
+   if leader.lineage==Roster.Race.HUMAN and leader.p.distance_squared_to(target.p)<=AURA_RADIUS*AURA_RADIUS: bonus=1.06
+   if leader.lineage==Roster.Race.ORC and target.hp<target.cap*.35: bonus=1.12
+   if bonus>1.:
+    amount*=bonus
+    sim.helped(leader,source)
+ if target.t<2 and source.p.distance_squared_to(target.p)>36.:
+  var defender=sim.u[Roster.slot(target.t,Roster.WARRIOR)]
+  if defender.lineage==Roster.Race.DWARF and covers(defender,target):
+   amount*=.92
+   sim.helped(defender,target)
+ return amount
+
+static func slow_factor(sim,unit):
+ if unit.t<2:
+  var leader=sim.u[Roster.slot(unit.t,Roster.WARRIOR)]
+  if leader.lineage==Roster.Race.DWARF and covers(leader,unit): return .8
+ return .6
+
+static func sunlight(sim,leader):
+ var ally=null
+ var lowest=1.
+ for unit in sim.u.values():
+  if unit.hp>=unit.cap or not covers(leader,unit): continue
+  var fraction=unit.hp/unit.cap
+  if fraction<lowest:
+   ally=unit
+   lowest=fraction
+ if ally:
+  ally.hp=minf(ally.cap,ally.hp+(10 if ally.id<Roster.SIZE else 4))
+  sim.helped(leader,ally)
+  sim.fx(leader.p,ally.p,Color("88ffb9"))

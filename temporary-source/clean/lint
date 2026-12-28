@@ -1,0 +1,4 @@
+".tmp/lint-env/bin/gdlint" .
+Success: no problems found
+".tmp/lint-env/bin/ruff" check .
+All checks passed!

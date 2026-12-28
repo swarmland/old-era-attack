@@ -1,0 +1,22 @@
+## Opening symmetry and courtyard defense
+
+The [comparison log](courtyard-balance.csv) records deterministic games with fixed lineages, then the same lineages on opposite sides. Pairs 0–3 are the tuning set. The baseline includes the four previously recorded games for pairs 0 and 2 plus four new games for pairs 1 and 3. Each row below uses those same eight fixtures. Changes accumulate down the table.
+
+| Rules | West / east wins | Siege / regicide | Median | First to assault won |
+| --- | --- | --- | --- | --- |
+| Baseline | 7 / 1 | 1 / 7 | 28:05 | 6 of 8 |
+| Refresh recall at breach | 7 / 1 | 1 / 7 | 28:05 | 6 of 8 |
+| Defend from inside the courtyard | 8 / 0 | 3 / 5 | 28:11.5 | 7 of 8 |
+| Independent training formations | 6 / 2 | 3 / 5 | 27:39 | 8 of 8 |
+| Rotate opening positions with the camps | 4 / 4 | 3 / 5 | 29:20.5 | 7 of 7, one tie |
+
+**What changed.** Heroes and starting workers now have equal travel distances to corresponding rich camps. The two cities train into opposite formations. Previously, even a neutral spawn or an enemy construction order could shift the next recruit. Pairing offsets around the road keeps each city's first eight recruits evenly distributed. The ninth uses the center.
+
+Defenders have another chance to recall at the instant the gate falls. The normal three-second channel, interrupts and cooldown after arrival still apply. This option alone changed no winner or match length in the eight fixtures. It gives human defenders a choice during a sustained alarm. The bot Wizard and heroes answering the King's call now return inside a breached gate and prioritize intruders there. Compare pair 0 with sides swapped. With just the recall change, west won by regicide at 29:33. With the courtyard response too, the defense held until west won by siege at 30:18. No health, damage, research or income values changed.
+
+**What remains unresolved.** In the final eight fixtures, every team that opened assault first won. The other game had simultaneous unlocks. In three of five regicides only five seconds elapsed between the winning team's first recorded courtyard entry and victory. A first entry can also be an unsuccessful attempt. This makes early scouting and a preemptive return important. The side split alone cannot establish fairness. Each of pairs 1 and 2 still favored one side on both runs.
+
+**Other comparisons.** With the original opening on pairs 0 and 2, running only the Shooter escort produced two siege wins in four games. Interception alone produced one. Both active produced zero. This is too small a sample to single out either behavior. The recorder accepts `godot --headless --script balance.gd -- siege escort 2` and `intercept` to repeat these comparisons using current rules.
+
+To repeat the final fixtures, run `godot --headless --script balance.gd -- 0` through index 5. Rows labeled `rotation` and `holdout` use the current build. Other rows are historical steps. Times are rounded seconds, −1 means unobserved, and breach and entry are recorded for the attacking side. These are bot tests on a single map.
+

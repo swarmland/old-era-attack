@@ -1,0 +1,30 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS Permanent gate flanks
+PASS No partial line on low stone
+PASS Reject forged length and hero orders
+PASS Protect the gate road
+PASS Blocked endpoint rejects whole order
+PASS Three sections paid once
+PASS Builder steps clear of future line
+PASS One villager finishes the line in sequence
+PASS Extend an existing wall without a seam
+PASS Wall blocks sight and movement
+PASS Siege must breach the first wall in its path
+PASS Stone holds for twelve ordinary siege hits
+PASS Breach opens a walkable gap
+PASS Permanent gate flanks
+PASS No partial line on low stone
+PASS Reject forged length and hero orders
+PASS Protect the gate road
+PASS Blocked endpoint rejects whole order
+PASS Three sections paid once
+PASS Builder steps clear of future line
+PASS One villager finishes the line in sequence
+PASS Extend an existing wall without a seam
+PASS Wall blocks sight and movement
+PASS Siege must breach the first wall in its path
+PASS Stone holds for twelve ordinary siege hits
+PASS Breach opens a walkable gap
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)

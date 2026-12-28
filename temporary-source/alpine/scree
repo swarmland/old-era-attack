@@ -1,0 +1,23 @@
+# Scree at the mouth of the cirque follows the playable boundary. Keep
+# stones in the arena small so a decorative mesh never suggests cover.
+func scree(world):
+ var previous=rng.state
+ rng.seed=730
+ var surf=SurfaceTool.new()
+ surf.begin(Mesh.PRIMITIVE_TRIANGLES)
+ surf.set_material(material("riverstone"))
+ surf.set_smooth_group(-1)
+ for i in 910:
+  var angle=rangef(0.,TAU)
+  var p=Vector3(cos(angle)*rangef(8.,17.),0,-46.+sin(angle)*rangef(8.,15.))
+  var size=rangef(.034,.21)
+  if i<410:
+   p.x=rangef(-26.,26.)
+   p.z=-60.+3.3*smoothstep(21.,0.,absf(p.x))+rangef(-2.,.24)
+   size=rangef(.19,1.22)
+  stone(surf,p,size,size*rangef(.57,1.4),size*rangef(.25,1.5),angle)
+ surf.generate_normals()
+ var node=world.mesh_node(surf.commit(),Vector3.ZERO,world.extras)
+ node.visibility_range_end=74.
+ rng.state=previous
+

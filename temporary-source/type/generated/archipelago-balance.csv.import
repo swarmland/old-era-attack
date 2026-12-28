@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://kunjdg1colkn"
+
+[deps]
+
+files=["res://archipelago-balance.pair.translation", "res://archipelago-balance.swap.translation", "res://archipelago-balance.tide.translation", "res://archipelago-balance.ember.translation", "res://archipelago-balance.research.translation", "res://archipelago-balance.wake.translation", "res://archipelago-balance.seconds.translation", "res://archipelago-balance.winner.translation", "res://archipelago-balance.method.translation", "res://archipelago-balance.tide.translation", "res://archipelago-balance.ember.translation", "res://archipelago-balance.breach.translation", "res://archipelago-balance.entry.translation", "res://archipelago-balance.palace.translation", "res://archipelago-balance.first.translation"]
+
+source_file="res://archipelago-balance.csv"
+dest_files=["res://archipelago-balance.pair.translation", "res://archipelago-balance.swap.translation", "res://archipelago-balance.tide.translation", "res://archipelago-balance.ember.translation", "res://archipelago-balance.research.translation", "res://archipelago-balance.wake.translation", "res://archipelago-balance.seconds.translation", "res://archipelago-balance.winner.translation", "res://archipelago-balance.method.translation", "res://archipelago-balance.tide.translation", "res://archipelago-balance.ember.translation", "res://archipelago-balance.breach.translation", "res://archipelago-balance.entry.translation", "res://archipelago-balance.palace.translation", "res://archipelago-balance.first.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

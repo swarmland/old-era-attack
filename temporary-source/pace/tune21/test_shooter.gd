@@ -1,0 +1,197 @@
+extends SceneTree
+const Match=preload("res://match.gd")
+const Shooter=preload("res://shooter.gd")
+const Cmd=preload("res://commands.gd")
+var failures=0
+
+func check(ok,label):
+ if ok: print("PASS ",label)
+ else:
+  failures+=1
+  push_error(label)
+
+func arena(race):
+ var m=Match.new()
+ Shooter.claim(m.u[1],race)
+ for b in m.u.values(): b.p=Vector2(-40,20)
+ m.u[1].p=Vector2.ZERO
+ m.u[4].p=Vector2(10,0)
+ m.u[4].hp=500.
+ return m
+
+func volley(m,n=3):
+ for i in n: m.shoot(m.u[1])
+
+func _initialize():
+ equipment()
+ var m=arena(0)
+ var a=m.u[1]
+ var b=m.u[4]
+ m.claim_crown(0,2)
+ check(a.lineage==0 and m.crowns[0].race==2,"King can join with a different race")
+ check(not Shooter.claim(a,1) and a.lineage==0,"Replacement inherits the Shooter")
+ check(not Shooter.claim(m.u[5],-1) and not Shooter.claim(m.u[0],2),"Invalid choices rejected")
+ volley(m,2)
+ check(a.charge==2 and not b.has("mark_end"),"Two hits prime Sunmark")
+ m.clock=4.1
+ Shooter.tick(m,a)
+ check(a.charge==0,"Charge expires")
+ volley(m)
+ check(b.mark_end==m.clock+4 and a.charge==0,"Three hits mark the enemy")
+ var hp=b.hp
+ m.hurt(m.u[0],b,10)
+ check(b.hp==hp-11.2,"Ally benefits from mark")
+ m.hurt(m.spawn("guard",2,Vector2.UP),b,10)
+ check(is_equal_approx(b.hp,hp-91.2),"Neutral pressure gets no Sunmark bonus")
+ m.clock+=4.
+ m.hurt(a,b,10)
+ check(is_equal_approx(b.hp,hp-101.2),"Mark expires")
+ m.u[0].p=Vector2.UP
+ m.command(1,3,a.p)
+ check(a.boost==4 and m.u[0].boost==4 and b.boost==0 and m.u[2].boost==0,"Rally only hastens nearby allies")
+ m.command(1,8,a.p)
+ check(a.items.is_empty() and a.cap==3550,"Prism requires funds")
+ var before_prism=a.hp
+ a.gold=200
+ for i in 2: m.command(1,8,a.p)
+ check(a.cap==3650 and a.hp==before_prism+100,"Prism grants gear health exactly once")
+ check(a.items==["Prism"] and a.gold==100,"Prism is unique and costs 100")
+ volley(m,2)
+ check(b.mark_end>m.clock,"Prism charges in two hits")
+ b.hp=1
+ volley(m,1)
+ check(a.gold>100 and a.level==1 and a.xp==0,"Kill grants gold without XP")
+ m.hurt(m.u[5],a,a.cap)
+ check(a.charge==0 and a.hp==0,"Death clears charge")
+
+ m=arena(1)
+ a=m.u[1]
+ a.hp-=30
+ volley(m)
+ check(a.hp==a.cap-5 and a.boost>0,"Renewal restores health and speed")
+ check(a.renew_at==0,"Renewal saves team heal when no ally is hurt")
+ m.u[0].p=Vector2.UP*15
+ m.u[0].hp=120
+ m.u[2].p=Vector2.DOWN*4
+ m.u[2].hp=150
+ m.u[3].p=Vector2.DOWN*15.1
+ m.u[3].hp=1
+ volley(m)
+ check(m.u[0].hp==155 and m.u[2].hp==150 and m.u[3].hp==1,"Renewal picks lowest health fraction within 15 m")
+ check(m.support[0].has(1),"Renewal earns support credit")
+ m.clock=2.99
+ a.hp-=30
+ volley(m)
+ check(a.hp==a.cap-5 and m.u[0].hp==155,"Only ally healing has a cooldown")
+ m.clock=3.
+ m.u[0].hp=0
+ volley(m)
+ check(m.u[0].hp==0 and m.u[2].hp==185,"Renewal recharges and skips fallen heroes")
+ m.command(1,3,Vector2.RIGHT)
+ check(a.p==Vector2(7,0) and a.cd[3]==8,"Slipstep follows aim")
+ m.command(1,3,Vector2.RIGHT)
+ check(a.p==Vector2(7,0),"Cooldown prevents second dash")
+ a.cd[3]=0
+ a.move=Vector2.UP
+ var tree=m.spawn("tree",-1,a.p+Vector2.UP*4)
+ m.command(1,3,Vector2.RIGHT)
+ check(a.p.y<0 and a.p.y>tree.p.y and a.p.distance_to(tree.p)>=tree.r+a.r,"Movement overrides aim and trees stop the dash")
+ a.cd[3]=0
+ a.p=Vector2(0,-m.Vale.LIMIT.y)
+ m.command(1,3,a.p)
+ check(a.p.y==-m.Vale.LIMIT.y and a.cd[3]==0,"Blocked dash keeps cooldown ready")
+
+ m=arena(2)
+ a=m.u[1]
+ var wall=m.spawn("wall",1,Vector2(5,0))
+ volley(m,1)
+ check(a.charge==0,"Structures do not build charge")
+ wall.hp=0
+ volley(m,6)
+ check(a.barrier==30,"Stoneguard refreshes without stacking")
+ m.hurt(m.u[4],a,35)
+ check(a.barrier==0 and a.hp==a.cap-5,"Excess damage reaches health")
+ m.u[0].p=Vector2.UP
+ m.u[5].p=Vector2.DOWN
+ m.command(1,3,a.p)
+ check(a.shield>0 and m.u[0].shield>0 and m.u[5].shield==0 and m.u[2].shield==0,"Haven protects allies inside only")
+ a.p=Vector2(8,0)
+ a.shield=0
+ Shooter.tick(m,a)
+ check(a.shield==0,"Haven stays at cast position")
+ m.clock=5.1
+ m.u[0].shield=0
+ Shooter.tick(m,a)
+ check(m.u[0].shield==0,"Haven expires")
+ quit(1 if failures else 0)
+
+func equipment():
+ var m=arena(0)
+ var a=m.u[1]
+ m.humans[1]=true
+ check(Shooter.binding(KEY_1)==Cmd.EQUIP and Shooter.binding(KEY_5)==Cmd.POWER and Shooter.binding(KEY_8)==Cmd.PRISM,"Equipment keys cannot spend gold")
+ check(Shooter.binding(KEY_Q)==Cmd.LAST_WEAPON and Shooter.binding(KEY_E)==Cmd.ULTIMATE and Shooter.binding(KEY_R)==Cmd.RELOAD,"FPS key bindings")
+ check(not Cmd.allowed(2,Cmd.JUMP) and not Cmd.allowed(0,Cmd.RELOAD) and not Cmd.allowed(1,Cmd.PRIMARY),"Only the Shooter has equipment commands and no direct throw RPC")
+ var total=a.ammo[0]
+ Shooter.trigger(m,a)
+ Shooter.trigger(m,a)
+ check(a.ammo[0]==total-1,"A single trigger respects the fire interval")
+ m.command(1,Cmd.RELOAD,a.p)
+ check(a.loading>0 and not a.scope,"Recharge started")
+ m.command(1,Cmd.EQUIP+1,a.p)
+ a.wait=0.
+ Shooter.trigger(m,a)
+ check(a.weapon==1 and a.loading==0 and a.ammo[1]==Shooter.CAPACITY[1],"Swap cancels recharge and draw blocks fire")
+ Shooter.step(a,.26,m.clock)
+ Shooter.trigger(m,a)
+ m.command(1,Cmd.LAST_WEAPON,a.p)
+ check(a.weapon==0 and a.ammo==[total-1,Shooter.CAPACITY[1]-1] and a.wait>1.,"Separate ammo with shared recovery across switches")
+ Shooter.step(a,.3,m.clock)
+ m.command(1,Cmd.RELOAD,a.p)
+ Shooter.step(a,1.1,m.clock)
+ check(a.ammo[0]==total and a.ammo[1]<Shooter.CAPACITY[1],"Only the active cell refills")
+ a.wait=0.
+ a.ammo[0]=0
+ Shooter.trigger(m,a)
+ check(a.loading>0 and a.ammo[0]==0,"Empty trigger begins a reload")
+ m.command(1,Cmd.PREV_WEAPON,a.p)
+ check(a.weapon==3,"Wheel wraps backwards")
+ m.command(1,Cmd.NEXT_WEAPON,a.p)
+ check(a.weapon==0,"Wheel wraps forwards")
+ m.command(1,Cmd.EQUIP+2,a.p)
+ Shooter.step(a,.26,m.clock)
+ Shooter.trigger(m,a)
+ check(a.cd[0]>0 and a.weapon==0 and m.strikes.size()==1,"Utility uses the selected slot then returns to a gun")
+ m.command(1,Cmd.EQUIP+2,a.p)
+ Shooter.step(a,.3,m.clock)
+ Shooter.trigger(m,a)
+ check(m.strikes.size()==1,"Equipping again cannot reset utility cooldown")
+ a.stance=Shooter.CROUCH
+ Shooter.step(a,.2,m.clock)
+ check(Shooter.eye(a)<1.2 and Shooter.pace(a)<.5,"Crouch lowers perspective and speed")
+ m.command(1,Cmd.JUMP,a.p)
+ Shooter.step(a,.31,m.clock)
+ var air=a.air
+ m.command(1,Cmd.JUMP,a.p)
+ check(a.air==air and a.lift>1. and a.duck==0,"Midair jump ignored")
+ Shooter.step(a,.4,m.clock+1.)
+ check(a.lift==0 and a.stance==0,"Landing and expired stance input")
+ a.stance=Shooter.WALK
+ check(Shooter.pace(a)<1 and Shooter.pace(a)>.5,"Walk changes travel speed")
+ var b=m.u[5]
+ b.p=Vector2(6,0)
+ b.duck=1.
+ a.weapon=0
+ a.ammo[0]=total
+ a.aim=Vector3(6,.71,0).normalized()
+ var hp=b.hp
+ m.shoot(a)
+ check(b.hp==hp,"A crouched player clears a high ray")
+ b.duck=0.
+ m.shoot(a)
+ check(b.hp<hp,"Standing at the same position is exposed")
+ b.lift=1.
+ var view=preload("res://team_view.gd").new().opponent(m,b,true)
+ check(view.lift==1. and view.duck==0 and not view.has("ammo"),"Visible pose replicates without disclosing enemy ammo")
+ m.hurt(b,a,a.cap*2)
+ check(a.ammo==Shooter.CAPACITY and not a.scope and a.loading==0. and a.stance==0,"Death clears transients")

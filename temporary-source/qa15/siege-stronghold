@@ -1,0 +1,132 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Bot secures water and the nearer clear camp on side 0
+PASS A bot pairs workers at its captured spring
+PASS Bot secures water and the nearer clear camp on side 1
+PASS A bot pairs workers at its captured spring
+PASS Checklist starts on the first rich harvest
+PASS Heroes clear camps while the King sends workers
+PASS One harvest prompts a different site
+PASS Expired claims retain credit and suggest renewal
+PASS Extra supplies cap at the requirement
+PASS Only leveling roles are asked to level up
+PASS Research remains after all three other goals
+PASS Research details use current claims
+PASS Checklist starts on the first rich harvest
+PASS Heroes clear camps while the King sends workers
+PASS One harvest prompts a different site
+PASS Expired claims retain credit and suggest renewal
+PASS Extra supplies cap at the requirement
+PASS Only leveling roles are asked to level up
+PASS Research remains after all three other goals
+PASS Research details use current claims
+PASS No research countdown until a rich delivery
+PASS Projected completion at full control
+PASS Three claims unlock Craft and Steel after 12:36 and 25:11
+PASS Three maintained claims unlock assault after 37:46 of research
+PASS Research alone never spends or grants an age
+PASS Each maintained claim accelerates research up to three
+PASS Breach leaves most of the palace standing on side 0
+PASS Unopposed siege can break the gate and finish on side 0
+PASS Courtyard window lasts 22.8s for one uninterrupted engine
+PASS Breach leaves most of the palace standing on side 1
+PASS Unopposed siege can break the gate and finish on side 1
+PASS Courtyard window lasts 22.8s for one uninterrupted engine
+PASS Sustained pressure does not repeatedly refresh recall
+PASS Breach restores defender choice during an active alarm
+PASS Breach refresh excludes rulers and attackers
+PASS Distant wizard still has to channel
+PASS Enemy damage interrupts breach recall
+PASS Post-breach siege cannot refresh a spent recall
+PASS Defender prioritizes courtyard raider over nearer decoy
+PASS Defender holds inside the broken gate
+PASS Courtyard duty ends with the alarm
+PASS Sustained pressure does not repeatedly refresh recall
+PASS Breach restores defender choice during an active alarm
+PASS Breach refresh excludes rulers and attackers
+PASS Distant wizard still has to channel
+PASS Enemy damage interrupts breach recall
+PASS Post-breach siege cannot refresh a spent recall
+PASS Defender prioritizes courtyard raider over nearer decoy
+PASS Defender holds inside the broken gate
+PASS Courtyard duty ends with the alarm
+PASS Siege builds up over three ordinary attacks on side 0
+PASS Interrupted engine resumes at base damage on side 0
+PASS Siege builds up over three ordinary attacks on side 1
+PASS Interrupted engine resumes at base damage on side 1
+PASS Recruited siege obeys army recall on side 0
+PASS Ranged raider advances while attacking on side 0
+PASS Recruited siege obeys army recall on side 1
+PASS Ranged raider advances while attacking on side 1
+PASS Locked siege cannot bypass development through gate diversion
+PASS Gate diverts 55 percent of an incoming keep hit
+PASS Breach spills excess damage into the keep
+PASS First exposed hit has no gate carryover
+PASS Fresh engine starts at base damage
+PASS Next keep hit preview +25%
+PASS Sustained damage matches the preview
+PASS Next keep hit preview +50%
+PASS Sustained damage matches the preview
+PASS Next keep hit preview +75%
+PASS Sustained damage matches the preview
+PASS Next keep hit preview +75%
+PASS Sustained damage matches the preview
+PASS Two engines cannot share a streak
+PASS Siege bonus expires on interruption
+PASS Returning siege starts over
+PASS Keep bonus never applies to other structures
+PASS No siege from claims or elapsed time at 0s
+PASS No siege from claims or elapsed time at 90s
+PASS No siege from claims or elapsed time at 180s
+PASS No siege from claims or elapsed time at 190s
+PASS No siege from claims or elapsed time at 270s
+PASS No siege from claims or elapsed time at 4000s
+PASS Manual siege remains available without a live claim
+PASS One order adds one controllable siege unit
+PASS Each siege order requires full payment
+PASS Training once never starts recurring deployment
+PASS Respawn delay at level 1
+PASS Respawn delay at level 2
+PASS Respawn delay at level 5
+PASS Respawn delay at level 9
+PASS Respawn delay at level 10
+PASS Equipped raid wins by ordinary combat against reinforced castle
+PASS Party breaches the gate and all four guards without siege
+PASS Local income never unlocks the assault
+PASS Holding another deposit accelerates development
+PASS Harvesting flips site control
+PASS Expired sites lose their rate bonus but retain exploration credit
+PASS Research alone cannot open the castle
+PASS Low-level teams cannot start the assault
+PASS A single camp cannot qualify
+PASS Qualified teams can raid without siege buildings
+PASS Finishing both buildings never recruits siege
+PASS Host snapshot includes control and assault status
+PASS Dash cannot skip the side wall
+PASS Rush damage denied on side 0
+PASS Sealed gate blocks passage
+PASS Side wall blocks even qualified attackers
+PASS Gate alarm restores defensive recall
+PASS King requests help without moving human players
+PASS Defender can recall directly into the courtyard
+PASS Reserve guard can be bought only once
+PASS Cannot clear royal guards from outside
+PASS Hero walks through the breached gate
+PASS Royal guard protects the King
+PASS Summons cannot substitute for an infiltrator
+PASS Regicide wins with an intact keep
+PASS Dash cannot skip the side wall
+PASS Rush damage denied on side 1
+PASS Sealed gate blocks passage
+PASS Side wall blocks even qualified attackers
+PASS Gate alarm restores defensive recall
+PASS King requests help without moving human players
+PASS Defender can recall directly into the courtyard
+PASS Reserve guard can be bought only once
+PASS Cannot clear royal guards from outside
+PASS Hero walks through the breached gate
+PASS Royal guard protects the King
+PASS Summons cannot substitute for an infiltrator
+PASS Regicide wins with an intact keep

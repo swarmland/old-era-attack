@@ -1,0 +1,114 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Wizard authorization 0/17
+PASS Wizard authorization 1/17
+PASS Wizard authorization 2/17
+PASS Wizard authorization 3/17
+PASS Wizard authorization 0/18
+PASS Wizard authorization 1/18
+PASS Wizard authorization 2/18
+PASS Wizard authorization 3/18
+PASS Wizard authorization 0/19
+PASS Wizard authorization 1/19
+PASS Wizard authorization 2/19
+PASS Wizard authorization 3/19
+PASS Empty alternate casts cost nothing
+PASS Blindness and mana gate Frost
+PASS Regular spell locks alternate
+PASS Bot cleanses a blinded teammate
+PASS Grove Sage heals allies only
+PASS Grove Sage healing assist and cost
+PASS Grove Sage cooldown and cast delay
+PASS Grove Sage damage on impact
+PASS Grove Sage summon stats and position
+PASS Grove Sage tree consumption
+PASS Grove Sage summon awards kill to caster
+PASS Grove Sage wall matches preview
+PASS Grove Sage Mend cooldown
+PASS Grove Sage Nova cooldown
+PASS Grove Sage Awaken cooldown
+PASS Grove Sage Rampart cooldown
+PASS Grove Sage wall and summon expire
+PASS Grove Sage Frost shares E
+PASS Grove Sage Frost centers on caster
+PASS Grove Sage Frost skips forts and neutrals
+PASS Grove Sage Purify cleanses and earns support
+PASS Grove Sage Purify affects only allies
+PASS Grove Sage Shatter clears both teams' conjured walls
+PASS Grove Sage Shatter respects range and protects permanent defenses
+PASS Archon heals allies only
+PASS Archon healing assist and cost
+PASS Archon cooldown and cast delay
+PASS Archon damage on impact
+PASS Archon summon stats and position
+PASS Archon tree consumption
+PASS Archon summon awards kill to caster
+PASS Archon wall matches preview
+PASS Archon Bloom cooldown
+PASS Archon Spark cooldown
+PASS Archon Elder oak cooldown
+PASS Archon Bastion cooldown
+PASS Archon wall and summon expire
+PASS Archon Frost shares E
+PASS Archon Frost centers on caster
+PASS Archon Frost skips forts and neutrals
+PASS Archon Purify cleanses and earns support
+PASS Archon Purify affects only allies
+PASS Archon Shatter clears both teams' conjured walls
+PASS Archon Shatter respects range and protects permanent defenses
+PASS Geomancer heals allies only
+PASS Geomancer healing assist and cost
+PASS Ward shields friends
+PASS Geomancer cooldown and cast delay
+PASS Geomancer damage on impact
+PASS Rift slows on impact
+PASS Geomancer summon stats and position
+PASS Geomancer tree consumption
+PASS Geomancer summon awards kill to caster
+PASS Geomancer wall matches preview
+PASS Geomancer Ward cooldown
+PASS Geomancer Rift cooldown
+PASS Geomancer Golem cooldown
+PASS Geomancer Citadel cooldown
+PASS Geomancer wall and summon expire
+PASS Geomancer Frost shares E
+PASS Geomancer Frost centers on caster
+PASS Geomancer Frost skips forts and neutrals
+PASS Geomancer Purify cleanses and earns support
+PASS Geomancer Purify affects only allies
+PASS Geomancer Shatter clears both teams' conjured walls
+PASS Geomancer Shatter respects range and protects permanent defenses
+PASS Stormbinder heals allies only
+PASS Stormbinder healing assist and cost
+PASS Surge hastens friends
+PASS Stormbinder cooldown and cast delay
+PASS Stormbinder damage on impact
+PASS Tempest drains once per enemy
+PASS Stormbinder summon stats and position
+PASS Stormbinder tree consumption
+PASS Stormbinder summon awards kill to caster
+PASS Stormbinder wall matches preview
+PASS Stormbinder Surge cooldown
+PASS Stormbinder Tempest cooldown
+PASS Stormbinder Wildling cooldown
+PASS Stormbinder Snare cooldown
+PASS Stormbinder wall and summon expire
+PASS Stormbinder Frost shares E
+PASS Stormbinder Frost centers on caster
+PASS Stormbinder Frost skips forts and neutrals
+PASS Stormbinder Purify cleanses and earns support
+PASS Stormbinder Purify affects only allies
+PASS Stormbinder Shatter clears both teams' conjured walls
+PASS Stormbinder Shatter respects range and protects permanent defenses
+PASS Race independent of King and retained on replacement
+PASS Reject invalid claims
+PASS No tree costs nothing
+PASS Tree beyond reach cannot be consumed
+PASS Blocked golem is free
+PASS Insufficient mana cancels every spell
+PASS Basic hit restores mana even while looking down
+PASS Partial wall skips occupied sections
+PASS Fully blocked wall is free
+PASS Tempest healing capped against groups

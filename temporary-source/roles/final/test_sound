@@ -1,0 +1,45 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Decodes one-shot click
+PASS Decodes one-shot page
+PASS Decodes one-shot start
+PASS Decodes one-shot reward
+PASS Decodes one-shot victory
+PASS Decodes one-shot level
+PASS Decodes one-shot critical
+PASS Decodes one-shot hit
+PASS Decodes one-shot draw
+PASS Decodes one-shot reload
+PASS Decodes one-shot step0
+PASS Decodes one-shot step1
+PASS Decodes one-shot step2
+PASS Decodes one-shot clash0
+PASS Decodes one-shot clash1
+PASS Decodes one-shot clash2
+PASS Decodes one-shot bolt0
+PASS Decodes one-shot bolt1
+PASS Decodes one-shot bolt2
+PASS Decodes one-shot shield
+PASS Decodes one-shot arc
+PASS Decodes one-shot heal
+PASS Decodes one-shot build
+PASS Decodes one-shot blast
+PASS Decodes one-shot roar
+PASS Decodes one-shot flame
+PASS Decodes one-shot storm
+PASS Decodes one-shot rush
+PASS No immediate repeat for bolt
+PASS No immediate repeat for clash
+PASS No immediate repeat for step
+PASS Unseen endpoint stays silent
+PASS Distant attack stays silent
+PASS 150 simultaneous shots use one voice
+PASS Cooldown suppresses repeat shots
+PASS Combat voices stay bounded
+PASS Rewards survive combat and hit feedback
+PASS Mute silences current and future voices
+PASS Teleports skip footsteps
+PASS Stride triggers a footstep
+PASS Reload begins once

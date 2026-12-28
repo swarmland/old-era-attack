@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://1h3vr0bnnew1"
+
+[deps]
+
+files=["res://guardian-results.swap.translation", "res://guardian-results.west.translation", "res://guardian-results.east.translation", "res://guardian-results.winner.translation", "res://guardian-results.seconds.translation", "res://guardian-results.first.translation", "res://guardian-results.breach.translation", "res://guardian-results.shrines.translation", "res://guardian-results.levels.translation", "res://guardian-results.deaths.translation"]
+
+source_file="res://guardian-results.csv"
+dest_files=["res://guardian-results.swap.translation", "res://guardian-results.west.translation", "res://guardian-results.east.translation", "res://guardian-results.winner.translation", "res://guardian-results.seconds.translation", "res://guardian-results.first.translation", "res://guardian-results.breach.translation", "res://guardian-results.shrines.translation", "res://guardian-results.levels.translation", "res://guardian-results.deaths.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

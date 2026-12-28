@@ -1,0 +1,165 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Vanguard loads the rig on team 0
+PASS Skinned Vanguard
+PASS Correct faction dye
+PASS PBR map dye
+PASS Distance filtering for dye
+PASS PBR map tooling
+PASS Distance filtering for tooling
+PASS PBR map finish
+PASS Distance filtering for finish
+PASS Locomotion bends the rig and triggers footfalls
+PASS Swing moves the hand prop
+PASS Vanguard loads the rig on team 1
+PASS Skinned Vanguard
+PASS Correct faction dye
+PASS PBR map dye
+PASS Distance filtering for dye
+PASS PBR map tooling
+PASS Distance filtering for tooling
+PASS PBR map finish
+PASS Distance filtering for finish
+PASS Locomotion bends the rig and triggers footfalls
+PASS Swing moves the hand prop
+PASS Both banners share the heavy mesh
+PASS Separate skeletons
+PASS Tier change keeps the shared binding
+PASS Texture size restored from original source
+PASS Tier change keeps the shared binding
+PASS Texture size restored from original source
+PASS warrior0 boots with a skinned model
+PASS warrior0 has baked visibility on surface 0
+PASS Same team shares the finish
+PASS warrior0 animates under load
+PASS warrior0 keeps arm lengths and scale over 180000 poses
+PASS warrior0 reaches the requested wrist position
+PASS sun_knight0 boots with a skinned model
+PASS sun_knight0 has baked visibility on surface 0
+PASS sun_knight0 animates under load
+PASS stonewarden0 boots with a skinned model
+PASS stonewarden0 has baked visibility on surface 0
+PASS stonewarden0 animates under load
+PASS reaver0 boots with a skinned model
+PASS reaver0 has baked visibility on surface 0
+PASS reaver0 animates under load
+PASS wizard0 boots with a skinned model
+PASS wizard0 has baked visibility on surface 0
+PASS wizard0 animates under load
+PASS archon0 boots with a skinned model
+PASS archon0 has baked visibility on surface 0
+PASS archon0 animates under load
+PASS Meditation sits the elf and hides the staff
+PASS Ending meditation restores the stance and staff
+PASS geomancer0 boots with a skinned model
+PASS geomancer0 has baked visibility on surface 0
+PASS geomancer0 animates under load
+PASS stormbinder0 boots with a skinned model
+PASS stormbinder0 has baked visibility on surface 0
+PASS stormbinder0 animates under load
+PASS king0 boots with a skinned model
+PASS king0 has baked visibility on surface 0
+PASS king0 animates under load
+PASS king2 boots with a skinned model
+PASS king2 has baked visibility on surface 0
+PASS king2 animates under load
+PASS king4 boots with a skinned model
+PASS king4 has baked visibility on surface 0
+PASS king4 animates under load
+PASS shooter0 boots with a skinned model
+PASS shooter0 has baked visibility on surface 0
+PASS shooter0 animates under load
+PASS Lineage finish on shooter0
+PASS shooter0 carries slot 0
+PASS shooter0 carries slot 1
+PASS shooter0 carries slot 2
+PASS shooter0 carries slot 3
+PASS shooter0 carries slot 4
+PASS shooter0 carries slot 5
+PASS shooter0 carries slot 6
+PASS shooter0 carries slot 7
+PASS shooter0 carries slot 8
+PASS shooter0 keeps arm lengths and scale over 180000 poses
+PASS shooter0 reaches the requested wrist position
+PASS shooter2 boots with a skinned model
+PASS shooter2 has baked visibility on surface 0
+PASS shooter2 animates under load
+PASS Lineage finish on shooter2
+PASS shooter2 carries slot 0
+PASS shooter2 carries slot 1
+PASS shooter2 carries slot 2
+PASS shooter2 carries slot 3
+PASS shooter2 carries slot 4
+PASS shooter2 carries slot 5
+PASS shooter2 carries slot 6
+PASS shooter2 carries slot 7
+PASS shooter2 carries slot 8
+PASS shooter2 keeps arm lengths and scale over 180000 poses
+PASS shooter2 reaches the requested wrist position
+PASS shooter4 boots with a skinned model
+PASS shooter4 has baked visibility on surface 0
+PASS shooter4 animates under load
+PASS Lineage finish on shooter4
+PASS shooter4 carries slot 0
+PASS shooter4 carries slot 1
+PASS shooter4 carries slot 2
+PASS shooter4 carries slot 3
+PASS shooter4 carries slot 4
+PASS shooter4 carries slot 5
+PASS shooter4 carries slot 6
+PASS shooter4 carries slot 7
+PASS shooter4 carries slot 8
+PASS shooter4 keeps arm lengths and scale over 180000 poses
+PASS shooter4 reaches the requested wrist position
+PASS villager1 boots with a skinned model
+PASS villager1 has baked visibility on surface 0
+PASS villager1 animates under load
+PASS soldier1 boots with a skinned model
+PASS soldier1 has baked visibility on surface 0
+PASS soldier1 animates under load
+PASS archer1 boots with a skinned model
+PASS archer1 has baked visibility on surface 0
+PASS archer1 animates under load
+PASS guard2 boots with a skinned model
+PASS guard2 has baked visibility on surface 0
+PASS guard2 animates under load
+PASS cavalry1 boots with a skinned model
+PASS cavalry1 has baked visibility on surface 0
+PASS horse has baked visibility on surface 0
+PASS cavalry1 animates under load
+PASS scout1 boots with a skinned model
+PASS scout1 has baked visibility on surface 0
+PASS horse has baked visibility on surface 0
+PASS scout1 animates under load
+PASS lionguard0 boots with a skinned model
+PASS lionguard0 has baked visibility on surface 0
+PASS lionguard0 has baked visibility on surface 1
+PASS lionguard0 fitted armor and shield
+PASS lionguard0 headpiece carries the same faction
+PASS lionguard0 animates under load
+PASS dawnwatch1 boots with a skinned model
+PASS dawnwatch1 has baked visibility on surface 0
+PASS dawnwatch1 has baked visibility on surface 1
+PASS dawnwatch1 fitted armor and shield
+PASS dawnwatch1 headpiece carries the same faction
+PASS dawnwatch1 animates under load
+PASS sunforge0 boots with a skinned model
+PASS sunforge0 has baked visibility on surface 0
+PASS sunforge0 has baked visibility on surface 1
+PASS sunforge0 fitted armor and shield
+PASS sunforge0 headpiece carries the same faction
+PASS sunforge0 animates under load
+PASS warden2 boots with a skinned model
+PASS warden2 has baked visibility on surface 0
+PASS warden2 animates under load
+PASS treant2 boots with a skinned model
+PASS treant2 has baked visibility on surface 0
+PASS treant2 animates under load
+PASS golem2 boots with a skinned model
+PASS golem2 has baked visibility on surface 0
+PASS golem2 animates under load
+PASS tidecaller2 boots with a skinned model
+PASS tidecaller2 has baked visibility on surface 0
+PASS tidecaller2 animates under load

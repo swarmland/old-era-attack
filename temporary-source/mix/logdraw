@@ -1,0 +1,28 @@
+var commands=[]
+var sheets={}
+func xy(v): return [v.x,v.y]
+func rr(v): return xy(v.position)+xy(v.size)
+func col(c): return "#"+c.to_html()
+func pathlist(p):
+ var a=[]
+ for v in p:a.append(xy(v))
+ return a
+func pic(t):
+ if not sheets.has(t):
+  var file="tex%d.png"%sheets.size()
+  t.get_image().save_png("res://.tmp/mix/"+file)
+  sheets[t]=file
+ return sheets[t]
+func log_rect(r,c,f=true,w=1.,_aa=false):commands.append(["rect",rr(r),col(c),f,w])
+func log_arc(p,r,a,b,_s,c,w=1.,_aa=false):commands.append(["arc",xy(p),r,a,b,col(c),w])
+func log_circle(p,r,c,f=true,w=1.,_aa=false):commands.append(["circle",xy(p),r,col(c),f,w])
+func log_line(a,b,c,w=1.,_aa=false):log_polyline([a,b],c,w)
+func log_polyline(v,c,w=1.,_aa=false):commands.append(["line",pathlist(v),col(c),w])
+func log_set_transform(p,a=0,s=Vector2.ONE):commands.append(["transform",xy(p),a,xy(s)])
+func log_texture_rect(t,r,_tile,c=Color.WHITE):log_texture_rect_region(t,r,Rect2(Vector2.ZERO,t.get_size()),c)
+func log_texture_rect_region(t,r,s,c=Color.WHITE):commands.append(["image",pic(t),rr(r),rr(s),col(c)])
+func log_colored_polygon(p,c,uv=[],t=null):commands.append(["poly",pathlist(p),col(c),pathlist(uv),pic(t) if t else ""])
+func log_polygon(p,c):commands.append(["grad",pathlist(p),col(c[0]),col(c[2]),c[0]!=c[1]])
+func log_string(f,p,s,_a,_w,n,c):
+ var font="title" if f==title else ("display" if f==display else ("bold" if f==bold else "body"))
+ commands.append(["text",xy(p),s,n,col(c),font])

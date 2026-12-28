@@ -1,0 +1,10 @@
+from pathlib import Path
+import re
+for src,ref,n in [('pass35','p35',8),('pass39','p39',8),('pass42','p42',8),('pass45','p45',8),('pass47','p47',8),('pass48','p48',8),('pass49','p49',8),('pass50','p50',8),('pass52','p52',8),('livefight52','fightcheck52',9),('livefight53','fightcheck53',9),('livefight54','fightcheck54',9),('livefight55','fightcheck55',9),('pass55','p55',8),('livefight56','fightcheck56',9),('livefight58','fightcheck58',9),('livefight60','fightcheck60',9),('livefight61','fightcheck61',9),('rider59','flatcheck59',9),('rider60','ridecheck60',9),('pass61','p61',8),('pass62','p62',8),('pass63','p63',8),('pass64','p64',8),('pass65','p65',8),('pass66','p66',8),('commandfight66','fieldcheck66',9),('commandfight67','fieldcheck67',9),('pass67','p67',8),('commandfight68','fieldcheck68',9),('pass68','p68',8)]+[('walk'+str(i),'walkcheck'+str(i),9) for i in (33,34,35,38,50,51,52)]+[('rider'+str(i),'ridecheck'+str(i),9) for i in (36,37,38,41,43,44)]:
+ images=list(Path(src).glob('*.png'))
+ assert len(images)==n
+ for p in images: assert p.read_bytes()==(Path(ref+'a')/p.name).read_bytes()==(Path(ref+'b')/p.name).read_bytes()
+ print(src,n)
+urls=re.findall(r'\]\(([^)]+)\)',Path('results.md').read_text())
+for url in urls: assert Path(url.split("?")[0]).is_file() and Path(url.split("?")[0]).stat().st_size,url
+print(len(urls),'links verified')

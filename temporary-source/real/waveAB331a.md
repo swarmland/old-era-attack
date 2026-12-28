@@ -1,0 +1,21 @@
+**Scores (Water/Photo, /10) — Winner: B (4B, 5 Tie)**
+
+1. **First Bend** ([Afirstbend.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/waveAB331a/Afirstbend.png), [Bfirstbend.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/waveAB331a/Bfirstbend.png)) **B** — A 6.5/6.5, B 7.5/7.0. A is glassy and overly cyan with a pale boxy patch at the right bank; B's ripples and sky Fresnel naturally break reed/tree reflections.
+2. **Hero Bend** ([Aherobend.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/waveAB331a/Aherobend.png), [Bherobend.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/waveAB331a/Bherobend.png)) **B** — A 6.5/6.5, B 7.5/7.0. Upstream of the stones, A is flat turquoise; B adds current ripples and muted sky sheen matching the distant lake.
+3. **Command Bend** ([Aarmybend.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/waveAB331a/Aarmybend.png), [Barmybend.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/waveAB331a/Barmybend.png)) **B** — A 6.5/6.5, B 7.5/7.0. A's vivid cyan channel and chalky foam pop artificially; B's slate-teal tone, subtle ripples, and softer foam fit the terrain.
+4. **First Ford** ([Afirstford.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/waveAB331a/Afirstford.png), [Bfirstford.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/waveAB331a/Bfirstford.png)) **Tie** — A 7.0/6.5, B 7.0/6.5. A keeps gentler left ripples and cleaner reed reflections but cyan stone gaps; B cools gap water yet makes upstream choppy.
+5. **Hero Ford** ([Aheroford.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/waveAB331a/Aheroford.png), [Bheroford.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/waveAB331a/Bheroford.png)) **Tie** — A 7.0/6.5, B 6.5/7.0. A keeps riverbed stones and crisp hero reflection but glows teal; B matches overcast lighting yet dense ripples hide depth and reflection.
+6. **Command Ford** ([Aarmyford.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/waveAB331a/Aarmyford.png), [Barmyford.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/waveAB331a/Barmyford.png)) **B** — A 6.5/6.0, B 7.5/7.0. A's bright turquoise stream and stark white foam look stylized; B's cooler slate water and tamer foam look photographic.
+7. **First Pool** ([Afirstpool.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/waveAB331a/Afirstpool.png), [Bfirstpool.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/waveAB331a/Bfirstpool.png)) **Tie** — A 6.5/6.5, B 6.5/6.5. Near-identical; B is barely darker with tighter ripples on the mage's reflection, A slightly clearer lower-left (wind-phase reed shift only).
+8. **Hero Pool** ([Aheropool.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/waveAB331a/Aheropool.png), [Bheropool.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/waveAB331a/Bheropool.png)) **Tie** — A 6.0/6.5, B 6.0/6.5. Indistinguishable: identical dark basin, reed reflections, flat lily pads, and dry perimeter rocks.
+9. **Command Pool** ([Aarmypool.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/waveAB331a/Aarmypool.png), [Barmypool.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/waveAB331a/Barmypool.png)) **Tie** — A 6.0/6.5, B 6.0/6.5. Negligible difference; B is barely darker inside the stone ring.
+
+**Craft & Regressions**
+- **Reflections/Ripples**: B fixes A's glassy stillness in streams, but **regresses** at the ford where noisy horizontal chop breaks hero/reed reflections.
+- **Depth**: A reveals submerged stones better; B's sky sheen **regresses** upstream bed clarity in [Bheroford.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/waveAB331a/Bheroford.png).
+- **Shoreline/Foam**: B softens A's chalky edge foam, though both keep hard bank seams and painted-looking foam strips.
+- **Wet Rocks/Plants**: Unchanged and weak in both—stones stay matte/dry to the waterline; lily pads sit flat without shading or meniscus, and reeds lack water rings.
+
+**Two Changes**
+1. **Wetness & Plant Contact**: Add glossy darkened wet-bands on waterline rocks plus subtle contact shading and meniscus rings around lily pads and reeds.
+2. **Ripple Dampening**: Reduce B's uniform horizontal chop in shallow/calmer reaches to recover bed depth and cleaner reflections while keeping B's natural palette.

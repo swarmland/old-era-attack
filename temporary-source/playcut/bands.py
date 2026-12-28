@@ -1,0 +1,4 @@
+import subprocess as sp
+for i,title in enumerate(['RTS','Meets FPS','Meets MOBA','4v4  •  Full team fight','Goal  •  Kill the enemy King','Capture the oasis to grow your army','Or fight neutrals for key resources']):
+ cmd=['magick','-size','2560x168','gradient:#112533-#071523','-fill','#ffce79','-draw','polygon 55,81 68,68 81,81 68,94 polygon 103,81 89,74 89,88 polygon 1772,52 1794,69 1810,38 1826,69 1848,52 1837,91 1783,91 polygon 1785,97 1835,97 1833,103 1787,103','-font','/System/Library/Fonts/Supplemental/Georgia.ttf','-fill','#fff1d4','-gravity','west','-kerning','1.5','-pointsize','82' if i<3 else '78','-annotate','+132-4',title,'-gravity','east','-kerning','5','-pointsize','58','-fill','#ffd894','-annotate','+58-3','OLD ERA ATTACK','-resize','50%','band%d.png'%i]
+ sp.run(cmd,check=True)

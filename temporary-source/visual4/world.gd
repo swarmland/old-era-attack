@@ -1,0 +1,714 @@
+extends Node3D
+const Roster=preload("res://roster.gd")
+const Spruce=preload("res://spruce.gd")
+const Surfaces=preload("res://surface_maps.gd")
+const Gait=preload("res://gait.gd")
+const COLORS = [Color("156981"),Color("982e31"),Color("794890")]
+var kit = {}
+var preview_race=-1
+const FIGHTERS=["warrior","sun_knight","stonewarden","reaver"]
+const MAGES=["wizard","archon","geomancer","stormbinder"]
+var spell_preview={}
+var wall_ghosts=[]
+var champion
+var studio=OmniLight3D.new()
+var featured=""
+const REALMS=["shooter","king","palace","soldier","archer","cavalry","villager","scout","tower","armory","academy","stable","siege"]
+const PALETTES=[
+ {},
+ {"e5cc9f":"cfddad","c3afa0":"a6b88b","d2c2ac":"c6d7ab","dfcbb2":"dce4bd","ffb733":"94f4ac","bc743a":"418960","30344b":"253e38","46526a":"426a55","8ea5b6":"96c795"},
+ {"e5cc9f":"887672","c3afa0":"645661","d2c2ac":"7b6b6c","dfcbb2":"94807a","ffb733":"ff903d",
+  "bc743a":"b6542c","fff0c6":"dda366","30344b":"382c39","46526a":"604451","8ea5b6":"ce834d"},
+ {"ffb733":"c478fc","bc743a":"824589","46526a":"473253","8ea5b6":"a7ba86","1e2a40":"282036"}]
+
+var shade = PlaneMesh.new()
+var models = {}
+var view_model = preload("res://arc.gd").new()
+var cam = Camera3D.new()
+var sun:DirectionalLight3D
+var leaves:MultiMeshInstance3D
+var water_sites=PackedVector2Array()
+var ranges=[]
+var range_map
+var low_crags
+var daylight:MeshInstance3D
+var grasses=Node3D.new()
+var fog = Image.create(216,124,false,Image.FORMAT_RGBA8)
+var veil
+var fog_time = 0.
+var formation=preload("res://formation.gd").new()
+var impacts=preload("res://impacts.gd").new()
+var detail=3
+var flash = StandardMaterial3D.new()
+
+var ground
+var meadow
+var low_meadow
+var extras=Node3D.new()
+var requested=3
+var slow_time=0.
+var stable_time=0.
+var reduced=false
+var wide=false
+
+func quality(level):
+ requested=level
+ reduced=false
+ slow_time=0.
+ stable_time=0.
+ var low=level==0
+ Surfaces.quality(low)
+ sun.shadow_enabled=not low
+ leaves.visible=level>=2 and not wide
+ daylight.visible=not low
+ extras.visible=not low
+ low_crags.visible=low
+ ground.material_override=low_meadow if low else meadow
+ for patch in ranges: patch.visible=not low
+ apply_budget(level)
+
+func apply_budget(level):
+ detail=level
+ var post=daylight.mesh.material
+ post.set_shader_parameter("terrain_rays",level>=3)
+ post.set_shader_parameter("samples",mini(5,[0,4,8,12][level]) if wide else [0,4,8,12][level])
+ post.set_shader_parameter("ray_steps",[0,9,17,26][level])
+ sun.directional_shadow_max_distance=[0.,40.,59.,82.][level]
+ sun.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL if wide or level<=1 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+ grasses.visible=level>=2 and not wide
+ leaves.visible=level>=2 and not wide
+
+func adapt(dt):
+ # Hysteresis avoids switching every frame near the budget. Only change
+ # visual detail, never simulation frequency, fog logic or threat markers.
+ if requested<2 or dt<=0.: return
+ dt=minf(.1,dt)
+ slow_time=clampf(slow_time+(dt if dt>.025 else -dt*.7),0.,1.)
+ stable_time=stable_time+dt if dt<.020 else 0.
+ if not reduced and slow_time>.56:
+  reduced=true
+  stable_time=0.
+  apply_budget(1)
+ elif reduced and stable_time>4.:
+  reduced=false
+  slow_time=0.
+  apply_budget(requested)
+
+func mat(c):
+ var m = StandardMaterial3D.new()
+ m.albedo_color=c
+ return m
+
+func mesh_node(mesh,position_3d,parent=self):
+ var node = MeshInstance3D.new()
+ node.mesh=mesh
+ parent.add_child(node)
+ node.position=position_3d
+ return node
+
+func block(p,s,c):
+ var b = BoxMesh.new()
+ b.size=s
+ b.material=mat(c)
+ return mesh_node(b,p)
+
+func pos(p,h=0.):
+ return Vector3(p.x,h,p.y)
+
+func guardian_crystals(node,tint):
+ var orbit=Node3D.new()
+ orbit.name="Orbit"
+ node.add_child(orbit)
+ var crystal=SphereMesh.new()
+ crystal.radial_segments=5
+ crystal.rings=1
+ crystal.radius=.105
+ crystal.height=.48
+ crystal.material=mat(tint)
+ crystal.material.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+ for j in 5:
+  var angle=TAU*j/5.
+  var shard=mesh_node(crystal,Vector3(cos(angle),0,sin(angle)),orbit)
+  shard.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+  shard.rotation=Vector3(.38,-angle,0.)
+
+# Average adjacent faces at curved edges, keeping sharp corners and caps crisp.
+func smooth_edges(faces,normals,threshold):
+ var adjacent={}
+ var indices=PackedInt32Array()
+ for tri in faces:
+  for corner in [1,3,2]:
+   var idx=int(tri[corner])
+   if not adjacent.has(idx): adjacent[idx]=[]
+   adjacent[idx].append(normals[indices.size()])
+   indices.append(idx)
+ for i in indices.size():
+  var n=normals[i]
+  var total=Vector3.ZERO
+  for other in adjacent[indices[i]]:
+   if n.dot(other)>threshold: total+=other
+  if total.length_squared()>.001: normals[i]=total.normalized()
+
+# Store surface type in unused vertex alpha before applying faction palettes.
+func surface_type(k,key):
+ if key in ["534f4a","68524a","824a36","304654","3b5261","425866","344959","3c5463"]: return .66
+ if k=="bridge" and key in ["a99385","ab9689","c3afa0","d2c2ac","e5cc9f"]: return .45
+ if key=="ffe965": return .9
+ if key in ["ffb733","bc743a","ffe6a4","ffda54","ed9429"]: return .2
+ if k in ["golem","crags"]: return 0.
+ if k in ["mountain","gold"] or (k=="water" and key!="39d5de"): return 0.
+ if key=="39d5de": return .1
+ if key=="623a31" and k!="bridge": return 1.
+ if k=="wall" or key in ["e5cc9f","a99385","d2c2ac","dfcbb2","c3afa0","ab9689"]: return .4
+ if key in ["864734","623a31","544038"]: return .6
+ if key=="353534": return .8
+ if key in ["46526a","8ea5b6","30344b","576473"]: return .8
+ return 1.
+
+# All palettes share geometry. Split the body and leg pivots and calculate
+# face normals once per Blender model, then only recolor each variant.
+func build_meshes(k,data,material):
+ var points=PackedVector3Array()
+ for v in data[0]: points.append(Vector3(v[0],v[1],v[2]))
+ var parts={}
+ for tri in data[1]:
+  var part=0 if int(tri[4]) in [3,4] else int(tri[4])
+  if not parts.has(part): parts[part]=[]
+  parts[part].append(tri)
+ var neutral=k in ["tree","maple","peak","mountain","gold","water","wall",
+  "bridge","grove","autumn","coppice","copper","cottage","guildhall","curtain","belfry","dragon","crags","hoard","grain","wheat"]
+ var variants=6 if k in REALMS else (2 if k in FIGHTERS or (k in MAGES and k!="archon") else 3)
+ if neutral: variants=1
+ for part in parts:
+  var verts=PackedVector3Array()
+  var normals=PackedVector3Array()
+  var faces=parts[part]
+  for tri in faces:
+   var a=points[int(tri[1])]
+   var b=points[int(tri[2])]
+   var c=points[int(tri[3])]
+   var normal=(b-a).cross(c-a).normalized()
+   verts.append(a)
+   verts.append(c)
+   verts.append(b)
+   for j in 3: normals.append(normal)
+  var tree=k in ["tree","maple","grove","autumn","coppice","copper","treant"]
+  if k!="peak": smooth_edges(faces,normals,.18 if tree else .61)
+  var arrays=[]
+  arrays.resize(Mesh.ARRAY_MAX)
+  arrays[Mesh.ARRAY_VERTEX]=verts
+  arrays[Mesh.ARRAY_NORMAL]=normals
+  if tree:
+   var tex=PackedVector2Array()
+   var corners=[Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN]
+   for tri in faces:
+    for j in [5,7,6]:
+     if tri[4]==4:
+      var pt=verts[tex.size()]
+      normals[tex.size()]=Vector3(pt.x*.52,.65+(pt.y-4.)*.29,pt.z*.52).normalized()
+      tex.append(corners[int(tri[j])])
+     else: tex.append(Vector2(-1,-1))
+   arrays[Mesh.ARRAY_TEX_UV]=tex
+  if part==0 and parts.has(2):
+   var cloth=PackedVector2Array()
+   for tri in faces:
+    var mark=Vector2.RIGHT if tri[4]==3 else Vector2.ZERO
+    for j in 3: cloth.append(mark)
+   arrays[Mesh.ARRAY_TEX_UV]=cloth
+  for variant in variants:
+   var team=variant%2 if k in REALMS else variant
+   var race=int(variant/2) if k in REALMS else 0
+   if k in FIGHTERS: race=FIGHTERS.find(k)
+   if k in MAGES: race=MAGES.find(k)
+   var palette={"team":COLORS[team]}
+   var colors=PackedColorArray()
+   for tri in faces:
+    var key=tri[0]
+    if not palette.has(key):
+     var pigment=Color(PALETTES[race].get(key,key))
+     if key in ["304654","3b5261","425866","344959","3c5463"]:
+      pigment=pigment.lerp(COLORS[team],.14)
+     pigment.a=surface_type(k,key)
+     palette[key]=pigment
+    var tint:Color=palette[key]*(.96+.04*normals[colors.size()].y)
+    tint.a=palette[key].a
+    colors.append(tint)
+    colors.append(tint)
+    colors.append(tint)
+   arrays[Mesh.ARRAY_COLOR]=colors
+   var mesh=ArrayMesh.new()
+   mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+   mesh.surface_set_material(0,material)
+   kit[k+str(variant)+("" if part==0 else str(part))]=mesh
+ if neutral:
+  kit[k+"1"]=kit[k+"0"]
+  kit[k+"2"]=kit[k+"0"]
+
+var scales=ShaderMaterial.new()
+var dragon_mouth=Vector3.ZERO
+var hoard:MeshInstance3D
+func _ready():
+ var data = JSON.parse_string(FileAccess.get_file_as_string("res://kit.json"))
+ var paint = mat(Color.WHITE)
+ paint.vertex_color_use_as_albedo=true
+ paint.cull_mode=BaseMaterial3D.CULL_DISABLED
+ flash.albedo_color=Color("ffb78966")
+ flash.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+ flash.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+ var canopy=ShaderMaterial.new()
+ canopy.shader=preload("res://canopy.gdshader")
+ canopy.set_shader_parameter("spray",preload("res://leaf_spray.gd").make())
+ var enamel=ShaderMaterial.new()
+ enamel.shader=preload("res://enamel.gdshader")
+ var landscape=preload("res://landscape.gd").new()
+ for shader in [canopy,enamel]: shader.set_shader_parameter("noise_map",landscape.noise_map)
+ scales.shader=preload("res://wyrm.gdshader")
+ scales.set_shader_parameter("noise_map",landscape.noise_map)
+ enamel.set_shader_parameter("vault",landscape.vault)
+ Surfaces.bind_maps(enamel,["cliff","blocks","planks"])
+ Surfaces.bind_maps(canopy,["bark"])
+ var fir=canopy.duplicate()
+ Surfaces.bind_maps(fir,["bark"])
+ fir.set_shader_parameter("spray",Spruce.needles())
+ kit["young_fir"]=Spruce.new().grow(fir,132,true)
+ for i in 3: kit["spruce"+str(i)]=Spruce.new().grow(fir,132+i*475)
+ for k in data:
+  var material:Material=paint
+  if k in ["maple","tree","grove","autumn","coppice","copper","treant"]: material=canopy
+  elif k=="dragon": material=scales
+  elif k!="peak": material=enamel
+  build_meshes(k,data[k],material)
+  if k in formation.TROOPS: formation.prepare(self,k,data[k])
+ add_child(cam)
+ cam.current=true
+ cam.add_child(studio)
+ studio.position=Vector3(1.7,.86,-2.65)
+ studio.omni_range=3.6
+ studio.light_color=Color("ffe2bf")
+ studio.light_energy=1.3
+ studio.visible=false
+ cam.add_child(view_model)
+ view_model.rotation.y=.16
+ landscape.setup(self)
+ impacts.setup(self,landscape.noise_map)
+ var screen=QuadMesh.new()
+ screen.size=Vector2(2.,2.)
+ var pass_material=ShaderMaterial.new()
+ pass_material.shader=preload("res://daylight.gdshader")
+ pass_material.set_shader_parameter("relief_map",range_map)
+ pass_material.render_priority=-120
+ screen.material=pass_material
+ daylight=mesh_node(screen,Vector3.FORWARD,cam)
+ daylight.extra_cull_margin=16384.
+ daylight.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ var gradient=GradientTexture2D.new()
+ gradient.fill=GradientTexture2D.FILL_RADIAL
+ gradient.fill_from=Vector2(.5,.5)
+ gradient.fill_to=Vector2(1,.5)
+ gradient.gradient=Gradient.new()
+ gradient.gradient.colors=PackedColorArray([Color(.06,.045,.08,.78),Color(.05,.04,.07,.36),Color(.05,.04,.07,0.)])
+ gradient.gradient.offsets=PackedFloat32Array([0,.43,1])
+ shade.material=mat(Color.WHITE)
+ shade.material.albedo_texture=gradient
+ shade.material.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+ shade.material.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+ veil=mesh_node(PlaneMesh.new(),Vector3.UP*.07)
+ veil.mesh.size=Vector2(216,124)
+ var m = mat(Color.WHITE)
+ m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+ m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+ m.albedo_texture=ImageTexture.create_from_image(fog)
+ veil.material_override=m
+ veil.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+var fields=[]
+var beacon
+func field(index,p,r,col,progress,objective):
+ if index==fields.size():
+  var plane=PlaneMesh.new()
+  var node=mesh_node(plane,Vector3.ZERO)
+  node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+  var shader=ShaderMaterial.new()
+  shader.shader=preload("res://telegraph.gdshader")
+  node.material_override=shader
+  fields.append(node)
+ var obj=fields[index]
+ obj.visible=true
+ obj.position=pos(p,.12+index*.009)
+ obj.scale=Vector3(r,1,r)
+ obj.material_override.set_shader_parameter("tint",col)
+ obj.material_override.set_shader_parameter("progress",progress)
+ obj.material_override.set_shader_parameter("shrine",objective)
+
+func draw_wall_preview(sections):
+ for i in sections.size():
+  if i==wall_ghosts.size():
+   var ghost=mesh_node(kit["wall0"],Vector3.ZERO)
+   ghost.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+   ghost.material_override=ShaderMaterial.new()
+   ghost.material_override.shader=preload("res://wall_preview.gdshader")
+   wall_ghosts.append(ghost)
+  var section=sections[i]
+  var obj=wall_ghosts[i]
+  obj.visible=true
+  obj.position=pos(section.p)
+  obj.material_override.set_shader_parameter("tint",Color("4fffc0") if section.free else Color("ff5148"))
+ for i in range(sections.size(),wall_ghosts.size()): wall_ghosts[i].visible=false
+
+func draw_fields(sim,me):
+ draw_wall_preview(spell_preview.get("walls",[]))
+ if not beacon:
+  var crystal=CylinderMesh.new()
+  crystal.radial_segments=5
+  crystal.top_radius=0.
+  crystal.bottom_radius=.46
+  crystal.height=.81
+  beacon=mesh_node(crystal,Vector3.ZERO)
+  beacon.material_override=mat(Color.GOLD)
+  beacon.material_override.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+  beacon.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+  var lower=mesh_node(crystal,Vector3.DOWN*.81,beacon)
+  lower.rotation.x=PI
+  lower.material_override=beacon.material_override
+  lower.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ var index=0
+ var s=sim.shrine
+ beacon.visible=me>=0 and s.owner<0 and sim.clock>=s.opens-10
+ if beacon.visible:
+  var col=Color("ffcc52")
+  if absf(s.progress)>.01: col=Color("36eadf") if s.progress>0 else Color("ff6753")
+  if s.contested: col=Color("ff9947")
+  beacon.material_override.albedo_color=col
+  beacon.position=pos(s.p,4.25+.21*sin(sim.clock*2.))
+  beacon.rotation=Vector3(.1,sim.clock*1.8,.24)
+  field(index,s.p,sim.SHRINE_RADIUS,col,absf(s.progress)/sim.HOLD_SECONDS,true)
+  index+=1
+ if me>=0:
+  var team=sim.u[me].t
+  for order in sim.rallies[team].values():
+   if order.ends<=sim.clock: continue
+   field(index,order.p,2.4,Color("ffd36b"),(order.ends-sim.clock)/(order.ends-order.started),true)
+   index+=1
+  if not spell_preview.is_empty():
+   var preview=spell_preview
+   if preview.walls:
+    for section in preview.walls:
+     field(index,section.p,sim.STATS.wall[5],Color("52ffbd") if section.free else Color("ff5148"),.5,true)
+     index+=1
+   else:
+    field(index,preview.q,.68,Color("85dcff"),.35,true)
+    index+=1
+    if preview.site and sim.u[me].lineage!=Roster.Race.DWARF:
+     field(index,preview.site.p,2.,Color("79ff8b"),.3,true)
+     index+=1
+  for slot in [1,5]:
+   var owner=sim.u[slot]
+   if owner.haven_until>sim.clock and (owner.t==team or in_sight(owner.haven)):
+    var hue=Color("55edcb") if owner.t==team else Color("ff7755")
+    field(index,owner.haven,sim.Shooter.RADIUS,hue,(owner.haven_until-sim.clock)/5.,true)
+    index+=1
+  for strike in sim.strikes:
+   var ally=sim.strike_team(strike)==team
+   if not ally and not in_sight(strike.p): continue
+   var col=Color("53ddff") if ally else Color("ff3e15")
+   field(index,strike.p,strike.r,col,1.-(strike.ends-sim.clock)/strike.duration,false)
+   index+=1
+  for id in Roster.SIZE:
+   var a=sim.u[id]
+   if a.recall>0 and (a.t==team or in_sight(a.p)):
+    field(index,a.p,1.65,Color.AQUAMARINE,1.-a.recall/sim.RECALL_SECONDS,true)
+    index+=1
+ for i in range(index,fields.size()): fields[i].visible=false
+
+# Shared by the 3D scene, HUD and map. Rebuild from the current snapshot
+# before rendering, never use this display cache for gameplay decisions.
+var sight=preload("res://sight.gd").new()
+var sight_team=-1
+var scouting=preload("res://scouting.gd").new()
+
+func in_sight(p:Vector2)->bool:
+ return sight.contains(p)
+
+func render(sim,me,dt):
+ var units=sim.u.values()
+ if water_sites.is_empty():
+  for site in units:
+   if site.k=="water": water_sites.append(site.p)
+  if water_sites.size()==8: daylight.mesh.material.set_shader_parameter("springs",water_sites)
+ sight_team=sim.u[me].t if me>=0 else -1
+ sight.rebuild(sim,units,sight_team)
+ scouting.observe(units,sight,sight_team,sim.clock)
+ draw_fields(sim,me)
+ var menu = me<0
+ var role=-1 if menu else sim.u[me].role
+ var overhead=cam.projection==Camera3D.PROJECTION_ORTHOGONAL
+ var far_zoom=overhead and cam.size>(33. if wide else 37.)
+ if wide!=far_zoom:
+  wide=far_zoom
+  apply_budget(detail)
+ cam.environment.fog_enabled=not overhead
+ cam.environment.fog_depth_end=136 if not menu else 106
+ var t = 0 if menu else sim.u[me].t
+ view_model.visible=not menu and role==Roster.SHOOTER and not sim.u[me].scope
+ if view_model.visible:
+  var a = sim.u[me]
+  view_model.style(a,sim.clock)
+  view_model.position=Vector3(.328,-.381+sin(sim.clock*11)*a.move.length()*.012,-.78+minf(.115,a.wait*.65))
+ if not hoard:
+  hoard=mesh_node(kit.hoard2,pos(sim.Dragon.DEN))
+ hoard.visible=not menu and sim.Dragon.awake(sim) and in_sight(sim.Dragon.DEN)
+ veil.visible=not menu
+ fog_time-=dt
+ if not menu and fog_time<=0:
+  fog_time=.18
+  fog.fill(Color(.04,.08,.17,.72))
+  for b in units:
+   if b.t!=t or b.hp<=0: continue
+   var r = sim.sight_radius(b)
+   for j in range(-r,r+1):
+    var w = int(sqrt(r*r-j*j))
+    fog.fill_rect(Rect2i(int(b.p.x)+108-w,int(b.p.y)+62+j,w*2+1,1),Color.TRANSPARENT)
+  veil.material_override.albedo_texture.update(fog)
+ dragon_mouth=Vector3.ZERO
+ formation.start()
+ for id in models.keys():
+  if not sim.u.has(id):
+   models[id].queue_free()
+   models.erase(id)
+ for b in units:
+  var variant=b.t
+  if b.k in REALMS:
+   var race=preview_race if menu and preview_race>=0 else sim.crowns[b.t].race
+   if b.k=="shooter": race=b.lineage
+   variant+=2*race
+  var model_key=b.k+str(variant)
+  if b.has("camp"): model_key=sim.Guardians.MODELS[b.kind]
+  if b.k=="treant" and b.get("school",-1)==Roster.Race.DWARF: model_key="golem"+str(b.t)
+  if b.k in ["warrior","wizard"]:
+   model_key=(MAGES if b.k=="wizard" else FIGHTERS)[b.lineage]+str(b.t)
+   variant+=2*b.lineage
+  if models.has(b.id) and models[b.id].get_meta("variant")!=variant:
+   models[b.id].queue_free()
+   models.erase(b.id)
+  if not models.has(b.id):
+   if b.k=="tree":
+    var autumn=b.id%5<2
+    if b.id%3==0: model_key="copper2" if autumn else "coppice2"
+    elif autumn: model_key="maple2"
+   var node
+   if b.k in ["dragon","whelp"]:
+    node=Node3D.new()
+    add_child(node)
+    node.position=pos(b.p)
+    var body=mesh_node(kit.dragon0,Vector3.ZERO,node)
+    body.name="Body"
+    for side in [-1,1]:
+     var hinge=Node3D.new()
+     hinge.name="Left" if side<0 else "Right"
+     hinge.position=Vector3(side,2.48,0)
+     body.add_child(hinge)
+     mesh_node(kit["dragon0"+str(side*7)],-hinge.position,hinge)
+    if b.k=="whelp": body.scale*=.21
+   elif kit.has(model_key+"-1"):
+    node=Gait.new()
+    add_child(node)
+    node.position=pos(b.p)
+    node.assemble(self,model_key,b.id)
+   else:
+    node=mesh_node(kit[model_key],pos(b.p))
+   if b.k=="farm":
+    mesh_node(kit.wheat0,Vector3.UP*.23,node).name="Wheat"
+   elif b.k=="villager":
+    mesh_node(kit.grain0,Vector3(0,1.18,-.36),node).name="Grain"
+   if b.k=="tree":
+    if b.id%4==1 or (absf(b.p.y)>26. and b.id%2==0): model_key="spruce"+str(b.id%3)
+    node.set_meta("tree_mesh",model_key)
+    node.mesh=kit[model_key]
+   node.set_meta("variant",variant)
+   node.rotation.y=b.id*2.4 if b.k in sim.SITES else b.face
+   var shadow=mesh_node(shade,Vector3.UP*.034,node)
+   shadow.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+   shadow.scale*=maxf(.69,b.r*1.53)
+   if b.k=="tree": node.scale*=.79+.065*(b.id%7)
+   if b.has("camp"):
+    node.scale*=sim.Guardians.SIZES[b.kind]
+    if b.kind!=4: guardian_crystals(node,sim.Guardians.COLORS[b.kind])
+   if b.has("gate"): node.scale*=Vector3(1.76,1.14,1.76)
+   if b.has("royal"): node.scale*=1.36
+   if b.job==-2: node.scale*=1.4
+   if b.id<Roster.SIZE: node.scale*=1.43
+   if b.k in ["warrior","wizard"]: node.scale*=fighter_size(b.lineage)
+   if b.k=="treant" and b.has("school"): node.scale*=[.84,1.,1.,.62][b.school]
+   if b.k in REALMS and b.k!="siege":
+    if variant>=4: node.scale*=Vector3(1.09,.87,1.09)
+    elif variant>=2: node.scale*=Vector3(.95,1.1,.95)
+   models[b.id]=node
+  var n = models[b.id]
+  var shown=b.hp>0 and (menu or b.t==t or b.k in sim.SITES or b.k=="palace" or in_sight(b.p))
+  if b.id==me and b.k=="shooter": shown=false
+  if not menu and b.has("gate") and b.t==t and role==Roster.SHOOTER and b.p.distance_to(sim.u[me].p)<3.: shown=false
+  if not menu and role==Roster.WIZARD and sim.solid(b):
+   var eye = Vector2(cam.position.x,cam.position.z)
+   var nearest = Geometry2D.get_closest_point_to_segment(b.p,eye,sim.u[me].p)
+   if nearest.distance_to(b.p)<b.r+1.25: shown=false
+  if not menu and role==Roster.SHOOTER and b.t==t and b.p.distance_to(sim.u[me].p)<.95: shown=false
+  var batchable=b.k in formation.TROOPS and not b.has("royal") and not menu
+  if not shown or not batchable:
+   n.visible=shown
+   if n.has_meta("instanced"): n.remove_meta("instanced")
+  if not shown: continue
+  if b.k=="tree":
+   var far=detail==0 or wide or (not overhead and cam.position.distance_squared_to(n.position)>[0.,700.,1550.,2500.][detail])
+   var key=n.get_meta("tree_mesh")
+   if far:
+    if key.begins_with("spruce"): key="young_fir"
+    else: key="autumn2" if b.id%5<2 else "grove2"
+   if n.mesh!=kit[key]: n.mesh=kit[key]
+   # Orthographic projection puts the canopy about 3 m behind the trunk.
+   var obscures=false
+   if overhead and not menu:
+    var shadow_end=b.p+Vector2(0,-4.2)
+    for id in Roster.SIZE:
+     var hero=sim.u[id]
+     if hero.hp<=0 or hero.p.distance_squared_to(b.p)>49.: continue
+     if hero.t!=t and not in_sight(hero.p): continue
+     var closest=Geometry2D.get_closest_point_to_segment(hero.p,b.p,shadow_end)
+     if hero.p.distance_to(closest)<2.5:
+      obscures=true
+      break
+    if role==Roster.KING and not obscures and absf(b.p.x)>55.:
+     for worker in units:
+      if worker.k!="villager" or worker.t!=t or worker.hp<=0: continue
+      if Geometry2D.get_closest_point_to_segment(worker.p,b.p,shadow_end).distance_to(worker.p)<2.7:
+       obscures=true
+       break
+   var target_scale=Vector3(.45,.12,.45) if obscures else Vector3.ONE
+   target_scale*=.79+.065*(b.id%7)
+   if not n.scale.is_equal_approx(target_scale): n.scale=n.scale.lerp(target_scale,minf(1.,dt*16.))
+  if b.k=="villager": n.get_node("Grain").visible=b.cargo>0
+  if b.k=="farm":
+   var height=1. if b.crop>0 else (.52 if b.wet else .14)
+   n.get_node("Wheat").scale.y=height
+  if b.k in sim.SITES: continue
+  var goal = pos(b.p)
+  if goal.distance_to(n.position)>5: n.position=goal
+  var walking=n.position.distance_to(goal)>.07
+  var leader=b.has("camp") and b.kind!=4
+  if leader:
+   var orbit=n.get_node("Orbit")
+   var casting=b.casting>sim.clock
+   orbit.position.y=(2.4+.16*sin(sim.clock*3.))/n.scale.y
+   orbit.rotation.y=sim.clock*1.7
+   orbit.scale=Vector3.ONE*(1.55 if casting else .85)/n.scale.y
+  var previous=n.position
+  if not n is Gait and walking: goal.y=abs(sin(sim.clock*10+b.id))*.05
+  n.position=goal if b.k=="whelp" else n.position.lerp(goal,1.-exp(-18.*dt))
+  n.rotation.y=lerp_angle(n.rotation.y,b.face,1. if menu or b.k in sim.BASES else 1.-exp(-17.*dt))
+  # Keep the follow camera in step with the rendered wizard between snapshots.
+  if b.id==me and b.k=="wizard" and not overhead:
+   cam.position+=n.position-goal
+  var overlay=flash if b.hit>0 else null
+  if b.k in ["dragon","whelp"]:
+   var body=n.get_node("Body")
+   var small=b.k=="whelp"
+   var flap=sin(sim.clock*(8. if small else (3.6 if sim.raid.angry else 1.8))+b.id)
+   body.position.y=sim.Dragon.height(b,sim.clock)-.48 if small else 0.
+   if not small:
+    var casting=clampf((b.wait-.04)*2.,0.,1.)*clampf((1.16-b.wait)*3.,0.,1.)
+    scales.set_shader_parameter("breath",casting if sim.raid.fight else 0.)
+    scales.set_shader_parameter("fury",1. if sim.raid.angry else 0.)
+    body.rotation.x=-.026*flap+.071*casting
+    dragon_mouth=body.global_transform*Vector3(0.,3.87-.41*casting,3.52+.22*casting)
+   else:
+    body.rotation.x=.12+.08*cos(sim.clock*2.3+b.phase)
+    body.rotation.z=.23*sin(sim.clock*1.4+b.phase)
+   var sweep=(flap+.18*(1.-flap*flap))*(.74 if small else .17)
+   body.get_node("Left").rotation.y=.127*flap
+   body.get_node("Right").rotation.y=-.127*flap
+   body.get_node("Left").rotation.z=-sweep
+   body.get_node("Right").rotation.z=sweep
+   body.material_overlay=overlay
+  elif n is Gait:
+   if batchable:
+    var cheap=cam.size>=([16.,24.,31.,36.][detail]) if overhead else cam.position.distance_to(n.position)>[5.,11.,17.,23.][detail]
+    if cheap and formation.add(model_key,n,b,n.position-previous,dt):
+     if not n.has_meta("instanced"): n.set_meta("instanced",true)
+     n.visible=false
+     continue
+    n.visible=true
+    if n.has_meta("instanced"): n.remove_meta("instanced")
+   var footfall=n.pose(b,n.position-previous,dt,overlay)
+   if footfall and not menu and sim.Vale.submerged(b.p):
+    ripple(n.position)
+  else:
+   n.material_overlay=overlay
+ formation.finish()
+ update_ripples(dt,menu)
+ impacts.render(self,sim.effects,dt,menu,detail)
+
+var ripples=[]
+func ripple(at):
+ var ring=mesh_node(PlaneMesh.new(),at+Vector3.UP*.028)
+ ring.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ ring.material_override=ShaderMaterial.new()
+ ring.material_override.shader=preload("res://wake.gdshader")
+ ripples.append([ring,0.])
+
+func update_ripples(dt,menu):
+ for i in range(ripples.size()-1,-1,-1):
+  var entry=ripples[i]
+  entry[1]+=dt*1.4
+  if menu or entry[1]>=1.:
+   entry[0].queue_free()
+   ripples.remove_at(i)
+  else:
+   entry[0].material_override.set_shader_parameter("age",entry[1])
+
+func fighter_size(race):
+ return [Vector3.ONE,Vector3(.94,1.07,.94),Vector3(1.18,.84,1.18),Vector3(1.12,1.04,1.12)][race]
+
+func showcase(race,team,time,role):
+ studio.visible=race>=0
+ if champion: champion.visible=race>=0
+ if race<0: return
+ var mage=role==2
+ var model=(MAGES if mage else FIGHTERS)[race]+str(team)
+ if role in [1,3]: model=("king" if role==3 else "shooter")+str(team+2*race)
+ if featured!=model:
+  featured=model
+  if champion: champion.queue_free()
+  champion=Node3D.new()
+  cam.add_child(champion)
+  var key=model
+  for suffix in ["","-1","1","-2","2","-5","5"]:
+   var piece=mesh_node(kit[key+suffix],Vector3.ZERO,champion)
+   piece.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+   if suffix in ["1","5"]: piece.position=Vector3(.024,0,.067)
+   if suffix in ["-1","-5"]: piece.position=Vector3(-.024,0,-.067)
+   if suffix in ["2","-2"]:
+    var side=signf(int(suffix))
+    piece.rotation.z=.069*side
+    var pivot=Vector3(.239*side,1.37,0)
+    piece.position=pivot-piece.basis*pivot
+   piece.scale=fighter_size(race) if role in [0,2] else Vector3.ONE
+  for j in 3:
+   var base=CylinderMesh.new()
+   base.radial_segments=40
+   base.top_radius=1.06+j*.045
+   base.bottom_radius=base.top_radius+.04
+   base.height=[.1,.04,.14][j]
+   base.material=mat([Color("32435a"),preload("res://warrior.gd").COLORS[race],Color("142539")][j])
+   var disc=mesh_node(base,Vector3.DOWN*[.05,.12,.21][j],champion)
+   disc.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ var viewport_size=get_viewport().get_visible_rect().size
+ var anchor=Vector2(viewport_size.x*.5+266,(viewport_size.y-324)*.81)
+ champion.global_position=cam.project_position(anchor,4.)
+ var profile=[.63,.59,.72,.61] if mage else [.75,.68,.82,.68]
+ champion.scale=Vector3.ONE*profile[race]*.87*(viewport_size.y-400.)/500.*900./viewport_size.y
+ champion.rotation=Vector3(.18,-.35+.32*sin(time*.63),0)
+
+func point(pixel):
+ var origin = cam.project_ray_origin(pixel)
+ var ray = cam.project_ray_normal(pixel)
+ var v = origin+ray*(origin.y/maxf(.001,-ray.y))
+ return Vector2(v.x,v.z)

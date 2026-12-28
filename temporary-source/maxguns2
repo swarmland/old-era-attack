@@ -1,0 +1,52 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH 0 0 0 0 false 31.3
+MATCH 0 0 1 0 false 35.5
+MATCH 0 0 2 0 false 37.95
+MATCH 0 0 0 1 false 23.65
+MATCH 0 0 1 1 false 27.2
+MATCH 0 0 2 1 false 37.25
+MATCH 0 0 0 2 false 23.65
+MATCH 0 0 1 2 false 27.2
+MATCH 0 0 2 2 false 37.25
+MATCH 0 0 0 3 false 31.3
+MATCH 0 0 1 3 false 35.5
+MATCH 0 0 2 3 false 37.95
+MATCH 0 1 0 0 false 31.3
+MATCH 0 1 1 0 false 35.5
+MATCH 0 1 2 0 false 37.3
+MATCH 0 1 0 1 false 23.65
+MATCH 0 1 1 1 false 27.6
+MATCH 0 1 2 1 false 36.85
+MATCH 0 1 0 2 false 23.65
+MATCH 0 1 1 2 false 27.6
+MATCH 0 1 2 2 false 36.85
+MATCH 0 1 0 3 false 31.3
+MATCH 0 1 1 3 false 35.5
+MATCH 0 1 2 3 false 37.3
+MATCH 2 0 0 0 false 23.05
+MATCH 2 0 1 0 false 41.55
+MATCH 2 0 2 0 false 38.25
+MATCH 2 0 0 1 true 46.3
+MATCH 2 0 1 1 true 52.3
+MATCH 2 0 2 1 true 51.3
+MATCH 2 0 0 2 false 45.15
+MATCH 2 0 1 2 false 59.7
+MATCH 2 0 2 2 true 55.95
+MATCH 2 0 0 3 false 35.3
+MATCH 2 0 1 3 false 48.45
+MATCH 2 0 2 3 true 49.55
+MATCH 2 1 0 0 false 23.05
+MATCH 2 1 1 0 false 42.55
+MATCH 2 1 2 0 false 38.25
+MATCH 2 1 0 1 true 46.3
+MATCH 2 1 1 1 true 52.3
+MATCH 2 1 2 1 true 51.3
+MATCH 2 1 0 2 false 45.15
+MATCH 2 1 1 2 false 59.15
+MATCH 2 1 2 2 true 55.95
+MATCH 2 1 0 3 false 35.3
+MATCH 2 1 1 3 false 48.45
+MATCH 2 1 2 3 true 49.55
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)

@@ -1,0 +1,13 @@
+run,preset,scene,mean_ms,p95_ms,median_draws,median_primitives
+old1,Ultra,Wizard,16.870,18.790,1236,1639200
+old1,Ultra,Army,23.187,27.424,1888,1009286
+new1,Ultra,Wizard,12.688,17.191,788,1402262
+new1,Ultra,Army,16.628,18.187,1104,736585
+new2,Ultra,Wizard,13.128,17.480,788,1402262
+new2,Ultra,Army,16.414,19.074,1104,736585
+old2,Ultra,Wizard,16.523,17.946,1236,1639200
+old2,Ultra,Army,23.435,29.461,1888,1009286
+old-potato,Potato,Wizard,15.584,18.505,929,176730
+old-potato,Potato,Army,23.402,28.286,1668,309498
+new-potato,Potato,Wizard,10.708,16.364,500,163912
+new-potato,Potato,Army,15.713,20.860,920,285478

@@ -1,0 +1,34 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+SCRIPT ERROR: Parse Error: Could not preload resource script "res://landscape.gd".
+          at: GDScript::reload (res://world.gd:2)
+          GDScript backtrace (most recent call first):
+              [0] run (res://test_graphics.gd:13)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://landscape.gd".
+          at: GDScript::reload (res://world.gd:2)
+          GDScript backtrace (most recent call first):
+              [0] run (res://test_graphics.gd:13)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://game.gd:0)
+          GDScript backtrace (most recent call first):
+              [0] run (res://test_graphics.gd:13)
+ERROR: Failed to load script "res://game.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+   GDScript backtrace (most recent call first):
+       [0] run (res://test_graphics.gd:13)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: _ready (res://game.gd:118)
+          GDScript backtrace (most recent call first):
+              [0] _ready (res://game.gd:118)
+              [1] run (res://test_graphics.gd:14)
+SCRIPT ERROR: Invalid call. Nonexistent function 'release_focus' in base 'Nil'.
+          at: start (res://game.gd:407)
+          GDScript backtrace (most recent call first):
+              [0] start (res://game.gd:407)
+              [1] run (res://test_graphics.gd:17)
+SCRIPT ERROR: Invalid access to property or key 'fog' on a base object of type 'Nil'.
+          at: run (res://test_graphics.gd:20)
+          GDScript backtrace (most recent call first):
+              [0] run (res://test_graphics.gd:20)

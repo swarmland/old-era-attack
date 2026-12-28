@@ -1,0 +1,16 @@
+file '0.mp4'
+duration 360.0
+file '3600.mp4'
+duration 360.0
+file '7200.mp4'
+duration 360.0
+file '10800.mp4'
+duration 360.0
+file '14400.mp4'
+duration 360.0
+file '18000.mp4'
+duration 360.0
+file '21600.mp4'
+duration 360.0
+file '25200.mp4'
+duration 360.0

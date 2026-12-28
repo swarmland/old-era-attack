@@ -1,0 +1,5 @@
+".tmp/lint-env/bin/gdlint" .
+./match.gd:795: Error: Function "command" has more than 30 return statements (max-returns)
+./field_hud.gd:53: Error: Max allowed line length (180) exceeded (max-line-length)
+Failure: 2 problems found
+make: *** [lint] Error 1

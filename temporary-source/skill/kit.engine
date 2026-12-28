@@ -1,0 +1,34 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Westwatch Wizard clears the recorded stall
+PASS Continuous deck edge (-327.0, 217.0) to (-267.0, 184.0) side -1
+PASS Continuous deck edge (-327.0, 217.0) to (-267.0, 184.0) side 1
+PASS Continuous deck edge (334.0, -166.0) to (281.0, -118.0) side -1
+PASS Continuous deck edge (334.0, -166.0) to (281.0, -118.0) side 1
+PASS Continuous deck edge (-431.0, 141.0) to (-442.0, 72.0) side -1
+PASS Continuous deck edge (-431.0, 141.0) to (-442.0, 72.0) side 1
+PASS Continuous deck edge (326.0, -265.0) to (260.0, -290.0) side -1
+PASS Continuous deck edge (326.0, -265.0) to (260.0, -290.0) side 1
+PASS Continuous deck edge (-296.0, 9.0) to (-227.0, 34.0) side -1
+PASS Continuous deck edge (-296.0, 9.0) to (-227.0, 34.0) side 1
+PASS Continuous deck edge (107.0, -212.0) to (99.0, -142.0) side -1
+PASS Continuous deck edge (107.0, -212.0) to (99.0, -142.0) side 1
+PASS Continuous deck edge (-235.0, -190.0) to (-186.0, -132.0) side -1
+PASS Continuous deck edge (-235.0, -190.0) to (-186.0, -132.0) side 1
+PASS Bot spends its last round through the normal hit path
+PASS Bot starts a reload when empty
+PASS Bot finishes reloading and resumes play
+PASS A dragon call breaks a lane duel
+PASS Rally separation [4, 5]
+PASS Rally separation [5, 6]
+PASS Rally separation [4, 6]
+PASS Recall finds an unoccupied shrine slot
+PASS Revival avoids occupied home
+PASS Stationary Shooter clears an overlapping cart
+PASS Fallback alternates on successful eligible waves
+PASS Steel bot pays for a transport in team 0
+PASS Bot completes a paid naval landing from team 0
+PASS Steel bot pays for a transport in team 1
+PASS Bot completes a paid naval landing from team 1

@@ -1,0 +1,24 @@
+- **warrior.gd**, **shooter.gd** and **wizard.gd** define hero races, skills and combat bonuses.
+- **[production.gd](sim/production.gd)** defines city prices, prerequisites, staffing and placement. The King’s production grid and bot rulers read the same catalog. **[test_production.gd](tests/test_production.gd)** verifies the cost and population effects of all eleven orders on both teams.
+- **population.gd** manages spring staffing, population capacity and grain delivery.
+- **stronghold.gd** handles site claims, development, courtyard movement, alarms and assault eligibility.
+- **kingdoms.gd** defines the three city races, troop groups and standing orders.
+- **veyra.gd** poses the boss and hatchlings. **wyrm.gdshader** projects the scale texture in model space and lights each creature independently. The texture ships with the game. Rebuild it with `python3 art/scales.py` in an environment with NumPy.
+- **dragon.gd** runs the northern raid, hatchlings, hoard and timed armor bonus.
+- **guardians.gd** defines camp patrols, pursuit, recovery and special attacks.
+- **vale.gd** defines the terrain routes, deposits, guardians and gathering rules.
+- **[reconnect.gd](net/reconnect.gd)** manages temporary seat reservations and retry timing.
+- **bots.gd** selects lineups, manages seat handoffs, chooses city investments and assigns AI escorts and shrine runners.
+- **[roster.gd](sim/roster.gd)** defines team membership, player slot IDs, role and race identifiers, and lineage colors. Use `Roster.members(team)` for all four players or `Roster.heroes(team)` for the three field heroes.
+- **[loadouts.gd](sim/loadouts.gd)** handles player seat claims, inheritance, and the ability names, descriptions and cooldowns used by the HUD. The role scripts implement the abilities. **[test_roster.gd](tests/test_roster.gd)** checks both teams and every playable lineage.
+- **commands.gd** defines the action IDs shared by controls, menus, bots and multiplayer. Use `production(index)` to translate a city menu row into an action. Farm construction uses ID 39 because ID 30 orders the whole army to advance.
+- **[navigation.gd](sim/navigation.gd)** runs A* searches on the host when direct steering hits a solid obstacle. It shares grids by clearance and castle access, limits searches to six per simulation tick and keeps routes out of network snapshots. Run `godot --headless --script tests/test_navigation.gd` for movement fixtures.
+- **match.gd** runs the authoritative simulation at 20 ticks per second. Keep unit processing order stable when editing turn planning, targeting, attacks or movement.
+- **[replication.gd](net/replication.gd)** tracks each remote player's outstanding snapshots, acknowledgements and timeout. The host skips full queues and sends the latest world when space opens. Cosmetic events during missed frames may be skipped.
+- **[state_stream.gd](net/state_stream.gd)** builds a separate unit delta per active team and sends a complete frame on join, recovery, every two seconds and at victory.
+- **snapshot.gd** defines the shared state sent every second tick under normal conditions. The host sends rally orders separately for each team. Keep the field order compatible with the fixture in **test_protocol.gd**. The host filters visibility in **team_view.gd** before encoding. The renderer uses the same **sight.gd** rules for the fog overlay.
+- **game.gd** handles input, cameras, ENet and bot handoff.
+- **world.gd** builds the meshes and renders combat effects. **gait.gd** poses the limbs, head and rider. **formation.gd** shares the stride cycle with distant troops. **arc.gd** animates the Shooter’s first-person equipment.
+- **landscape.gd** places scenery and builds grass patches and a seamless noise texture. **meadow**, **field**, **horizon**, **water** and **pulse** shaders render the terrain, wind, sky, shoreline and spells. **canopy** and **drift** animate treetops and falling leaves. **enamel** shades the heroes, bridge and mineral deposits. **telegraph.gdshader** draws the shrine, recall and delayed attacks.
+- **hud.gd** lays out match controls. **hud_canvas.gd** draws shared widgets and tooltips, **hud_art.gd** maps portraits and abilities to the four WebP sheets in **ui/**, **hud_icons.gd** defines vector icons and **sound.gd** synthesizes audio.
+- **art/Crownfall.blend** contains the editable low-poly models. Blender 5.2 generated it and **kit.json** from **art/forge.py**. The runtime reads the JSON. Regenerating overwrites both files. Preserve manual edits separately.

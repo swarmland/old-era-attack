@@ -1,0 +1,254 @@
+extends RefCounted
+const Roster=preload("res://roster.gd")
+const Loadouts=preload("res://loadouts.gd")
+const Rescue=preload("res://rescue_hud.gd")
+const DARK=Color("20100af5")
+const READY=Color("7aeac0")
+const WARN=Color("ff9877")
+
+static func score(h,sim,a):
+ var mid=h.size.x*.5
+ for team in 2:
+  var dir=team*2-1
+  var x=mid-304 if team==0 else mid+56
+  var health=h.palace_health(sim,team)
+  var tint=h.TEAMS[team]
+  var alive=sim.king_alive(team)
+  var race=sim.crowns[team].race
+  var edge=PackedVector2Array([Vector2(mid+dir*331,0),Vector2(mid+dir*304,48),Vector2(mid,48),Vector2(mid,0)])
+  h.draw_colored_polygon(edge,DARK)
+  h.draw_polyline(edge,h.BRASS,1.3,true)
+  h.finish.surface(h,Rect2(x,0,248,42),h.finish.WALNUT,.72)
+  h.gradient(Rect2(x,0,248,42),Color(tint,.22),Color(tint,0.))
+  var badge=mid+dir*282
+  if alive: h.crest(Vector2(badge,20),race,.68)
+  else: h.glyph("heart",badge,20,h.FAINT,.84)
+  h.label(mid+dir*219,27,Roster.TEAMS[team].to_upper() if alive else "FALLEN",18,tint if alive else h.FAINT,h.bold,true)
+  if team==a.t: h.diamond(mid+dir*168,21,4,h.GOLD)
+  h.atlas.castle(Vector2(mid+dir*141,21),tint,.95)
+  var percent="%d%%"%ceili(health*100.)
+  h.label(mid+dir*99,27,percent,17,h.IVORY,h.bold,true)
+  h.box(x,41,248,5,h.LINE)
+  h.box(x+(248*(1.-health) if team==0 else 0.),41,248*health,5,tint)
+  h.explain(Rect2(x,0,248,48),Roster.TEAMS[team]+"   ·   "+Roster.RACES[race],("Your keep" if team==a.t else "Enemy keep")+"   ·   "+percent+" health")
+ var face=PackedVector2Array([Vector2(mid-65,0),Vector2(mid-54,48),Vector2(mid+54,48),Vector2(mid+65,0)])
+ h.draw_colored_polygon(face,Color("4b1610"))
+ h.draw_polyline(face,h.GOLD,1.5,true)
+ h.label(mid,32,"%02d:%02d"%[int(sim.clock/60),int(sim.clock)%60],24,h.IVORY,h.bold,true)
+
+static func shrine(h,sim,joined):
+ var s=sim.shrine
+ var open=sim.shrine_open()
+ var owned=s.owner>=0
+ var x=h.size.x*.5-(304 if joined else 114)
+ var rect=Rect2(x,50,226,36)
+ var tint=h.GOLD
+ var side="North" if s.p.y<0 else "South"
+ if s.p.x!=0: side="West" if s.p.x<0 else "East"
+ var seconds=ceili((s.closes if open else s.opens)-sim.clock)
+ var detail="Opens in %ds"%seconds
+ var status="%ds"%seconds
+ var symbol="clock"
+ if owned:
+  tint=h.TEAMS[s.owner]
+  status=Roster.TEAMS[s.owner]
+  detail=status+" secured"
+  symbol="check"
+ elif open:
+  if absf(s.progress)>.01: tint=h.TEAMS[0 if s.progress>0 else 1]
+  if s.contested: tint=WARN
+  symbol="power" if s.contested else "flag"
+  detail=("Contested" if s.contested else "Open")+"   ·   %ds remaining"%seconds
+ h.draw_rect(rect,DARK)
+ h.gradient(rect,Color(tint,.17),Color(tint,0.),true)
+ h.diamond(x+19,67,9,tint)
+ h.diamond(x+19,67,4,h.INK)
+ h.label(x+36,73,side+" shrine",16,h.IVORY,h.bold)
+ h.glyph(symbol,x+158,67,tint,.78)
+ h.label(x+192,73,status,15,tint,h.bold,true)
+ if open:
+  h.box(x,83,226,3,h.LINE)
+  h.box(x,83,226*clampf(absf(s.progress)/sim.HOLD_SECONDS,0.,1.),3,tint)
+ var tip="Hold for four seconds to summon two treants. Both teams inside pause capture."
+ if s.p.x!=0: tip="Three wins in a row moved this shrine to the side road. Hold it for four seconds to summon two treants."
+ h.explain(rect,side+" shrine   ·   "+detail,tip)
+
+# Project on the camera's horizontal axes without foreshortening steep views.
+static func bearing(delta:Vector2,axis:Basis) -> Vector2:
+ var right=Vector2(axis.x.x,axis.x.z).normalized()
+ return Vector2(delta.dot(right),delta.dot(Vector2(-right.y,right.x))).normalized()
+
+static func squad(h,sim,a,y):
+ var x=h.size.x-358
+ h.box(x,y,338,56,DARK)
+ for slot in Roster.members(a.t):
+  if slot==a.id: continue
+  var b=sim.u[slot]
+  var down=b.hp<=0
+  var tint=WARN if b.hp<=b.cap*.4 else h.TEAMS[a.t]
+  var delta=b.p-a.p
+  var distance="%dm"%roundi(delta.length())
+  var status="Player" if sim.humans.has(slot) else "AI"
+  var center=Vector2(x+26,y+25)
+  var fraction=b.hp/b.cap
+  if down:
+   distance="%ds"%ceili(b.respawn) if b.respawn>0 else "×"
+   status="Down" if b.respawn>0 else "Fallen"
+   fraction=b.respawn/b.respawn_time if b.respawn>0 else 0.
+   tint=h.GOLD if b.respawn>0 else h.FAINT
+  h.gradient(Rect2(x,y,110,56),Color(tint,.13),Color(tint,0.),true)
+  h.art.portrait(h,center,19,b.role,Loadouts.lineage(sim,b),tint,down)
+  h.atlas.champion(Vector2(x+41,y+38),tint,b.role,1.18)
+  var p=Vector2(x+78,y+14)
+  if b.has("carrier"):
+   Rescue.emblem(h,p,8,Rescue.LIGHT)
+   status="Being carried"
+  elif down: h.glyph("clock",p.x,p.y,tint,.67)
+  elif b.recall>0 or sim.Bots.rally_order(sim,b):
+   h.glyph("home" if b.recall>0 else "flag",p.x,p.y,h.GOLD,.72)
+   status="Recalling" if b.recall>0 else "Rallying"
+  elif delta.length_squared()>1.:
+   var dir=bearing(delta,h.game.world.cam.global_basis)
+   var side=dir.orthogonal()*6
+   h.draw_colored_polygon(PackedVector2Array([p+dir*8,p-dir*6+side,p-dir*3,p-dir*6-side]),tint)
+  else: h.diamond(p.x,p.y,4,tint)
+  h.label(x+78,y+41,distance,15,tint if down else h.IVORY,h.bold,true)
+  h.bar(x+7,y+49,96,4,fraction,tint)
+  h.explain(Rect2(x,y,110,56),h.role_names[b.role]+"   ·   "+status+"   ·   "+distance,"%d / %d HP"%[ceili(b.hp),b.cap])
+  x+=114
+
+# Keep the bar attached to its troop. Search nearby rows only so a
+# dense group cannot push the next health bar across the battlefield.
+const BAR_ROWS=[0.,-9.,-18.,9.,-27.,18.]
+const NEIGHBOURS=[Vector2i.ZERO,Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN,
+ Vector2i(-1,-1),Vector2i(1,-1),Vector2i(-1,1),Vector2i(1,1)]
+
+const FALL_NEIGHBOURS=NEIGHBOURS+[Vector2i(-1,-2),Vector2i(0,-2),Vector2i(1,-2),Vector2i(-1,2),Vector2i(0,2),Vector2i(1,2)]
+
+static func troop_width(zoom):
+ return clampf(884./zoom,26.,40.)
+
+static func over_hero(labels,point):
+ for box in labels:
+  if box.has_point(point): return true
+ return false
+
+# Prefer the nearest side of a badge over covering its portrait with a
+# health bar. Only already painted, visible labels reserve screen space.
+static func clear_badges(labels,at,width):
+ var q=at
+ for box in labels:
+  if not box.intersects(Rect2(q-Vector2(width*.5,1.),Vector2(width,8.))): continue
+  var half=width*.5+3.
+  q.x=box.position.x-half if q.x<box.get_center().x else box.end.x+half
+ return q
+
+static func troop_bar_anchor(h,at:Vector2,width:float,departure=false)->Vector2:
+ var pitch=Vector2(width+4.,9.)
+ var occupied:Dictionary=h.troop_bar_cells
+ var bottom:float=h.size.y-134.
+ # Keep the fading interval in a separate column when it would crowd
+ # the active troop. Try the other side before resorting to rows.
+ var origin=clear_badges(h.hero_labels,at,width)
+ for i in range(BAR_ROWS.size()+(2 if departure else 0)):
+  var q=origin
+  if departure and (i==1 or i==2):
+   q.x+=pitch.x*(1. if i==1 else -1.)
+  else:
+   q.y+=BAR_ROWS[i-2 if departure and i>2 else i]
+  if q.y<90. or q.y>bottom or q.x<width*.5 or q.x>h.size.x-width*.5: continue
+  if q!=origin and clear_badges(h.hero_labels,q,width)!=q: continue
+  var cell=Vector2i((q/pitch).floor())
+  var clear=true
+  # Same-cell conflicts are most common in tight formations.
+  for delta in (FALL_NEIGHBOURS if departure else NEIGHBOURS):
+   var other:Vector2=occupied.get(cell+delta,Vector2.INF)
+   if absf(other.x-q.x)<pitch.x and absf(other.y-q.y)<(17. if departure else 9.):
+    clear=false
+    break
+  if clear:
+   occupied[cell]=q
+   return q
+ return at
+
+# Finish the lost-health interval even when the simulation removes the
+# troop at impact. Live bars claim their rows first. Only confirmed
+# visible falls are retained by the world.
+static func last_contacts(h,departures,cam,zoom):
+ var w=troop_width(zoom)
+ for entry in departures:
+  if entry.age>=.55 or entry.id<Roster.SIZE: continue
+  var actor=entry.node
+  if actor.previous_cap<=0. or actor.previous_hp<=0.: continue
+  if actor.champion_rig.role not in ["soldier","archer"]: continue
+  var lift=3.22 if actor.champion_rig.steed else 2.29
+  var pos=actor.position+Vector3.UP*lift
+  if cam.is_position_behind(pos): continue
+  var at=cam.unproject_position(pos)
+  if at.y<90. or at.y>h.size.y-134. or at.x<0. or at.x>h.size.x: continue
+  var age=entry.age
+  var alpha=1.-smoothstep(.29,.55,age)
+  # Follow the falling chest, keeping the marker out of the live rows.
+  var rig=actor.champion_rig
+  var chest=rig.rig.to_global(rig.rig.get_bone_global_pose(rig.bones.Spine2).origin)
+  var tip=cam.unproject_position(chest)
+  at.x=tip.x
+  var anchor=troop_bar_anchor(h,at,w,true)
+  if tip.distance_squared_to(anchor)>49.:
+   var start=anchor+Vector2(0.,2.)
+   var end_point=tip+tip.direction_to(start)*3.
+   h.draw_line(start,end_point,Color(h.INK,alpha),3.,true)
+   h.draw_line(start,end_point,Color(h.IVORY,.91*alpha),1.2,true)
+  var left=anchor-Vector2(w*.5,0.)
+  var lost=clampf(actor.damage_trail(actor.previous_hp)/actor.previous_cap,0.,1.)
+  var drain=w*lost*(1.-smoothstep(.09,.43,age))
+  var ember=Color("fff3bc").lerp(Color("dc7735"),smoothstep(.05,.36,age))
+  h.box(left.x-1.,left.y-1.,w+2.,8.,Color(h.INK,alpha))
+  if drain>.5: h.box(left.x,left.y+2.,drain,2.,Color(ember,alpha))
+  # The final loss is the last visible health, not the excess damage
+  # or any earlier, still fading segment of the bar.
+  h.troop_losses.append(Vector4(anchor.x,anchor.y,ceili(actor.previous_hp),alpha))
+  var end=left+Vector2(drain,3.)
+  h.draw_line(end-Vector2(0,4),end+Vector2(0,4),Color(h.IVORY,alpha),1.6,true)
+
+static func begin_labels(h):
+ h.troop_bar_cells.clear()
+ h.troop_losses.clear()
+ h.hero_labels.clear()
+
+static func lost_health(h,model,b,q,w,thickness,compact):
+ var remaining=h.bar_width(w,b.hp/b.cap)
+ var loss=h.bar_width(w,model.damage_trail(b.hp)/b.cap)-remaining
+ if loss<=.5: return
+ var ember=Color("fff3bc").lerp(Color("dc7735"),smoothstep(.05,.46,model.hit_time))
+ # The solid fill always represents current health. The thin trail
+ # indicates lost health even at the brightest frame of the flash.
+ var inset=2 if compact else 0
+ h.box(q.x-w/2+remaining,q.y+inset,loss,thickness-2*inset,ember)
+ if compact and model.last_loss>=b.cap*.2 and model.hit_time<.55:
+  var alpha=1.-smoothstep(.29,.55,model.hit_time)
+  h.troop_losses.append(Vector4(q.x,q.y,ceili(model.last_loss),alpha))
+
+# Wait for the last bar to take its place before drawing numbers. Never
+# cover the unit above with text, even in a tightly packed selection.
+static func draw_losses(h,zoom):
+ if h.troop_losses.is_empty(): return
+ var pitch=Vector2(troop_width(zoom)+4.,9.)
+ for loss in h.troop_losses:
+  var at=Vector2(loss.x,loss.y)
+  if at.y<110.: continue
+  var cell=Vector2i((at/pitch).floor())
+  var clear=true
+  for dy in range(0,-4,-1):
+   for dx in range(-1,2):
+    var q:Vector2=h.troop_bar_cells.get(cell+Vector2i(dx,dy),Vector2.INF)
+    if q.y<at.y and q.y>at.y-26. and absf(q.x-at.x)<pitch.x:
+     clear=false
+     break
+   if not clear: break
+  if not clear or clear_badges(h.hero_labels,at-Vector2(0,16),pitch.x)!=at-Vector2(0,16): continue
+  var amount="−%d"%int(loss.z)
+  var ink=Color(h.INK,loss.w)
+  var baseline=at+Vector2(-h.bold.get_string_size(amount,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x*.5,-4.)
+  h.draw_string_outline(h.bold,baseline,amount,HORIZONTAL_ALIGNMENT_LEFT,-1,17,5,ink)
+  h.draw_string(h.bold,baseline,amount,HORIZONTAL_ALIGNMENT_LEFT,-1,17,Color(Color("ffd899"),loss.w))

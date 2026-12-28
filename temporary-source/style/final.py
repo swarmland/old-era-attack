@@ -1,0 +1,25 @@
+from pathlib import Path
+p=Path('hud_art.gd')
+s=p.read_text().replace('# Base sheets follow Roster order. Relics and alternate spells share a separate sheet.','# Base sheets follow Roster order.')
+s=s.replace('var skills=[sheet("res://ui/abilities.webp"),sheet("res://ui/martial.webp"),sheet("res://ui/arcane.webp")]','var shared=sheet("res://ui/abilities.webp")')
+s=s.replace('sheet("res://ui/guild.webp")]','sheet("res://ui/guild.webp"),sheet("res://ui/tempest.webp")]')
+s=s.replace('34:22,35:23}', '34:22,35:23,\n 36:48,37:49,38:50,39:51,40:52,41:53,42:54,43:55,7:56,28:57,29:58}')
+s=s.replace('const ROLE=44','const ROLE=44\nconst WHEAT=59')
+s=s.replace('   tile.atlas=atlas\n   tile.region=cell(atlas,row,column)','   tile.atlas=atlas if row==0 else paintings[3]\n   tile.region=cell(tile.atlas,0 if row==0 else 3,column)')
+s=s.replace('var symbols=preload("res://ability_symbols.gd").new()\n\n','')
+s=s.replace(' if id in [7,28,29] and symbols.paint(h,rect,id,tint): return\n var texture=skills[id/16]\n h.draw_texture_rect_region(texture,rect,cell(texture,(id%16)/4,id%4),tint)',' # Three shared shooter controls keep their original painted tiles.\n h.draw_texture_rect_region(shared,rect,cell(shared,id/4,id%4),tint)')
+p.write_text(s)
+p=Path('field_hud.gd')
+p.write_text(p.read_text().replace(' h.wheat(Vector2(32,65),h.GOLD,.85)',' h.art.painting(h,Rect2(21,54,22,22),h.art.WHEAT)'))
+p=Path('test_menu.gd')
+s=p.read_text().replace(' check(art.symbols.texture!=null,"Skill silhouettes rasterize")',' var symbols=preload("res://ability_symbols.gd").new()\n check(symbols.texture!=null,"Skill silhouettes rasterize")').replace('art.symbols.TILES','symbols.TILES')
+s=s.replace(' for texture in [art.portraits]+art.skills:', ''' for item in h.Production.CATALOG:
+  check(art.TROOPS.has(item.kind),"Painted production tile for "+item.kind)
+ var paintings=art.ABILITIES.values()+art.TROOPS.values()
+ var unique={}
+ for index in paintings: unique[index]=true
+ check(unique.size()==paintings.size() and paintings.max()<art.paintings.size()*16,"Each skill and unit has a separate painting")
+ check(art.coin.get_image().get_pixel(0,0).a==0,"Coin corners are transparent")
+ for texture in [art.portraits,art.shared]+art.paintings:''')
+s=s.replace('    if shared and id!=art.skill_id','    check(art.ABILITIES.has(id) or shared,"Painted icon for skill %d"%id)\n    if shared and id!=art.skill_id')
+p.write_text(s)

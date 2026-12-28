@@ -1,0 +1,51 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Join uses a full frame
+PASS Missing baseline cannot partially apply changes
+PASS Spawns and nested cooldowns replicate
+PASS Skipped send recovers through a full frame
+PASS Same-size field replacement
+PASS Unit removal on a delta
+PASS Periodic refresh limits delta chain length
+PASS Final frame is self-contained
+PASS No repeated traffic at match end
+PASS Failed final frame can be retried
+PASS Queue bounded from first unacknowledged send
+PASS Unknown acknowledgement cannot open the window
+PASS Latest complete update supersedes earlier ticks
+PASS Duplicate acknowledgement ignored
+PASS Only recent input from a sent state is valid
+PASS Silent peer expires
+PASS Old acknowledgement cannot reset timeout
+PASS Every production item has a wire ID
+PASS Round trip villager
+PASS Round trip soldier
+PASS Round trip archer
+PASS Round trip scout
+PASS Round trip cavalry
+PASS Round trip siege
+PASS Round trip armory
+PASS Round trip stable
+PASS Round trip academy
+PASS Round trip tower
+PASS Round trip farm
+PASS Army commands are distinct from production for group 0
+PASS Army commands are distinct from production for group 1
+PASS Army commands are distinct from production for group 2
+PASS Army commands are distinct from production for group 3
+PASS Rescue command is distinct from royal orders
+PASS Invalid slots and unmapped commands have no effect
+PASS Shared snapshot preserves the wire layout and excludes team rallies
+PASS Compressed snapshot installs
+PASS All-army order survives replication
+PASS Pending effects append to unrendered effects
+PASS Only receiving team's rally list installs
+PASS Truncated snapshot rejected
+PASS Older state cannot rewind the client
+PASS Opponent orders rejected
+PASS Truncated treasury rejected
+PASS Wrong field type rejected
+PASS Late validation failure leaves previous state intact
+PASS Oversized snapshot rejected before decompression

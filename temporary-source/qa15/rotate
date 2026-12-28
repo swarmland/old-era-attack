@@ -1,0 +1,35 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+draft 2 time 300 orders 347 takeovers 30 pop 13/14
+draft 2 time 600 orders 693 takeovers 60 pop 15/14
+draft 2 time 900 orders 1048 takeovers 90 pop 17/17
+draft 2 time 1200 orders 1395 takeovers 120 pop 16/23
+draft 2 time 1500 orders 1748 takeovers 150 pop 16/15
+draft 2 time 1800 orders 2092 takeovers 180 pop 17/17
+draft 2 time 2100 orders 2448 takeovers 210 pop 19/17
+draft 2 time 2400 orders 2800 takeovers 240 pop 16/18
+draft 2 time 2700 orders 3158 takeovers 270 pop 14/15
+COMPLETE 2 2873.70000000169 winner 1 commands 3371 takeovers 288
+draft 3 time 300 orders 3723 takeovers 318 pop 14/13
+draft 3 time 600 orders 4064 takeovers 348 pop 16/17
+draft 3 time 900 orders 4424 takeovers 378 pop 19/15
+draft 3 time 1200 orders 4776 takeovers 408 pop 17/16
+draft 3 time 1500 orders 5126 takeovers 438 pop 18/15
+draft 3 time 1800 orders 5471 takeovers 468 pop 14/14
+draft 3 time 2100 orders 5817 takeovers 498 pop 17/16
+draft 3 time 2400 orders 6168 takeovers 528 pop 17/15
+draft 3 time 2700 orders 6528 takeovers 558 pop 18/9
+COMPLETE 3 2992.40000000212 winner 1 commands 6878 takeovers 588
+draft 4 time 300 orders 7236 takeovers 618 pop 15/15
+draft 4 time 600 orders 7587 takeovers 648 pop 17/21
+draft 4 time 900 orders 7941 takeovers 678 pop 15/26
+draft 4 time 1200 orders 8285 takeovers 708 pop 17/16
+draft 4 time 1500 orders 8643 takeovers 738 pop 17/13
+draft 4 time 1800 orders 8984 takeovers 768 pop 17/17
+draft 4 time 2100 orders 9338 takeovers 798 pop 15/15
+draft 4 time 2400 orders 9681 takeovers 828 pop 17/19
+draft 4 time 2700 orders 10034 takeovers 858 pop 14/16
+draft 4 time 3000 orders 10378 takeovers 888 pop 15/14
+COMPLETE 4 3163.70000000274 winner 0 commands 10579 takeovers 905

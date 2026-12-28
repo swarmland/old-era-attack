@@ -1,0 +1,50 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 90.5 - Compatibility - Using Device: Apple - Apple M5 Pro
+
+Old Era Attack solo slot 0
+Client tick 2338 match 116.899999999996
+At 30s slot 0 tier 1 frames 1277 median 18.72 p95 28.23 ms VRAM 1540.7 MB nodes 4613 orphan 0
+Client tick 5066 match 253.300000000023
+At 60s slot 1 tier 1 frames 2511 median 22.36 p95 35.62 ms VRAM 1540.2 MB nodes 4773 orphan 0
+Client tick 7826 match 391.300000000055
+At 90s slot 2 tier 1 frames 4168 median 18.84 p95 22.31 ms VRAM 1547.2 MB nodes 4843 orphan 0
+Client tick 10566 match 528.300000000067
+At 120s slot 3 tier 1 frames 5768 median 18.90 p95 23.55 ms VRAM 1539.5 MB nodes 4674 orphan 0
+Client tick 13326 match 666.299999999942
+At 150s slot 0 tier 1 frames 7510 median 17.91 p95 21.63 ms VRAM 1541.1 MB nodes 4750 orphan 0
+Client tick 16072 match 803.599999999817
+At 180s slot 1 tier 1 frames 9020 median 19.91 p95 24.40 ms VRAM 1543.9 MB nodes 4827 orphan 0
+Client tick 18832 match 941.599999999691
+At 210s slot 2 tier 1 frames 10713 median 18.60 p95 22.30 ms VRAM 1553.3 MB nodes 4897 orphan 0
+Client tick 21590 match 1079.49999999957
+At 240s slot 3 tier 1 frames 12470 median 17.85 p95 21.57 ms VRAM 1543.7 MB nodes 4728 orphan 0
+Client tick 24350 match 1217.49999999944
+At 270s slot 0 tier 1 frames 14196 median 18.04 p95 22.03 ms VRAM 1538.8 MB nodes 4722 orphan 0
+Client tick 27110 match 1355.49999999931
+At 300s slot 1 tier 1 frames 15762 median 19.01 p95 27.09 ms VRAM 1533.7 MB nodes 4610 orphan 0
+Client tick 29872 match 1493.59999999919
+At 330s slot 2 tier 1 frames 17527 median 17.55 p95 21.13 ms VRAM 1539.9 MB nodes 4733 orphan 0
+Client tick 32632 match 1631.59999999906
+At 360s slot 3 tier 1 frames 19280 median 17.53 p95 21.13 ms VRAM 1533.9 MB nodes 4666 orphan 0
+Client tick 35390 match 1769.49999999894
+At 390s slot 0 tier 1 frames 21063 median 17.30 p95 20.70 ms VRAM 1535.8 MB nodes 4631 orphan 0
+Client tick 38150 match 1907.49999999881
+At 420s slot 1 tier 1 frames 22779 median 18.08 p95 21.70 ms VRAM 1535.2 MB nodes 4678 orphan 0
+Client tick 40912 match 2045.59999999869
+At 450s slot 2 tier 1 frames 24534 median 17.37 p95 21.11 ms VRAM 1541.7 MB nodes 4716 orphan 0
+Client tick 43670 match 2183.49999999918
+At 480s slot 3 tier 1 frames 26217 median 18.54 p95 22.49 ms VRAM 1543.8 MB nodes 4786 orphan 0
+Client tick 46410 match 2320.49999999968
+At 510s slot 0 tier 1 frames 27879 median 17.96 p95 22.54 ms VRAM 1533.2 MB nodes 4580 orphan 0
+Client tick 49166 match 2458.30000000018
+At 540s slot 1 tier 1 frames 29555 median 17.79 p95 22.35 ms VRAM 1527.5 MB nodes 4556 orphan 0
+Client tick 51920 match 2596.00000000068
+At 570s slot 2 tier 1 frames 31232 median 17.22 p95 22.13 ms VRAM 1533.2 MB nodes 4642 orphan 0
+Client tick 54642 match 2732.10000000117
+At 600s slot 3 tier 1 frames 32911 median 17.26 p95 21.84 ms VRAM 1535.0 MB nodes 4673 orphan 0
+Client tick 57388 match 2869.40000000167
+At 630s slot 0 tier 1 frames 34610 median 17.25 p95 21.99 ms VRAM 1520.6 MB nodes 4422 orphan 0
+Client tick 60128 match 3006.40000000217
+At 660s slot 1 tier 1 frames 36286 median 16.99 p95 22.30 ms VRAM 1597.8 MB nodes 4410 orphan 0
+Rendered 36596 frames through match second 3030 winner 1
+Graphics checks complete

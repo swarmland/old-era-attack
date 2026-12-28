@@ -1,0 +1,23 @@
+;FFMETADATA1
+title=Crownfall | Four roles in the Sundered Vale
+comment=Staged solo gameplay captured in Godot 4.7.2 at normal speed.
+[CHAPTER]
+TIMEBASE=1/1000
+START=0
+END=10000
+title=King • Muster the army
+[CHAPTER]
+TIMEBASE=1/1000
+START=10000
+END=20000
+title=Warrior • Contest the crossing
+[CHAPTER]
+TIMEBASE=1/1000
+START=20000
+END=31000
+title=Wizard • Reshape the bridge
+[CHAPTER]
+TIMEBASE=1/1000
+START=31000
+END=42000
+title=Shooter • Raid Veyra’s den

@@ -1,0 +1,17 @@
+**Verdict: A wins final match endings; B slightly edges opening footers.**
+
+### Pair Scores (Match Ending | Realism, /10)
+- **t1.85** ([At1.85.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/courtAB337a/At1.85.png) vs [Bt1.85.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/courtAB337a/Bt1.85.png)) — **Pick: B** (End A 7, B 7.5 | Real A 6.5, B 6.5 tie): Identical palace, misty peaks, and streak fireworks. B's unboxed left stats and right CTAs keep the wall cleaner than A's cyan-topped box.
+- **t4.8** ([At4.8.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/courtAB337a/At4.8.png) vs [Bt4.8.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/courtAB337a/Bt4.8.png)) — **Pick: A** (End A 8.5, B 5.5 | Real A 7.5, B 5.5): A frames armored `Tide Warrior` (crimson plume, sea-lion shield) beside the palace and stacked right tables. B uses a plain `Most takedowns` pill and buries the fortress under wide tables, leaving only the gable and flag.
+- **loss1.65** ([Aloss1.65.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/courtAB337a/Aloss1.65.png) vs [Bloss1.65.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/courtAB337a/Bloss1.65.png)) — **Pick: B** (End A 6.5, B 7 | Real A 6, B 6 tie): Identical exploding keep, floating stone blocks, and yellow-green flame core. A's cyan-lined stat box clashes with the red `DEFEAT` crown; B stays neutral.
+- **loss5.0** ([Aloss5.0.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/courtAB337a/Aloss5.0.png) vs [Bloss5.0.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/courtAB337a/Bloss5.0.png)) — **Pick: A** (End A 8, B 5 | Real A 6.5, B 6): A displays `Ember King` beside active yellow-green fire and falling blocks. B drops any victor showcase and covers the ruin beneath tables, showing only dimmed orange embers.
+- **ending** ([Aending.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/courtAB337a/Aending.png) vs [Bending.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/courtAB337a/Bending.png)) — **Pick: A** (End A 8.5, B 5.5 | Real A 7, B 6): A showcases `Tide King` (gold-filigree armor, ermine cape) before burning ruins. B omits the hero and covers courtyard rubble, though its darker orange embers and exposed red wall banner look more grounded.
+
+### Assessment
+- **Emotional payoff & detail:** A's hero showcases deliver clear climax and strong material detail (plate, heraldry, fur) while keeping fortress/ruins visible. Both suffer from chunky airborne blocks, flat firework streaks, and neon yellow-green fire cores.
+- **Hierarchy, readability & framing:** A's asymmetric left-hero / right-stacked scoreboard creates clean focal hierarchy; B's side-by-side tables aid horizontal comparison but smother the 3D framing.
+- **Regressions:** A clips swords off the left edge (`Aloss5.0`, `Aending`), lacks warm fire rim-light on heroes, overlaps hero legs with labels, mismatches pale `Ember King` to her golden-haired `Grove King` icon, and puts a cyan bar on `Aloss1.65`. B removes hero celebration and siege callouts while occluding the fortress.
+
+### Two Changes
+1. **Integrate A's heroes:** Shift/scale poses to prevent sword clipping, add warm fire bounce lighting (shifting flames from yellow-green to natural orange), and match `Ember King` to the `Grove King` icon.
+2. **Adopt B's opening footer:** Replace A's cyan-rimmed stat box with clean unboxed stats and faction-consistent accents.

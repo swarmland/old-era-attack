@@ -1,0 +1,29 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Scoped radius is strict across negative cell boundaries
+PASS Scope changes invalidate previous answers
+PASS Dead observers contribute no cached sight
+PASS Indexed visibility matches live scans for team 0
+PASS Indexed visibility matches live scans for team 1
+PASS No reports from hidden, friendly or neutral units
+PASS Same scouting from full and filtered views
+PASS Hero reported by coarse sector
+PASS No coordinates or live stats stored
+PASS Unseen movement or destruction cannot update a report
+PASS Mobile sightings expire at 15 seconds
+PASS Buildings expire at 90 seconds
+PASS Team switch clears observations
+PASS Clock rewind clears observations
+PASS Session reset clears team
+PASS No reports from hidden, friendly or neutral units
+PASS Same scouting from full and filtered views
+PASS Hero reported by coarse sector
+PASS No coordinates or live stats stored
+PASS Unseen movement or destruction cannot update a report
+PASS Mobile sightings expire at 15 seconds
+PASS Buildings expire at 90 seconds
+PASS Team switch clears observations
+PASS Clock rewind clears observations
+PASS Session reset clears team

@@ -1,0 +1,32 @@
+
+func measure(actor):
+ var mount=actor.champion_rig.steed
+ var mesh=mount.body
+ var rig=mount.rig
+ var bones=[]
+ for i in mesh.skin.get_bind_count():
+  var id=mesh.skin.get_bind_bone(i)
+  if id<0: id=rig.find_bone(mesh.skin.get_bind_name(i))
+  bones.append(rig.global_transform*rig.get_bone_global_pose(id)*rig.get_bone_global_rest(id).affine_inverse())
+ var data=mesh.mesh.surface_get_arrays(0)
+ var bins={}
+ var bounds=AABB(actor.position,Vector3.ZERO)
+ var lowest=INF
+ for i in data[Mesh.ARRAY_VERTEX].size():
+  var p=data[Mesh.ARRAY_VERTEX][i]
+  var v=Vector3.ZERO
+  for j in 4:
+   var k=i*4+j
+   v+=(bones[data[Mesh.ARRAY_BONES][k]]*p)*data[Mesh.ARRAY_WEIGHTS][k]
+  bounds=bounds.expand(v)
+  var bucket=floori((v.x-36.)*4.)
+  if not bins.has(bucket): bins[bucket]=[]
+  bins[bucket].append(v.y)
+  lowest=minf(lowest,v.y)
+ print("skinned ",bounds," low ",lowest)
+ var keys=bins.keys()
+ keys.sort()
+ for k in keys:
+  var ys=bins[k]
+  ys.sort()
+  print(k*.25," ",ys.size()," min ",snapped(ys[0],.001)," 5% ",snapped(ys[ys.size()/20],.001))

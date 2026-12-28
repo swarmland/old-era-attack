@@ -1,0 +1,42 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Enclosed camp rejects outside routes
+PASS A unit inside the pocket can still move
+PASS Diagonal gap cannot cut wall corners
+PASS An open route through a breach reaches A*
+PASS Land and sea masks are ready before the first tick
+PASS Loading masks does not allocate full route grids
+PASS Villager can leave through the friendly gate
+PASS Villager routes between opposite construction sites
+PASS Villager cannot pass an enemy gate
+PASS Villager can leave through the friendly gate
+PASS Villager routes between opposite construction sites
+PASS Villager cannot pass an enemy gate
+PASS Simultaneous requests respect the tick budget
+PASS Deferred units can plan on the next tick
+PASS A new obstacle invalidates cached routes
+PASS Walk around a five-section wall
+PASS Reuse the same path around connected sections
+PASS Waypoints stay out of replicated unit data
+PASS Walk around a U-shaped enclosure
+PASS Reuse the same path around connected sections
+PASS Waypoints stay out of replicated unit data
+PASS Slide along the north ridge without a search
+PASS An angled friendly order finds the castle door
+PASS Pathfinding cannot grant castle access
+PASS Sealed castle order waits without oscillation or repeated searches
+PASS A previously blocked hero can use the breached door
+PASS Pass a stationary hero on the centerline
+PASS Repeated clicks preserve the detour
+PASS Blocked move creates a route
+PASS New order cancels a detour
+PASS Expired walls reopen the lane
+PASS Use the reopened shortcut
+PASS Poof still collides without automatic detours
+PASS Directional control never creates a route
+PASS Entire infantry group clears the wall
+PASS Infantry share one clearance grid
+PASS Large units route with wider clearance
+PASS Villager can reach and gather a solid destination behind a wall

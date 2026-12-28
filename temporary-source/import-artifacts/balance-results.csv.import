@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://be68448bt8to1"
+
+[deps]
+
+files=["res://balance-results.pair.translation", "res://balance-results.swap.translation", "res://balance-results.tide.translation", "res://balance-results.ember.translation", "res://balance-results.winner.translation", "res://balance-results.duration.translation", "res://balance-results.first.translation", "res://balance-results.side.translation", "res://balance-results.tide.translation", "res://balance-results.ember.translation", "res://balance-results.tide.translation", "res://balance-results.tide.translation", "res://balance-results.ember.translation", "res://balance-results.ember.translation"]
+
+source_file="res://balance-results.csv"
+dest_files=["res://balance-results.pair.translation", "res://balance-results.swap.translation", "res://balance-results.tide.translation", "res://balance-results.ember.translation", "res://balance-results.winner.translation", "res://balance-results.duration.translation", "res://balance-results.first.translation", "res://balance-results.side.translation", "res://balance-results.tide.translation", "res://balance-results.ember.translation", "res://balance-results.tide.translation", "res://balance-results.tide.translation", "res://balance-results.ember.translation", "res://balance-results.ember.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

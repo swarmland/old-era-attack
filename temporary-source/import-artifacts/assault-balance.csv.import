@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://hk53ty481wwt"
+
+[deps]
+
+files=["res://assault-balance.pair.translation", "res://assault-balance.swap.translation", "res://assault-balance.west.translation", "res://assault-balance.east.translation", "res://assault-balance.winner.translation", "res://assault-balance.method.translation", "res://assault-balance.seconds.translation", "res://assault-balance.west.translation", "res://assault-balance.east.translation", "res://assault-balance.west.translation", "res://assault-balance.east.translation", "res://assault-balance.west.translation", "res://assault-balance.east.translation", "res://assault-balance.first.translation"]
+
+source_file="res://assault-balance.csv"
+dest_files=["res://assault-balance.pair.translation", "res://assault-balance.swap.translation", "res://assault-balance.west.translation", "res://assault-balance.east.translation", "res://assault-balance.winner.translation", "res://assault-balance.method.translation", "res://assault-balance.seconds.translation", "res://assault-balance.west.translation", "res://assault-balance.east.translation", "res://assault-balance.west.translation", "res://assault-balance.east.translation", "res://assault-balance.west.translation", "res://assault-balance.east.translation", "res://assault-balance.first.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

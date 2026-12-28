@@ -1,0 +1,39 @@
+extends SceneTree
+func _initialize(): run.call_deferred()
+func run():
+ var g=load("res://main.tscn").instantiate()
+ root.add_child(g)
+ g.set_process(false)
+ g.set_process_unhandled_input(false)
+ g.pick=1
+ g.start("solo",false)
+ g.hud.visible=false
+ var m=g.sim
+ var d=m.Dragon.DEN
+ m.u[1].p=d+Vector2.DOWN*10.
+ m.clock=m.Dragon.WAKE
+ m.Dragon.update(m)
+ var boss=m.u[m.raid.id]
+ var w=g.world
+ w.showcase(-1,0,0.,1)
+ var key=OS.get_cmdline_user_args()[0]
+ for i in 5:
+  g.set_graphics(0 if i==4 else 3)
+  m.raid.fight=i==3
+  m.raid.angry=i==3
+  boss.wait=.62 if i==3 else 0.
+  var cam=w.cam
+  cam.projection=Camera3D.PROJECTION_PERSPECTIVE
+  cam.fov=[48,43,40,52,48][i]
+  var at=w.pos(d)
+  cam.position=at+[Vector3(3,1.8,13),Vector3(4,4.8,7.6),Vector3(12,3,8),Vector3(-2.,2.4,9.),Vector3(3,1.8,13)][i]
+  cam.look_at(at+[Vector3(0,3.,0),Vector3(0,4.3,2.3),Vector3(0,3.,0),Vector3(0,3.4,1.),Vector3(0,3.,0)][i])
+  for j in 6:
+   m.effects.clear()
+   w.render(m,1,.033)
+   w.view_model.visible=false
+   await RenderingServer.frame_post_draw
+  root.get_texture().get_image().save_png("res://.tmp/veyra/"+key+str(i)+".png")
+ g.queue_free()
+ await process_frame
+ quit()

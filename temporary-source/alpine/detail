@@ -1,0 +1,51 @@
+var ground
+var meadow
+var low_meadow
+var extras=Node3D.new()
+var requested=3
+var slow_time=0.
+var stable_time=0.
+var reduced=false
+
+func quality(level):
+ requested=level
+ reduced=false
+ slow_time=0.
+ stable_time=0.
+ var low=level==0
+ sun.shadow_enabled=not low
+ leaves.visible=level>=2
+ daylight.visible=not low
+ grasses.visible=not low
+ extras.visible=not low
+ low_crags.visible=low
+ ground.material_override=low_meadow if low else meadow
+ for patch in ranges: patch.visible=not low
+ apply_budget(level)
+
+func apply_budget(level):
+ detail=level
+ var post=daylight.mesh.material
+ post.set_shader_parameter("terrain_rays",level>=3)
+ post.set_shader_parameter("samples",[0,4,8,12][level])
+ post.set_shader_parameter("ray_steps",[0,9,17,26][level])
+ sun.directional_shadow_max_distance=[0.,40.,59.,82.][level]
+ sun.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL if level<=1 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+ grasses.visible=level>=2
+ leaves.visible=level>=2
+
+func adapt(dt):
+ # Hysteresis avoids switching every frame near the budget. Only change
+ # visual detail, never simulation frequency, fog logic or threat markers.
+ if requested<2 or dt<=0. or dt>.15: return
+ slow_time=clampf(slow_time+(dt if dt>.025 else -dt*.7),0.,1.)
+ stable_time=stable_time+dt if dt<.020 else 0.
+ if not reduced and slow_time>.56:
+  reduced=true
+  stable_time=0.
+  apply_budget(1)
+ elif reduced and stable_time>4.:
+  reduced=false
+  slow_time=0.
+  apply_budget(requested)
+

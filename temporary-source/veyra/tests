@@ -1,0 +1,77 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+Crownfall solo slot 3
+PASS Every command glyph fits the shared atlas
+PASS Ground cover uses bounded patches
+PASS Individual meadow cells can be culled without shadow work
+PASS Reeds and lilies are culled in short river sections without shadow draws
+PASS Both skies share the meadow cloud field
+PASS Potato skyline keeps coverage under a fifth of the triangle count
+PASS Bounded storm on Ultra
+PASS River foliage skips Potato
+PASS Only the selected skyline renders
+PASS Fog uses the live visibility mask
+PASS Telegraph and fog remain active
+PASS Army batches both visible factions
+PASS Surface resolution matches tier
+PASS Eight springs and tier-specific ray settings
+PASS Graphics leave simulation unchanged
+PASS Burst slots expire
+PASS Bounded storm on Potato
+PASS River foliage skips Potato
+PASS Only the selected skyline renders
+PASS Fog uses the live visibility mask
+PASS Telegraph and fog remain active
+PASS Army batches both visible factions
+PASS Active soldier batches carry per-instance colours
+PASS Surface resolution matches tier
+PASS Eight springs and tier-specific ray settings
+PASS Graphics leave simulation unchanged
+PASS Burst slots expire
+PASS Bounded storm on Balanced
+PASS River foliage skips Potato
+PASS Only the selected skyline renders
+PASS Fog uses the live visibility mask
+PASS Telegraph and fog remain active
+PASS Army batches both visible factions
+PASS Surface resolution matches tier
+PASS Eight springs and tier-specific ray settings
+PASS Graphics leave simulation unchanged
+PASS Burst slots expire
+PASS Bounded storm on High
+PASS River foliage skips Potato
+PASS Only the selected skyline renders
+PASS Fog uses the live visibility mask
+PASS Telegraph and fog remain active
+PASS Army batches both visible factions
+PASS Surface resolution matches tier
+PASS Eight springs and tier-specific ray settings
+PASS Graphics leave simulation unchanged
+PASS Burst slots expire
+PASS Bounded storm on Ultra
+PASS River foliage skips Potato
+PASS Only the selected skyline renders
+PASS Fog uses the live visibility mask
+PASS Telegraph and fog remain active
+PASS Army batches both visible factions
+PASS Surface resolution matches tier
+PASS Eight springs and tier-specific ray settings
+PASS Graphics leave simulation unchanged
+PASS Burst slots expire
+PASS Wide strategy view skips tiny grass
+PASS Preset changes reuse the symbol atlas
+PASS Sustained slow frames shed detail
+PASS Brief recovery does not cause flicker
+PASS Sustained recovery restores the requested tier
+PASS Fog removes stale batches
+PASS Zoom restores articulated troops
+PASS Close overhead view uses frustum alone
+PASS Ground camera fades blades before patch removal
+PASS Adaptive detail reduces grass distance
+PASS Grass returns after stable frame times
+PASS Dragon joints follow the skull and shoulders
+PASS Dragon hide loaded and brood materials independent
+PASS Only the boss charges breath
+PASS Fire origin follows the posed head

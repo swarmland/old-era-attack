@@ -1,0 +1,10 @@
+func seat(slot,dedicated=false):
+ var branch=Node.new()
+ root.add_child(branch,true)
+ set_multiplayer(SceneMultiplayer.new(),branch.get_path())
+ var g=load("res://main.tscn").instantiate()
+ g.dedicated=dedicated
+ branch.add_child(g)
+ g.pick=slot%4
+ g.side=slot/4
+ return g

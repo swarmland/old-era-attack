@@ -1,0 +1,42 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Gilt Warden  warns before damage
+PASS Gilt Warden  snapshot includes cast time
+PASS Gilt Warden  no early hit
+PASS Gilt Warden  resolves once
+PASS Gilt Warden  only brambles slow
+PASS Gilt Warden  moving out dodges the hit
+PASS Gilt Warden  abandons distant targets
+PASS Briarheart  warns before damage
+PASS Briarheart  snapshot includes cast time
+PASS Briarheart  no early hit
+PASS Briarheart  resolves once
+PASS Briarheart  only brambles slow
+PASS Briarheart  moving out dodges the hit
+PASS Briarheart  abandons distant targets
+PASS Basalt Titan  warns before damage
+PASS Basalt Titan  snapshot includes cast time
+PASS Basalt Titan  no early hit
+PASS Basalt Titan  resolves once
+PASS Basalt Titan  only brambles slow
+PASS Basalt Titan  moving out dodges the hit
+PASS Basalt Titan  abandons distant targets
+PASS Tidecaller  warns before damage
+PASS Tidecaller  snapshot includes cast time
+PASS Tidecaller  no early hit
+PASS Tidecaller  resolves once
+PASS Tidecaller  only brambles slow
+PASS Tidecaller  moving out dodges the hit
+PASS Tidecaller  abandons distant targets
+PASS Lethal spell interrupts a pending slam
+PASS Surviving sentinels keep the mine locked
+PASS Fallen leader removed without dangling strikes
+PASS Blind interrupts casting
+PASS Distant damage reduced outside territory
+PASS Recently damaged guardians cannot recover
+PASS Idle guardians recover
+PASS Guarded grove resists awakening
+PASS Cleared grove can be awakened
+PASS King hears when camp is clear

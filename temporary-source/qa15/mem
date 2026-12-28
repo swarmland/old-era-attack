@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+t=60 grids=4 extra MB=153.778708 routes=9
+t=120 grids=6 extra MB=230.117468 routes=16
+t=180 grids=7 extra MB=268.267152 routes=4
+t=240 grids=5 extra MB=191.933208 routes=7
+t=300 grids=5 extra MB=191.935108 routes=6
+t=360 grids=6 extra MB=230.108432 routes=10
+t=420 grids=5 extra MB=191.935708 routes=7
+t=480 grids=5 extra MB=191.927072 routes=7
+t=540 grids=2 extra MB=77.404108 routes=2
+t=600 grids=5 extra MB=191.927356 routes=4
+t=660 grids=6 extra MB=230.103728 routes=8
+After invalidate MB=1.080244

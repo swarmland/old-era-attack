@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+(-225.0, 176.0) guards 2 arrival 48.0 cap 60 workers (-228.3525, 176.3839) (-228.2019, 176.9978)
+(258.0, -104.0) guards 2 arrival 49.0 cap 60 workers (261.0573, -105.3395) (260.8903, -105.9577)
+(-144.0, 42.0) guards 2 arrival 85.0 cap 60 workers (-145.7868, 44.99314) (-146.2425, 44.48492)
+(139.0, -52.0) guards 2 arrival 82.0 cap 60 workers (141.9647, -53.62214) (142.2536, -52.87391)
+(-326.0, -5.0) guards 2 arrival 83.0 cap 60 workers (-329.1145, -3.673538) (-328.6886, -3.109136)
+(65.0, -291.0) guards 2 arrival 87.0 cap 60 workers (68.3077, -291.5475) (68.43005, -290.8881)
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)

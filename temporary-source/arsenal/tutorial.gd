@@ -1,0 +1,127 @@
+extends RefCounted
+const Cmd=preload("res://commands.gd")
+const Roster=preload("res://roster.gd")
+const Loadouts=preload("res://loadouts.gd")
+
+enum { MAP, WATER, INSPECT, MOVE, FIRST, SECOND, SPECIAL, BACKUP, DONE }
+const SKILLS=[
+ [Cmd.SECONDARY,Cmd.PRIMARY,Cmd.THIRD],
+ [Cmd.THIRD,-1,Cmd.ULTIMATE],
+ [Cmd.SECONDARY,Cmd.PRIMARY,Cmd.ULTIMATE],
+ [-1,Cmd.SECONDARY,Cmd.PRIMARY]
+]
+var step=MAP
+var origin:Vector2
+var distance=0.
+var water_seen=false
+var inspected=false
+var skipped=0
+
+func _init(position):
+ origin=position
+
+func paused():
+ return step<=INSPECT
+
+func map_changed(open,water):
+ if step>WATER: return
+ if open:
+  step=WATER
+  if water: water_seen=true
+ elif water_seen: step=INSPECT
+ else: step=MAP
+
+func inspect(hud,p:Vector2):
+ if step!=INSPECT: return
+ for i in 4:
+  if hud.skill_box(i).has_point(p):
+   inspected=true
+   return
+
+func movement(a,focus):
+ if step!=MOVE or a.hp<=0: return
+ var point=focus if a.role==Roster.KING else a.p
+ distance=point.distance_to(origin)
+ if distance>=2.: step=FIRST
+
+func farm(sim,team):
+ for b in sim.u.values():
+  if b.k=="farm" and b.t==team and b.hp>0: return b
+ return null
+
+func slot(role):
+ if step<FIRST or step>SPECIAL: return -1
+ return SKILLS[role][step-FIRST]
+
+func shot(a,fire,previous_wait):
+ if step==SECOND and a.role==Roster.SHOOTER and fire and a.wait>previous_wait:
+  step=SPECIAL
+
+# Only credit a command after the simulation accepted the requested action.
+func command(sim,a,i,p,old_cd,old_call):
+ if step==BACKUP:
+  if i==Cmd.BACKUP and a.call_ready>old_call: step=DONE
+  return
+ if step<FIRST or step>SPECIAL: return
+ if a.role==Roster.KING:
+  match step:
+   FIRST:
+    if i==Cmd.AUTO_GATHER and a.cd[0]>old_cd[0]: step=SECOND
+   SECOND:
+    if i>=Cmd.ADVANCE and i<Cmd.DEFEND and a.cd[1]>old_cd[1]: step=SPECIAL
+   SPECIAL:
+    if i in [Cmd.PRIMARY,Cmd.GATHER_ONE] and a.cd[0]>old_cd[0] and sim.Pop.field_at(sim,a.t,p): step=BACKUP
+  return
+ if i!=slot(a.role) or i<0 or a.cd[i]<=old_cd[i]: return
+ if step==FIRST and a.role==Roster.SHOOTER and not a.scope: return
+ if step==SECOND and a.role==Roster.WIZARD and p!=a.p: return
+ step+=1
+
+# Each card has a key, an action and one explanation.
+func prompt(a,sim):
+ var role=a.role
+ match step:
+  MAP:
+   return ["M","Open the tactical map","Find the enemy keep. Win by siege or by defeating the King."]
+  INSPECT:
+   if inspected: return ["F1","Release F1 to start","Use F1 anytime to check an unfamiliar icon."]
+   return ["F1","Hold F1 and hover over a skill","The four glowing icons show effects and cooldowns."]
+  MOVE:
+   match role:
+    Roster.WARRIOR: return ["Click","Click the gold ring to move","Click an enemy to chase. Close attacks are automatic."]
+    Roster.KING: return ["WASD","Pan across your city","Scroll to zoom. Space returns to your King."]
+    _: return ["WASD","Move a few steps","Turn with the mouse and follow the road out of town."]
+  FIRST,SECOND,SPECIAL:
+   return role_prompt(a,sim)
+  BACKUP:
+   if a.call_ready>sim.clock: return ["V","Call for backup in %ds"%ceili(a.call_ready-sim.clock),"Rally and backup share a cooldown."]
+   if not sim.Bots.helper_for(sim,a): return ["V","Wait for a free ally","Try again when another hero is available."]
+   return ["V","Call an ally to your side","An AI teammate will escort you for %d seconds."%sim.Bots.DURATION]
+ return ["Enter","Ready for battle" if not skipped else "Practice finished","Clear gold-ringed camps with your team. Keep playing this match."]
+
+func role_prompt(a,sim):
+ var role=a.role
+ var i=slot(role)
+ if role==Roster.KING:
+  if step==FIRST:
+   if not sim.has(a.t,"villager"): return ["1","Train a villager","You need a free resident and 20 gold."]
+   return ["G","Start gathering resources","Your villagers will find nearby unguarded sites."]
+  if step==SECOND: return ["E","Aim down the road and send your army","Tab changes groups. Shift + E orders them to guard."]
+  if not farm(sim,a.t): return ["Y","Place a farm beside the castle","Choose open ground outside the walls."]
+  if not sim.has(a.t,"villager"): return ["1","Train a villager","A farmer carries grain back to the castle."]
+  if a.cd[0]>0: return ["Q","Gather ready in %.1fs"%a.cd[0],"Water limits population. Extra food speeds up growth."]
+  return ["Q","Aim at the marked farm and assign a worker","Space finds the farm. Workers deliver food to the castle."]
+ if i<0: return ["LMB","Hold left click for a practice shot","Aim down the road. Right click switches zoom."]
+ var key=["Q","E","F","R"][i]
+ var name=Loadouts.skill(role,a.lineage,i)
+ var detail=Loadouts.description(role,a.lineage,i)
+ if a.cd[i]>0: return [key,"%s ready in %.1fs"%[name,a.cd[i]],detail]
+ if role==Roster.WIZARD and a.mana<sim.Wizard.COST: return [key,"Wait for %d mana"%sim.Wizard.COST,"Basic hits restore 4 mana."]
+ if role==Roster.WIZARD:
+  if i==0: return ["Shift Q","Cast %s on yourself"%name,detail]
+  if i==3: return ["R","Hold right click to preview, then cast","Aim for open ground. "+detail]
+  return [key,"Aim the ground circle and cast "+name,detail]
+ if role==Roster.SHOOTER:
+  if i==2: return ["RMB","Right click to look through the scope","Move the mouse to aim. F also toggles zoom."]
+  return [key,"Use "+name,detail]
+ return [key,("Aim down the road and use " if i==1 else "Use ")+name,detail]

@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bx17una12t6dn"
+
+[deps]
+
+files=["res://fight-matches.courtyard.translation", "res://fight-matches.king.translation", "res://fight-matches.king.translation", "res://fight-matches.pair.translation", "res://fight-matches.swap.translation", "res://fight-matches.west.translation", "res://fight-matches.east.translation", "res://fight-matches.seconds.translation", "res://fight-matches.winner.translation", "res://fight-matches.method.translation", "res://fight-matches.west.translation", "res://fight-matches.east.translation"]
+
+source_file="res://fight-matches.csv"
+dest_files=["res://fight-matches.courtyard.translation", "res://fight-matches.king.translation", "res://fight-matches.king.translation", "res://fight-matches.pair.translation", "res://fight-matches.swap.translation", "res://fight-matches.west.translation", "res://fight-matches.east.translation", "res://fight-matches.seconds.translation", "res://fight-matches.winner.translation", "res://fight-matches.method.translation", "res://fight-matches.west.translation", "res://fight-matches.east.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

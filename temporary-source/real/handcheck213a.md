@@ -1,0 +1,15 @@
+**Prop Photographic Plausibility (1–10, prop alone)**
+- **Shade** ([Ashade.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/handcheck213a/Ashade.png), [Bshade.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/handcheck213a/Bshade.png)): **A 5, B 4 — A**. Before the lantern bridge and treant with green diamonds, A's gold-trimmed steel backstrap anchors the grip below the teal gem; B's horizontally banded wood rear looks UV-stretched.
+- **Sun** ([Asun.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/handcheck213a/Asun.png), [Bsun.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/handcheck213a/Bsun.png)): **A 5, B 4 — A**. At the dirt/cobblestone fork, A's metal tang feels solid, though its orange-red slits and hollow dark hammer look more gamey than B's plain steel and grooved brass hammer.
+- **Turn** ([Aturn.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/handcheck213a/Aturn.png), [Bturn.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/handcheck213a/Bturn.png)): **A 5, B 4 — A**. Facing the snowy peak and medkit crates, B's muted brass band beats A's bright gold, but B's striped wood grip still breaks credibility.
+- **Aim** ([Aaim.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/handcheck213a/Aaim.png), [Baim.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/handcheck213a/Baim.png)): **A 4, B 3 — A**. Center framing exposes the blobby clay-like glove and B's coarse horizontal wood stripes dead-center behind the gem.
+- **Reload** ([Areload.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/handcheck213a/Areload.png), [Breload.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/handcheck213a/Breload.png)): **A 4, B 4 — tie**. Cropping hides B's wood rear; B's grooved brass lever and plain steel offset A's tubular hammer and orange slits.
+- **Fire** ([Afire.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/handcheck213a/Afire.png), [Bfire.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/handcheck213a/Bfire.png)): **A 4, B 4 — tie**. The cyan-green spark flash looks pasted on with zero bounce light on barrel, brass, or glove.
+
+**Gameplay Framing / Aim Visibility Overall**: **7/10 — tie**. Framing matches across A and B: idle/turn sit cleanly lower-right and aim keeps the bridge clear, though true aligned iron sights are missing.
+
+**Summary**: Frankly, neither looks photographic: both have faceted receiver bevels, painted wear, and a crude stitched mitt lacking knuckle/tendon anatomy. **A** edges out **B** overall via its steel backstrap.
+
+**Two Most Important Visual Changes**
+1. **Resculpt the glove**: Replace the clay-like brown mitt with real thumb/knuckle anatomy, finer stitching, leather creases, and grip contact shadows.
+2. **Upgrade surfaces and flash lighting**: Smooth the faceted receiver bevels, combine A's steel backstrap with B's cleaner metal and grooved brass hammer, and cast cyan muzzle-flash light onto the gun and hand.

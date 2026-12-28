@@ -1,0 +1,46 @@
+func menu():
+ buttons.clear()
+ var y=(size.y-900)*.5
+ gradient(Rect2(0,0,532,size.y),Color("112a3b"),Color("07121f"))
+ box(530,0,2,size.y,BRASS)
+ gradient(Rect2(532,0,112,size.y),Color("06152688"),Color("06152600"),true)
+ crown(Vector2(266,y+47),GOLD,1.15)
+ for side in [-1,1]: ornament(266+side*115,y+48,124,BRASS)
+ label(266,y+140,"Crownfall",87,IVORY,title,true)
+ label(266,y+174,"T H E   S U N D E R E D   V A L E",15,GOLD,bold,true)
+ section(46,y+227,440,"01     BANNER")
+ for team in 2:
+  var left=46+team*226
+  var c=TEAMS[team]
+  tile(Rect2(left,y+243,214,58),4+team,game.side==team,c)
+  diamond(left+27,y+272,9,c)
+  diamond(left+27,y+272,4,BASE)
+  label(left+47,y+280,["Tide","Ember"][team],24,c,title)
+  label(left+131,y+278,["West","East"][team],16,FAINT)
+ section(46,y+344,440,"02     ROLE")
+ for j in 4:
+  var top=y+361+66*j
+  var selected=game.pick==j
+  tile(Rect2(46,top,440,58),j,selected,GOLD)
+  role_icon(Vector2(82,top+29),j,GOLD if selected else FAINT)
+  label(120,top+37,NAMES[j],24,IVORY,title)
+  label(249,top+35,["Lead the front line","First-person precision","Healing and terrain","Command the city"][j],16,FAINT)
+ section(46,y+660,440,"MATCH    /    4v4")
+ for j in 3:
+  var left=46+j*148
+  button(left,y+677,144,43,20+j,["Solo","Host","Join"][j],lobby_mode==j)
+ game.address.position=Vector2(46,y+730)
+ game.address.size=Vector2(440,40)
+ if lobby_mode!=2:
+  var tip="Seven bots fill the remaining seats." if lobby_mode==0 else "Friends can join by IP. Bots fill open seats."
+  label(266,y+754,tip,16,FAINT,body,true)
+ if game.mode=="connecting":
+  button(46,y+781,440,59,23,"Connecting     /     Cancel")
+ else:
+  button(46,y+781,440,59,6,["PLAY WITH BOTS","HOST MATCH","JOIN MATCH"][lobby_mode]+"     ›")
+ if game.status!="" and game.mode!="connecting":
+  label(266,y+865,game.status,16,TEAMS[1],bold,true)
+ else:
+  button(46,y+853,216,34,9,"F8   "+("Performance" if game.fast else "Quality"))
+  button(270,y+853,216,34,24,"Sound   "+("Off" if game.sound.muted else "On"))
+ loadout()

@@ -1,0 +1,623 @@
+extends RefCounted
+
+const ROLES = ["warrior","shooter","wizard","king"]
+const SITES = ["gold","tree","mountain","water"]
+const BASES = ["palace","tower","armory","stable","academy"]
+const ORDERS = ["villager","soldier","archer","scout","cavalry","siege","armory","stable","academy","tower"]
+const COST = [20,30,35,25,60,80,65,70,100,55]
+const SKILLS = [
+ ["Cleave","Charge","Iron skin","Quake"],
+ ["Grenade","Flash","Scope","Sprint"],
+ ["Mend","Nova","Awaken","Rampart"],
+ ["Rally","March","Return","Ward"]]
+const ALTERNATE = [["Siphon","Vault","War cry","Sunfall"],[],["Bloom","Spark","Elder oak","Bastion"],[]]
+const TIMES = [[4,5,12,16],[6,9,0.3,7],[5,4,12,9],[1,1,1,15]]
+const STATS = { # hp, speed, reach, power, attack delay, radius
+ "warrior":[340,6,2.6,33,.64,.6],"shooter":[175,6,36,21,.17,.48],
+ "wizard":[220,5.6,15,24,.73,.5],"king":[310,4,5,22,1,.66],
+ "palace":[1300,0,14,14,1,3.7],"tower":[380,0,13,23,1,1.2],
+ "armory":[380,0,0,0,1,2.3],"stable":[380,0,0,0,1,2.3],"academy":[380,0,0,0,1,2.3],
+ "villager":[70,4,1,5,1,.4],"archer":[80,4,11,14,1,.4],"scout":[85,7,2,11,.7,.5],
+ "cavalry":[170,6,2,23,.85,.52],"siege":[180,2,16,37,1.9,.86],
+ "soldier":[135,4,1.8,17,.86,.45],"treant":[260,4,3,32,1,.8],
+ "guard":[120,3,2,14,.9,.6],"wall":[270,0,0,0,1,1.84]}
+var u = {}
+var banks = [[140,100,85,55],[140,100,85,55]]
+var clock = 0.0
+var winner = -1
+var serial = 0
+var effects = []
+var humans = {}
+var march = [Vector2(41,0),Vector2(-41,0)]
+var next_wave = 8.0
+var relief = 120.
+var income = 2.0
+var notices = {}
+
+# Both teams can see the shrine. Only heroes count towards control.
+const HOLD_SECONDS=4.
+const SHRINE_RADIUS=4.5
+const RECALL_SECONDS=3.
+var shrine={p=Vector2(0,-15),opens=15.,closes=45.,progress=0.,contested=false,owner=-1,round=0}
+var strikes=[]
+var contributors={}
+var support={}
+var feed=[]
+
+func announce(msg,t):
+ feed.push_front([msg,t,clock+4.])
+ if feed.size()>3: feed.pop_back()
+
+func shrine_open():
+ return clock>=shrine.opens and clock<shrine.closes and shrine.owner<0
+
+func update_shrine(dt):
+ if clock>=shrine.closes:
+  shrine.round+=1
+  shrine.opens=shrine.closes+20.
+  shrine.closes=shrine.opens+30.
+  shrine.p=-shrine.p
+  shrine.progress=0.
+  shrine.contested=false
+  shrine.owner=-1
+ if not shrine_open(): return
+ var present=[false,false]
+ for id in 8:
+  var a=u[id]
+  if a.hp>0 and a.p.distance_to(shrine.p)<=SHRINE_RADIUS:
+   present[a.t]=true
+ shrine.contested=present[0] and present[1]
+ if shrine.contested: return
+ if not present[0] and not present[1]:
+  shrine.progress=move_toward(shrine.progress,0.,dt*.65)
+  return
+ var team=0 if present[0] else 1
+ shrine.progress+=dt*(1 if team==0 else -1)
+ if absf(shrine.progress)<HOLD_SECONDS-.0001: return
+ shrine.owner=team
+ banks[team][0]+=50
+ banks[team][3]+=15
+ for id in range(team*4,team*4+3): u[id].gold+=20
+ for side in [-1,1]:
+  var ally=spawn("treant",team,shrine.p+Vector2(2*side,0))
+  ally.life=40.
+ fx(shrine.p,shrine.p,Color.GOLD,SHRINE_RADIUS)
+ announce("Shrine secured   ·   Two treants join the march",team)
+
+func reward(a,gold,xp):
+ a.gold+=gold
+ if a.role not in [0,2]: return
+ a.xp+=xp
+ if a.xp<100: return
+ a.xp-=100
+ a.level+=1
+ a.cap+=25
+ if a.hp>0: a.hp=minf(a.cap,a.hp+50)
+ a.power+=.13
+ a.points+=1
+ fx(a.p,a.p,Color.GOLD,3)
+
+func helped(a,b):
+ if a.id>=8 or a.id==b.id or b.id>=8: return
+ if not support.has(b.id): support[b.id]={}
+ support[b.id][a.id]=clock+6.
+
+func credit(a,b):
+ if a.t<2: banks[a.t][0]+=8
+ if a.id<8 and a.role!=3: reward(a,45 if b.id<8 else 22,50)
+ elif a.k=="king": banks[a.t][0]+=45 if b.id<8 else 22
+ if b.id>=8: return
+ var team=1-b.t
+ announce("%s %s defeated"%[["Tide","Ember"][b.t],b.k],team)
+ var assists={}
+ for id in contributors.get(b.id,{}):
+  if contributors[b.id][id]>=clock:
+   assists[id]=true
+   for helper in support.get(id,{}):
+    if support[id][helper]>=clock: assists[helper]=true
+ for id in assists:
+  if id==a.id or u[id].t!=team: continue
+  if u[id].role==3:
+   banks[team][0]+=20
+   note(u[id],"Assist   +20 city gold")
+  else:
+   reward(u[id],20,25)
+   note(u[id],"Assist   +20 gold")
+ contributors.erase(b.id)
+ support.erase(b.id)
+
+func windup(a,p,r,damage,delay):
+ strikes.append({source=a.id,p=p,r=r,damage=damage*a.power,ends=clock+delay,duration=delay})
+
+func resolve_strikes():
+ for i in range(strikes.size()-1,-1,-1):
+  var strike=strikes[i]
+  if clock+.00001<strike.ends: continue
+  strikes.remove_at(i)
+  var caster=u[strike.source]
+  burst(caster,strike.p,strike.r,strike.damage,false,false,true)
+
+func interrupt(a):
+ if a.recall>0:
+  a.recall=0.
+  note(a,"Recall interrupted")
+
+func channel(a,dt):
+ if a.recall<=0: return false
+ if clock-a.stamp>.45:
+  a.move=Vector2.ZERO
+  a.fire=false
+ if not has(a.t,"palace") or a.blind>0 or (a.role in [1,2] and (a.move.length_squared()>.01 or a.fire)):
+  interrupt(a)
+  return false
+ a.recall=maxf(0.,a.recall-dt)
+ if a.recall<.0001:
+  a.recall=0.
+  fx(a.p,a.p,Color.AQUAMARINE,2.5)
+  a.p=a.home
+  a.goal=a.home
+  a.hp=minf(a.cap,a.hp+a.cap*.3)
+  a.mana=100.
+  a.return_cd=24.
+  fx(a.p,a.p,Color.AQUAMARINE,2.5)
+  note(a,"Back at the palace")
+ return true
+
+func spawn(k,t,p):
+ var s = STATS.get(k,[9999,0,0,0,1,1.45])
+ var a = {id=serial,k=k,t=t,p=p,home=p,goal=p,hp=float(s[0]),cap=float(s[0]),r=s[5],face=PI/2 if t==0 else -PI/2,
+  wait=0.0,life=-1.0,shield=0.0,blind=0.0,boost=0.0,hit=0.0,target=-1,job=-1}
+ if serial<8:
+  a.merge({role=serial%4,cd=[0.,0.,0.,0.],gold=80,xp=0,level=1,mana=100.,power=1.,items=[],scope=false,move=Vector2.ZERO,aim=Vector3.RIGHT,fire=false,stamp=0.,respawn=0.,points=0,alt=false,recall=0.,return_cd=0.})
+ u[serial]=a
+ serial+=1
+ return a
+
+func _init():
+ for t in 2:
+  var sign_x = 1-t*2
+  for i in 4:
+   spawn(ROLES[i],t,Vector2((-34 if i!=3 else -46)*sign_x,(i-1)*3 if i!=3 else 0))
+ for t in 2:
+  var m = 1-t*2
+  spawn("palace",t,Vector2(-41*m,0))
+  for z in [-9,9]:
+   spawn("tower",t,Vector2(-32*m,z))
+   spawn("villager",t,Vector2(-39*m,z))
+   spawn("soldier",t,Vector2(-31*m,z*.5))
+  for i in 4:
+   var p = Vector2([-23,-13,-24,-8][i]*m,[-14,11,16,-18][i]*m)
+   spawn(SITES[i],2,p)
+   for j in (1+i%3):
+    var g = spawn("guard",2,p+Vector2.from_angle(j*2.1)*3.4)
+    g.hp+=i*30
+    g.cap=g.hp
+  for p in [Vector2(-39,16),Vector2(-44,-14),Vector2(-18,6),Vector2(-8,-6),Vector2(-3,10),Vector2(-28,-19),Vector2(-5,22)]:
+   for j in 3: spawn("tree",2,(p+Vector2(j*2.4,j%2*2))*m)
+  spawn("mountain",2,Vector2(4,5)*m)
+
+func active(a):
+ return a.hp>0 and not a.k in SITES
+
+func seen(p,t):
+ for b in u.values():
+  if b.t==t and b.hp>0 and b.p.distance_squared_to(p)<pow(38 if b.k=="shooter" else (25 if b.k=="scout" else 18),2): return true
+ return false
+
+func fx(p,q,c,r=0.):
+ effects.append([p,q,c,r])
+
+func hurt(a,b,d):
+ if not active(b) or a.t==b.t: return
+ b.hp=maxf(0,b.hp-d*(.32 if b.shield>0 else 1))
+ b.hit=.13
+ if b.id<8:
+  interrupt(b)
+  if a.id<8:
+   if not contributors.has(b.id): contributors[b.id]={}
+   contributors[b.id][a.id]=clock+6.
+ if b.hp>0: return
+ fx(b.p,b.p,Color("ff754a"),2.)
+ if b.id<8:
+  b.respawn=8.
+  b.fire=false
+  b.move=Vector2.ZERO
+  b.target=-1
+  b.scope=false
+  b.boost=0.
+  b.blind=0.
+ credit(a,b)
+
+func burst(a,p,r,d,heal=false,flash=false,scaled=false):
+ fx(p,p,Color.AQUAMARINE if heal else (Color.WHITE if flash else Color.ORANGE),r)
+ for b in u.values():
+  if not active(b) or b.p.distance_to(p)>r+b.r: continue
+  if heal and b.t==a.t:
+   if b.hp<b.cap: helped(a,b)
+   b.hp=minf(b.cap,b.hp+d)
+  elif not heal and b.t!=a.t:
+   if flash: b.blind=3
+   else: hurt(a,b,d if scaled else d*a.power)
+
+func solid(a):
+ return a.hp>0 and (a.k in BASES or a.k in ["wall","tree","mountain","gold"])
+
+func clamp_map(p):
+ return p.clamp(Vector2(-51,-28),Vector2(51,28))
+
+func walk(a,p,dt,speed):
+ var dir = a.p.direction_to(p)
+ if dir==Vector2.ZERO: return
+ var step = minf(speed*dt,a.p.distance_to(p))
+ var q = clamp_map(a.p+dir*step)
+ for b in u.values():
+  if b.id==a.id or b.hp<=0 or b.k=="water": continue
+  var radius = a.r+b.r
+  if q.distance_squared_to(b.p)>=radius*radius: continue
+  var n = b.p.direction_to(q)
+  if n==Vector2.ZERO: n=Vector2.RIGHT
+  if solid(b):
+   if dir.dot(n)<-.45:
+    var side = n.orthogonal()
+    q+=side*step*(1 if dir.dot(side)>=0 else -1)
+   q=b.p+b.p.direction_to(q)*radius
+  else: q+=n*(radius-q.distance_to(b.p))*.33
+ a.p=clamp_map(q)
+ a.face=atan2(dir.x,dir.y)
+
+func has(t,k):
+ for b in u.values():
+  if b.t==t and b.k==k and b.hp>0: return true
+ return false
+
+func note(a,msg):
+ notices[a.id]=[msg,clock+2.5]
+
+func order(a,i,p):
+ if i<0 or i>=10: return
+ var t = a.t
+ var k = ORDERS[i]
+ var city = Vector2(-41+82*t,0)
+ var money = banks[t]
+ var cost = COST[i]
+ var resource = 1 if i>=6 else 0
+ var extra = 20 if i in [5,8,9] else 0
+ if money[resource]<cost or money[2]<extra:
+  note(a,"Need more "+("stone" if money[2]<extra else ["gold","wood"][resource]))
+  return
+ if i in [1,2,5] and not has(t,"armory"): return note(a,"Build an armory first")
+ if i in [3,4] and not has(t,"stable"): return note(a,"Build a stable first")
+ if i in [4,5] and not has(t,"academy"): return note(a,"Build a university first")
+ if i>=6:
+  if p.distance_to(city)>17: return note(a,"Build within 17 m of your palace")
+  for b in u.values():
+   if b.hp>0 and b.p.distance_to(p)<b.r+STATS[k][5]+.4: return note(a,"Choose open ground")
+ elif i in [1,2,5]:
+  var worker = null
+  for b in u.values():
+   if b.k=="villager" and b.t==t and b.hp>0: worker=b
+  if not worker: return note(a,"Train a villager first")
+  p=worker.p
+  worker.hp=0
+ else: p=city+Vector2(5-10*t,randf_range(-4,4))
+ money[resource]-=cost
+ money[2]-=extra
+ spawn(k,t,p)
+ fx(p,p,Color.GOLD,2)
+
+func gather(a,p,single):
+ var site=null
+ var distance=3.
+ var workers=[]
+ for b in u.values():
+  if b.hp<=0: continue
+  if b.k in SITES and b.p.distance_to(p)<distance:
+   distance=b.p.distance_to(p)
+   site=b
+  elif b.k=="villager" and b.t==a.t: workers.append(b)
+ if not site:
+  note(a,"Aim at gold, a tree, stone or water")
+  return false
+ if workers.is_empty():
+  note(a,"Train a villager first")
+  return false
+ var count=0
+ var closest=null
+ for worker in workers:
+  if worker.job==site.id: count+=1
+  elif not single: worker.job=site.id
+  elif not closest or worker.p.distance_to(site.p)<closest.p.distance_to(site.p): closest=worker
+ if single and closest: closest.job=site.id
+ count=mini(count+1,workers.size()) if single else workers.size()
+ note(a,"%s   ·   %d of %d workers"%[["Gold","Wood","Stone","Water"][SITES.find(site.k)],count,workers.size()])
+ return true
+
+func command(id,i,p):
+ if not u.has(id) or not p.is_finite() or winner>=0: return
+ var a = u[id]
+ p=clamp_map(p)
+ if a.hp<=0: return
+ if i==11:
+  if a.recall>0: return interrupt(a)
+  if not has(a.t,"palace"): return note(a,"Palace destroyed")
+  if a.return_cd>0 or a.blind>0: return
+  a.goal=a.p
+  a.target=-1
+  a.scope=false
+  a.recall=RECALL_SECONDS
+  return
+ if i==10:
+  interrupt(a)
+  a.goal=p
+  a.target=-1
+  if a.role==0:
+   for b in u.values():
+    if active(b) and b.t!=a.t and b.p.distance_to(p)<b.r+1 and seen(b.p,a.t): a.target=b.id
+  return
+ if i>=20 and a.role==3: return order(a,i-20,p)
+ if i in [5,6,7] and a.role!=3:
+  if a.gold<60 or a.items.size()>=4: return note(a,"Need 60 gold and an open slot")
+  a.gold-=60
+  a.items.append(["Power","Vitality","Blast"][i-5])
+  if i==5: a.power+=.27
+  if i==6:
+   a.hp+=70
+   a.cap+=70
+  return
+ if i in [8,9] and a.role in [0,2] and a.points>0:
+  a.points-=1
+  if i==8: a.power+=.18
+  else:
+   a.cap+=55
+   a.hp+=55
+  return
+ var single=i==12 and a.role==3
+ if single: i=0
+ if i<0 or i>3 or a.cd[i]>0 or a.blind>0: return
+ interrupt(a)
+ var rad = a.items.count("Blast")*.85
+ var q = a.p+(p-a.p).limit_length(18)
+ match a.role:
+  0:
+   match i:
+    0:
+     burst(a,a.p,4+rad,52 if a.alt else 72)
+     if a.alt: a.hp=minf(a.cap,a.hp+36)
+    1:
+     for j in (26 if a.alt else 18): walk(a,q,.025,20)
+     burst(a,a.p,2+rad,46)
+    2:
+     if a.alt:
+      for b in u.values():
+       if b.t==a.t and b.p.distance_to(a.p)<8:
+        helped(a,b)
+        b.boost=4
+        b.shield=2
+      fx(a.p,a.p,Color.GOLD,8)
+     else: a.shield=5
+    3: windup(a,q if a.alt else a.p,(4 if a.alt else 8)+rad,150,.8)
+  1:
+   match i:
+    0: windup(a,q,5+rad,120,.95)
+    1: burst(a,q,6+rad,0,false,true)
+    2: a.scope=not a.scope
+    3: a.boost=3
+  2:
+   if a.mana<20: return note(a,"Need 20 mana")
+   match i:
+    0: burst(a,q,(8 if a.alt else 5)+rad,60 if a.alt else 85,true)
+    1: windup(a,q,(2.5 if a.alt else 5)+rad,132 if a.alt else 95,.65)
+    2:
+     var tree = null
+     for b in u.values():
+      if b.k=="tree" and b.hp>0 and b.p.distance_to(q)<4: tree=b
+     if not tree: return note(a,"Aim near a tree")
+     tree.hp=0
+     var ally = spawn("treant",a.t,tree.p)
+     ally.life=22 if a.alt else 38
+     if a.alt:
+      ally.cap=450
+      ally.hp=450
+    3:
+     var count=0
+     var across=a.p.direction_to(q).orthogonal()
+     if across==Vector2.ZERO: return note(a,"Aim away from yourself")
+     for j in ([-2,-1,0,1,2] if a.alt else [-1,0,1]):
+      var at = clamp_map(q+across*3.3*j)
+      var free = true
+      for b in u.values():
+       if b.hp>0 and at.distance_to(b.p)<b.r+1.3: free=false
+      if free:
+       spawn("wall",a.t,at).life=7 if a.alt else 10
+       count+=1
+     if count==0: return note(a,"No open ground for a wall")
+   a.mana-=20
+  3:
+   match i:
+    0:
+     if not gather(a,p,single): return
+    1: march[a.t]=p
+    2:
+     march[a.t]=a.home
+     a.goal=a.home
+    3:
+     if banks[a.t][3]<15: return note(a,"Need 15 water")
+     banks[a.t][3]-=15
+     for b in u.values():
+      if b.hp>0 and b.t==a.t and b.p.distance_to(p)<10:
+       helped(a,b)
+       b.shield=6
+     fx(p,p,Color.CYAN,10)
+ a.cd[i]=TIMES[a.role][i]
+
+func blocked(a,b):
+ for o in u.values():
+  if o.id==a.id or o.id==b.id or not solid(o): continue
+  var q = Geometry2D.get_closest_point_to_segment(o.p,a.p,b.p)
+  if q.distance_to(o.p)<o.r*.9: return true
+ return false
+
+func shoot(a):
+ var start = Vector3(a.p.x,1.62,a.p.y)
+ var dist = 55. if a.scope else 36.
+ var target = null
+ var head = false
+ for b in u.values():
+  if b.id==a.id or b.hp<=0 or b.k=="water": continue
+  var h = 7 if b.k=="palace" else (4 if solid(b) or b.k=="treant" else (2.65 if b.id<8 else 1.8))
+  var ray = Vector2(a.aim.x,a.aim.z)
+  var along = (b.p-a.p).dot(ray)/maxf(.0001,ray.length_squared())
+  var closest = start+a.aim*along
+  var lateral = Vector2(closest.x,closest.z).distance_to(b.p)
+  if lateral>b.r: continue
+  var entry = along-sqrt(maxf(0,b.r*b.r-lateral*lateral))/maxf(.01,ray.length())
+  if entry<0 or entry>=dist or closest.y<0 or closest.y>h: continue
+  dist=entry
+  target=b
+  head=not solid(b) and closest.y>h*.69
+ var end = start+a.aim*dist
+ fx(a.p,Vector2(end.x,end.z),Color.CYAN if "Power" in a.items else Color.YELLOW)
+ if target and active(target) and target.t!=a.t:
+  hurt(a,target,(73 if a.scope else 21)*a.power*(2.25 if head else 1.))
+  note(a,"CRITICAL" if head else "HIT")
+ a.wait=1.1 if a.scope else .17
+
+func tick(dt):
+ if winner>=0: return
+ clock+=dt
+ resolve_strikes()
+ update_shrine(dt)
+ while not feed.is_empty() and feed.back()[2]<clock: feed.pop_back()
+ if clock>=income:
+  income+=2
+  for bank in banks:
+   for j in 4: bank[j]+= [6,4,2,2][j]
+ if clock>=relief:
+  for t in 2:
+   if has(t,"palace") and has(1-t,"palace"):
+    var ram = spawn("siege",t,Vector2(-35+70*t,0))
+    ram.cap=clock*10
+    ram.hp=ram.cap
+    ram.job=-2
+  relief+=40
+ if clock>=next_wave:
+  next_wave+=16
+  for t in 2:
+   if not humans.has(t*4+3) and has(t,"palace"):
+    for j in 2: spawn("archer" if j else "soldier",t,Vector2(-35+70*t,4*j-2))
+    if clock>60: spawn("siege",t,Vector2(-36+72*t,0))
+ for a in u.values():
+  if a.life>0:
+   a.life-=dt
+   if a.life<=0: a.hp=0
+  if a.hp<=0:
+   if a.id<8:
+    a.respawn-=dt
+    if a.respawn<=0 and (a.role!=3 or has(a.t,"palace")):
+     a.hp=a.cap
+     a.p=a.home
+     a.goal=a.p
+     a.shield=3
+   elif not a.k=="palace": u.erase(a.id)
+   continue
+  if a.k in SITES: continue
+  for key in ["wait","shield","blind","boost","hit"]: a[key]=maxf(0,a[key]-dt)
+  var hero = a.id<8
+  var player = humans.has(a.id)
+  if hero:
+   if a.target>=0 and (not u.has(a.target) or not active(u[a.target]) or not seen(u[a.target].p,a.t)): a.target=-1
+   a.return_cd=maxf(0,a.return_cd-dt)
+   for j in 4: a.cd[j]=maxf(0,a.cd[j]-dt)
+   a.mana=minf(100,a.mana+dt*4)
+   a.hp=minf(a.cap,a.hp+dt*(10 if a.p.distance_to(a.home)<9 else 1.2))
+   if channel(a,dt): continue
+  if a.blind>0: continue
+  var s = STATS[a.k]
+  if s[3]==0: continue
+  var speed = (5 if a.job==-2 else s[1])*(1.65 if a.boost>0 else 1.)
+  if player and a.role in [1,2]:
+   if clock-a.stamp>.45:
+    a.move=Vector2.ZERO
+    a.fire=false
+   walk(a,a.p+a.move,dt,speed)
+   a.face=atan2(a.aim.x,a.aim.z)
+   if a.role==1:
+    if a.fire and a.wait<=0: shoot(a)
+    continue
+  var dest = a.home if a.t==2 else march[a.t]
+  if a.k=="king" or player: dest=a.goal
+  var runner=hero and not player and a.role==(0 if shrine.round%2==0 else 2) and clock>=shrine.opens-7 and shrine.owner<0 and has(1-a.t,"palace") and has(a.t,"palace")
+  if runner: dest=shrine.p
+  if hero and not player and a.role==2 and a.cd[0]<=0 and a.mana>=20:
+   var injured=null
+   var lowest=.7
+   for id in range(a.t*4,a.t*4+4):
+    var friend=u[id]
+    if friend.hp>0 and friend.hp/friend.cap<lowest and friend.p.distance_to(a.p)<=18:
+     lowest=friend.hp/friend.cap
+     injured=friend
+   if injured: command(a.id,0,injured.p)
+  if a.k=="villager":
+   if not u.has(a.job):
+    var near = INF
+    for b in u.values():
+     if b.k in SITES and b.hp>0 and b.p.distance_to(a.p)<near:
+      near=b.p.distance_to(a.p)
+      a.job=b.id
+   if u.has(a.job):
+    var site = u[a.job]
+    if site.p.distance_to(a.p)<3:
+     if a.wait<=0:
+      banks[a.t][SITES.find(site.k)]+=6
+      a.wait=2.
+    else: walk(a,site.p,dt,speed)
+   continue
+  if a.t<2 and not has(1-a.t,"palace") and not player and a.k!="king":
+   dest=u[7-4*a.t].p
+   if clock>270 and a.k not in BASES: speed*=1.4
+  var enemy = null
+  var best = 999.
+  var aggro = maxf(12,s[2])
+  if a.t==2: aggro=7.
+  if player: aggro=s[2]
+  for b in u.values():
+   if a.t==b.t or not active(b): continue
+   var d = a.p.distance_to(b.p)-b.r
+   if runner and b.p.distance_to(shrine.p)>SHRINE_RADIUS+1.: continue
+   if b.t==2 and not player and d>4: continue
+   if d>aggro and (not player or a.target!=b.id): continue
+   if a.t==2 and b.p.distance_to(a.home)>9: continue
+   if player and a.role==2 and (not a.fire or a.p.direction_to(b.p).dot(Vector2(a.aim.x,a.aim.z))<.88): continue
+   var score = d-(25 if b.k=="king" and clock>270 else 0)-(30 if player and a.target==b.id else 0)
+   if score<best and s[2]>6 and d<s[2] and blocked(a,b): continue
+   if score<best:
+    best=score
+    enemy=b
+  if a.job==-2 and has(1-a.t,"palace"):
+   for b in u.values():
+    if b.k=="palace" and b.t!=a.t: enemy=b
+  if enemy:
+   var gap = a.p.distance_to(enemy.p)-enemy.r
+   if hero and not player:
+    if a.role==0 and gap<3: command(a.id,0,enemy.p)
+    if a.role==2: command(a.id,0,a.p) if a.hp<a.cap*.55 else command(a.id,1,enemy.p)
+    if a.role==1 and gap<16: command(a.id,0,enemy.p)
+   if gap<=s[2] and a.wait<=0 and (a.job!=-2 or not blocked(a,enemy)):
+    var dir = enemy.p-a.p
+    a.face=atan2(dir.x,dir.y)
+    hurt(a,enemy,s[3]*(a.power if hero else 1.)*(4 if a.k=="siege" and enemy.k in BASES else 1))
+    a.wait=s[4] if a.k!="shooter" else .45
+    fx(a.p,enemy.p,Color("ffc560") if a.t!=1 else Color("ff7465"))
+   if (not player and (not runner or gap>s[2] or a.p.distance_to(shrine.p)<SHRINE_RADIUS)) or (a.role==0 and a.target==enemy.id):
+    dest=enemy.p if gap>s[2] or (a.job==-2 and blocked(a,enemy)) else a.p
+  if hero and not player and a.role!=3:
+   for strike in strikes:
+    if u[strike.source].t==a.t or strike.ends-clock>strike.duration*.7: continue
+    var away=strike.p.direction_to(a.p)
+    if away==Vector2.ZERO: away=Vector2.RIGHT if a.t==0 else Vector2.LEFT
+    if a.p.distance_to(strike.p)<strike.r+a.r+.2:
+     dest=strike.p+away*(strike.r+a.r+.4)
+     break
+  if speed>0 and (not player or a.role in [0,3]): walk(a,dest,dt,speed)
+ for t in 2:
+  if not has(t,"palace") and u[3+t*4].hp<=0: winner=1-t

@@ -1,0 +1,35 @@
+        # Spilled stacks and a coopered, iron-bound travelling coffer.
+        for j in range(3):
+            for i in range(4-j):
+                dressed('ffbc38',x+.33*(i+j*.5),.02+j*.143,z+1.46+rng.uniform(-.055,.055),
+                        .316,.141,.547,.025,.028,rng.uniform(-.16,.16))
+        x-=1.14
+        z+=1.42
+        dressed(oak_beam,x,.03,z,1.23,.57,.74)
+        for j in range(4):
+            box(wood if j%2 else '623a31',x,.064+j*.13,z+.365,1.205,.122,.065)
+        for y in [.045,.531]: dressed(iron,x,y,z,1.27,.064,.836,.014)
+        for j in range(13):
+            a=(j+.5)*pi/13
+            for dx,width,r,c in [(0,1.23,.357,wood),(-.463,.092,.386,iron),(.463,.092,.386,iron),(0,.067,.384,brass)]:
+                box(c,x+dx,.573+r*sin(a),z+r*cos(a),width,.061,.095,(a-pi/2,0,0))
+        for side in [-1,1]:
+            part(oak_beam,x+side*.56,.586,z,.359,.049,n=24,rot=(0,0,-side*pi/2))
+        for dx in (-.463,.463,0):
+            box(iron,x+dx,.042,z+.405,.094,.546,.036)
+            for y in [.096,.49]: orb(brass,x+dx,y,z+.433,.027,.027)
+        dressed(brass,x,.342,z+.446,.188,.226,.043,.009)
+        orb(iron,x,.436,z+.473,.024,.039)
+
+def stone_wall():
+    rng=random.Random(199)
+    for i in range(9):
+        # Preserve the old dimensions and global random sequence.
+        a=i*2.4
+        height=random.uniform(.9,2.55)*1.6
+        random.randrange(3)
+        x,z=sin(a)*i*.17,cos(a)*i*.17
+        rock(rng,x,z,.67,height,rng.choice(['4d504d','656962','525961','766960']))
+        for j in range(3):
+            rock(rng,x+.58*sin(a+j),z+.58*cos(a+j),rng.uniform(.19,.41),rng.uniform(.28,1.21),'696865')
+

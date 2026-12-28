@@ -1,0 +1,172 @@
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D noise_map : repeat_enable,filter_linear_mipmap;
+uniform sampler2D soil_diff : repeat_enable,filter_linear_mipmap_anisotropic;
+uniform sampler2D soil_nor_gl : repeat_enable,filter_linear_mipmap;
+varying vec3 ground;
+varying float hot;
+varying float salt;
+varying float layer;
+varying vec3 soil;
+// Linear interpolation between the actual two radial bands of the cut.
+float cavity(float r){
+ return .079-.037*clamp(r/.21,0.,1.)-.042*clamp((r-.21)/.18,0.,1.);
+}
+// Rotate a clump and its shading around the tangent to its flight.
+// Its UV stores one shared landing point for all faces.
+vec3 tumble(vec3 v,vec2 dir,vec2 spin){
+ float along=dot(dir,v.xz);
+ v.xz+=dir*((spin.x-1.)*along-spin.y*v.y);
+ v.y=spin.y*along+spin.x*v.y;
+ return v;
+}
+void vertex(){
+ float age=INSTANCE_CUSTOM.x;
+ float angle=TAU*INSTANCE_CUSTOM.y;
+ mat2 rot=mat2(vec2(cos(angle),sin(angle)),vec2(-sin(angle),cos(angle)));
+ float seconds=INSTANCE_CUSTOM.w;
+ float settle=1.-smoothstep(.42+UV2.y*.18,1.,age);
+ salt=UV2.y;
+ layer=UV2.x;
+ soil=VERTEX;
+ float scale=length(MODEL_MATRIX[0].xyz);
+ float form=smoothstep(.24,.46,seconds)*(1.-smoothstep(.39,.67,age));
+ if(layer>5.5){
+  float r=length(soil.xz);
+  float depth=cavity(r)*form;
+  VERTEX.y=(-.042+.001*form*smoothstep(.34,.39,r))/scale-depth;
+  NORMAL=normalize(vec3(-soil.x*.83*form,1.,-soil.z*.83*form));
+  hot=1.-smoothstep(.68,5.65,seconds);
+  if(INSTANCE_CUSTOM.z<.5) VERTEX=vec3(0.);
+ }else if(layer>=2.){
+  float lift=smoothstep(.0,.28,seconds)*(1.-smoothstep(.5,1.,age));
+  // Break up the lip with low saddles where the turf tore away.
+  // Displace entire radial rows together. Shared points use the same
+  // direction and seed, including the join around the back of the cut.
+  vec2 dir=rot*normalize(soil.xz);
+  float fracture=sin(6.7*dir.x+3.8*dir.y+angle)+.52*sin(13.1*dir.y-8.3*dir.x);
+  float pile=smoothstep(-.43,.86,fracture-.47*dir.x);
+  // Raise broken shelves, with gaps between piles. The innermost
+  // and outermost rows stay buried even on the highest shoulders.
+  float shelf=smoothstep(-.83,.62,fracture+.31*sin(21.*dir.y+angle));
+  // The blast blows out one shoulder and deposits most soil
+  // on the opposite one. Vary the runout along the torn surface.
+  float rake=dot(dir,vec2(.79,.61));
+  float lee=smoothstep(-.75,.42,rake+.29*fracture);
+  float ridge=VERTEX.y*mix(.21,.76,shelf)*(.66+.36*lee);
+  float offset=mix(-.056,-.013,pile)-.016*(1.-lee);
+  VERTEX.y=mix(-.059,ridge+offset,lift);
+  float runoff=smoothstep(.37,.84,length(soil.xz));
+  VERTEX.xz=rot*VERTEX.xz+dir*(.051*fracture+.025*dir.y+runoff*(.058*lee+.031*fracture));
+  hot=(1.-smoothstep(.28,4.92,seconds))*step(.51,salt);
+ }else{
+  float flight=.32+.55*layer;
+  float t=clamp((seconds-.12*salt)/flight,0.,1.);
+  vec2 origin=UV*t*(1.+.33*salt*(1.-t));
+  // Larger sod fragments turn over alongside the fines. Give every
+  // vertex of the clump the same scale, including during flight.
+  float chunk_scale=.43+.22*smoothstep(.28,.88,fract(salt+INSTANCE_CUSTOM.y));
+  vec3 piece=VERTEX-vec3(UV.x,0.,UV.y);
+  if(t<1.){
+   vec2 dir=normalize(UV);
+   float turn=(t-1.)*(3.2+8.3*salt);
+   vec2 spin=vec2(cos(turn),sin(turn));
+   piece=tumble(piece,dir,spin);
+   NORMAL=tumble(NORMAL,dir,spin);
+  }
+  VERTEX.xz=rot*(origin+piece.xz*settle*chunk_scale);
+  // Express gravity and the impact emitter height in metres. Changing
+  // the spell radius must not change the acceleration or landing plane.
+  float rise=4.905*flight*flight*t*(1.-t);
+  VERTEX.y=(rise-.042)/scale+piece.y*chunk_scale*settle;
+  VERTEX.y-=.16*(1.-smoothstep(.0,.09,t));
+  if(length(UV)<.39){
+   VERTEX.y-=cavity(length(VERTEX.xz))*form*t;
+   if(INSTANCE_CUSTOM.z<.5) VERTEX=vec3(0.);
+  }
+  hot=(1.-smoothstep(.32,4.61,seconds))*step(.59,layer);
+ }
+ if(layer<5.5) NORMAL.xz=rot*NORMAL.xz;
+ if(COLOR.a>.001){
+  float heading=(COLOR.b-.5)*TAU;
+  vec2 axis=vec2(cos(heading),sin(heading));
+  vec2 delta=VERTEX.xz*scale-(COLOR.rg-.5)*10.;
+  float gap=length(delta-axis*clamp(dot(delta,axis),-.84,.84));
+  float pressure=COLOR.a*(1.-smoothstep(.46,1.04,gap));
+  // Loose material fills the gap below the resting flank.
+  float rested=layer>=2.?1.:smoothstep(.42,.89,seconds);
+  float seat=layer>5.5?-.043/scale:min(VERTEX.y,-.039/scale);
+  VERTEX.y=mix(VERTEX.y,seat,pressure*rested);
+ }
+ ground=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+}
+void fragment(){
+ // Sample in metres, including across the seam between the bank and
+ // bowl. Tilt the sampling plane slightly to keep striations on cuts.
+ vec2 uv=ground.xz*.51+ground.y*vec2(.19,-.26);
+ vec3 earth=texture(soil_diff,uv).rgb;
+ vec2 grit=texture(soil_nor_gl,uv).rg*2.-1.;
+ float grain=dot(earth,vec3(.31,.57,.12));
+ float vein=texture(noise_map,uv*.37).r;
+ float fleck=texture(noise_map,uv*1.59).r;
+ // Fine pale particles collect on the windward side of the bowl.
+ float drift=clamp(.53+soil.x-.7*soil.z,0.,1.);
+ float dust=smoothstep(.34,.78,.34*vein+.36*fleck+.64*grain+.18*(drift-.5));
+ vec3 coal=mix(vec3(.074,.061,.052),vec3(.34,.317,.29),dust);
+ vec3 ash=coal*(.47+1.22*grain+.23*(fleck-.5));
+ vec3 dirt=earth*vec3(.91,.735,.57)*(.66+.53*vein);
+ // Clusters of coals glow through breaks in a cooler crust. Broad
+ // variations remain readable after the finest pores mip out.
+ float broken=abs(vein-.49+.13*(fleck-.5)+.15*grit.x);
+ float seam=1.-smoothstep(.008,.052,broken);
+ float exposed=smoothstep(.43,.68,fleck-.23*grit.y);
+ float ember=exposed*(seam+.16*smoothstep(.56,.71,vein));
+ float pulse=.87+.13*sin(TIME*5.+37.*vein+13.*fleck);
+ float bed=smoothstep(.42,.6,vein)*smoothstep(.36,.59,fleck);
+ float heat=hot*hot;
+ vec3 glow=hot*pulse*(ember*vec3(4.4,.72+1.72*heat,.24*heat)+bed*vec3(.57,.17*heat,.007));
+ // At a distance one pixel covers both bright embers and dark soil.
+ // Preserve the hot arc as fine cracks fall below pixel resolution.
+ float distant=smoothstep(8.,19.,CAMERA_POSITION_WORLD.y);
+ if(layer>5.5){
+  float r=length(soil.xz);
+  float occlusion=(.65+.42*drift)*(1.-.7*smoothstep(.19,.38,r));
+  ALBEDO=ash*occlusion;
+  // The hottest seams retreat into pockets as the crust cools.
+  float pocket=smoothstep(.24,.61,vein+.26*(grain-.5));
+  float local=mix(.17,1.22,pocket)*(1.-.48*smoothstep(.17,.38,r));
+  EMISSION=glow*mix(local,1.34,distant);
+ }else if(layer>=2.){
+  float top=smoothstep(-.009,.12,soil.y+.078*(fleck-.5));
+  // Cooler dirt on the outward face, blackened broken earth inside.
+  float outer=smoothstep(.42,.71,length(soil.xz));
+  top*=.28+.72*outer;
+  float torn=top*(layer<2.5?.23:.88);
+  // Resolve the actual face after the vertex displacement. The source
+  // normals predate the fracture and the compression under a mount.
+  vec3 face=normalize(cross(dFdx(ground),dFdy(ground)));
+  if(face.y<0.) face=-face;
+  NORMAL=normalize(mix(NORMAL,mat3(VIEW_MATRIX)*face,.83));
+  // Fresh fractures expose lighter soil on the top edge.
+  float crust=smoothstep(.014,.093,soil.y)*(.12+.68*dust);
+  // At command scale individual clumps merge into their shadows.
+  // Let the exposed fracture faces catch light across several pixels.
+  float shoulder=top*smoothstep(.23,.56,.52*vein+.48*grain);
+  crust+=.24*distant*shoulder;
+  // Exposed clods retain dark organic soil in cracks between ash.
+  float split=smoothstep(.23,.57,grain+.19*(fleck-.5));
+  ALBEDO=mix(ash,dirt,torn)*(.57+.48*top)*(.78+.31*split)+vec3(.125,.099,.077)*crust;
+  ALBEDO+=vec3(.19,.151,.105)*shoulder*(.17+.11*distant);
+  // Heat reaches the sunken inner face, not the entire outer crust.
+  vec2 inward=normalize(MODEL_MATRIX[3].xz-ground.xz);
+  float facing=smoothstep(-.09,.34,dot(inward,face.xz));
+  EMISSION=glow*mix(max(facing,1.-outer),1.,distant)*(1.-.88*top);
+ }else{
+  ALBEDO=mix(dirt,ash,salt*.46)*(.71+.64*salt)*smoothstep(-.031,.018,soil.y);
+  // A few scattered coals survive beyond the collapsed bank.
+  EMISSION=glow*(.28+.42*(1.-smoothstep(.27,.81,length(soil.xz))));
+ }
+ vec3 relief=mat3(VIEW_MATRIX)*vec3(grit.x,0.,-grit.y);
+ NORMAL=normalize(NORMAL+.88*(relief-dot(relief,NORMAL)*NORMAL));
+ ROUGHNESS=.96;
+}

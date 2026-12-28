@@ -1,0 +1,17 @@
+from pathlib import Path
+d=Path('.tmp/concepts')
+s=(d/'original.html').read_text()
+s=s[:s.index('function menu()')]+(d/'menu').read_text()+s[s.index('function hud()'):]
+s=s.replace('</style>',(d/'new.css').read_text()+'</style>')
+s=s.replace('Choose a role from an illustrated book.', 'Pick your role beside the island map.').replace('Show all four roles at the table','Choose which bot to replace').replace('Pick a character from a side roster','Pick a portrait from the carousel').replace('full-height portraits','arched portraits')
+s=s.replace("k===r?'':icon('portraits',4*k,37)", """k===r?'':n===3?'<div class="ally">'+icon('portraits',4*k,42)+'<div>'+a+'<div class="meter" style="width:'+(70+k*9)+'px"></div></div></div>':icon('portraits',4*k,37)""")
+s=s.replace('health(321,626)','health(305,600)').replace('health(291,593)','health(286,571)').replace('spells(905,591,74)','spells(1068,508,74)').replace('spells(23,586,58)','spells(39,586,58)').replace('health(35,603)','health(35,587)').replace('health(24,614)','health(24,594)')
+s=s.replace("add(x,y,content,'spellbar',extra)","add(n===5&&r===1?900:x,n===5&&r===1?595:y,content,'spellbar',extra)")
+s=s.replace('if(r===3)add(473,142',"""if(n===1)add(627,584,tag('Orders')+'<p style="margin-top:9px">'+['Guard the bridge','Watch the crossing','Protect the front line','Secure the wells'][r]+'</p>','center','width:242px;padding:18px')
+if(n===4)out+=at(0,0,'','', 'height:68px;width:100%;background:#252127;z-index:-1')
+if(n===5)add(835,624,tag(r===3?'Train':r===1?'':'Skills'),'center','padding:8px;visibility:'+(r===1?'hidden':'visible'))
+if(r===3)add(473,n===4?78:130""").replace("if(n===4)out+=at(0,0,'','', 'height:68px;width:100%;background:#252127;z-index:-1')","")
+s=s.replace('gold(638,603)','gold(47,490)').replace('spells(935,601,58)','spells(921,601,58)')
+s=s.replace("case 4:score();","case 4:out+=at(0,0,'','','height:79px;width:100%;background:#272126;border-bottom:3px double #ddba82');score();")
+s=s.replace("if(n===5)add(835,624,tag(r===3?'Train':r===1?'':'Skills'),'center','padding:8px;visibility:'+(r===1?'hidden':'visible'))","if(n===5&&r!==1)add(835,624,tag(r===3?'Train':'Skills'),'center','padding:8px')")
+Path('art/interface/concepts/index.html').write_text(s)

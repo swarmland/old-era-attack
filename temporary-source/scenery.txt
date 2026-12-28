@@ -1,0 +1,66 @@
+# A continuous highland ring. Sample in Cartesian coordinates to close the seam.
+func highlands(world):
+ var noise=FastNoiseLite.new()
+ noise.seed=338
+ noise.frequency=.041
+ noise.fractal_octaves=5
+ noise.fractal_type=FastNoiseLite.FRACTAL_RIDGED
+ var surf=SurfaceTool.new()
+ surf.begin(Mesh.PRIMITIVE_TRIANGLES)
+ surf.set_material(material("ridge"))
+ var divisions=512
+ for row in 39:
+  var t=row/38.
+  for j in divisions:
+   var a=TAU*j/divisions
+   var p=Vector3(cos(a)*(58+80*t),0,sin(a)*(37+80*t))
+   var ridge=noise.get_noise_2d(p.x,p.z)
+   var rise=smoothstep(.0,.73,t)*(1.-smoothstep(.78,1.,t))
+   p.y=-5.+rise*(23.+ridge*22.+5.*sin(9.*a))
+   surf.add_vertex(p)
+   if row==0: continue
+   var left=(row-1)*divisions+j
+   var right=(row-1)*divisions+(j+1)%divisions
+   for index in [left,left+divisions,right,right,left+divisions,right+divisions]:
+    surf.add_index(index)
+ surf.generate_normals()
+ var node=world.mesh_node(surf.commit(),Vector3.ZERO)
+ node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+# Chamfered stepping stones and small shoreline rocks share a single surface.
+func stone(surf,p,width,depth,height,angle):
+ var rim=[]
+ var top=[]
+ var tint=rangef(.07,.97)
+ surf.set_color(Color(tint,tint,tint))
+ for i in 12:
+  var a=TAU*i/12.+rangef(-.095,.095)
+  var d=Vector3(signf(cos(a))*pow(absf(cos(a)),.54)*width,0,signf(sin(a))*pow(absf(sin(a)),.54)*depth)
+  d=d.rotated(Vector3.UP,angle)*rangef(.87,1.04)
+  rim.append(p+d-Vector3.UP*.025)
+  top.append(p+d*rangef(.72,.91)+Vector3.UP*height*rangef(.71,.96))
+ for i in 12:
+  var j=(i+1)%12
+  for vertex in [p+Vector3.UP*height,top[i],top[j],top[i],rim[i],rim[j],top[i],rim[j],top[j]]:
+   surf.add_vertex(vertex)
+
+func crossings(world):
+ world.mesh_node(world.kit.bridge2,Vector3.ZERO)
+ var surf=SurfaceTool.new()
+ surf.begin(Mesh.PRIMITIVE_TRIANGLES)
+ surf.set_material(material("riverstone"))
+ surf.set_smooth_group(-1)
+ for side in [-1,1]:
+  for j in range(-4,5):
+   for row in [-1,0,1]:
+    var p=Vector3(j*.85,0,side*15.+row*1.64+sin(j*3.)*.16)
+    stone(surf,p,.429,.84,rangef(.068,.105),.085*sin(j+row))
+  for j in 180:
+   var z=rangef(-29.,29.)
+   if Vale.crossing(z): continue
+   var center=Vector3(Vale.river_x(z)+side*rangef(2.14,2.9),0,z)
+   var radius=rangef(.055,.235)
+   stone(surf,center,radius,radius*1.24,radius*.73,j)
+ surf.generate_normals()
+ world.mesh_node(surf.commit(),Vector3.ZERO)
+

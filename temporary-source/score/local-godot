@@ -1,0 +1,2 @@
+#!/bin/zsh
+exec /Applications/Godot-4.7.2.app/Contents/MacOS/Godot --log-file "$PWD/.tmp/score/suite.log" "$@"

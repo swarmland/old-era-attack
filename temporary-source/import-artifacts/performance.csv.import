@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://dys4axvt8hhro"
+
+[deps]
+
+files=["res://performance.run.translation", "res://performance.scene.translation", "res://performance.mean.translation", "res://performance.p95.translation", "res://performance.median.translation", "res://performance.median.translation", "res://performance.scene.translation", "res://performance.state.translation"]
+
+source_file="res://performance.csv"
+dest_files=["res://performance.run.translation", "res://performance.scene.translation", "res://performance.mean.translation", "res://performance.p95.translation", "res://performance.median.translation", "res://performance.median.translation", "res://performance.scene.translation", "res://performance.state.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

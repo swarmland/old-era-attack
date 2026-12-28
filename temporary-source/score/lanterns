@@ -1,0 +1,39 @@
+# The second movement opens in D Dorian (n = B natural), visits F major,
+# then brings the opening call back in minor. Each row is eight bars.
+LANTERNS = {
+    "crown": """
+    .--lad f--e-d g---ng e--dc- d-fa-- e--c-. k--ds- l----.
+    d--fa- D---a- n--a-g e--g-- a-Ca-e g--dn- a--fd- e--x-.
+    f----a C--af- g--e-- d-fd-j s---jd f--ad- e--dc- .-----
+    a--C-F E--g-a h--a-f c---.a h--fd- g--h-D C--ag- e---x-
+    d--.fa h---g- f---d- c-fa-- g--ec- d--f-a g--dj- l-----
+    d-fa-D F--D-a C---af g--dh- f---d- e--c-- x--e-- d----.""",
+    "vale": """
+    d--ef- a--.gf g-dgn- C--ge- f--ad- e---c- d--ks- l----.
+    .--lad f-ad-- g---dn C--a-g e-aC-a g--d-k d--f-e x-----
+    c-fa-- g--f-c e---g- f--dj- d-g-hd a--fd- c---de g----.
+    a--.C- G--ED- F--Dh- C---a- h--D-f g--dh- g--ec- e----.
+    a---D- g-hD-g f--dh- a--f-c e--g-. f---d- j-dg-d e-----
+    .--aD- F--Dh- a--cf- g-dg-h f--dj- c--ea- g--ex- d----.""",
+    "sea": """
+    a----- .--d-f g---d- e----c d---.a C--a-- n---g- a----.
+    f--da- .--ef- g---n- C---g- e--ac- d--g-k d----f e-----
+    a--f-- c----f g--.e- d----j s--jd- f----a g--e-- c-----
+    C---a- g--e-g h---d- f----a D--h-- g---d- e--gc- x----.
+    d----a g--d-- f---h- a---c- g----e f--d-- j--sd- e----.
+    a--fed h---d- c--fa- g----. f---d- e----c x---e- d-----""",
+    "isles": """
+    d-fad- .-af-e g-nD-n C-ge-c f-ad-f e-aC-e d-gnd- a--.--
+    a-dfa- D-af-D n-Dg-n C-eg-C a-ec-a g-dg-k d-fe-d x--.--
+    c-faC- a--f-c e-gCe- f-dhj- d-hg-d a-fd-a g-ec-g c-----
+    a-CFa- g-EC-g h-FD-h a-Cfa- f-hD-f g-Dh-g e-Cg-e a----.
+    D-af-D h-gd-g f-hD-h C-af-a g-Ce-c f-aD-f d-jg-d e--x--
+    d-faD- h-Df-h C-af-c g-hd-g f-dh-f e-aC-g e-xa-e d--.--""",
+    "den": """
+    d----. l----- k--d-- c----- .--f-- e--c-- k--s-- l----.
+    d---f- a----- g--d-- e----- c--l-- k--d-- f--d-- x-----
+    f----- .--c-- e----- j----- s---d- f----- e--c-- .-----
+    c--f-- e----- j--d-- c----- f--d-- g----- e--c-- x----.
+    d----- j---s- j----- c--f-- e----- d---f- s--j-- l-----
+    d--a-- h--f-- a--c-- g---d- f--d-- e--c-- x--l-- d-----""",
+}

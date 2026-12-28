@@ -1,0 +1,187 @@
+extends RefCounted
+const Cmd=preload("res://commands.gd")
+
+# Idle residents live at the castle. Training assigns an existing resident
+# to a job. Only a birth (or emergency resettlement) adds to the census.
+const LIMIT=150
+const PERIOD=12.
+const WATER_PER_PERSON=3
+const IRRIGATION=3
+const HARVEST=20
+const BUILD=Cmd.FARM
+const FIELD=Cmd.FARM_INDEX
+const JOBS=["villager","soldier","archer","scout","cavalry","siege"]
+
+static func create():
+ return {idle=4,food=60,progress=0.,meal=PERIOD,claims=0,losses=0,delivered=0,births=0,hungry=false,seed=71893}
+
+static func resident(b,t):
+ return b.t==t and b.hp>0 and b.k in JOBS and b.life<0 and b.job!=-2
+
+static func census(sim,t):
+ var n=sim.crowns[t].town.idle
+ for b in sim.u.values():
+  if resident(b,t): n+=1
+ return n
+
+static func capacity(sim,t):
+ var access=15+45*sim.crowns[t].town.claims
+ return mini(LIMIT,mini(access,floori(sim.banks[t][3]/float(WATER_PER_PERSON))))
+
+static func plots(town):
+ return mini(10,1+3*town.claims)
+
+static func rate(town,n):
+ var surplus=town.food-n
+ if surplus<=0: return 0.
+ return float(surplus)/(surplus+48.)/6.
+
+static func install(sim,t):
+ sim.spawn("farm",t,sim.Fort.point(t,67.,17.*(1-2*t)))
+
+static func gate(t,p):
+ # The granary receives deliveries at the nearer side of the curtain wall.
+ return Vector2(clampf(absf(p.x),76.,96.)*(2*t-1),signf(p.y)*10.5)
+
+static func field_at(sim,t,p):
+ var best=3.1
+ var field=null
+ for b in sim.u.values():
+  if b.k=="farm" and b.t==t and b.hp>0 and p.distance_to(b.p)<best:
+   best=p.distance_to(b.p)
+   field=b
+ return field
+
+static func work(sim,a,field,dt,speed):
+ if a.cargo>0:
+  if a.p.distance_to(a.drop)>1.65:
+   sim.walk(a,a.drop,dt,speed)
+   return
+  var town=sim.crowns[a.t].town
+  town.food+=a.cargo
+  town.delivered+=a.cargo
+  sim.fx(a.p,a.p,Color("ffc65a"),1.4)
+  a.cargo=0
+  return
+ if a.p.distance_to(field.p)>sim.Vale.GATHER_RANGE:
+  sim.walk(a,field.p,dt,speed)
+ elif field.crop>0:
+  a.cargo=mini(HARVEST,field.crop)
+  field.crop-=a.cargo
+  a.drop=gate(a.t,field.p)
+
+# Automatic workers prioritize the food route and a drinking supply.
+# Manual assignments (including an explicit Q order) take precedence.
+static func staff(sim,t,fields,workers):
+ var free=[]
+ var covered={}
+ var water=null
+ var bot=not sim.humans.has(t*4+3)
+ var drawing=false
+ var local=false
+ var reserve=[]
+ var queued=sim.rallies[t].get(t*4+3,{}).get("worker",-1)
+ for a in workers:
+  if a.id==queued: continue
+  var site=sim.u.get(a.job)
+  if site and site.hp>0:
+   if site.k=="farm":
+    covered[site.id]=true
+    continue
+   if site.k=="water":
+    drawing=true
+    if not site.rich: local=true
+  if a.cargo==0: reserve.append(a)
+  if not a.manual and a.cargo==0: free.append(a)
+ # A bot must not wait on a distant, contested spring when the home
+ # cistern runs dry. Keep the nearest carrier out of camp assignments.
+ if not local and sim.banks[t][3]<110 and (bot or not drawing):
+  for b in sim.u.values():
+   if b.k=="water" and not b.rich and b.p.x*(2*t-1)>60 and b.stock>0:
+    water=b
+    break
+  var pool=reserve if bot else free
+  if water and pool.size()>(0 if covered.size()>0 else 1):
+   var hauler=pool[0]
+   for a in pool:
+    if a.p.distance_to(water.p)<hauler.p.distance_to(water.p): hauler=a
+   hauler.job=water.id
+   hauler.manual=false
+   free.erase(hauler)
+ for field in fields:
+  if free.is_empty(): break
+  if covered.has(field.id): continue
+  var worker=free[0]
+  for a in free:
+   if a.p.distance_to(field.p)<worker.p.distance_to(field.p): worker=a
+  worker.job=field.id
+  free.erase(worker)
+
+static func starve(sim,t,people,missing):
+ var town=sim.crowns[t].town
+ var count=ceili(missing/10.)
+ for i in count:
+  # One deterministic draw per loss. Idle citizens and deployed units
+  # have equal individual risk without consuming the global RNG stream.
+  town.seed=(town.seed*48271)%2147483647
+  var index=town.seed%(people.size()+town.idle)
+  if index>=people.size():
+   town.idle-=1
+  else:
+   var victim=people.pop_at(index)
+   victim.hp=0.
+   sim.fx(victim.p,victim.p,Color("d27c55"),1.)
+ town.losses+=count
+ sim.note(sim.u[t*4+3],"Famine   ·   Lost %d   ·   Deliver food"%count)
+
+static func update(sim,t):
+ var town=sim.crowns[t].town
+ var bank=sim.banks[t]
+ var people=[]
+ var workers=[]
+ var fields=[]
+ town.claims=0
+ for b in sim.u.values():
+  if b.hp<=0: continue
+  if b.k=="water" and b.rich and b.owner==t and b.claim_end>sim.clock: town.claims+=1
+  if b.t!=t: continue
+  if resident(b,t): people.append(b)
+  if b.k=="villager": workers.append(b)
+  if b.k=="farm": fields.append(b)
+ staff(sim,t,fields,workers)
+ var n=town.idle+people.size()
+ if sim.clock>=town.meal:
+  town.meal=(floorf(sim.clock/PERIOD)+1.)*PERIOD
+  var missing=maxi(0,n-town.food)
+  town.hungry=missing>0
+  town.food=maxi(0,town.food-n)
+  if missing>0:
+   starve(sim,t,people,missing)
+   n=town.idle+people.size()
+  bank[3]=maxi(0,bank[3]-ceili(n/10.))
+  var left=plots(town)
+  for field in fields:
+   field.wet=false
+   if field.crop>=2*HARVEST: continue
+   if left>0 and bank[3]>=IRRIGATION:
+    left-=1
+    bank[3]-=IRRIGATION
+    field.wet=true
+    field.crop+=HARVEST
+ if n>=capacity(sim,t): return
+ town.progress+=rate(town,n)
+ if town.progress>=1.:
+  town.progress-=1.
+  town.idle+=1
+  town.births+=1
+
+static func govern(sim,t):
+ var town=sim.crowns[t].town
+ var farms=0
+ for b in sim.u.values():
+  if b.t==t and b.hp>0 and b.k=="farm": farms+=1
+ if farms>=plots(town) or farms*HARVEST>census(sim,t)+8: return
+ if sim.banks[t][1]<sim.COST[FIELD]+35: return
+ for spot in [Vector2(67,16),Vector2(72,-21),Vector2(91,16),Vector2(91,-16),Vector2(80,23),Vector2(80,-23),Vector2(97,21),Vector2(97,-21),Vector2(74,21),Vector2(74,-21)]:
+  var p=spot*(2*t-1)
+  if sim.placement_error(t,FIELD,p)=="": return sim.order(sim.u[t*4+3],FIELD,p)

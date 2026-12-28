@@ -1,0 +1,10 @@
+from pathlib import Path
+exec(Path('gallery100.py').read_text())
+p=Path('index.html')
+s=p.read_text().replace("'pass98/'","'pass100/'").replace('p98a.md','p100a.md').replace('p98b.md','p100b.md').replace('<option selected value="pass95">','<option value="pass98">Before the crouch and shorter sparks</option><option selected value="pass95">').replace('Round 98 updates hit glints, troop health bars and the follow camera during casting.', 'Round 100 adds a crouch for nearby infantry. Compare the orders scene and the simulated encounter in hero follow.')
+p.write_text(s)
+p=Path('verify100.py')
+s=p.read_text().replace("('pass98','p98',8)","('pass98','p98',8),('pass100','p100',8)").replace('for n in [99,100]:','for n in [99,100,101]:')
+p.write_text(s)
+p=Path('check100.cjs')
+p.write_text(p.read_text().replace('["pass95",','["pass98","pass95",').replace('n!==816','n!==832'))

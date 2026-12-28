@@ -1,0 +1,59 @@
+func match_options(sim,a):
+ buttons.clear()
+ var x=size.x*.5-428
+ var y=size.y*.5-246
+ box(0,0,size.x,size.y,Color("030c18b0"))
+ if game.confirm_leave:
+  frame(x+138,y+112,580,268)
+  crown(Vector2(x+428,y+158),GOLD,.91)
+  label(x+428,y+220,"Leave this match?",34,IVORY,title,true)
+  var warning="Your solo game will end."
+  if game.mode=="host": warning="Hosting will stop and disconnect every player."
+  if game.mode=="join": warning="An AI teammate will take your place."
+  label(x+428,y+259,warning,18,FAINT,body,true)
+  button(x+168,y+297,250,51,32,"Stay")
+  button(x+438,y+297,250,51,33,"Leave match")
+  return
+ frame(x,y,856,492)
+ box(x+2,y+2,328,488,BASE)
+ box(x+330,y+2,1,488,LINE)
+ crown(Vector2(x+51,y+57),GOLD,.86)
+ label(x+85,y+68,"Crownfall",38,IVORY,title)
+ label(x+32,y+107,"Solo game paused" if game.mode=="solo" else "Online match continues",17,GOLD,bold)
+ button(x+32,y+148,266,57,6,"RESUME     ›")
+ button(x+32,y+220,266,47,9,"F8     Graphics    "+("Performance" if game.fast else "Quality"))
+ button(x+32,y+279,266,47,24,"Sound    "+("Off" if game.sound.muted else "On"))
+ button(x+32,y+395,266,54,31,"Leave match")
+ var left=x+362
+ var role=a.role
+ var race=sim.crowns[a.t].race if role==3 else a.lineage
+ var hue=TEAMS[a.t]
+ section(left,y+46,456,"ROLE GUIDE")
+ role_icon(Vector2(left+22,y+91),role,hue)
+ label(left+60,y+100,NAMES[role],30,IVORY,title)
+ label(left,y+138,["Click to move or chase. Attack nearby enemies automatically.","Move with WASD. Aim with the mouse. Hold LMB to fire.","WASD to move. Shift + Q heals you. Hold RMB to preview walls.","WASD pans. Click to move. Tab switches troop groups."][role],16,FAINT)
+ var skills=sim.SKILLS[role].duplicate()
+ var details=[]
+ if role in [0,2]:
+  var hero=W if role==0 else Z
+  skills=hero.SKILLS[race]
+  details=hero.DETAILS[race]
+ elif role==1:
+  skills[3]=S.POWERS[race]
+  details=["Throw a delayed area attack.","Blind enemies for three seconds.","Toggle scope. Right click also works.",S.ACTIVE_TEXT[race]]
+ else:
+  skills[3]=K.POWERS[race]
+  details=["Assign all workers. Shift + Q sends one.","Send a group. Shift + E guards the location.","Recall the army and King.",K.DECREE[race]]
+ for i in 4:
+  var row=y+171+43*i
+  keycap(left,row,KEYS[i],hue)
+  label(left+37,row+17,skills[i],16,IVORY,bold)
+  var text=details[i]
+  var font_size=15
+  while font_size>12 and body.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x>321: font_size-=1
+  label(left+134,row+17,text,font_size,FAINT)
+ section(left,y+370,456,"QUICK KEYS")
+ for i in 4:
+  var at=Vector2(left+230*(i%2),y+391+37*floori(i/2.))
+  keycap(at.x,at.y,["M","T","V","G" if role==3 else "B"][i])
+  label(at.x+36,at.y+17,["Tactical map","Field roster","Call AI backup","Auto gather" if role==3 else "Recall home"][i],16,IVORY)

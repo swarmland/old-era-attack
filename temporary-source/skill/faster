@@ -1,0 +1,100 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS Contested shrine pauses capture
+PASS Shrine grants team rewards once
+PASS Roster credits a shrine once to its kingdom
+PASS Shrine sends two timed treants
+PASS Shrine rotates and resets
+PASS Damage breaks recall
+PASS Move order breaks recall
+PASS Recall restores health at home
+PASS Recall cooldown enforced
+PASS Area damage starts with a warning
+PASS Leaving warning avoids damage
+PASS Fireball hits once after windup
+PASS Healing and damage assists pay separately from kills
+PASS Roster counts one hero kill and death
+PASS Roster credits damage and support once each
+PASS Shooter gets gold only
+PASS Assist window expires
+PASS Army kills count as deaths without inventing a hero kill
+PASS Assign one villager
+PASS Gather all still works
+PASS Invalid rampart costs no mana or cooldown
+PASS Missing armory blocks conversion
+PASS Armory construction finishes
+PASS Build armory
+PASS Recruit soldier
+PASS Stable construction finishes
+PASS University gates cavalry
+PASS University construction finishes
+PASS University unlocks cavalry
+PASS Awaken tree
+PASS Wizard wall spends mana
+PASS Surge heal
+PASS Stomp spends no mana
+PASS Headshot multiplier
+PASS Wall intercepts shot
+PASS An early attack cannot kill the King
+PASS Heroes cannot destroy the keep
+PASS Siege victory with a living King
+Time 0 units 474 levels [1, 1, 1, 1] gear [16, 16] forts [false, false]
+STAT 0 wall 28 nav 22 searches 6 failed 0 grids 3 hits 0
+STAT 60 wall 4408 nav 291 searches 119 failed 0 grids 38 hits 4
+STAT 120 wall 4645 nav 164 searches 96 failed 0 grids 24 hits 12
+STAT 180 wall 4184 nav 60 searches 53 failed 0 grids 8 hits 12
+STAT 240 wall 4198 nav 58 searches 57 failed 4 grids 10 hits 15
+Time 300 units 488 levels [5, 6, 3, 5] gear [21, 21] forts [false, false]
+STAT 300 wall 4144 nav 24 searches 109 failed 72 grids 1 hits 79
+STAT 360 wall 3793 nav 33 searches 69 failed 31 grids 4 hits 49
+STAT 420 wall 3964 nav 67 searches 48 failed 2 grids 12 hits 12
+STAT 480 wall 3702 nav 13 searches 95 failed 66 grids 0 hits 66
+STAT 540 wall 4440 nav 17 searches 85 failed 54 grids 1 hits 74
+Time 600 units 480 levels [8, 9, 7, 10] gear [21, 21] forts [false, false]
+STAT 600 wall 4229 nav 35 searches 34 failed 4 grids 6 hits 18
+STAT 660 wall 3858 nav 89 searches 45 failed 0 grids 16 hits 5
+STAT 720 wall 3585 nav 14 searches 112 failed 68 grids 0 hits 80
+STAT 780 wall 3751 nav 14 searches 38 failed 3 grids 1 hits 23
+STAT 840 wall 4113 nav 87 searches 123 failed 67 grids 14 hits 59
+Time 900 units 484 levels [11, 14, 11, 13] gear [21, 21] forts [false, false]
+STAT 900 wall 4061 nav 70 searches 149 failed 106 grids 9 hits 106
+STAT 960 wall 3622 nav 27 searches 134 failed 102 grids 1 hits 123
+STAT 1020 wall 3634 nav 17 searches 163 failed 139 grids 0 hits 156
+STAT 1080 wall 3448 nav 62 searches 154 failed 95 grids 9 hits 99
+STAT 1140 wall 3834 nav 30 searches 156 failed 125 grids 2 hits 145
+Time 1200 units 483 levels [13, 17, 14, 15] gear [21, 21] forts [false, false]
+STAT 1200 wall 3695 nav 20 searches 142 failed 116 grids 0 hits 131
+STAT 1260 wall 3652 nav 59 searches 138 failed 102 grids 9 hits 114
+STAT 1320 wall 3679 nav 27 searches 167 failed 136 grids 1 hits 141
+STAT 1380 wall 3606 nav 18 searches 120 failed 92 grids 0 hits 107
+STAT 1440 wall 3538 nav 41 searches 158 failed 127 grids 5 hits 148
+Time 1500 units 485 levels [15, 21, 17, 18] gear [21, 21] forts [false, false]
+STAT 1500 wall 3399 nav 30 searches 142 failed 112 grids 3 hits 113
+STAT 1560 wall 3517 nav 18 searches 130 failed 102 grids 0 hits 120
+STAT 1620 wall 3660 nav 19 searches 163 failed 138 grids 0 hits 156
+STAT 1680 wall 4012 nav 74 searches 131 failed 88 grids 10 hits 89
+STAT 1740 wall 3875 nav 32 searches 163 failed 129 grids 2 hits 142
+Time 1800 units 487 levels [17, 24, 21, 21] gear [21, 21] forts [false, false]
+STAT 1800 wall 3534 nav 17 searches 140 failed 115 grids 0 hits 131
+STAT 1860 wall 3589 nav 73 searches 142 failed 102 grids 11 hits 113
+STAT 1920 wall 3706 nav 58 searches 157 failed 118 grids 5 hits 115
+STAT 1980 wall 3875 nav 25 searches 120 failed 91 grids 1 hits 108
+STAT 2040 wall 3841 nav 115 searches 136 failed 85 grids 14 hits 92
+Time 2100 units 486 levels [20, 30, 25, 25] gear [21, 21] forts [false, false]
+STAT 2100 wall 3477 nav 34 searches 165 failed 127 grids 1 hits 132
+STAT 2160 wall 3567 nav 31 searches 142 failed 110 grids 0 hits 130
+STAT 2220 wall 3534 nav 86 searches 99 failed 52 grids 12 hits 59
+STAT 2280 wall 3563 nav 69 searches 83 failed 39 grids 9 hits 46
+STAT 2340 wall 3592 nav 73 searches 187 failed 83 grids 9 hits 153
+Time 2400 units 491 levels [25, 30, 29, 27] gear [21, 21] forts [true, true]
+STAT 2400 wall 3820 nav 157 searches 124 failed 67 grids 6 hits 78
+STAT 2460 wall 3865 nav 437 searches 70 failed 0 grids 13 hits 18
+STAT 2520 wall 4149 nav 441 searches 110 failed 0 grids 28 hits 17
+COST 46883 1 [(-267, 160), (278, -173), 1, 0.48, "shooter"]
+STAT 2580 wall 3778 nav 610 searches 114 failed 0 grids 18 hits 6
+STAT 2640 wall 3549 nav 118 searches 53 failed 0 grids 0 hits 21
+Time 2700 units 477 levels [30, 30, 30, 30] gear [21, 21] forts [true, true]
+STAT 2700 wall 4425 nav 502 searches 102 failed 0 grids 21 hits 16
+PASS Bot match finishes in 2711 seconds
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)

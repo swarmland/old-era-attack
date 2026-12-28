@@ -1,0 +1,80 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Wildkeeper bonus at level 1
+PASS Wildkeeper bonus at level 2
+PASS Wildkeeper bonus at level 9
+PASS Wildkeeper bonus at level 10
+PASS Wildkeeper bonus at level 30
+PASS Wizard bolt damage against soldier for lineage 0
+PASS Wizard bolt damage against wall for lineage 0
+PASS Wizard bolt damage against soldier for lineage 1
+PASS Wizard bolt damage against wall for lineage 1
+PASS Wizard bolt damage against soldier for lineage 2
+PASS Wizard bolt damage against wall for lineage 2
+PASS Wizard bolt damage against soldier for lineage 3
+PASS Wizard bolt damage against wall for lineage 3
+PASS No early release or cost for slot 3
+PASS Cast finishes at the deadline
+PASS No early release or cost for slot 0
+PASS Cast finishes at the deadline
+PASS Overlapping runes extend Ward exactly once
+PASS No early release or cost for slot 1
+PASS Cast finishes at the deadline
+PASS Runes interrupt a channel inside Fault Line
+PASS Five walls still yield one hit
+PASS No early release or cost for slot 2
+PASS Cast finishes at the deadline
+PASS No early release or cost for slot 1
+PASS Cast finishes at the deadline
+PASS Destroying the golem during windup prevents the stun
+PASS No early release or cost for slot 0
+PASS Cast finishes at the deadline
+PASS No early release or cost for slot 1
+PASS Cast finishes at the deadline
+PASS Distinct chain target 0 empowered=false
+PASS Surge jump 0 empowered=false
+PASS Distinct chain target 1 empowered=false
+PASS Surge jump 1 empowered=false
+PASS Distinct chain target 2 empowered=false
+PASS Surge jump 2 empowered=false
+PASS Distinct chain target 3 empowered=false
+PASS Surge jump 3 empowered=false
+PASS Distinct chain target 4 empowered=false
+PASS Surge jump 4 empowered=false
+PASS Chain Storm restores at most 45 across all targets
+PASS No early release or cost for slot 2
+PASS Cast finishes at the deadline
+PASS No early release or cost for slot 0
+PASS Cast finishes at the deadline
+PASS No early release or cost for slot 1
+PASS Cast finishes at the deadline
+PASS Distinct chain target 0 empowered=true
+PASS Surge jump 0 empowered=true
+PASS Distinct chain target 1 empowered=true
+PASS Surge jump 1 empowered=true
+PASS Distinct chain target 2 empowered=true
+PASS Surge jump 2 empowered=true
+PASS Distinct chain target 3 empowered=true
+PASS Surge jump 3 empowered=true
+PASS Distinct chain target 4 empowered=true
+PASS Surge jump 4 empowered=true
+PASS Chain Storm restores at most 45 across all targets
+PASS No early release or cost for slot 1
+PASS Cast finishes at the deadline
+PASS Overkill and secondary arcs grant no extra healing
+PASS No early release or cost for slot 0
+PASS Cast finishes at the deadline
+PASS Blast extends first Surge jump from the edge of the larger circle
+PASS Subsequent jumps only reach six meters from previous target
+PASS No early release or cost for slot 3
+PASS Cast finishes at the deadline
+PASS Cage warns before the first pulse
+PASS Enemies see warning without hidden wall IDs
+PASS First thunder hit and fresh warning
+PASS Leaving the eye avoids damage
+PASS Exactly three pulses
+PASS No early release or cost for slot 3
+PASS Cast finishes at the deadline
+PASS Shatter grounds the entire cage

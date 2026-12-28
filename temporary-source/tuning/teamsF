@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+FIGHT 3v3,base,0,19.80,82.05
+FIGHT 3v3,base,1,25.55,90.55
+FIGHT 3v3,base,2,25.80,66.30
+FIGHT 3v3,base,3,18.55,42.65
+FIGHT 3v3,late,0,15.55,86.30
+FIGHT 3v3,late,1,22.80,74.80
+FIGHT 3v3,late,2,12.55,40.55
+FIGHT 3v3,late,3,10.05,31.55

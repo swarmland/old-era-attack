@@ -1,0 +1,115 @@
+# Water overlay shares projection, fog and controls with the battlefield.
+var water_view=false
+
+func switch_rect():
+ return Rect2(panel.end.x-274,panel.position.y+18,136,37)
+
+func spring_row(i):
+ return Rect2(bounds.end.x+15,bounds.position.y+207+76*i,238,69)
+
+func springs():
+ var out=[]
+ for b in hud.game.sim.u.values():
+  if b.k=="water" and b.rich and b.hp>0: out.append(b)
+ out.sort_custom(func(a,b): return a.p.y<b.p.y)
+ return out
+
+func spring_at(cursor):
+ if not expanded or not water_view: return null
+ var sites=springs()
+ for i in sites.size():
+  if spring_row(i).has_point(cursor) or project(sites[i].p).distance_to(cursor)<=20: return sites[i]
+ return null
+
+func water_layer(a):
+ var sim=game.sim
+ var town=sim.crowns[a.t].town
+ var n=sim.Pop.census(sim,a.t)
+ var x=bounds.end.x+15
+ var y=bounds.position.y
+ var cursor=hud.get_local_mouse_position()
+ hud.draw_texture_rect(game.world.veil.material_override.albedo_texture,bounds,false,Color(1,1,1,.74))
+ hud.draw_rect(bounds,Color("02182762"))
+ view(a)
+ var workers={}
+ var fields=[]
+ var heroes=[]
+ for b in sim.u.values():
+  if b.hp<=0: continue
+  if b.t==a.t and b.k=="villager":
+   workers[b.job]=workers.get(b.job,0)+1
+   var site=sim.u.get(b.job)
+   if b.cargo>0:
+    hud.draw_dashed_line(project(b.p),project(b.drop),GOLD,2.,5.)
+    disc(project(b.p),4,GOLD)
+   elif site and site.k in ["water","farm"]:
+    hud.draw_dashed_line(project(b.p),project(site.p),Color(WATER,.68),1.5,5.)
+    disc(project(b.p),3,PAPER)
+  if b.k=="water" and not b.rich:
+   var p=project(b.p)
+   resource(p,3,1.7)
+   tag(p,Vale.description(sim,b,a.t,0,game.world.in_sight(b.p)))
+  if b.k=="palace": castle(project(b.p),hud.TEAMS[b.t],1.35)
+  if b.k=="farm" and revealed(b,a.t): fields.append(b)
+  if b.id<8 and revealed(b,a.t): heroes.append(b)
+ for field in fields:
+  var p=project(field.p)
+  disc(p,10,INK)
+  ring(p,9,hud.TEAMS[field.t],2)
+  hud.wheat(p,GOLD,.65)
+  tag(p,"Farm   ·   %d grain"%field.crop)
+ for hero in heroes:
+  champion(project(hero.p),hud.TEAMS[hero.t],hero.role,1.18)
+  if hero.id==a.id: ring(project(hero.p),12,PAPER,1.5)
+
+ hud.gradient(Rect2(x,y,238,148),Color("183849"),INK)
+ hud.label(x+15,y+27,"WATER SUPPLY",14,WATER,hud.bold)
+ hud.label(x+15,y+62,"%d"%sim.banks[a.t][3],28,PAPER,hud.bold)
+ hud.label(x+118,y+60,"%d / 4 held"%town.claims,16,WATER,hud.bold)
+ hud.label(x+15,y+88,"Residents   %d / %d"%[n,sim.Pop.capacity(sim,a.t)],16,PAPER,hud.bold)
+ hud.label(x+15,y+112,"Irrigation   %d plots"%sim.Pop.plots(town),15,MUTED)
+ hud.label(x+15,y+135,"3 water per resident",15,MUTED)
+ hud.label(x+4,y+181,"RICH SPRINGS",14,GOLD,hud.bold)
+ var sites=springs()
+ var active=spring_at(cursor)
+ for i in sites.size():
+  var b=sites[i]
+  var p=project(b.p)
+  var r=spring_row(i)
+  var selected=b==active
+  var held=b.claim_end>sim.clock
+  var tone=hud.TEAMS[b.owner] if held else WATER
+  var letter="ABCD"[i]
+  var known=game.world.in_sight(b.p) or workers.has(b.id)
+  var status="Out of sight"
+  if known:
+   status="Guarded" if Vale.guarded(sim,b) else "Available"
+   if b.stock==0: status="Refill in %ds"%ceili(maxf(0.,b.ready_at-sim.clock))
+  if held: status=("Ours" if b.owner==a.t else "Enemy")+"   ·   %ds"%ceili(b.claim_end-sim.clock)
+  var name=["Northwest","Northeast","Southwest","Southeast"][i]
+  hud.box(x,r.position.y,238,69,Color("23455a") if selected else hud.PANEL)
+  hud.box(x,r.position.y,3,69,tone)
+  hud.label(x+27,r.position.y+41,letter,21,tone,hud.bold,true)
+  hud.label(x+53,r.position.y+25,name,17,PAPER,hud.bold)
+  hud.label(x+53,r.position.y+49,status,15,tone,hud.bold)
+  if workers.has(b.id): hud.label(x+212,r.position.y+26,"×%d"%workers[b.id],14,GOLD,hud.bold,true)
+  if held: hud.bar(x+4,r.end.y-3,234,3,(b.claim_end-sim.clock)/sim.Fort.LEASE,tone)
+  var direction=signf(b.p.x)
+  var tip=p+Vector2(49*direction,0)
+  line(p,tip,tone,2)
+  var left=tip.x if direction>0 else tip.x-139
+  hud.box(left,p.y-16,139,32,INK)
+  hud.label(left+69,p.y+5,status,15,tone,hud.bold,true)
+  disc(p,32,Color(tone,.16))
+  disc(p,20,INK)
+  ring(p,20,tone,2.5)
+  hud.label(p.x,p.y+7,letter,20,PAPER,hud.bold,true)
+  if selected:
+   ring(p,26,GOLD,2.)
+   hud.draw_rect(r,GOLD,false,1.5)
+   hover_text=Vale.description(sim,b,a.t,workers.get(b.id,0),known)
+ hud.label(x+4,y+542,"+45 capacity and +3 plots",15,WATER,hud.bold)
+ hud.label(x+4,y+566,"per captured spring",15,MUTED)
+ hud.label(x+4,y+609,"Hover and press V to rally",15,GOLD,hud.bold)
+ if a.role==3: hud.label(x+4,y+634,"Click a row to inspect",15,PAPER,hud.bold)
+

@@ -1,0 +1,51 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Valid roster 0
+PASS Valid roster 1
+PASS Valid roster 2
+PASS Valid roster 3
+PASS Valid roster 4
+PASS Valid roster 5
+PASS Initial bot drafting leaves seats open
+PASS Draft respects human choices
+PASS Wizard covers the player's shrine rotation
+PASS Last combat bot replaces fallen runner
+PASS Human covering the shrine frees the runner
+PASS Call activates one AI and keeps King in town
+PASS Repeated calls cannot stack
+PASS AI physically moves to caller
+PASS Timed escort returns to normal tasks
+PASS Wounded player attracts nearby Wizard
+PASS AI begins healing without an instant effect
+PASS Wizard heals injured player after casting
+PASS Disconnect clears input and releases companion
+PASS Health, equipment and race survive takeover
+PASS Full human lobby spends no cooldown
+PASS Disconnected slot immediately helps as AI
+PASS Human takeover cancels AI task
+PASS AI King resumes city command
+PASS Team rally selects a combat bot
+PASS Escort and rally share the cooldown
+PASS A shrine rally covers the normal rotation
+PASS Responder moves toward the flag
+PASS Player takeover releases the responder
+PASS Cross-map travel extends shrine coverage
+PASS Expired flags disappear
+PASS Full human teams keep a bounded rally marker
+PASS Disconnect removes the caller's flag
+PASS Bots and fallen players cannot request a rally
+PASS Simultaneous calls reserve different teammates
+PASS Fallen responder leaves the team marker intact
+PASS Bot holds a nearby rally instead of marching away
+PASS Expired rally frees the bot
+PASS Worker waits for the camp to clear
+PASS Worker leaves after the last guard falls
+PASS First harvest secures Gold camp
+PASS Worker waits for the camp to clear
+PASS Worker leaves after the last guard falls
+PASS First harvest secures Water camp
+PASS Camp rally replaces a fallen helper
+PASS Auto gather releases the worker without recalling the hero
+PASS Unanswered order expires without dispatch

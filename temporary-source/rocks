@@ -1,0 +1,38 @@
+def rock(rng,x,z,r,height,c,y=-.055):
+    # Follow the same fracture planes through successive weathered rings.
+    facets=rng.randrange(6,10)
+    phase=rng.random()*tau
+    points=[(phase+i*tau/facets,rng.uniform(.81,1.17)) for i in range(facets)]
+    skew=rng.uniform(-.42,.42)
+    bevel=rng.uniform(.19,.36)
+    base=len(v)
+    for j,(dy,w) in enumerate([(0,.89),(.19,1.08),(.65,.94),(1-bevel*.4,.79),(1,.44)]):
+        for a,width in points:
+            radius=r*width*w*rng.uniform(.89,1.1)
+            h=y+height*(dy+min(.18,dy)*(.57*sin(a)+rng.uniform(-.25,.25)))
+            v.append((round(x+cos(a)*radius+skew*dy*r,4),round(h,4),round(z+.87*sin(a)*radius,4)))
+        if j:
+            origin=base+(j-1)*facets
+            for i in range(facets):
+                n=(i+1)%facets
+                face(c,[origin+i,origin+i+facets,origin+n+facets,origin+n])
+    face(c,list(reversed(range(len(v)-facets,len(v)))))
+
+def outcrop(ore):
+    rng=random.Random(853 if ore else 172)
+    for j in range(18):
+        a=j*2.4
+        d=1.2*(j/18)**.71
+        x,z=cos(a)*d,sin(a)*d
+        r=.75-.021*j
+        h=(1.72 if ore else 3.14)*(1-j*.046)*rng.uniform(.77,1.14)
+        rock(rng,x,z,r,h,rng.choice(['4d504d','656962','696865','777470','525961','766960']))
+        if ore and j%3:
+            for i in range(3):
+                rock(rng,x+cos(a+i)*r*.66,z+sin(a+i)*r*.66,r*rng.uniform(.21,.49),h*.29,rng.choice(['ed9429','ffda54','bc743a']),h*.62)
+    for j in range(32):
+        a=j*2.4
+        d=rng.uniform(1.36,1.64)
+        r=rng.uniform(.08,.29)
+        rock(rng,cos(a)*d,sin(a)*d,r,r*rng.uniform(.66,1.66),'797676' if j%3 else '4e5865')
+

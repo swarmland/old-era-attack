@@ -1,0 +1,42 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Remote team can receive a healing cloud
+PASS Visible enemy rain has a matching centre and radius
+PASS Public weather does not expose private channel state
+PASS A visible caster cannot disclose an unseen cloud
+PASS Fog conceals the cloud
+PASS Cancellation removes public weather
+PASS Visible meditation uses its smaller aura
+PASS Cloud has startup time
+PASS First rain heals nearby allies only
+PASS First pulse commits mana and support
+PASS Moving out stops healing and time skips retain pulses
+PASS Stopping the cloud never refunds spent mana
+PASS Meditation needs nature
+PASS Zero mana meditation anchors on the caster
+PASS Meditation restores health, mana and allied health
+PASS Damage interrupts after recovery begins
+PASS Tree permits meditation
+PASS Losing the last tree before first pulse cancels for free
+PASS Reject nonfinite root points
+PASS Draw a four-corner grove
+PASS No early growth
+PASS Persistent heart and three trees grow together
+PASS Growth pays once
+PASS Inside takes damage and slow
+PASS Outside the polygon is safe
+PASS Damaged root heart briefly signals combat
+PASS Persistent vines cannot sustain combat music after one hit
+PASS Visible root outline survives a network round trip
+PASS Attacks cannot cut the trees
+PASS Harvest produces finite wood
+PASS Destroying the heart gives no bounty and leaves trees
+PASS Awakening has a cast time
+PASS Raise all nearby unguarded trees only
+PASS Treants join caster and expire
+PASS Treant attacks
+PASS Treants join caster and expire
+PASS Treant attacks
+PASS No empty recast

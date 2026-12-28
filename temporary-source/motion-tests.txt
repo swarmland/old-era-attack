@@ -1,0 +1,425 @@
+test.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS Contested shrine pauses capture
+PASS Shrine grants team rewards once
+PASS Shrine sends two timed treants
+PASS Shrine rotates and resets
+PASS Damage breaks recall
+PASS Move order breaks recall
+PASS Recall restores health at home
+PASS Recall cooldown enforced
+PASS Area damage starts with a warning
+PASS Leaving warning avoids damage
+PASS Nova hits once after windup
+PASS Healing and damage assists pay separately from kills
+PASS Shooter gets gold only
+PASS Assist window expires
+PASS Assign one villager
+PASS Gather all still works
+PASS Invalid rampart costs no mana or cooldown
+PASS Missing armory blocks conversion
+PASS Build armory
+PASS Convert worker
+PASS University gates cavalry
+PASS University unlocks cavalry
+PASS Awaken tree
+PASS Wizard wall spends mana
+PASS Mend heals 75 HP
+PASS Warrior charge
+PASS Headshot multiplier
+PASS Wall intercepts shot
+PASS King defeat alone does not win
+PASS King and palace defeat wins
+PASS Palace destruction alone does not win
+test_balance.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS Walls cannot be farmed for rewards
+PASS Five troops per level
+PASS Trained soldiers pay full personal and city gold
+PASS Strength adds seven percent of base power
+PASS Levels and talents stop at ten
+PASS Fortitude adds 30 health
+PASS Level cap preserves gold income
+PASS Temporary infantry pay half gold and XP
+PASS King sends both halves of a summon reward to the city
+PASS Shrine treants grant reduced gold and no Shooter XP
+PASS Bounty after 1 consecutive hero kills
+PASS Bounty after 2 consecutive hero kills
+PASS Bounty after 3 consecutive hero kills
+PASS Bounty after 4 consecutive hero kills
+PASS Bounty after 5 consecutive hero kills
+PASS Shutdown pays once and resets
+PASS Repeated damage to a corpse does not pay
+PASS Repeated gear pays diminishing returns and respects slots
+PASS Distant Shooter damage against buildings reduced
+PASS Close Shooter damage against buildings reduced less
+PASS Other heroes keep normal building damage
+PASS Bots pay the same prices
+PASS Bots preserve a disconnected player's build
+PASS Frenzy has one second of protection
+PASS Frenzy restores one quarter of actual damage
+PASS Wizard bot finds an off-axis tree
+PASS Warrior 0 reaches the first ford before capture opens
+PASS Warrior 4 reaches the first ford before capture opens
+PASS Early arrival grants no capture progress
+PASS Opening shrine rotation respects player control
+PASS Bot King holds while palace stands
+PASS Only the bot King advances after both palaces fall late
+test_bots.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS Valid roster 0
+PASS Valid roster 1
+PASS Valid roster 2
+PASS Valid roster 3
+PASS Valid roster 4
+PASS Valid roster 5
+PASS Initial bot drafting leaves seats open
+PASS Draft respects human choices
+PASS Wizard covers the player's shrine rotation
+PASS Last combat bot replaces fallen runner
+PASS Human covering the shrine frees the runner
+PASS Call activates one AI and keeps King in town
+PASS Repeated calls cannot stack
+PASS AI physically moves to caller
+PASS Timed escort returns to normal tasks
+PASS Wounded player attracts nearby Wizard
+PASS Wizard heals injured player
+PASS Disconnect clears input and releases companion
+PASS Health, equipment and race survive takeover
+PASS Full human lobby spends no cooldown
+PASS Disconnected slot immediately helps as AI
+PASS Human takeover cancels AI task
+PASS AI King resumes city command
+test_guardians.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS Gilt Warden  warns before damage
+PASS Gilt Warden  snapshot includes cast time
+PASS Gilt Warden  no early hit
+PASS Gilt Warden  resolves once
+PASS Gilt Warden  only brambles slow
+PASS Gilt Warden  moving out dodges the hit
+PASS Gilt Warden  abandons distant targets
+PASS Briarheart  warns before damage
+PASS Briarheart  snapshot includes cast time
+PASS Briarheart  no early hit
+PASS Briarheart  resolves once
+PASS Briarheart  only brambles slow
+PASS Briarheart  moving out dodges the hit
+PASS Briarheart  abandons distant targets
+PASS Basalt Titan  warns before damage
+PASS Basalt Titan  snapshot includes cast time
+PASS Basalt Titan  no early hit
+PASS Basalt Titan  resolves once
+PASS Basalt Titan  only brambles slow
+PASS Basalt Titan  moving out dodges the hit
+PASS Basalt Titan  abandons distant targets
+PASS Tidecaller  warns before damage
+PASS Tidecaller  snapshot includes cast time
+PASS Tidecaller  no early hit
+PASS Tidecaller  resolves once
+PASS Tidecaller  only brambles slow
+PASS Tidecaller  moving out dodges the hit
+PASS Tidecaller  abandons distant targets
+PASS Lethal spell interrupts a pending slam
+PASS Surviving sentinels keep the mine locked
+PASS Fallen leader removed without dangling strikes
+PASS Blind interrupts casting
+PASS Distant damage reduced outside territory
+PASS Recently damaged guardians cannot recover
+PASS Idle guardians recover
+PASS Guarded grove resists awakening
+PASS Cleared grove can be awakened
+PASS King hears when camp is clear
+test_king.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS Humans locked for reconnect
+PASS Humans military bonus
+PASS Humans nine per gather
+PASS Humans no cost without allies
+PASS Humans power shields allies only
+PASS Humans cooldown
+PASS Muster reinforcements
+PASS Both Vanguard arrive protected by Muster
+PASS Elves locked for reconnect
+PASS Elves military bonus
+PASS Elves nine per gather
+PASS Elves no cost without allies
+PASS Elves power shields allies only
+PASS Elves cooldown
+PASS Bloom heals living allies
+PASS Dwarves locked for reconnect
+PASS Dwarves military bonus
+PASS Dwarves nine per gather
+PASS Dwarves no cost without allies
+PASS Dwarves power shields allies only
+PASS Dwarves cooldown
+PASS Reforge repairs buildings
+PASS Reject invalid race
+PASS Ranged guards independently
+PASS Riders advance separately
+PASS Full recall resets groups
+PASS Bot pays construction and training
+PASS Royal siege unaffected
+PASS Longer respawn after palace falls
+test_map.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Crownfall solo slot 3
+PASS Performance mode reduces render load
+PASS Quality restores original settings
+PASS Rendered sight matches simulation for every unit and deposit
+PASS T shows the live roster with seven AI
+PASS King can request backup from the roster
+PASS Esc closes roster without leaving
+PASS Compact coordinates
+PASS King pan without movement
+PASS Drag camera
+PASS Expanded coordinates
+PASS King move
+PASS Shift Q on expanded map assigns one worker
+PASS Q sends all workers without closing map
+PASS G restores auto gather on expanded map
+PASS Escape closes only the map
+PASS Enemy concealed
+PASS Teammate visible
+PASS Select armory
+PASS Cancel placement
+Crownfall solo slot 0
+PASS Warrior movement
+PASS Shop purchase
+Crownfall solo slot 1
+PASS Fire disabled on expanded map
+PASS Map suppresses aiming and abilities
+PASS Return to combat
+Crownfall solo slot 2
+PASS Fire disabled on expanded map
+PASS Map suppresses aiming and abilities
+PASS Return to combat
+PASS Shift Q heals the Wizard while aiming away
+PASS Right button previews wall sections
+PASS Expanded map hides wall preview
+Crownfall solo slot 6
+PASS Ember Wizard walls have a mesh
+test_menu.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS Solo hides connection settings
+PASS Join reveals the host address
+PASS Empty address keeps the lobby open
+PASS Host hides the address
+PASS Arrow keys wrap role selection
+PASS Preview role 0 lineage 0
+PASS Preview role 0 lineage 1
+PASS Preview role 0 lineage 2
+PASS Preview role 0 lineage 3
+PASS Lineage navigation wraps
+PASS Preview role 1 lineage 0
+PASS Preview role 1 lineage 1
+PASS Preview role 1 lineage 2
+PASS Lineage navigation wraps
+PASS Preview role 2 lineage 0
+PASS Preview role 2 lineage 1
+PASS Preview role 2 lineage 2
+PASS Preview role 2 lineage 3
+PASS Lineage navigation wraps
+PASS Preview role 3 lineage 0
+PASS Preview role 3 lineage 1
+PASS Preview role 3 lineage 2
+PASS Lineage navigation wraps
+Crownfall solo slot 6
+PASS Enter starts chosen role and banner
+PASS Esc freezes solo simulation
+PASS Menu blocks combat abilities
+PASS Audio and graphics controls
+PASS Leaving requires confirmation
+PASS Stay returns to match menu
+PASS Resume restores live play
+PASS Online menu leaves simulation running
+Crownfall solo slot 6
+PASS Play again creates a fresh match
+PASS Leave returns to the hall
+test_motion.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Crownfall solo slot 2
+PASS Wizard has four independently posed limbs
+PASS Legs alternate while moving
+PASS Arm counters the leg on its side
+PASS Footfalls create ripples in the river
+PASS Stopping settles the gait and clears the wake
+PASS Casting turns the torso
+PASS Recall snaps to land without trailing steps
+test_shooter.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS King can join with a different race
+PASS Replacement inherits the Shooter
+PASS Invalid choices rejected
+PASS Two hits prime Sunmark
+PASS Charge expires
+PASS Three hits mark the enemy
+PASS Ally benefits from mark
+PASS Neutral damage unchanged
+PASS Mark expires
+PASS Rally only hastens nearby allies
+PASS Prism requires funds
+PASS Prism is unique and costs 100
+PASS Prism charges in two hits
+PASS Kill grants gold without XP
+PASS Death clears charge
+PASS Renewal restores health and speed
+PASS Renewal saves team heal when no ally is hurt
+PASS Renewal picks lowest health fraction within 15 m
+PASS Renewal earns support credit
+PASS Only ally healing has a cooldown
+PASS Renewal recharges and skips fallen heroes
+PASS Slipstep follows aim
+PASS Cooldown prevents second dash
+PASS Movement overrides aim and trees stop the dash
+PASS Blocked dash keeps cooldown ready
+PASS Structures do not build charge
+PASS Stoneguard refreshes without stacking
+PASS Excess damage reaches health
+PASS Haven protects allies inside only
+PASS Haven stays at cast position
+PASS Haven expires
+test_vale.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS Mirrored deposits keep the siege road clear
+PASS Both flanks have one rich deposit of each type
+PASS Worker 10 can reach every home-side site on the opening map
+PASS Worker 13 can reach every home-side site on the opening map
+PASS Worker 50 can reach every home-side site on the opening map
+PASS Worker 53 can reach every home-side site on the opening map
+PASS Bridge keeps lane speed
+PASS Shrine trail crossing
+PASS River slows wading
+PASS Side trail bonus
+PASS Shrine trail crossing
+PASS River slows wading
+PASS Side trail bonus
+PASS Guarded orders are free and preserve jobs
+PASS Cannot harvest through living guards
+PASS Cleared site combines regional and kingdom bonuses
+PASS Manual group assignment
+PASS Harvest cooldown applies
+PASS Last harvest pays only remaining stock
+PASS Assigned worker waits for replenishment
+PASS Auto worker switches to available reserves
+PASS Reserves refill without resurrecting guards
+PASS Visible site reports reserves
+PASS King can restore automatic work
+PASS Awakened trees release workers
+PASS Unseen sites conceal live reserves
+test_warrior.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS Warrior is independent of the King
+PASS Replacement inherits race
+PASS Invalid choices rejected
+PASS Buildings give no Momentum
+PASS Basic attacks fill Momentum
+PASS A miss preserves Momentum
+PASS Empowered Cleave extends reach and damage
+PASS Cooldown prevents repeat
+PASS Iron skin protects Vanguard
+PASS Quake centered on caster
+PASS Momentum expires out of combat
+PASS Empowered Siphon heals the party
+PASS Healing grants assist credit
+PASS War cry only aids allies
+PASS Sunfall respects cast range
+PASS Empowered Crush shields and slows
+PASS Slow reduces walking speed by 40%
+PASS Bulwark has a limited radius
+PASS Fault line gives time to dodge
+PASS Fault line applies control on impact
+PASS Rend rewards wounded targets and caps healing
+PASS Frenzy doubles basic attack speed
+PASS Ruin checks health on impact
+PASS Death clears Momentum and Frenzy
+PASS Chase selects a visible enemy
+PASS Retreating breaks chase
+PASS Vanguard rush distance and no mana cost
+PASS Vanguard rush cooldown
+PASS Sun Knight rush distance and no mana cost
+PASS Sun Knight rush cooldown
+PASS Stonewarden rush distance and no mana cost
+PASS Stonewarden rush cooldown
+PASS Reaver rush distance and no mana cost
+PASS Reaver rush cooldown
+test_wizard.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS Grove Sage heals allies only
+PASS Grove Sage healing assist and cost
+PASS Grove Sage cooldown and cast delay
+PASS Grove Sage damage on impact
+PASS Grove Sage summon stats and position
+PASS Grove Sage tree consumption
+PASS Grove Sage summon awards kill to caster
+PASS Grove Sage wall matches preview
+PASS Grove Sage Mend cooldown
+PASS Grove Sage Nova cooldown
+PASS Grove Sage Awaken cooldown
+PASS Grove Sage Rampart cooldown
+PASS Grove Sage wall and summon expire
+PASS Archon heals allies only
+PASS Archon healing assist and cost
+PASS Archon cooldown and cast delay
+PASS Archon damage on impact
+PASS Archon summon stats and position
+PASS Archon tree consumption
+PASS Archon summon awards kill to caster
+PASS Archon wall matches preview
+PASS Archon Bloom cooldown
+PASS Archon Spark cooldown
+PASS Archon Elder oak cooldown
+PASS Archon Bastion cooldown
+PASS Archon wall and summon expire
+PASS Geomancer heals allies only
+PASS Geomancer healing assist and cost
+PASS Ward shields friends
+PASS Geomancer cooldown and cast delay
+PASS Geomancer damage on impact
+PASS Rift slows on impact
+PASS Geomancer summon stats and position
+PASS Geomancer tree consumption
+PASS Geomancer summon awards kill to caster
+PASS Geomancer wall matches preview
+PASS Geomancer Ward cooldown
+PASS Geomancer Rift cooldown
+PASS Geomancer Golem cooldown
+PASS Geomancer Citadel cooldown
+PASS Geomancer wall and summon expire
+PASS Stormbinder heals allies only
+PASS Stormbinder healing assist and cost
+PASS Surge hastens friends
+PASS Stormbinder cooldown and cast delay
+PASS Stormbinder damage on impact
+PASS Tempest drains once per enemy
+PASS Stormbinder summon stats and position
+PASS Stormbinder tree consumption
+PASS Stormbinder summon awards kill to caster
+PASS Stormbinder wall matches preview
+PASS Stormbinder Surge cooldown
+PASS Stormbinder Tempest cooldown
+PASS Stormbinder Wildling cooldown
+PASS Stormbinder Snare cooldown
+PASS Stormbinder wall and summon expire
+PASS Race independent of King and retained on replacement
+PASS Reject invalid claims
+PASS No tree costs nothing
+PASS Tree beyond reach cannot be consumed
+PASS Blocked golem is free
+PASS Insufficient mana cancels every spell
+PASS Basic hit restores mana even while looking down
+PASS Partial wall skips occupied sections
+PASS Fully blocked wall is free
+PASS Tempest healing capped against groups

@@ -1,0 +1,40 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS Humans locked for reconnect
+PASS Humans military bonus
+PASS Humans nine per gather
+PASS Humans refuses hero command 0
+PASS Humans refuses hero command 1
+PASS Humans refuses hero command 2
+PASS Humans refuses hero command 3
+PASS Humans refuses hero command 11
+PASS Humans ignores hero actions in local play
+PASS Elves locked for reconnect
+PASS Elves military bonus
+PASS Elves nine per gather
+PASS Elves refuses hero command 0
+PASS Elves refuses hero command 1
+PASS Elves refuses hero command 2
+PASS Elves refuses hero command 3
+PASS Elves refuses hero command 11
+PASS Elves ignores hero actions in local play
+PASS Dwarves locked for reconnect
+PASS Dwarves military bonus
+PASS Dwarves nine per gather
+PASS Dwarves refuses hero command 0
+PASS Dwarves refuses hero command 1
+PASS Dwarves refuses hero command 2
+PASS Dwarves refuses hero command 3
+PASS Dwarves refuses hero command 11
+PASS Dwarves ignores hero actions in local play
+PASS Reject invalid race
+PASS Ranged guards independently
+PASS Riders advance separately
+PASS Full recall resets groups
+PASS Bot pays for a staffed site and training
+PASS Bot replaces a fallen builder without paying twice
+PASS Replacement villager completes bot armory
+PASS Dwarf siege gains the Breaker bonus
+PASS Combat heroes respawn while the keep stands
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)

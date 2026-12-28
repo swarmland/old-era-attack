@@ -1,0 +1,30 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Damage delays regeneration
+PASS Attacking resets the recovery delay
+PASS Field recovery begins at seven seconds
+PASS Home recovery is faster
+PASS Recovery stops at maximum health
+PASS Troop, fort and summoned attacks deal 30, 100 and 10 to heroes
+PASS Hero pressure never multiplies damage to troops
+PASS Sustained [0] fight, late=false, resolved in 72.20s
+PASS Sustained [0] fight, late=true, resolved in 89.50s
+PASS Sustained [1] fight, late=false, resolved in 37.80s
+PASS Sustained [1] fight, late=true, resolved in 40.55s
+PASS Sustained [2] fight, late=false, resolved in 66.20s
+PASS Sustained [2] fight, late=true, resolved in 51.65s
+ERROR: Sustained [0, 1, 2] fight, late=false, resolved in 111.95s
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://test_fights.gd:10)
+       [1] _initialize (res://test_fights.gd:48)
+PASS Sustained [0, 1, 2] fight, late=true, resolved in 69.95s
+PASS Shooter duel resolves using backup equipment [1, 2]
+PASS Shooter duel resolves using backup equipment [2, 1]
+PASS Late Warrior versus Shooter duels in 30–90 seconds: 24/24
+PASS Both roles can win geared Warrior vs Shooter duels
+PASS Both roles can win opening Wizard vs Shooter duels
+PASS Level 30 Warrior beats level 5 warrior across lineages and sides (32/32)
+PASS Level 30 Warrior beats level 5 wizard across lineages and sides (32/32)

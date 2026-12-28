@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+RESULT {"assault":[1466.04999999921,1520.04999999917],"deaths":[20,7,15,0,17,7,16,0],"dragons":[[1230,1]],"east":"0212","entries":[1659,1705],"famine":[0,0],"first":1,"food":[9020,11360],"gates":[1659,1704],"guards":[0,0],"keep_hits":[1569,1547],"keep_hp":[0,2063],"levels":[10,10,10,10],"method":"siege","pair":2,"population":[99,105],"seconds":1724,"shrines":[9,12],"siege_policy":"both","swap":0,"west":"3101","winner":1}
+RESULT {"assault":[1452.04999999923,1426.04999999925],"deaths":[16,9,14,0,16,9,15,0],"dragons":[[1256,1]],"east":"3101","entries":[-1,1606],"famine":[0,5],"first":1,"food":[9340,8800],"gates":[1638,1605],"guards":[0,4],"keep_hits":[1479,1454],"keep_hp":[2277,0],"levels":[10,10,10,10],"method":"siege","pair":2,"population":[105,105],"seconds":1658,"shrines":[10,12],"siege_policy":"both","swap":1,"west":"0212","winner":0}
+SUMMARY {"ember":1,"median_seconds":1691.0,"peak_level":10,"roles":{"king":{"appearances":[0,2,2],"wins":[0,0,2]},"shooter":{"appearances":[0,2,2],"wins":[0,0,2]},"warrior":{"appearances":[2,0,0,2],"wins":[2,0,0,0]},"wizard":{"appearances":[2,2,0,0],"wins":[0,2,0,0]}},"shrines":[19,24],"tide":1,"timeouts":0,"wins_without_first_death":1}

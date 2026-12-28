@@ -1,0 +1,59 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Fang on final hit against wall
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://test_progression.gd:13)
+       [1] test_fang (res://test_progression.gd:25)
+       [2] _init (res://test_progression.gd:28)
+ERROR: Fang on final hit against tower
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://test_progression.gd:13)
+       [1] test_fang (res://test_progression.gd:25)
+       [2] _init (res://test_progression.gd:28)
+ERROR: Fang on final hit against vine
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://test_progression.gd:13)
+       [1] test_fang (res://test_progression.gd:25)
+       [2] _init (res://test_progression.gd:28)
+PASS Fang on final hit against soldier
+PASS Level gaps affect XP for role 0
+PASS Level gates preserve unspent points
+PASS Stats and abilities share a finite budget
+PASS Level 30 dominates level 5 in health and power
+PASS Skill ranks and Hourglass reduce actual cooldown
+PASS Shutdown pays multiple levels and carries the remainder
+PASS Friendly build survives team filtering
+PASS Reject malformed skill rank
+PASS Level gaps affect XP for role 2
+PASS Level gates preserve unspent points
+PASS Stats and abilities share a finite budget
+PASS Level 30 dominates level 5 in health and power
+PASS Skill ranks and Hourglass reduce actual cooldown
+PASS Shutdown pays multiple levels and carries the remainder
+PASS Friendly build survives team filtering
+PASS Reject malformed skill rank
+PASS Starting Shooter pays base XP
+PASS Armor and strongest weapon upgrade raise Shooter defeat XP
+PASS Backup upgrades cannot stack XP
+PASS Strongest upgrade counts while unequipped
+PASS Reject unaffordable Striders
+PASS Charge only once for Striders
+PASS Reject unaffordable Bastion
+PASS Charge only once for Bastion
+PASS Reject unaffordable Fang
+PASS Charge only once for Fang
+PASS Reject unaffordable Hourglass
+PASS Charge only once for Hourglass
+PASS Reject unaffordable Quicksilver
+PASS Charge only once for Quicksilver
+PASS Reject unaffordable Bloom
+PASS Charge only once for Bloom
+PASS Only occupied slots can be forged once
+PASS Build commands excluded for role 1
+PASS Build commands excluded for role 3
+PASS Unclaimed bots spend talent points
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)

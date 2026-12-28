@@ -1,0 +1,14 @@
+**Pairwise Review** *(1–10 per build)*
+
+- **Level** ([Alevel.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/hoofAB300a/Alevel.png)/[Blevel.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/hoofAB300a/Blevel.png)): Weight A 7, B 7 | Realism A 6, B 6 — **Tie**. Identical posture, knees, scale, and glossy bay coat; B adds only faint darkening under the right hooves.
+- **Climb** ([Aclimb.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/hoofAB300a/Aclimb.png)/[Bclimb.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/hoofAB300a/Bclimb.png)): Weight A 7, B 6 | Realism A 6, B 5 — **A**. Similar front knee bend (B spreads hind legs slightly); B's dark fuzzy blobs under front and near-hind hooves blur rock contact versus A's crisp seating.
+- **Descent** ([Adescent.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/hoofAB300a/Adescent.png)/[Bdescent.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/hoofAB300a/Bdescent.png)): Weight A 6, B 5 | Realism A 6, B 5 — **A**. Both brace forelegs stiffly with slight hind-hoof slope mismatch; B adds dark smudges around the lowest front and hind hooves, muddying contact.
+- **Cross** ([Across.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/hoofAB300a/Across.png)/[Bcross.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/hoofAB300a/Bcross.png)): Weight A 7, B 4 | Realism A 6, B 4 — **A**. Though B tucks the uphill hind leg higher, oversized black blobs sit under all four hooves—worst under the uphill front and downhill right-hind, which sits above the rock crack over a smudge.
+- **Front** ([Afront.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/hoofAB300a/Afront.png)/[Bfront.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/hoofAB300a/Bfront.png)): Weight A 6, B 7 | Realism A 6, B 6 — **B**. Identical stance and materials; B's soft rim shadows ground the front-left and rear hooves on bright cobbles better than A's lighter edges.
+- **Rear** ([Arear.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/hoofAB300a/Arear.png)/[Brear.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/hoofAB300a/Brear.png)): Weight A 6, B 7 | Realism A 6, B 6 — **B**. Identical posture and coat shading; B's darker rims seat the right-hind and fore hooves better on bright dirt, though the right-hind halo is slightly soft.
+
+**Regression:** **B regresses on slopes** (cross, climb, descent), where contact occlusion becomes oversized dark smudges despite mild flat-ground gains (front, rear). Scale and materials look unchanged: believable proportions, slightly waxy coat sheen.
+
+**Top Two Changes:**
+1. **Tighten slope-aware hoof occlusion:** Shrink and fade B's hoof shadows by terrain normal and sole height to prevent smudges.
+2. **Refine coat roughness and hoof pitch:** Break up the coat's uniform sheen and align hind hoof soles to steep slopes.

@@ -1,0 +1,45 @@
+def spire(x,y,z,r):
+    # Stagger tapered shingles on a swept roof. Each lower lip overhangs
+    # the next course and casts a narrow shadow.
+    seeded=random.Random(492)
+    rows=round(10*r**.65)
+    def radius(t): return r*(.083+1.35*(1.-t)**1.29)
+    for j in range(rows):
+        t=j/rows
+        r0=radius(t)
+        r1=radius((j+1)/rows)
+        y0=y+2.28*r*t
+        y1=y+2.28*r*(j+1)/rows
+        count=max(8,int(tau*r0/.275))
+        angle=tau/count
+        for i in range(count):
+            a=angle*(i+.48*(j%2))
+            edge=y0+seeded.uniform(-.012,.012)
+            tint=seeded.choice(['304654','3b5261','425866','344959','3c5463'])
+            idx=len(v)
+            for rad,height in [(r0-.004,edge-.03),(r0+.052,edge),(r1+.009,y1)]:
+                for b in (a,a+angle):
+                    v.append((round(x+rad*sin(b),4),round(height,4),round(z+rad*cos(b),4)))
+            face('182d39',[idx,idx+1,idx+3,idx+2])
+            face(tint,[idx+2,idx+3,idx+5,idx+4])
+    part(brass,x,y-.06,z,r*1.465,.08,r*1.434,24)
+    part(navy,x,y-.145,z,r*1.40,.085,r*1.457,24)
+    part(gold,x,y+2.25*r,z,.132*r,.075,.111*r,14)
+    part(brass,x,y+2.28*r,z,.112*r,.48*r,.013,12)
+    orb(gold,x,y+2.58*r,z,.071*r,.071*r)
+
+def pennant(x,y,z,angle,length,width):
+    base=len(v)
+    for j in range(12):
+        for u in [-1,-.86,-.77,-.51,0,.51,.77,.86,1]:
+            off=.033*cos(u*8+j*.39)+.076*sin(j*.47)*j/11
+            X=width*u
+            height=y-j*length/11-.18*(1-abs(u))*(j/11)**5
+            v.append((round(x+X*cos(angle)+off*sin(angle),4),round(height,4),round(z-X*sin(angle)+off*cos(angle),4)))
+        if j:
+            for i in range(8):
+                idx=base+(j-1)*9+i
+                c=gold if i in [1,6] or j==10 or (i in [3,4] and j in [3,4]) else team
+                face(c,[idx,idx+9,idx+10,idx+1])
+    box(brass,x,y,z,width*2.62,.065,.085,(0,angle,0))
+

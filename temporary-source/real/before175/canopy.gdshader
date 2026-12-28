@@ -1,0 +1,109 @@
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley;
+uniform sampler2D bark_diff : repeat_enable,filter_linear_mipmap;
+uniform sampler2D bark_nor_gl : repeat_enable,filter_linear_mipmap;
+uniform sampler2D noise_map : repeat_enable,filter_linear_mipmap;
+uniform sampler2D spray : repeat_disable,filter_linear_mipmap;
+uniform bool simple_mask=false;
+uniform float hero_depth=0.;
+varying vec3 point;
+varying vec3 local_axis;
+varying float height;
+void vertex(){
+ point=VERTEX;
+ local_axis=NORMAL;
+ height=smoothstep(1.6,6.3,VERTEX.y);
+ vec3 root=MODEL_MATRIX[3].xyz;
+ // Swell the trunk at the soil line. Restrict to the central shaft,
+ // so fallen limbs, seasonal litter and cards keep their anchors.
+ float trunk=(1.-smoothstep(.39,.88,length(point.xz)))*(1.-smoothstep(.02,1.33,point.y));
+ float spur=.5+.5*sin(atan(point.z,point.x+.00001)*5.+root.x*.42);
+ VERTEX.xz*=1.+trunk*(.24+.53*spur*spur);
+ // Bend the whole bough, including its twigs, by a different amount
+ // around each trunk. Keep the lower roots and stem anchored.
+ float flexible=height*(1.-step(.5,UV2.x));
+ float fork=sin(root.x*2.37+root.z*1.12);
+ float reach=sin(point.x*1.76+point.z*1.12+point.y*.81+fork*3.);
+ VERTEX.xz+=flexible*(point.xz*(.19*reach+.08*fork)+vec2(.39*fork,-.26*reach));
+ VERTEX.y+=flexible*.29*reach;
+ float gust=.6+.55*sin(TIME*.79+root.x*.23-root.z*.17);
+ float wind=TIME*1.35+root.x*.42+root.z*.17;
+ float flutter=max(UV.y,0.)*.029*gust*sin(wind*3.6+VERTEX.z*4.2+VERTEX.y*2.1);
+ VERTEX.x+=flexible*gust*(sin(wind)*.099+sin(2.3*wind+VERTEX.z)*.04)+flutter;
+ VERTEX.z+=flexible*cos(wind*1.3+VERTEX.x)*.06;
+}
+void fragment(){
+ vec3 blade=normalize(cross(dFdx(VERTEX),dFdy(VERTEX)));
+ // Cut a narrow window through foreground branches without hiding the enemy.
+ // VERTEX is in view space. The camera follows the hero at chest height.
+ if(hero_depth>0. && -VERTEX.z<hero_depth-.24){
+  // Open the same sight line through leaves and their supporting twigs.
+  // Clip the nearest branches completely to avoid a stippled silhouette.
+  if(-VERTEX.z<hero_depth*.59 && height>.14) discard;
+  vec2 at=VERTEX.xy*hero_depth/max(-VERTEX.z,.01);
+  at.y-=clamp(at.y,-.55,1.54);
+  float visibility=smoothstep(.68,1.31,length(at));
+  float grain=fract(52.982*fract(dot(floor(FRAGCOORD.xy),vec2(.06711,.00584))));
+  if(grain>mix(.13,1.,visibility)) discard;
+ }
+ vec3 c=COLOR.rgb;
+ if(UV.x>=0.){
+  vec4 leaf=texture(spray,UV,-.48);
+  float cover=simple_mask?leaf.r:leaf.a;
+  // Open gaps between the individual sprays near the viewer.
+  float near_cut=1.-smoothstep(14.,37.,-VERTEX.z);
+  // Keep the small openings in the crown when the spray is minified.
+  float cutoff=mix(.414,.505,near_cut);
+  if(cover<(simple_mask?.41:cutoff)) discard;
+  float value=simple_mask?leaf.g/cover:clamp(leaf.g/max(.65,cover),.17,.94);
+  float stem=simple_mask?0.:smoothstep(.04,.115,leaf.r-leaf.g);
+  vec3 up=mat3(VIEW_MATRIX)*vec3(0.,1.,0.);
+  // Keep both sides lit by skylight while retaining the bend of the leaf.
+  // Distinct sprays catch the light even when their cards share a normal.
+  vec3 spray_axis=mat3(VIEW_MATRIX)*vec3(leaf.r-leaf.b,value-.41,leaf.g-leaf.b);
+  // Keep the crown volume in the normal field while letting individual
+  // leaf planes catch the light. Both faces receive diffuse skylight.
+  vec3 lit_side=blade*sign(dot(blade,up)+.0001);
+  NORMAL=normalize(NORMAL+.39*up+.56*spray_axis+lit_side*(.27+.12*near_cut));
+  float openness=smoothstep(.27,2.58,length(point.xz)*.97+height*1.12);
+  float grove=sin(MODEL_MATRIX[3].x*.71+MODEL_MATRIX[3].z*.29);
+  c*=mix(vec3(.86,.94,1.02),vec3(1.15,1.04,.78),.5+.5*grove);
+  vec3 pigment=mix(c,vec3(dot(c,vec3(.28,.62,.1))),.21)*(.46+.83*value)*(.69+.39*openness);
+  pigment=mix(pigment,vec3(.21,.156,.092)*(.69+value),stem);
+  float veins=texture(noise_map,point.xz*.94+point.y*.29).r;
+  pigment*=mix(vec3(.73,.79,.82),vec3(1.23,1.12,.76),smoothstep(.22,.85,UV.y*.56+.44*veins));
+  ALBEDO=pigment*(.69+.42*veins)*mix(vec3(.72,.81,.86),vec3(1.06,.99,.9),openness);
+  float glow=max(0.,dot(mat3(INV_VIEW_MATRIX)*(-VIEW),normalize(vec3(-.6,.59,.54))));
+  // Thin outer leaves transmit warm light toward the observer. Use
+  // the local blade normal to keep adjacent sprays from lighting as a slab.
+  vec3 sun=normalize(vec3(-.67,.485,.562));
+  float light=abs(dot(mat3(INV_VIEW_MATRIX)*blade,sun));
+  float edge=smoothstep(.32,.87,veins+.24*(value-.5));
+  float thin=(1.-stem)*edge*openness*light;
+  float scatter=(.178+.245*value+.51*pow(glow,4.))*(.38+.62*openness);
+  // Filtered light reaches the margins of each spray even on the
+  // underside, where neighbouring leaves block direct sunlight.
+  float outer=smoothstep(.54,.98,UV.y+.33*(value-.5));
+  scatter+=outer*openness*(.17+.14*veins);
+  scatter+=thin*(.45+.68*glow);
+  EMISSION=pigment*vec3(.92,1.03,.61)*scatter+vec3(.019,.027,.033)*(1.-openness);
+ }else if(COLOR.a>.86 && COLOR.a<.94){ ALBEDO=c; EMISSION=c*.82;
+ }else if(max(c.b,c.r)>c.g*1.65 || c.b>c.r*1.36){ ALBEDO=c;
+ }else{
+  // Blend the two bark projections in local space, including on rotated trees.
+  vec2 weights=pow(abs(local_axis.xz),vec2(4.));
+  float along=weights.x/max(.001,weights.x+weights.y);
+  vec3 coord=point*vec3(.79,-.36,.79);
+  vec3 wood=mix(texture(bark_diff,coord.xy).rgb,texture(bark_diff,coord.zy).rgb,along);
+  vec2 bump=mix(texture(bark_nor_gl,coord.xy).rg,texture(bark_nor_gl,coord.zy).rg,along)*2.-1.;
+  vec3 up=mat3(VIEW_MATRIX)*vec3(0.,1.,0.);
+  NORMAL=normalize(NORMAL+.69*(bump.x*cross(up,NORMAL)+bump.y*up));
+  float moss=texture(noise_map,point.xz*.91+point.y*.42).r;
+  float base=1.-smoothstep(.06,.96,point.y+.87*(moss-.5));
+  float damp=1.-smoothstep(.0,.46,point.y+.31*(moss-.5));
+  float lichens=smoothstep(.49,.64,moss)*(.36+.64*base);
+  ALBEDO=mix(wood*.77+c*.21,wood*vec3(.57,.79,.34),lichens)*(1.-base*.24-damp*.27);
+ }
+ ROUGHNESS=.95;
+ SPECULAR=.09;
+}

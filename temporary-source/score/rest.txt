@@ -1,0 +1,46 @@
+# Stillwater. A bell call and a quiet answer, with entire measures left open
+# between them. Different portions surface on successive long stays.
+CALLS = """
+.----- .--a-- C----a g----- .----- .--f-d e----- .-----
+.----- e--g-- f----- .----- .--a-- d---a- h----- a----.
+a----- .----- .--f-- e--g-- f----- .----- d---h- a-----
+.----- e--c-- f----- .--g-- f---d- .----- .--d-- e----.
+d---a- h----- .----- g----- .--h-- a--f-- .----- e-----
+.----- .--d-- f---a- g----- .----- f---d- x----- d----.
+.----- .--f-- g----- e--c-- d----- .----- k--s-- l-----
+.----- f--a-- n----g .----- e----- .--d-- f--e-- x----.
+a----- .----- .--g-- f---d- .----- d--f-- e----- .-----
+.----- .--g-- h---f- a----- .----- g---d- e----- .-----
+d----- .--g-- f--d-- .----- e----- .--f-- d----- e-----
+.----- .--h-- a---f- g----- .----- e--c-- x----- d----.
+""".split()
+
+
+def stillwater(note,bar,chord):
+    root,third,fifth=CHORDS[chord]
+    bass=root-12 if root>=45 else root
+    note(STRINGS,0,5.94,bass,52)
+    note(STRINGS,.18,5.75,fifth,43)
+    if bar%8 in (1,2,5):
+        note(CHOIR,.28,5.4,third+12,37)
+    if bar%4 in (0,2):
+        note(HARP,0,5.8,root+12,61)
+        note(HARP,2.1,5.8,fifth+12,52)
+    if bar%8==0:
+        note("bell",.06,12,root+24,60)
+    if bar%8 in (3,7):
+        note(WIRE,3,5,third+12,47)
+        note(WIRE,5,4,fifth+12,41)
+    voice=[PIPE,LUTE,REED,HARP][bar//8%4]
+    cell=CALLS[bar]
+    for i,key in enumerate(cell):
+        if key in ".-": continue
+        length=1
+        while i+length<6 and cell[i+length]=="-":
+            length+=1
+        if voice in (PIPE,REED):
+            note(voice,i,length-.24,PITCH[key],57 if i==0 else 51)
+        else:
+            note(voice,i,length+2,PITCH[key],67 if i==0 else 59)
+
+

@@ -1,0 +1,89 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Group can tend a farm
+PASS Group and repeated farm clicks keep one carrier
+PASS Placement warns before building beyond irrigation
+PASS Multiple builders start one field
+PASS Only one builder stays on the farm
+PASS Surplus field releases its worker
+PASS Dry field cannot steal a farmer
+PASS Captured spring resumes the paused field automatically
+PASS Uncollected loads never spend irrigation twice
+PASS Losing a spring preserves the last harvest
+PASS Last paid load continues home after the farm pauses
+PASS Last harvest reaches the granary
+PASS Water shortage releases the last farmer
+PASS Refilling water restores staffing
+PASS Keep the local water carrier when supplies are low
+PASS New workers fill open farm jobs
+PASS Automatic replacement after a lost farmer
+PASS Group can tend a farm
+PASS Group and repeated farm clicks keep one carrier
+PASS Placement warns before building beyond irrigation
+PASS Multiple builders start one field
+PASS Only one builder stays on the farm
+PASS Surplus field releases its worker
+PASS Dry field cannot steal a farmer
+PASS Captured spring resumes the paused field automatically
+PASS Uncollected loads never spend irrigation twice
+PASS Losing a spring preserves the last harvest
+PASS Last paid load continues home after the farm pauses
+PASS Last harvest reaches the granary
+PASS Water shortage releases the last farmer
+PASS Refilling water restores staffing
+PASS Keep the local water carrier when supplies are low
+PASS New workers fill open farm jobs
+PASS Automatic replacement after a lost farmer
+PASS Automatic workers cover food and local water
+PASS Explicit resource assignment overrides automatic farm jobs
+PASS G restores a farmer
+PASS Loaded workers finish a delivery even after farm loss and reassignment
+PASS A bot saves its water carrier during drought
+PASS Seven harvest routes cover 120 residents and a surplus
+PASS Staffed farms sustain 120 people for seven meals
+PASS Two villagers, four troops and four idle residents share water
+PASS A full granary never bypasses water
+PASS Three more water sustain a new idle resident
+PASS Spring 1 expands housing and irrigation
+PASS Spring 2 expands housing and irrigation
+PASS Spring 3 expands housing and irrigation
+PASS A third spring still requires three water per resident
+PASS Three springs and 360 water reach the population cap
+PASS Hard limit of 120 even with surplus
+PASS Stolen water halts births without instantly killing residents
+PASS Expired claims lose irrigation and housing
+PASS Growth increases with actual food surplus
+PASS Invalid farm placement is free
+PASS Farm payment reserves a site before harvest
+PASS Farm costs 45 wood
+PASS Farm order assigns one carrier
+PASS Water pays for drinking and one irrigated plot
+PASS Collected grain stays in transit
+PASS Snapshots preserve cargo separately from castle reserves
+PASS Delivery at castle wall credits food once
+PASS A held rich spring irrigates additional farms
+PASS A lost carrier never delivers its cargo
+PASS Drinking takes priority over irrigation
+PASS Invalid farm placement is free
+PASS Farm payment reserves a site before harvest
+PASS Farm costs 45 wood
+PASS Farm order assigns one carrier
+PASS Water pays for drinking and one irrigated plot
+PASS Collected grain stays in transit
+PASS Snapshots preserve cargo separately from castle reserves
+PASS Delivery at castle wall credits food once
+PASS A held rich spring irrigates additional farms
+PASS A lost carrier never delivers its cargo
+PASS Drinking takes priority over irrigation
+PASS Temporary troops are not permanent residents
+PASS A one-ration deficit costs one random resident
+PASS No repeat deaths between meals
+PASS Deliveries stop starvation
+PASS Famine can exhaust residents but cannot kill player characters
+PASS Famine grants no opponent rewards
+PASS A depopulated city can resettle a worker with water
+PASS Recruitment deploys an idle resident
+PASS Worker conversion preserves population
+PASS Gold cannot purchase unlimited population

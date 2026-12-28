@@ -1,0 +1,81 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+At 0 0 474 6 6
+FIND 254 stuck 0 warrior 0 (24.0, -2.5) [(-395.0, 237.0), -1, <null>, <null>]
+FIND 345 stuck 5 shooter 1 (-24.0, 0.0) [(395.0, -240.0), -1, <null>, <null>]
+FIND 398 stuck 1 shooter 0 (24.0, 0.0) [(-395.0, 240.0), -1, <null>, <null>]
+FIND 403 stuck 2 wizard 0 (24.0, 2.5) [(-395.0, 243.0), -1, <null>, <null>]
+At 0 600 483 15 15
+FIND 760 stuck 631 archer 1 (-18.0, 0.0) [(395.0, -237.0), -1, <null>, <null>]
+At 0 1200 488 16 15
+FIND 1317 stuck 726 archer 0 (18.0, 0.0) [(-395.0, 244.0), -1, <null>, <null>]
+FIND 1561 stuck 778 soldier 1 (-18.0, 0.0) [(395.0, -239.0), -1, <null>, <null>]
+At 0 1800 487 17 16
+At 0 2400 487 17 16
+At 0 3000 497 19 19
+Result 0 1 3575.65000000424 7
+At 1 0 474 6 6
+FIND 354 stuck 4 warrior 1 (-24.0, -2.5) [(-8.423897, -8.332106), -1, <null>, <null>]
+At 1 600 459 14 15
+FIND 766 stuck 620 soldier 0 (18.0, 0.0) [(-395.0, 237.0), -1, <null>, <null>]
+FIND 827 stuck 1 shooter 0 (24.0, 0.0) [(-395.0, 240.0), -1, <null>, <null>]
+At 1 1200 453 15 15
+FIND 1642 stuck 797 archer 1 (-18.0, 0.0) [(395.0, -237.0), -1, <null>, <null>]
+At 1 1800 453 15 19
+FIND 2169 stuck 902 cavalry 0 (18.3201, 0.0) [(-395.0, 241.0), -1, <null>, <null>]
+At 1 2400 446 16 17
+Result 1 1 2665.10000000093 5
+At 2 0 474 6 6
+FIND 379 stuck 546 archer 1 (-18.0, 0.0) [(395.0, -236.0), -1, <null>, <null>]
+At 2 600 471 15 17
+FIND 888 stuck 676 soldier 1 (-18.35905, -0.268732) [(395.0, -238.0), -1, <null>, <null>]
+FIND 1155 stuck 4 warrior 1 (-24.0, -2.5) [(395.0, -237.0), -1, <null>, <null>]
+At 2 1200 469 15 18
+At 2 1800 472 17 18
+FIND 2303 stuck 6 wizard 1 (-24.0, 2.5) [(395.0, -243.0), -1, <null>, <null>]
+FIND 2322 stuck 1011 archer 0 (18.0, 0.0) [(-395.0, 240.0), -1, <null>, <null>]
+FIND 2371 stuck 0 warrior 0 (23.73392, -2.63858) [(-395.0, 237.0), -1, <null>, <null>]
+At 2 2400 477 19 18
+Result 2 1 2677.15000000097 6
+At 3 0 474 6 6
+FIND 244 stuck 518 cavalry 0 (18.0, 0.0) [(-395.0, 240.0), -1, <null>, <null>]
+FIND 266 stuck 4 warrior 1 (-24.0, -2.5) [(395.0, -237.0), -1, <null>, <null>]
+FIND 387 stuck 523 soldier 0 (18.12804, -0.17923) [(-395.0, 242.0), -1, <null>, <null>]
+At 3 600 452 15 15
+FIND 793 stuck 608 archer 1 (-18.0, 0.0) [(395.0, -240.0), -1, <null>, <null>]
+At 3 1200 455 16 18
+FIND 1271 stuck 0 warrior 0 (23.6275, -2.694012) [(-395.0, 237.0), -1, <null>, <null>]
+FIND 1314 stuck 2 wizard 0 (24.0, 2.5) [(-395.0, 243.0), -1, <null>, <null>]
+FIND 1604 stuck 6 wizard 1 (-24.0, 2.5) [(395.0, -243.0), -1, <null>, <null>]
+At 3 1800 459 17 22
+At 3 2400 449 18 17
+Result 3 0 2838.40000000156 7
+At 4 0 474 6 6
+FIND 312 stuck 2 wizard 0 (24.0, 2.5) [(-395.0, 243.0), -1, <null>, <null>]
+FIND 567 stuck 558 archer 0 (18.0, 0.0) [(-395.0, 240.0), -1, <null>, <null>]
+At 4 600 463 18 16
+FIND 802 stuck 598 archer 1 (-18.0, 0.0) [(395.0, -243.0), -1, <null>, <null>]
+FIND 854 stuck 4 warrior 1 (-24.0, -2.5) [(395.0, -237.0), -1, <null>, <null>]
+At 4 1200 465 18 19
+FIND 1688 stuck 740 soldier 0 (18.0, 0.0) [(-395.0, 243.0), -1, <null>, <null>]
+At 4 1800 466 20 18
+At 4 2400 463 18 19
+At 4 3000 442 15 18
+Result 4 0 3099.65000000251 5
+At 5 0 474 6 6
+At 5 600 456 16 16
+FIND 626 stuck 591 cavalry 1 (-18.0, 0.0) [(395.0, -236.0), -1, <null>, <null>]
+FIND 804 stuck 632 soldier 1 (-18.0, 0.0) [(395.0, -243.0), -1, <null>, <null>]
+FIND 967 stuck 4 warrior 1 (-24.0, -2.5) [(395.0, -237.0), -1, <null>, <null>]
+FIND 1012 stuck 6 wizard 1 (-24.0, 2.5) [(395.0, -243.0), -1, <null>, <null>]
+At 5 1200 446 15 18
+FIND 1429 stuck 752 soldier 0 (18.0, 0.0) [(-395.0, 240.0), -1, <null>, <null>]
+FIND 1461 stuck 763 archer 0 (17.65148, 0.218698) [(-395.0, 238.0), -1, <null>, <null>]
+FIND 1462 stuck 0 warrior 0 (24.0, -2.5) [(-395.0, 237.0), -1, <null>, <null>]
+At 5 1800 442 16 15
+FIND 2108 stuck 2 wizard 0 (24.0, 2.5) [(-395.0, 243.0), -1, <null>, <null>]
+At 5 2400 440 18 17
+At 5 3000 418 16 9
+Result 5 1 3038.65000000229 8

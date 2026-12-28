@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bytffomr8djcq"
+
+[deps]
+
+files=["res://duel-balance.role.translation", "res://duel-balance.lineage.translation", "res://duel-balance.lineage.translation", "res://duel-balance.late.translation", "res://duel-balance.swap.translation", "res://duel-balance.before.translation", "res://duel-balance.before.translation", "res://duel-balance.after.translation", "res://duel-balance.after.translation"]
+
+source_file="res://duel-balance.csv"
+dest_files=["res://duel-balance.role.translation", "res://duel-balance.lineage.translation", "res://duel-balance.lineage.translation", "res://duel-balance.late.translation", "res://duel-balance.swap.translation", "res://duel-balance.before.translation", "res://duel-balance.before.translation", "res://duel-balance.after.translation", "res://duel-balance.after.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

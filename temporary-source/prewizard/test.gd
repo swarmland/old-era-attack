@@ -1,0 +1,137 @@
+extends SceneTree
+const Match = preload("res://match.gd")
+var failures = 0
+
+func check(value,description):
+ if value: print("PASS ",description)
+ else:
+  failures+=1
+  push_error(description)
+
+func mechanics():
+ var m=Match.new()
+ m.clock=15.
+ m.u[0].p=m.shrine.p
+ for j in 40: m.update_shrine(.05)
+ var held=m.shrine.progress
+ m.u[4].p=m.shrine.p
+ for j in 60: m.update_shrine(.05)
+ check(m.shrine.contested and is_equal_approx(held,m.shrine.progress),"Contested shrine pauses capture")
+ m.u[4].p=m.u[4].home
+ for j in 100: m.update_shrine(.05)
+ check(m.shrine.owner==0 and m.u[0].gold==100 and m.banks[0]==[190,100,85,70],"Shrine grants team rewards once")
+ check(m.u[m.serial-1].k=="treant" and m.u[m.serial-2].life==40,"Shrine sends two timed treants")
+ m.clock=45.
+ m.update_shrine(.05)
+ check(m.shrine.p.y>0 and not m.shrine_open() and m.shrine.progress==0,"Shrine rotates and resets")
+ m=Match.new()
+ var hero=m.u[0]
+ hero.p=Vector2(-14,0)
+ hero.hp=90
+ m.command(0,11,hero.p)
+ m.hurt(m.u[5],hero,1)
+ check(hero.recall==0 and hero.return_cd==0,"Damage breaks recall")
+ m.command(0,11,hero.p)
+ m.command(0,10,Vector2.ZERO)
+ check(hero.recall==0,"Move order breaks recall")
+ m.command(0,11,hero.p)
+ for j in 60: m.channel(hero,.05)
+ check(hero.p==hero.home and hero.hp>180 and hero.return_cd>0,"Recall restores health at home")
+ m.command(0,11,hero.p)
+ check(hero.recall==0,"Recall cooldown enforced")
+ m=Match.new()
+ var victim=m.u[4]
+ victim.p=Vector2(-18,0)
+ m.command(1,0,victim.p)
+ check(m.strikes.size()==1 and victim.hp==victim.cap,"Area damage starts with a warning")
+ victim.p=Vector2(-18,9)
+ m.clock=1.
+ m.resolve_strikes()
+ check(victim.hp==victim.cap and m.strikes.is_empty(),"Leaving warning avoids damage")
+ m.command(2,1,victim.p)
+ m.clock=2.
+ m.resolve_strikes()
+ check(victim.hp==victim.cap-95,"Nova hits once after windup")
+ m=Match.new()
+ m.u[0].hp-=50
+ m.command(2,0,m.u[0].p)
+ m.hurt(m.u[0],m.u[4],50)
+ m.hurt(m.u[1],m.u[4],500)
+ check(m.u[2].gold==100 and m.u[0].gold==100 and m.u[1].gold==125,"Healing and damage assists pay separately from kills")
+ check(m.u[0].xp==25 and m.u[2].xp==25 and m.u[1].xp==0,"Shooter gets gold only")
+ m.hurt(m.u[0],m.u[5],50)
+ m.clock=7.
+ m.hurt(m.u[1],m.u[5],500)
+ check(m.u[0].gold==100,"Assist window expires")
+ m=Match.new()
+ var site=Vector2(-23,-14)
+ m.command(3,12,site)
+ var assigned=0
+ for b in m.u.values():
+  if b.k=="villager" and b.job>=0 and m.u[b.job].p==site: assigned+=1
+ check(assigned==1,"Assign one villager")
+ m.u[3].cd[0]=0
+ m.command(3,0,site)
+ assigned=0
+ for b in m.u.values():
+  if b.k=="villager" and b.job>=0 and m.u[b.job].p==site: assigned+=1
+ check(assigned==2,"Gather all still works")
+ m.command(2,3,m.u[2].p)
+ check(m.u[2].mana==100 and m.u[2].cd[3]==0,"Invalid rampart costs no mana or cooldown")
+
+func _init():
+ mechanics()
+ var m = Match.new()
+ var city = Vector2(-42,-7)
+ m.command(3,21,city)
+ check(not m.has(0,"armory") and m.banks[0][0]==140,"Missing armory blocks conversion")
+ m.command(3,26,city)
+ check(m.has(0,"armory") and m.banks[0][1]==35,"Build armory")
+ var serial = m.serial
+ m.command(3,21,city)
+ check(m.serial==serial+1 and m.u[serial].k=="soldier" and m.banks[0][0]==110,"Convert worker")
+ m.banks[0]=[500,500,500,500]
+ m.command(3,27,Vector2(-47,7))
+ m.command(3,24,city)
+ check(not m.has(0,"cavalry"),"University gates cavalry")
+ m.command(3,28,Vector2(-47,-7))
+ m.command(3,24,city)
+ check(m.has(0,"cavalry"),"University unlocks cavalry")
+ m.command(2,2,Vector2(-39,16))
+ check(m.has(0,"treant"),"Awaken tree")
+ m.command(2,3,Vector2(-25,0))
+ check(m.has(0,"wall") and m.u[2].mana==60,"Wizard wall spends mana")
+ m.u[2].hp=100
+ m.command(2,0,m.u[2].p)
+ check(m.u[2].hp==185,"Heal")
+ m.command(0,1,Vector2.ZERO)
+ check(m.u[0].p.x>-30 and m.u[0].mana==100,"Warrior charge")
+ m=Match.new()
+ m.u[1].aim=Vector3.RIGHT
+ var victim = m.spawn("guard",2,Vector2(-26,0))
+ m.shoot(m.u[1])
+ check(victim.hp<95,"Headshot multiplier")
+ m.spawn("wall",0,Vector2(-30,0))
+ var hp = victim.hp
+ m.shoot(m.u[1])
+ check(victim.hp==hp,"Wall intercepts shot")
+ m.hurt(m.u[0],m.u[7],10000)
+ m.tick(.05)
+ check(m.winner==-1,"King defeat alone does not win")
+ for b in m.u.values():
+  if b.k=="palace" and b.t==1: m.hurt(m.u[0],b,9999)
+ m.tick(.05)
+ check(m.winner==0,"King and palace defeat wins")
+ m=Match.new()
+ for b in m.u.values():
+  if b.k=="palace" and b.t==1: m.hurt(m.u[0],b,9999)
+ m.tick(.05)
+ check(m.winner==-1,"Palace destruction alone does not win")
+ if "full" in OS.get_cmdline_user_args():
+  m=Match.new()
+  for j in 9000:
+   m.tick(.05)
+   m.effects.clear()
+   if m.winner>=0: break
+  check(m.winner>=0,"Bot match finishes in %d seconds"%m.clock)
+ quit(failures)

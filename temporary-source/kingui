@@ -1,0 +1,82 @@
+const K=preload("res://kingdoms.gd")
+func crest(p,race,scale_factor=1.):
+ var c=K.COLORS[race]
+ draw_set_transform(p,0,Vector2.ONE*scale_factor)
+ draw_colored_polygon(PackedVector2Array([Vector2(-20,-19),Vector2(20,-19),Vector2(17,10),Vector2(0,24),Vector2(-17,10)]),c)
+ draw_colored_polygon(PackedVector2Array([Vector2(-18,-17),Vector2(18,-17),Vector2(15,9),Vector2(0,21),Vector2(-15,9)]),INK)
+ match race:
+  0:
+   draw_colored_polygon(PackedVector2Array([Vector2(-12,-8),Vector2(-5,-2),Vector2(0,-12),Vector2(5,-2),Vector2(12,-8),Vector2(9,5),Vector2(-9,5)]),c)
+   box(-8,7,16,2,c)
+  1:
+   draw_colored_polygon(PackedVector2Array([Vector2(-8,5),Vector2(-7,-4),Vector2(9,-13),Vector2(8,1),Vector2(-3,9)]),c)
+   draw_line(Vector2(-8,11),Vector2(5,-7),INK,2.5,true)
+   draw_line(Vector2(-10,13),Vector2(2,-3),c,1.5,true)
+  2:
+   for i in [-1,1]:
+    draw_polyline(PackedVector2Array([Vector2(-12,5),Vector2(-3,-10),Vector2(8,7)])*Transform2D(0,Vector2(i,1),0,Vector2.ZERO),c,3,true)
+   diamond(0,8,4,c)
+ draw_set_transform(Vector2.ZERO)
+
+func race_picker():
+ var x=(size.x+532)/2.-405
+ var y=size.y-303
+ frame(x,y,810,276)
+ label(x+24,y+34,"03    CHOOSE YOUR PEOPLE",15,GOLD,bold)
+ label(x+783,y+34,"",14,FAINT)
+ label(x+462,y+34,"The first King locks the race for the team.",16,FAINT)
+ for i in 3:
+  var bx=x+23+257*i
+  var chosen=i==game.race
+  var c=K.COLORS[i]
+  var rect=Rect2(bx,y+52,248,83)
+  buttons.append([rect,11+i])
+  draw_rect(rect,c.darkened(.73 if chosen else .84) if chosen or rect.has_point(get_local_mouse_position()) else PANEL)
+  draw_rect(rect,c if chosen else Color("3e5361"),false,2 if chosen else 1)
+  crest(Vector2(bx+37,y+93),i,1.17)
+  label(bx+76,y+89,K.NAMES[i],25,c if chosen else IVORY,title)
+  label(bx+76,y+115,["Gold   /   Infantry","Wood   /   Archers","Stone   /   Siege"][i],16,FAINT)
+  if chosen: diamond(bx+228,y+70,6,c)
+ var race=game.race
+ var lines=[K.ECONOMY[race],K.ARMY[race],K.DECREE[race]]
+ for i in 3:
+  var yy=y+170+33*i
+  label(x+25,yy,["Income",K.SPECIALISTS[race],"R   "+K.POWERS[race]][i],17,K.COLORS[race],bold)
+  label(x+179,yy,lines[i],17,IVORY)
+ label(x+25,y+260,"Every royal power shields nearby allies for 4s and costs 15 water.",15,FAINT)
+
+func squad_box(i):
+ return Rect2(30+(i%2)*119,632+floori(i/2.)*38,114,33)
+
+func command_panel(a,sim):
+ var race=sim.crowns[a.t].race
+ var counts=[0,0,0,0]
+ for b in sim.u.values():
+  var group_index=K.group(b.k)
+  if b.t==a.t and b.hp>0 and group_index>0 and b.job!=-2:
+   counts[group_index]+=1
+   counts[0]+=1
+ frame(18,593,259,153)
+ label(33,620,"Army",20,IVORY,title)
+ label(133,619,"Tab   Cycle group",15,FAINT)
+ for i in 4:
+  var r=squad_box(i)
+  var selected=game.army==i
+  var hover=r.has_point(get_local_mouse_position())
+  draw_rect(r,Color("304651") if selected or hover else PANEL)
+  draw_rect(r,GOLD if selected else Color("3e5361"),false,1)
+  label(r.position.x+9,r.position.y+22,K.GROUPS[i],15,GOLD if selected else IVORY,bold)
+  label(r.end.x-18,r.position.y+22,counts[i],15,TEAMS[a.t],bold,true)
+ label(33,728,"E   Advance      Shift+E   Guard",15,IVORY,bold)
+ var point=get_local_mouse_position()
+ var msg=""
+ for j in 10:
+  if not Rect2(28,223+j*29+(28 if j>=6 else 0),237,28).has_point(point): continue
+  msg=["Gathers nearby resources","Armory + villager","Armory + villager","Stable","Stable + university","Armory + university + villager","Unlocks infantry and archers","Unlocks scouts and cavalry","Unlocks cavalry and siege","Defends the city"][j]
+  if K.SPECIALTY[race]==sim.ORDERS[j]: msg+="   ·   "+K.ARMY[race]
+ if Rect2(size.x/2.+337,size.y-125,144,69).has_point(point): msg=K.DECREE[race]+"   ·   15 water"
+ if msg!="":
+  var w=body.get_string_size(msg,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x+36
+  frame(size.x/2.-w/2,size.y-224,w,36)
+  label(size.x/2,size.y-200,msg,16,IVORY,body,true)
+

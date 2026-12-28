@@ -1,0 +1,6 @@
+## Placement and camera tests
+
+- The [extended sweep](footgrid.gd) checks the lowest point of the skinned hoof mesh against the actual support surface. At 144 headings, nine radii, three resting poses and four feet, [one of 15,552 samples](footgrid190.log) sank 6.1 cm. Adding the missing outside toe point brought [all samples](footgrid192.log) within 5 cm. The worst penetration was 4.3 cm and the largest gap was 4.5 cm. This measures static contact only.
+- [Command camera tests](final195/map.log) measured rank separation increasing from 49 to 83 pixels on the reverse slope. The off-centre zoom test reduced peak drift from [3.65 pixels](zoomdrift.log) to 0.58 pixels. The camera returns to its previous angle when the summit disappears or the player zooms out.
+- [Motion replay](transitions195.log) recorded zero stationary drift and a maximum knee step of 11.2 degrees, up from [9.7 degrees](transitions186.log). The [contact replay](contacts142195.log) recorded no steps in mid-stagger and three steps per actor after recovery in each view.
+- Headless WebGL used software rendering and dummy audio. Native Godot logged a macOS certificate warning. Web logs included sample playback, pointer lock and shutdown allocator warnings. These checks do not establish hardware frame rate or perceived audio quality.

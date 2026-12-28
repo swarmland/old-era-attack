@@ -1,0 +1,9 @@
+build,preset,scene,mean_ms,p95_ms,median_draws,median_primitives
+before,ultra,Wizard,11.627,16.677,750.0,1352561.0
+before,ultra,Army,15.344,19.599,1056.0,735917.0
+before,potato,Wizard,9.369,16.400,478.0,171956.0
+before,potato,Army,14.558,17.771,873.0,286834.0
+after,ultra,Wizard,11.822,16.830,755.0,1377517.0
+after,ultra,Army,15.766,18.508,1059.0,747845.0
+after,potato,Wizard,10.221,16.288,479.0,172980.0
+after,potato,Army,14.829,19.414,873.0,286834.0

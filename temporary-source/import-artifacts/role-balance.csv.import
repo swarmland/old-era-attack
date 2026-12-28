@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://dbp5dcxsy5ylx"
+
+[deps]
+
+files=["res://role-balance.suite.translation", "res://role-balance.pair.translation", "res://role-balance.swap.translation", "res://role-balance.west.translation", "res://role-balance.east.translation", "res://role-balance.winner.translation", "res://role-balance.seconds.translation", "res://role-balance.first.translation", "res://role-balance.breach.translation", "res://role-balance.shrines.translation", "res://role-balance.levels.translation", "res://role-balance.deaths.translation"]
+
+source_file="res://role-balance.csv"
+dest_files=["res://role-balance.suite.translation", "res://role-balance.pair.translation", "res://role-balance.swap.translation", "res://role-balance.west.translation", "res://role-balance.east.translation", "res://role-balance.winner.translation", "res://role-balance.seconds.translation", "res://role-balance.first.translation", "res://role-balance.breach.translation", "res://role-balance.shrines.translation", "res://role-balance.levels.translation", "res://role-balance.deaths.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

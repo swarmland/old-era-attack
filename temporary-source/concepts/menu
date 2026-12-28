@@ -1,0 +1,53 @@
+function menu(){
+ const name=names[r], scene=ui+'view'+r+'.webp'
+ const play='<button class="play" onclick="show(n,r,true)">Play with bots　›</button>'
+ const copy='<p class="copy">'+desc[r]+'</p>'
+ const roles=(render,style='')=>'<div class="choices" style="'+style+'">'+names.map((v,k)=>'<button class="'+(r===k?'selected':'')+'" aria-pressed="'+(r===k)+'" onclick="show(n,'+k+',false)">'+render(v,k)+'</button>').join('')+'</div>'
+ const strip=(size=72)=>roles((v,k)=>icon('portraits',k*4,size)+'<span>'+v+'</span>')
+ const bg=(url,filter)=>'<div class="bg" style="background-image:'+filter+',url('+url+')"></div>'
+ const panel=(url,w,h,style='')=>'<div style="width:'+w+'px;height:'+h+'px;background:url('+url+') center/cover;'+style+'"></div>'
+ const title='<h1>Old Era Attack</h1>'
+ const center=(y,body)=>at(0,y,body,'center','width:100%')
+ const field='../../valley-light/after-'+['pass','river','forest','city'][r]+'.png'
+ const portrait=(v,k)=>panel(hero(k),238,345)+'<h3>'+v+'</h3>'+kind[k]
+ switch(n){
+ case 0:
+  return bg(cast+'veyra.webp','linear-gradient(90deg,#100d0dfc 4%,#190d0dc9 34%,transparent 68%),linear-gradient(0deg,#120b09,transparent 36%)')
+   +at(68,64,tag('The Sundered Vale　 /　 4v4')+'<h1 style="font-size:93px;margin:32px 0">Old Era<br>Attack</h1>'+strip(84)+copy+play,'','width:535px')
+ case 1:
+  return bg('../../realism/citadel.png','linear-gradient(#191009d9,transparent 58%,#150d06fa)')
+   +center(33,title)+center(124,roles((v,k)=>'<div>'+icon('portraits',k*4,112)+'<h2>'+v+'</h2>'+kind[k]+'</div>'))
+   +center(554,copy+play)
+ case 2:
+  return bg(field,'linear-gradient(90deg,#101113 35%,transparent 70%),linear-gradient(0deg,#101113,transparent 44%)')
+   +at(54,46,tag('Old Era Attack　 /　 Squad 01')+'<h1 style="margin:27px 0;font-size:78px">Deploy</h1>'+roles((v,k)=>'<b>0'+(k+1)+'</b><h3>'+v+'</h3><span>'+kind[k]+'</span>')+copy+play,'','width:422px')
+   +at(913,484,tag('Tide　 /　 West approach')+panel('map.webp',285,155,'margin-top:9px;border:1px solid #ffbb54'),'','text-shadow:0 2px 3px black')
+ case 3:
+  return bg(hero(r),'linear-gradient(0deg,#08040c 2%,transparent 53%),linear-gradient(90deg,#110a1dd9,transparent 44%)')
+   +at(52,52,tag('Old Era Attack')+'<h1 style="margin:22px 0">'+name+'</h1>'+copy+play,'','width:354px;text-shadow:0 2px 4px #170e18')
+   +center(539,strip(99))
+ case 4:
+  return '<div class="bg" style="background:url('+ui+'codex.webp) center/100% 100%"></div>'
+   +at(80,75,'<h2>The Sundered Vale</h2><br>'+panel('map.webp',476,285,'filter:sepia(1) invert(1);mix-blend-mode:multiply')+'<br><h3>Two kingdoms, eight players</h3><p class="copy">Secure the islands. Defend your King or lead an assault on the enemy castle.</p>','','width:490px;color:#402310')
+   +at(716,78,'<h2>Choose a role</h2><br>'+roles((v,k)=>icon('portraits',4*k,49)+'<h3>'+v+'</h3><span>'+kind[k]+'</span>')+copy+play,'','width:473px;color:#412414;--a:#c89948')
+ case 5:
+  return '<div class="bg grid"></div>'+at(55,46,tag('Command link　 //　 Tide')+'<h2 style="margin-top:14px">Old Era Attack</h2><br>'+roles((v,k)=>icon('portraits',4*k,63)+'<h3>'+v+'</h3>')+'<br>'+play,'','width:320px')
+   +at(404,53,panel(scene,811,450,'border:2px solid #78ebd799;clip-path:polygon(5% 0,100% 0,100% 92%,95% 100%,0 100%,0 8%)')+'<br>'+tag(kind[r])+'<h2>'+name+'</h2>'+copy,'','width:810px')
+ case 6:
+  return bg('../../realism/crossing.png','linear-gradient(#11130fa8,transparent 38%,#080e0dfc 94%)')
+   +center(73,'<h1 style="font-size:79px;letter-spacing:13px;text-shadow:0 3px 18px #000">Old Era Attack</h1>'+tag('◆　 The Sundered Vale　 ◆'))
+   +center(450,roles(v=>'<h3>'+v+'</h3>')+copy+play)
+ case 7:
+  return '<div class="bg" style="background:radial-gradient(ellipse at 50% 30%,#651f13c9,#090504 73%),url('+ui+'bindings.webp) top right/200%"></div>'
+   +center(28,tag('Old Era Attack')+'<h2>Choose your calling</h2>')+center(118,roles(portrait))+center(553,copy+play)
+ case 8:
+  return '<div class="bg" style="background:#f6eee1"></div>'+at(556,0,panel(hero(r),724,720,'clip-path:polygon(20% 0,100% 0,100% 100%,0 100%)'))
+   +at(60,65,tag('Old Era Attack　 /　 4v4')+'<h1 style="font-size:116px;transform:skew(-7deg);margin-top:60px">'+name+'</h1>'+copy+'<br>'+strip(88)+'<br><br>'+play,'','width:550px;color:#181822;--a:#ad301b')
+ case 9:
+  return bg('../../valley-light/after-city.png','linear-gradient(#071a19dc,#071612f7)')
+   +center(48,tag('Old Era Attack　 /　 Practice lobby')+'<h2 style="margin:12px 0">Choose your seat</h2>')
+   +at(90,184,'<h3 class="tide">Tide　 /　 Your team</h3><br>'+roles((v,k)=>icon('portraits',4*k,55)+'<h3>'+v+'</h3><span>'+(r===k?'You':'Bot')+'</span>'),'','width:511px')
+   +at(679,184,'<h3 class="ember">Ember　 /　 Opponents</h3><br>'+names.map((v,k)=>'<div class="enemy">'+icon('portraits',4*k+1,55)+'<h3>'+v+'</h3><span>Bot</span></div>').join(''),'','width:511px')
+   +at(92,598,copy,'','width:649px')+at(900,593,play)
+ }
+}

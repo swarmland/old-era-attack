@@ -1,0 +1,43 @@
+# Spatially batch meadow patches so the ground camera culls distant grass.
+func tussocks(world):
+ var surface=SurfaceTool.new()
+ surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+ surface.set_material(material("field"))
+ for i in 82:
+  var stem=Vector3(rangef(-.65,.65),0,rangef(-.65,.65))
+  var dir=Vector3.FORWARD.rotated(Vector3.UP,rangef(0,TAU))
+  var h=rangef(.095,.37)
+  var tip=Vector3.UP*h+dir*h*rangef(.21,.81)
+  var w=Vector3(-dir.z,0,dir.x)*rangef(.009,.024)
+  var color=Color("718035").lerp(Color("b3a867"),rangef(.01,.76))
+  sprig(surface,stem,w,tip,Color("344022"),color)
+ var tuft=surface.commit()
+ var groups={}
+ var density=FastNoiseLite.new()
+ density.frequency=.21
+ density.seed=773
+ for i in 6200:
+  var p=Vector3(rangef(-52.,52.),.003,rangef(-29.5,29.5))
+  var path=absf(p.z)-Vale.trail_z(p.x)
+  if absf(p.x-Vale.river_x(p.z))<2.75: continue
+  if absf(p.z)<2.94 and absf(p.x)<41.: continue
+  if absf(p.x)<35. and absf(path)<1.88: continue
+  if Vector2(absf(p.x)-41,p.z*.87).length()<9.96: continue
+  var thick=smoothstep(-.41,.76,density.get_noise_2d(p.x,p.z))
+  var cell=Vector2i(floori(p.x/13.),floori(p.z/13.))
+  if not groups.has(cell): groups[cell]=[]
+  var size=Vector3(1.,.41+thick*1.03,1.)*rangef(.61,1.14)
+  groups[cell].append(Transform3D(Basis(Vector3.UP,rangef(0,TAU))*Basis.from_scale(size),p))
+ for instances in groups.values():
+  var batch=MultiMesh.new()
+  batch.transform_format=MultiMesh.TRANSFORM_3D
+  batch.mesh=tuft
+  batch.instance_count=instances.size()
+  for i in instances.size(): batch.set_instance_transform(i,instances[i])
+  var node=MultiMeshInstance3D.new()
+  node.multimesh=batch
+  node.visibility_range_end=48.
+  node.visibility_range_end_margin=3.
+  node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+  world.grasses.add_child(node)
+

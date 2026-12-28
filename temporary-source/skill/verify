@@ -1,0 +1,124 @@
+".tmp/lint-env/bin/gdlint" .
+Success: no problems found
+".tmp/lint-env/bin/ruff" check .
+All checks passed!
+python3 run_tests.py --network --full
+test.gd — 39 passed
+test_arcana.gd — 28 passed
+test_archipelago.gd — 142 passed
+FAIL test_arsenal.gd (exit 1) — see /Users/nicco/Documents/ChatGPT/pewpew/.tmp/tests/test_arsenal.log
+PASS Proximity reveals prone opponent
+PASS Solid wall stops a low throw
+PASS Lob and overhand arc have different ranges
+PASS Thrown orb 3 spends one charge and waits for fuse
+PASS Stun lands after fuse
+PASS Thrown orb 2 spends one charge and waits for fuse
+PASS Explosive damage resolves after fuse
+PASS Thrown orb 6 spends one charge and waits for fuse
+PASS Cloud masks opponents in network and local views
+PASS Smoke fades and restores sight
+test_authority.gd — 64 passed
+test_balance.gd — 35 passed
+FAIL test_bots.gd (exit 2) — see /Users/nicco/Documents/ChatGPT/pewpew/.tmp/tests/test_bots.log
+PASS Expired rally frees the bot
+PASS Worker waits for the camp to clear
+PASS Worker leaves after the last guard falls
+PASS First harvest secures Gold camp
+PASS Worker waits for the camp to clear
+PASS Worker leaves after the last guard falls
+PASS First harvest secures Water camp
+PASS Camp rally replaces a fallen helper
+PASS Auto gather releases the worker without recalling the hero
+PASS Unanswered order expires without dispatch
+test_champion.gd — 151 passed
+test_comms.gd — 63 passed
+test_dragon.gd — 32 passed
+FAIL test_fights.gd (exit 1) — see /Users/nicco/Documents/ChatGPT/pewpew/.tmp/tests/test_fights.log
+       [0] check (res://test_fights.gd:10)
+       [1] _initialize (res://test_fights.gd:48)
+PASS Sustained [0, 1, 2] fight, late=true, resolved in 69.95s
+PASS Shooter duel resolves using backup equipment [1, 2]
+PASS Shooter duel resolves using backup equipment [2, 1]
+PASS Late Warrior versus Shooter duels in 30–90 seconds: 24/24
+PASS Both roles can win geared Warrior vs Shooter duels
+PASS Both roles can win opening Wizard vs Shooter duels
+PASS Level 30 Warrior beats level 5 warrior across lineages and sides (32/32)
+PASS Level 30 Warrior beats level 5 wizard across lineages and sides (32/32)
+test_forest.gd — 40 passed
+test_graphics.gd — 384 passed
+test_guardians.gd — 38 passed
+test_investments.gd — 46 passed
+test_king.gd — 36 passed
+test_king_army.gd — 132 passed
+test_king_ui.gd — 48 passed
+test_lobby.gd — 18 passed
+test_map.gd — 137 passed
+test_masonry.gd — 26 passed
+test_matchmaking.gd — 16 passed
+test_menu.gd — 280 passed
+test_meta.gd — 26 passed
+test_motion.gd — 76 passed
+test_navigation.gd — 34 passed
+test_population.gd — 71 passed
+test_production.gd — 119 passed
+FAIL test_progression.gd (exit 2) — see /Users/nicco/Documents/ChatGPT/pewpew/.tmp/tests/test_progression.log
+PASS Reject unaffordable Hourglass
+PASS Charge only once for Hourglass
+PASS Reject unaffordable Quicksilver
+PASS Charge only once for Quicksilver
+PASS Reject unaffordable Bloom
+PASS Charge only once for Bloom
+PASS Only occupied slots can be forged once
+PASS Build commands excluded for role 1
+PASS Build commands excluded for role 3
+PASS Unclaimed bots spend talent points
+test_protocol.gd — 47 passed
+FAIL test_recording.gd (exit 2) — see /Users/nicco/Documents/ChatGPT/pewpew/.tmp/tests/test_recording.log
+PASS Rally separation [5, 6]
+PASS Rally separation [4, 6]
+PASS Recall finds an unoccupied shrine slot
+PASS Revival avoids occupied home
+PASS Stationary Shooter clears an overlapping cart
+PASS Fallback alternates on successful eligible waves
+PASS Steel bot pays for a transport in team 0
+PASS Bot completes a paid naval landing from team 0
+PASS Steel bot pays for a transport in team 1
+PASS Bot completes a paid naval landing from team 1
+test_recovery.gd — 17 passed
+FAIL test_resonance.gd (exit 1) — see /Users/nicco/Documents/ChatGPT/pewpew/.tmp/tests/test_resonance.log
+PASS No early release or cost for slot 3
+PASS Cast finishes at the deadline
+PASS Cage warns before the first pulse
+PASS Enemies see warning without hidden wall IDs
+PASS First thunder hit and fresh warning
+PASS Leaving the eye avoids damage
+PASS Exactly three pulses
+PASS No early release or cost for slot 3
+PASS Cast finishes at the deadline
+PASS Shatter grounds the entire cage
+test_resurrection.gd — 29 passed
+test_roster.gd — 129 passed
+test_rts.gd — 106 passed
+test_score.gd — 31 passed
+test_scouting.gd — 25 passed
+FAIL test_shooter.gd (exit 1) — see /Users/nicco/Documents/ChatGPT/pewpew/.tmp/tests/test_shooter.log
+PASS Structures do not build charge
+PASS Stoneguard refreshes without stacking
+PASS Excess damage reaches health
+PASS Haven count excludes caster, buildings and enemies
+PASS Haven protects allies inside only
+PASS Haven stays at cast position
+PASS Haven expires
+PASS Prism refreshes a full 18 HP Stoneguard after two hits
+PASS Prism refreshes rather than stacking partially spent barriers
+PASS Prism preserves the normal expiry
+test_sound.gd — 41 passed
+test_squad.gd — 37 passed
+test_stronghold.gd — 128 passed
+test_turn_index.gd — 2 passed
+test_tutorial.gd — 283 passed
+test_vale.gd — 47 passed
+test_warrior.gd — 128 passed
+test_wizard.gd — 185 passed
+3783 checks passed across 47 suites, 7 suites failed
+make: *** [verify] Error 1

@@ -1,0 +1,87 @@
+shader_type spatial;
+render_mode cull_disabled,depth_draw_never,shadows_disabled;
+uniform sampler2D noise_map : repeat_enable,filter_linear_mipmap;
+varying flat float age;
+varying flat float layer;
+varying flat float seed;
+varying float height_above_ground;
+varying flat float strength;
+
+void vertex(){
+ layer=UV2.x;
+ seed=fract(INSTANCE_CUSTOM.y+layer*.618034);
+ age=INSTANCE_CUSTOM.x;
+ float t=.58*age;
+ vec2 q=UV*2.-1.;
+ vec3 p=MODEL_MATRIX[3].xyz;
+ float start=p.y;
+ float mounted=mod(INSTANCE_CUSTOM.z,2.);
+ float energy=INSTANCE_CUSTOM.z>=2.?1.:.66;
+ strength=energy;
+ // Reserve enough pixels to resolve the core after coverage filtering.
+ // Bound its physical width at maximum strategic zoom.
+ vec3 eye=INV_VIEW_MATRIX[2].xyz;
+ float span=PROJECTION_MATRIX[3][3]>.5?1.:max(1.,-(VIEW_MATRIX*vec4(p,1.)).z);
+ float pixel=min(.088,2.*span/(PROJECTION_MATRIX[1][1]*VIEWPORT_SIZE.y));
+ vec3 push=MODEL_MATRIX[2].xyz;
+ vec3 side=MODEL_MATRIX[0].xyz;
+ float angle=layer*2.4+INSTANCE_CUSTOM.y*TAU;
+ if(layer<3.){
+  // Low dust behind the foot taking the load.
+  p+=push*(.16+t*energy)+side*(.24*cos(angle));
+  p.y+=.07+t*(.16+.31*seed);
+  p+=mat3(INV_VIEW_MATRIX)*vec3(q*vec2(.32,.18)*(.46+age*1.7),0.);
+ }else if(layer>=12.){
+  // Two short-lived parts of the same contact, a hot glint on the
+  // visible surface and a broader scatter of light in the disturbed dust.
+  float life=1.-smoothstep(.024,.165,t);
+  float radius=layer>12.5?max(.58,12.*pixel):max(.22,5.*pixel);
+  float extent=radius*energy*sqrt(life);
+  p.y+=1.32+.66*mounted;
+  p-=push*(.18+.09*mounted);
+  p+=eye*(.39+.21*mounted+min(.22,pixel*4.));
+  p+=mat3(INV_VIEW_MATRIX)*vec3(q*extent,0.);
+ }else{
+  // Backscatter from the point of contact, aligned with projected velocity.
+  vec3 velocity=energy*(side*(cos(angle)*5.)-push*(.85+seed*2.2)+vec3(0.,sin(angle)*3.+1.,0.));
+  p+=vec3(0.,1.08+.57*mounted,0.)-push*(.26+.14*mounted)+velocity*t;
+  p.y-=4.905*t*t;
+  p+=eye*(.25+.2*mounted)*(1.-smoothstep(.04,.22,t));
+  velocity.y-=9.81*t;
+  vec2 v=(mat3(VIEW_MATRIX)*velocity).xy;
+  vec2 axis=normalize(v+vec2(.0001));
+  float width=max(.018,pixel*(.92+.38*energy));
+  float trail=max(.032,2.*pixel)+min(.29,length(v)*(.031+.023*seed));
+  vec2 streak=axis*q.x*trail+vec2(-axis.y,axis.x)*q.y*width;
+  p+=mat3(INV_VIEW_MATRIX)*vec3(streak,0.);
+ }
+ height_above_ground=p.y-start;
+ POSITION=PROJECTION_MATRIX*VIEW_MATRIX*vec4(p,1.);
+}
+void fragment(){
+ vec2 q=UV*2.-1.;
+ float opacity=1.-smoothstep(.29,1.,age);
+ if(layer<3.){
+  float n=texture(noise_map,UV*.23+vec2(seed,age*.084)).r;
+  opacity*=.65*smoothstep(.22,.63,n)*(1.-smoothstep(.16,.96,length(q)));
+  ALBEDO=vec3(.56,.45,.33);
+  EMISSION=vec3(0.);
+ }else if(layer>=12.){
+  float fade=1.-smoothstep(.041,.165,age*.58);
+  float radius=dot(q,q);
+  float core=1.-smoothstep(.01,.93,radius);
+  opacity=core*fade*strength;
+  ALBEDO=vec3(1.,.81,.43);
+  EMISSION=vec3(2.7,1.77,.71);
+  if(layer>12.5){
+   opacity*=.43*core;
+   EMISSION=vec3(1.22,.48,.14);
+  }
+ }else{
+  opacity*=(1.-smoothstep(.13,.48+seed*.32,age))*smoothstep(.0,.12,height_above_ground);
+  opacity*=1.-smoothstep(.14,1.,dot(q,q));
+  ALBEDO=vec3(.97,.68,.35);
+  EMISSION=mix(vec3(3.2,2.5,1.56),vec3(.96,.24,.05),smoothstep(.05,.46,age));
+ }
+ ALPHA=opacity;
+}

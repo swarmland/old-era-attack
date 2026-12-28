@@ -1,0 +1,14 @@
+**Verdict:** Build B wins (5 wins, 1 tie). B keeps horses and riders laterally upright on side-slopes; A rolls them sideways with terrain. Neither regresses in believable scale, terrain, or overhead legibility, and B shows no regressions. Both share severe infantry crest-floating in `firstmarch`.
+
+1. **firstcrest** ([A](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/slopeAB264a/Afirstcrest.png)/[B](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/slopeAB264a/Bfirstcrest.png)) — **B** (Weight A:5, B:7; Realism A:5, B:7): A's rightmost chestnut and 2nd tan mounts lean sideways down-slope behind the right soldier; B stands them upright with planted legs.
+2. **herocrest** ([A](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/slopeAB264a/Aherocrest.png)/[B](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/slopeAB264a/Bherocrest.png)) — **B** (Weight A:5, B:7; Realism A:6, B:7): A rolls the bottom-left chestnut, middle-left white, and bottom-right brown mounts toward camera, tipping riders; B balances them vertically with cleaner hoof contact.
+3. **armycrest** ([A](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/slopeAB264a/Aarmycrest.png)/[B](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/slopeAB264a/Barmycrest.png)) — **Tie** (Weight A:7, B:7; Realism A:7, B:7): Overhead legibility, scale, and terrain match; B only subtly centers bottom-row riders where A leans slightly south.
+4. **herobank** ([A](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/slopeAB264a/Aherobank.png)/[B](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/slopeAB264a/Bherobank.png)) — **B** (Weight A:5, B:7; Realism A:6, B:7): A rolls the white and bottom-right brown horses downhill with angled legs; B keeps them upright and separates the bottom-right rider from the adjacent soldier.
+5. **firstmarch** ([A](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/slopeAB264a/Afirstmarch.png)/[B](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/slopeAB264a/Bfirstmarch.png)) — **B** (Weight A:3, B:4; Realism A:4, B:5): Both fail on the rightmost infantryman whose boots float completely above the crest; B edges ahead with upright ridge chestnut and white horses.
+6. **heromarch** ([A](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/slopeAB264a/Aheromarch.png)/[B](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/slopeAB264a/Bheromarch.png)) — **B** (Weight A:5, B:7; Realism A:6, B:7): A rolls the chestnut horse right so its rider overlaps the red-plumed hero, while red cavalry lean down-bank; B stands both columns upright, clearing the hero.
+
+**Regressions:** None in B. A's sideways roll hurts posture, weight, and unit separation.
+
+**Top two changes:**
+1. Fix infantry slope grounding/foot IK to stop mid-air crest floating (`firstmarch`).
+2. Add per-leg horse hoof IK and deeper ground-contact shadows on steep rocky slopes (`herocrest`, `herobank`).

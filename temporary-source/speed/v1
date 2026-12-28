@@ -1,0 +1,31 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+State 1319750809
+State 265405874
+State 3992705322
+State 990908275
+State 1889165453
+State 3703092271
+State 3912429271
+State 88632610
+0 mean 1.16985625 p95 1.356
+State 59406462
+State 1017454828
+State 1336953074
+State 2526559738
+State 3109763555
+State 2620212620
+State 3294148245
+State 788518559
+64 mean 3.50365 p95 3.923
+State 2888371385
+State 258881678
+State 3236254903
+State 3735810353
+State 3980601801
+State 3765288032
+State 1954311790
+State 1072394416
+260 mean 14.93829375 p95 16.589

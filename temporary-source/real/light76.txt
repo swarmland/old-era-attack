@@ -1,0 +1,4 @@
+no_contacts pixels differing by >5 in whole frame 96680 mean increase in lower slope 7.39 95th percentile 38.67 maximum increase 128.0
+no_ao pixels differing by >5 in whole frame 204763 mean increase in lower slope 3.25 95th percentile 14.33 maximum increase 73.33
+no_ao_contacts pixels differing by >5 in whole frame 287066 mean increase in lower slope 11.36 95th percentile 46.67 maximum increase 135.33
+restored pixels differing by >5 in whole frame 0 mean increase in lower slope 0.0 95th percentile 0.0 maximum increase 0.0

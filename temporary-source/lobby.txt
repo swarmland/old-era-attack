@@ -1,0 +1,115 @@
+var lobby_mode=0
+const BRASS=Color("c49c60")
+const LINE=Color("385064")
+const BASE=Color("081624")
+const KEYS=["Q","E","F","R"]
+
+func gradient(rect,top,bottom,horizontal=false):
+ var p=rect.position
+ draw_polygon(PackedVector2Array([p,p+Vector2(rect.size.x,0),rect.end,p+Vector2(0,rect.size.y)]),
+  PackedColorArray([top,bottom if horizontal else top,bottom,top if horizontal else bottom]))
+
+func ornament(x,y,w,c):
+ box(x-w*.5,y,w,1,Color(c,.5))
+ diamond(x,y,7,c)
+ diamond(x,y,4,BASE)
+
+func crown(p,c,r):
+ draw_set_transform(p,0,Vector2.ONE*r)
+ draw_colored_polygon(PackedVector2Array([Vector2(-20,-9),Vector2(-9,0),Vector2(0,-15),Vector2(9,0),Vector2(20,-9),Vector2(15,10),Vector2(-15,10)]),c)
+ box(-15,13,30,3,c)
+ diamond(0,3,4,BASE)
+ for j in [-1,0,1]: diamond(j*21,-14 if j else -20,2.4,c)
+ draw_set_transform(Vector2.ZERO)
+
+func role_icon(p,role,c):
+ if role==3:
+  crown(p,c,.86)
+  return
+ if role==1:
+  sigil(p,6,c)
+  return
+ draw_set_transform(p)
+ if role==0:
+  draw_colored_polygon(PackedVector2Array([Vector2(-16,-13),Vector2(0,-18),Vector2(16,-13),Vector2(13,6),Vector2(0,18),Vector2(-13,6)]),c)
+  draw_colored_polygon(PackedVector2Array([Vector2(-12,-10),Vector2(0,-14),Vector2(12,-10),Vector2(9,4),Vector2(0,13),Vector2(-9,4)]),BASE)
+  diamond(0,-1,7,c)
+ else:
+  for i in 4:
+   var v=Vector2.from_angle(i*PI*.5)
+   draw_colored_polygon(PackedVector2Array([v*21,v.orthogonal()*5,-v.orthogonal()*5]),c)
+  for j in [-1,1]:
+   for k in [-1,1]: diamond(j*10,k*10,2.5,c)
+  diamond(0,0,3,BASE)
+ draw_set_transform(Vector2.ZERO)
+
+func section(x,y,w,text):
+ label(x,y,text,15,BRASS,bold)
+ var left=x+bold.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x+17
+ box(left,y-5,x+w-left,1,LINE)
+ diamond(x+w,y-5,3,BRASS)
+
+func tile(rect,id,selected,c):
+ buttons.append([rect,id])
+ var hover=rect.has_point(get_local_mouse_position())
+ var fill=Color("1c3547") if hover else Color("102436")
+ gradient(rect,c.darkened(.73) if selected else fill,BASE,true)
+ draw_rect(rect,c if selected else (FAINT if hover else LINE),false,1.5)
+ if selected:
+  box(rect.position.x,rect.position.y,4,rect.size.y,c)
+  diamond(rect.end.x-18,rect.get_center().y,5,c)
+
+func ability(x,y,index,name,text,cooldown,c):
+ sigil(Vector2(x+24,y+19),game.pick*4+index,c)
+ keycap(x+59,y-3,KEYS[index],c)
+ label(x+93,y+14,name,18,IVORY,bold)
+ label(x+313,y+14,"%ss"%cooldown,15,c,bold)
+ var font_size=16
+ while font_size>13 and body.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x>355: font_size-=1
+ label(x+59,y+40,text,font_size,FAINT)
+
+func loadout():
+ var r=game.pick
+ var race=game.selection()
+ var n=4 if r in [0,2] else 3
+ var accent=W.COLORS[race]
+ var mid=(size.x+532)*.5
+ var x=mid-424
+ var y=size.y-324
+ var names=[W.TITLES,S.TITLES,Z.TITLES,["High King","Grove King","Forge King"]][r]
+ gradient(Rect2(532,0,size.x-532,167),Color("061524f5"),Color("06152400"))
+ gradient(Rect2(532,y-112,size.x-532,113),Color("06152400"),BASE)
+ label(mid,39,["W A R R I O R","S H O O T E R","W I Z A R D","K I N G"][r],16,GOLD,bold,true)
+ label(mid,93,names[race],49,IVORY,title,true)
+ for sign_x in [-1,1]:
+  ornament(mid+sign_x*175,34,104,BRASS)
+  var start=PI if sign_x<0 else 0.
+  draw_arc(Vector2(mid,(y+87)*.5),221,start-.73,start+.73,48,Color("ffdf9877"),1.5,true)
+  diamond(mid+sign_x*221,(y+87)*.5,8,GOLD)
+  diamond(mid+sign_x*221,(y+87)*.5,4,BASE)
+ box(532,y,size.x-532,324,BASE)
+ section(x,y+25,848,"03     LINEAGE")
+ var width=(848.-(n-1)*10)/n
+ for i in n:
+  var left=x+i*(width+10)
+  var c=W.COLORS[i]
+  tile(Rect2(left,y+44,width,70),11+i,i==race,c)
+  crest(Vector2(left+34,y+78),i,.95)
+  label(left+65,y+74,W.NAMES[i],22,c if i==race else IVORY,title)
+  label(left+65,y+96,names[i],15,FAINT)
+ var tip=""
+ if r in [0,2]:
+  var kit=W if r==0 else Z
+  for j in 4:
+   ability(x+430*(j%2),y+137+floori(j/2.)*62,j,kit.SKILLS[race][j],kit.DETAILS[race][j],kit.TIMES[race][j],accent)
+  tip="3 hits empower Q    /    "+W.BONUS[race] if r==0 else "20 mana per spell    /    Basic hits restore 4 mana    /    Shift + Q heals you"
+ else:
+  var rows=[[S.TRAITS[race],S.PASSIVE_TEXT[race]],["R    "+S.POWERS[race],S.ACTIVE_TEXT[race]],["Charge","Land 3 hits on units. Charge fades after 4 seconds."]] if r==1 else [["Economy",K.ECONOMY[race]],[K.SPECIALISTS[race],K.ARMY[race]],["R    "+K.POWERS[race],K.DECREE[race]]]
+  for j in 3:
+   label(x+16,y+153+j*39,rows[j][0],17,accent,bold)
+   label(x+181,y+153+j*39,rows[j][1],17,IVORY)
+  tip="Your lineage is independent of your King." if r==1 else "Royal power    /    15 water    /    20s cooldown    /    Shields allies for 4s"
+ box(x,y+266,848,38,accent.darkened(.86))
+ diamond(x+22,y+285,5,accent)
+ label(x+42,y+291,tip,16,accent,bold)
+

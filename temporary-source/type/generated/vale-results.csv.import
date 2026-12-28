@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://buvjnum4mcxi0"
+
+[deps]
+
+files=["res://vale-results.swap.translation", "res://vale-results.west.translation", "res://vale-results.east.translation", "res://vale-results.winner.translation", "res://vale-results.seconds.translation", "res://vale-results.first.translation", "res://vale-results.breach.translation", "res://vale-results.shrines.translation", "res://vale-results.levels.translation", "res://vale-results.deaths.translation"]
+
+source_file="res://vale-results.csv"
+dest_files=["res://vale-results.swap.translation", "res://vale-results.west.translation", "res://vale-results.east.translation", "res://vale-results.winner.translation", "res://vale-results.seconds.translation", "res://vale-results.first.translation", "res://vale-results.breach.translation", "res://vale-results.shrines.translation", "res://vale-results.levels.translation", "res://vale-results.deaths.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

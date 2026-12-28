@@ -1,0 +1,38 @@
+;FFMETADATA1
+title=Crownfall | Tides of the Crown
+comment=Scripted solo gameplay and cinematic cameras captured in Godot. Original music added for this demo.
+[CHAPTER]
+TIMEBASE=1/1000
+START=0
+END=5000
+title=The crossing
+[CHAPTER]
+TIMEBASE=1/1000
+START=5000
+END=15000
+title=King • Fortify Tide
+[CHAPTER]
+TIMEBASE=1/1000
+START=15000
+END=20000
+title=The fleet
+[CHAPTER]
+TIMEBASE=1/1000
+START=20000
+END=29000
+title=Warrior • Hold the bridge
+[CHAPTER]
+TIMEBASE=1/1000
+START=29000
+END=39000
+title=Wizard • Shape the riverbank
+[CHAPTER]
+TIMEBASE=1/1000
+START=39000
+END=45000
+title=Veyra awakens
+[CHAPTER]
+TIMEBASE=1/1000
+START=45000
+END=58000
+title=Shooter • Dragon raid

@@ -1,0 +1,38 @@
+const S=preload("res://shooter.gd")
+func shooter_display(a,sim):
+ var col=K.COLORS[a.lineage]
+ var count=S.threshold(a)
+ var x=size.x*.5
+ var y=size.y*.5
+ var lit=a.proc_until>sim.clock
+ var cooldown=clampf((a.charge_until-sim.clock)/4.,0.,1.)
+ # Keep the charge state visible when the scope hides the crystal.
+ for i in count:
+  var px=x+(i-(count-1)*.5)*16
+  diamond(px,y+34,6,INK)
+  diamond(px,y+34,4, col if lit or i<a.charge else Color("637786"))
+ if a.charge>0: bar(x-23,y+43,46,2,cooldown,col)
+ if a.hit_until>sim.clock:
+  var hit_color=TEAMS[1] if a.finish else (GOLD if a.critical else IVORY)
+  for j in 4:
+   var d=Vector2.from_angle(PI/4.+j*PI/2)
+   draw_line(size*.5+d*8,size*.5+d*17,INK,4,true)
+   draw_line(size*.5+d*8,size*.5+d*17,hit_color,2,true)
+  var txt=str(a.hit_damage)
+  if a.finish: txt+="  KO"
+  elif a.critical: txt+="  CRIT"
+  draw_string_outline(bold,Vector2(x+30,y-18),txt,HORIZONTAL_ALIGNMENT_LEFT,-1,17,5,INK)
+  label(x+30,y-18,txt,17,hit_color,bold)
+ var message=""
+ if lit: message=S.TRAITS[a.lineage]+" activated"
+ elif a.haven_until>sim.clock: message="Haven   ·   %.1fs"%(a.haven_until-sim.clock)
+ elif a.barrier>0: message="Barrier   +%d HP"%ceili(a.barrier)
+ elif a.boost>0: message="Haste   ·   %.1fs"%a.boost
+ if message!="":
+  box(x-106,size.y-234,212,32,INK)
+  label(x,size.y-212,message,16,col,bold,true)
+ frame(18,282,259,102)
+ crest(Vector2(48,317),a.lineage,.88)
+ label(79,313,S.TITLES[a.lineage],21,col,title)
+ label(79,337,S.TRAITS[a.lineage]+"   ·   %d hits"%count,15,IVORY,bold)
+ label(33,366,["Mark for +20% team damage","Heal 20 HP and gain haste","Gain a 30 HP barrier"][a.lineage],15,FAINT)

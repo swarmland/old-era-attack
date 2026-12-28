@@ -1,0 +1,397 @@
+extends RefCounted
+
+# Same north-up coordinates and extents as the visibility texture.
+const Vale=preload("res://vale.gd")
+const EXTENT=Vector2(108,62)
+const INK=Color("091622")
+const GOLD=Color("eac17b")
+const PAPER=Color("fff4d9")
+const MUTED=Color("afc5c5")
+const STONE=Color("c1c5db")
+const WATER=Color("59c6ff")
+const TREES=Color("8ccd7a")
+const ORE=Color("ffd263")
+const GUARD=Color("e7a1ff")
+const RESOURCE_COLORS=[ORE,TREES,STONE,WATER]
+var expanded=false
+var terrain: ImageTexture
+var bounds=Rect2()
+var panel=Rect2()
+var scale=1.
+var hud
+var game
+var hover_text=""
+var hover_distance=INF
+
+func _init(owner):
+ hud=owner
+ terrain=make_terrain()
+
+func make_terrain():
+ # Bake a shaded relief map once. Sites and units stay live above this layer.
+ var img=Image.create(864,496,false,Image.FORMAT_RGB8)
+ var noise=FastNoiseLite.new()
+ noise.frequency=.013
+ noise.fractal_octaves=4
+ noise.seed=73
+ var colors=[Color("24453f"),Color("2b5249"),Color("31594d"),Color("385e4f"),Color("466651"),Color("546f52"),Color("667a55")]
+ for y in 496:
+  for x in 864:
+   var raw=Vector2(x,y)/8.-EXTENT*.5
+   var p=raw.abs()
+   var n=noise.get_noise_2d(x,y)
+   var contour=clampf(3.+n*5.,0.,6.9)
+   var c=colors[int(contour)]
+   if fmod(contour,1.)<.06: c=c.lightened(.045)
+   var border=minf(53.-p.x,30.-p.y)
+   if absf(p.y-2.7-n*.4)<.18 and p.x<38.: c=c.lightened(.16)
+   if border<2.5+n*1.6: c=c.darkened(.32)
+   if border<.45+n*.85: c=Color("234457")
+   var town=Vector2(p.x-41.,p.y*.87).length()
+   if p.y<2.5+n*.4 and p.x<41:
+    c=Color("887753") if p.y<1.85 else Color("554e39")
+    if p.y<.16 and x%16<7: c=Color("d6be88")
+   var flank=absf(p.y-Vale.trail_z(p.x))
+   if p.x<33 and flank<1.6+n*.27:
+    c=Color("ac8c5f") if flank<1.16 else Color("715e42")
+   var stream=absf(raw.x-Vale.river_x(raw.y))
+   if stream<2.85+n*.22:
+    c=Color("90c8ae") if stream>2.2 else Color("207793")
+    if stream<1.2: c=Color("23607e")
+    if absf(p.y-15.)<Vale.FORD: c=Color("84b4a6") if x%7<2 else Color("c6bb92")
+   if p.x<4.5 and p.y<Vale.BRIDGE:
+    c=Color("c39256") if x%4 else Color("856246")
+    if p.y>2.53: c=Color("ffe3a6")
+   if town<9.5:
+    c=Color("6b674e") if town<8.8 else Color("af9762")
+    if absf(town-6.8)<.16: c=Color("98845a")
+    if town<6.6 and p.y<5.6 and absf(p.x-41.)<4.8: c=Color("544d40")
+    if absf(p.x-41.)<.76 or p.y<.76: c=Color("907d57")
+   img.set_pixel(x,y,c.lightened(.045+n*.065))
+ img.generate_mipmaps()
+ return ImageTexture.create_from_image(img)
+
+func layout():
+ var s=hud.size
+ scale=3.0
+ if expanded:
+  scale=minf((s.x-390.)/108.,(s.y-234.)/62.)
+  panel=Rect2((s-Vector2(108*scale+292,62*scale+130))*.5,Vector2(108*scale+292,62*scale+130))
+  bounds=Rect2(panel.position+Vector2(24,70),EXTENT*scale)
+ else:
+  panel=Rect2(s.x-358,18,338,235)
+  bounds=Rect2(panel.position+Vector2(7,42),EXTENT*scale)
+
+func project(p):
+ return bounds.get_center()+p*scale
+
+func unproject(pixel):
+ return (pixel-bounds.get_center())/scale
+
+func poly(p,coords,c,s=1.):
+ var points=PackedVector2Array()
+ for i in range(0,coords.size(),2):
+  points.append(p+Vector2(coords[i],coords[i+1])*s)
+ hud.draw_colored_polygon(points,c)
+
+func disc(p,r,c):
+ hud.draw_circle(p,r,c,true,-1,true)
+
+func ring(p,r,c,w=1.):
+ hud.draw_arc(p,r,0,TAU,42,c,w,true)
+
+func line(p,q,c,w=1.):
+ hud.draw_line(p,q,c,w,true)
+
+func tag(p,text):
+ if not expanded: return
+ var d=p.distance_to(hud.get_local_mouse_position())
+ if d<18 and d<hover_distance:
+  hover_text=text
+  hover_distance=d
+
+func resource(p,i,s):
+ var c=RESOURCE_COLORS[i]
+ match i:
+  0:
+   hud.diamond(p.x,p.y,8*s,INK)
+   hud.diamond(p.x,p.y,6*s,c)
+   hud.diamond(p.x,p.y,2*s,Color("ac6529"))
+  1:
+   poly(p,[-7,6,-4,0,-6,0,0,-10,6,0,4,0,7,6],INK,s)
+   poly(p,[-5,5,-2,-1,-4,-1,0,-7,4,-1,2,-1,5,5],c,s)
+   poly(p,[0,-7,4,-1,2,-1,5,5,0,5],Color("399467"),s)
+  2:
+   poly(p,[-10,6,-2,-8,2,-2,5,-5,11,6],INK,s)
+   poly(p,[-7,5,-2,-5,4,5],c,s)
+   poly(p,[1,5,5,-2,9,5],Color("889ebd"),s)
+  3:
+   disc(p,6*s,INK)
+   poly(p,[-4,0,0,-7,4,0],c,s)
+   disc(p+Vector2.DOWN*s,4*s,c)
+   disc(p+Vector2(-1,2)*s,1.3*s,PAPER)
+
+func castle(p,c,s):
+ disc(p,11*s,INK)
+ ring(p,10.5*s,c,1.6)
+ poly(p,[-7,-5,-4,-5,-4,-2,-2,-2,-2,-7,2,-7,2,-2,4,-2,4,-5,7,-5,6,6,2,6,2,2,-2,2,-2,6,-6,6],c,s)
+
+func champion(p,c,role,s):
+ disc(p,7*s,INK)
+ if role==3:
+  ring(p,7*s,c,1.6)
+  poly(p,[-5,-3,-2,0,0,-5,2,0,5,-3,4,4,-4,4],GOLD,s)
+ elif expanded:
+  ring(p,7*s,c,2.)
+  match role:
+   0:
+    line(p+Vector2(-5,5),p+Vector2(5,-5),c,2.7)
+    line(p+Vector2(-5,-1),p+Vector2(1,5),c,2.)
+   1:
+    ring(p,4.5,c,1.4)
+    for j in 4:
+     var d=Vector2.from_angle(j*PI*.5)
+     line(p+d*2.5,p+d*7,c,1.6)
+   2:
+    poly(p,[0,-8,2,-2,7,0,2,2,0,8,-2,2,-7,0,-2,-2],c)
+ else:
+  disc(p,5*s,c)
+  disc(p,2*s,INK)
+
+func view(a):
+ var world=game.world
+ if a.role in [0,3]:
+  var corner1=world.point(Vector2.ZERO)
+  var corner2=world.point(hud.size)
+  var box=Rect2(project(corner1),project(corner2)-project(corner1)).abs().intersection(bounds)
+  hud.draw_rect(box,Color("fff9db0d"))
+  hud.draw_rect(box,Color("fffae2ad"),false,1.45,true)
+  for p in [box.position,box.end,Vector2(box.end.x,box.position.y),Vector2(box.position.x,box.end.y)]:
+   var d=(box.get_center()-p).sign()
+   line(p,p+Vector2(d.x*8,0),PAPER,2)
+   line(p,p+Vector2(0,d.y*8),PAPER,2)
+ else:
+  var p=project(a.p)
+  var fov=atan(tan(deg_to_rad(world.cam.fov)*.5)*hud.size.aspect())
+  var forward=Vector2(-sin(game.yaw),-cos(game.yaw))
+  var fan=PackedVector2Array([p])
+  for j in 25:
+   var dir=forward.rotated(lerpf(-fov,fov,j/24.))
+   var reach=scale*(23 if a.scope else 14)
+   for axis in 2:
+    if absf(dir[axis])>.0001:
+     var edge=bounds.end[axis] if dir[axis]>0 else bounds.position[axis]
+     reach=minf(reach,(edge-p[axis])/dir[axis])
+   fan.append(p+dir*reach)
+  hud.draw_colored_polygon(fan,Color("fff7b934"))
+  line(p,fan[1],Color("fff9d67a"))
+  line(p,fan[-1],Color("fff9d67a"))
+
+func revealed(b,team):
+ return b.t==team or b.k=="palace" or b.k in game.sim.SITES or game.sim.seen(b.p,team)
+
+func draw_units(a):
+ var sim=game.sim
+ var s=1.52 if expanded else 1.
+ var sites=[]
+ var actors=[]
+ var forts=[]
+ var heroes=[]
+ for b in sim.u.values():
+  var p=project(b.p)
+  if b.k=="palace":
+   forts.append(b)
+   continue
+  if b.hp<=0: continue
+  if b.k in sim.SITES:
+   sites.append(b)
+   continue
+  if not revealed(b,a.t): continue
+  if b.id<8: heroes.append(b)
+  else: actors.append(b)
+ hud.draw_texture_rect(game.world.veil.material_override.albedo_texture,bounds,false,Color(1,1,1,.77))
+ view(a)
+ for id in [1,5]:
+  var owner=sim.u[id]
+  if owner.haven_until>sim.clock and (owner.t==a.t or sim.seen(owner.haven,a.t)):
+   ring(project(owner.haven),scale*sim.Shooter.RADIUS,hud.TEAMS[owner.t],2.)
+ var assigned={}
+ if a.role==3:
+  for unit in sim.u.values():
+   if unit.k!="villager" or unit.t!=a.t or unit.hp<=0 or not sim.u.has(unit.job): continue
+   assigned[unit.job]=assigned.get(unit.job,0)+1
+   if expanded and unit.p.distance_to(sim.u[unit.job].p)>Vale.GATHER_RANGE:
+    hud.draw_dashed_line(project(unit.p),project(sim.u[unit.job].p),Color("90f2dfca"),1.5,5.)
+ var trees=[]
+ for b in sites:
+  var p=project(b.p)
+  var i=sim.SITES.find(b.k)
+  if i==1 and not expanded and not b.rich and not assigned.has(b.id):
+   var near=false
+   for tree in trees:
+    if tree.distance_to(p)<13: near=true
+   if near: continue
+   trees.append(p)
+  var known=assigned.has(b.id) or sim.seen(b.p,a.t)
+  var empty=known and b.stock==0
+  if b.rich:
+   disc(p,12*s,INK)
+   ring(p,10.5*s,GOLD,1.9)
+   if known and Vale.guarded(sim,b): hud.diamond(p.x+8*s,p.y-8*s,4*s,GUARD)
+  elif expanded and i!=1:
+   disc(p,14,Color("041c2566"))
+   ring(p,15,Color(RESOURCE_COLORS[i],.53))
+  if empty:
+   ring(p,6*s,MUTED,1.5)
+   hud.draw_arc(p,6*s,-PI/2,TAU*clampf(1.-(b.ready_at-sim.clock)/Vale.REST,0.,1.)-PI/2,24,WATER,2.)
+  else: resource(p,i,s*(.85 if i==1 else 1.))
+  if assigned.has(b.id): ring(p,13*s if b.rich else 9*s,Color("70ffed"),2.)
+  if expanded and p.distance_to(hud.get_local_mouse_position())<18:
+   tag(p,Vale.description(sim,b,a.t,assigned.get(b.id,0),known))
+
+ if hover_text!="": hover_distance=0.
+ if a.hp>0 and a.role in [0,3] and a.goal.distance_to(a.p)>1. and a.target==-1:
+  var destination=project(a.goal)
+  hud.draw_dashed_line(project(a.p),destination,Color("ffe6a3dd"),1.7,5.)
+  ring(destination,5*s,GOLD,2)
+ if a.role==3:
+  var crown=sim.crowns[a.t]
+  var marked=[]
+  for i in range(1,4):
+   if game.army!=0 and game.army!=i: continue
+   var dest=crown.orders[i]
+   if dest in marked: continue
+   marked.append(dest)
+   var pt=project(dest)
+   if crown.guard[i]: ring(pt,7*scale,Color("8be8e6b0"),1.5)
+   line(pt,pt+Vector2(0,-14*s),PAPER,2)
+   poly(pt,[0,-15,10,-11,0,-8],GOLD,s)
+   tag(pt,"Guard" if crown.guard[i] else "Advance")
+ var shrine=sim.shrine
+ var center=project(shrine.p)
+ var color=GOLD if shrine.owner<0 else hud.TEAMS[shrine.owner]
+ if shrine.contested: color=Color("ffac61")
+ if sim.shrine_open():
+  ring(center,sim.SHRINE_RADIUS*scale,color,2.)
+  ring(center,sim.SHRINE_RADIUS*scale+sin(sim.clock*4.)*3.,Color(color,.48))
+ hud.diamond(center.x,center.y,10*s,INK)
+ hud.diamond(center.x,center.y,8*s,color)
+ hud.diamond(center.x,center.y,5*s,INK)
+ hud.diamond(center.x,center.y,2*s,color)
+ tag(center,"Shrine   ·   Hold for 4 seconds")
+ if expanded:
+  var y=center.y+(-8.5 if shrine.p.y<0 else 8.5)*scale
+  hud.box(center.x-101,y-13,202,27,INK)
+  hud.label(center.x,y+5,"Shrine   ·   Two treants",15,color,hud.bold,true)
+ for b in actors:
+  var p=project(b.p)
+  var c=hud.TEAMS[b.t]
+  if a.role==3 and b.t==a.t and game.army>0 and b.job!=-2 and sim.Kingdoms.group(b.k)==game.army:
+   ring(p,6*s,GOLD,1.4)
+  if b.k in sim.BASES:
+   hud.box(p.x-5*s,p.y-5*s,10*s,10*s,INK)
+   hud.box(p.x-3*s,p.y-3*s,6*s,6*s,c)
+  elif b.t==2:
+   hud.diamond(p.x,p.y,4.5*s,INK)
+   hud.diamond(p.x,p.y,3*s,GUARD)
+  elif b.k=="wall":
+   disc(p,1.7*scale,Color("313643"))
+   ring(p,1.7*scale,c)
+  else:
+   var r=4.2 if b.k=="siege" else 2.6
+   disc(p,(r+1)*s,INK)
+   disc(p,r*s,c)
+  tag(p,sim.Kingdoms.name_of(b.k,sim.crowns[b.t].race) if b.t<2 and b.job!=-2 else b.k.capitalize())
+ for b in forts:
+  var p=project(b.p)
+  if expanded:
+   var name_pos=p+Vector2(0,-scale*8.4)
+   hud.box(name_pos.x-48,name_pos.y-12,96,24,Color("07151ccd"))
+   hud.label(name_pos.x,name_pos.y+5,["T I D E","E M B E R"][b.t],14,hud.TEAMS[b.t],hud.bold,true)
+  if b.hp>0:
+   castle(p,hud.TEAMS[b.t],s if expanded else .88)
+   if b.hit>0: ring(p,14*s,Color.WHITE,2)
+  else:
+   for j in [-1,1]: line(p+Vector2(-6,j*6),p+Vector2(6,-j*6),Color("ffc6a1"),3.)
+  tag(p,("Tide" if b.t==0 else "Ember")+(" palace" if b.hp>0 else " ruins"))
+ for b in heroes:
+  if b.id==a.id: continue
+  var p=project(b.p)
+  if b.get("mark_end",0.)>sim.clock and b.mark_team==a.t: ring(p,10*s,GOLD,2.)
+  champion(p,hud.TEAMS[b.t],b.role,s if expanded else .77)
+  tag(p,("Tide" if b.t==0 else "Ember")+" "+hud.NAMES[b.role])
+ if a.hp>0:
+  var p=project(a.p)
+  var angle=a.face if a.role in [0,3] else game.yaw+PI
+  var dir=Vector2(sin(angle),cos(angle))
+  var side=dir.orthogonal()
+  ring(p,(9.+sin(game.elapsed*4)*1.35)*s,Color("fff7c9ed"),1.5)
+  disc(p,7*s,INK)
+  for k in [1.18,.88]:
+   hud.draw_colored_polygon(PackedVector2Array([p+dir*10*s*k,p+(-dir*6+side*6)*s*k,p-dir*3*s*k,p+(-dir*6-side*6)*s*k]),INK if k>1 else Color.WHITE)
+  tag(p,"You")
+ if game.marker>0:
+  ring(project(game.last_target),6+game.marker*14,GOLD,2.)
+
+func draw_legend(a):
+ var x=bounds.end.x+28
+ var y=bounds.position.y
+ hud.label(x,y+17,"BANNERS",14,GOLD,hud.bold)
+ for i in 2:
+  var c=hud.TEAMS[i]
+  castle(Vector2(x+13,y+50+i*38),c,1.12)
+  hud.label(x+39,y+56+i*38,("Tide" if i==0 else "Ember")+("  ·  Your team" if a.t==i else "  ·  Enemy"),17,c,hud.bold)
+ hud.label(x,y+136,"UNITS",14,GOLD,hud.bold)
+ for i in 4:
+  champion(Vector2(x+13,y+167+32*i),hud.TEAMS[a.t],i,1.32)
+  hud.label(x+39,y+173+32*i,hud.NAMES[i],17,PAPER)
+ hud.diamond(x+13,y+295,6,GUARD)
+ hud.label(x+39,y+301,"Guardian",17,PAPER)
+ hud.box(x+8,y+322,10,10,hud.TEAMS[a.t])
+ disc(Vector2(x+125,y+327),5,hud.TEAMS[a.t])
+ hud.label(x+29,y+333,"Building",16,PAPER)
+ hud.label(x+140,y+333,"Troop",16,PAPER)
+ hud.label(x,y+378,"RESOURCES",14,GOLD,hud.bold)
+ for i in 4:
+  resource(Vector2(x+13,y+405+i*32),i,1.35)
+  hud.label(x+39,y+411+i*32,Vale.RESOURCES[i],17,PAPER)
+ ring(Vector2(x+13,y+533),10,GOLD,2)
+ hud.label(x+39,y+539,"Rich site   +6 yield",16,GOLD)
+ hud.diamond(x+13,y+562,6,GUARD)
+ hud.label(x+39,y+568,"Clear guards first",15,MUTED)
+
+func draw():
+ game=hud.game
+ layout()
+ var a=game.sim.u[game.me]
+ hover_text=""
+ hover_distance=INF
+ var x=panel.position.x
+ var y=panel.position.y
+ if expanded: hud.box(0,0,hud.size.x,hud.size.y,Color("03101ebd"))
+ hud.frame(x,y,panel.size.x,panel.size.y)
+ hud.label(x+(24 if expanded else 15),y+(44 if expanded else 28),"The Sundered Vale",31 if expanded else 20,PAPER,hud.title)
+ var key=panel.end.x-(118 if expanded else 93)
+ var top=y+(22 if expanded else 9)
+ hud.box(key,top,25,23,Color("35434a"))
+ hud.label(key+12,top+17,"M",15,GOLD,hud.bold,true)
+ hud.label(key+32,top+17,"Close" if expanded else "Expand",14,MUTED,hud.bold)
+ hud.draw_texture_rect(terrain,bounds,false)
+ if expanded:
+  for i in range(1,6):
+   var t=i/6.
+   line(bounds.position+Vector2(bounds.size.x*t,0),bounds.end-Vector2(bounds.size.x*(1.-t),0),Color("fcf3d323"))
+  for i in range(1,4):
+   var t=i/4.
+   line(bounds.position+Vector2(0,bounds.size.y*t),bounds.end-Vector2(0,bounds.size.y*(1.-t)),Color("fcf3d323"))
+ draw_units(a)
+ hud.draw_rect(bounds,Color("ffdf9975"),false,1.)
+ var north=bounds.position+Vector2(16,16)
+ hud.label(north.x,north.y+2,"N",12,PAPER,hud.bold,true)
+ poly(north,[-4,15,0,5,4,15,0,13],PAPER)
+ if expanded:
+  draw_legend(a)
+  hud.label(x+380,y+44,hover_text if hover_text!="" else "Hover a site for yield and reserves",16,GOLD if hover_text!="" else MUTED,hud.bold)
+  var hint=["Click to move","Mouse look resumes when you close the map","Mouse look resumes when you close the map","Q gather   ·   Shift+Q one   ·   G auto   ·   E march"][a.role]
+  hud.label(x+24,panel.end.y-24,"White arrow   /   You            "+hint,17,MUTED)
+  hud.label(panel.end.x-24-311,panel.end.y-24,"Trails  +12%     /     River  −38%",16,MUTED)

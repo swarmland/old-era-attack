@@ -1,0 +1,8 @@
+Stereo 44100 Hz, duration 13.932 s, peak -12.44 dBFS
+Grass L / R dBFS -39.57 -39.57
+Road L / R dBFS -36.6 -36.6
+Water L / R dBFS -35.63 -35.63
+First bearing L / R dBFS -45.39 -40.33
+Opposite bearing L / R dBFS -39.82 -44.89
+Victory L / R dBFS -27.36 -27.36
+Defeat L / R dBFS -28.55 -28.55

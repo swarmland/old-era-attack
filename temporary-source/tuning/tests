@@ -1,0 +1,51 @@
+func siege_supply():
+ var m=Match.new()
+ var f=m.crowns[0].fort
+ var foe=m.crowns[1].fort
+ var palace=m.u[foe.keep]
+ var gate=m.u[foe.gate]
+ var engine=m.spawn("siege",0,F.point(1,69.))
+ m.hurt(engine,palace,100.)
+ check(gate.hp==gate.cap and palace.hp==palace.cap,"Locked siege cannot bypass development through gate diversion")
+ f.ready=true
+ m.hurt(engine,palace,100.)
+ check(gate.hp==gate.cap-40. and palace.hp==palace.cap-60.,"Gate absorbs forty percent of a siege hit")
+ gate.hp=12.
+ m.hurt(engine,palace,100.)
+ check(gate.hp==0. and palace.hp==palace.cap-148.,"Breach spills excess damage into the keep")
+ m.hurt(engine,palace,100.)
+ check(palace.hp==palace.cap-248.,"Exposed keep takes full damage")
+ m=Match.new()
+ f=m.crowns[0].fort
+ f.ready=true
+ f.opened=0.
+ m.spawn("armory",0,Vector2(-82,-18))
+ m.spawn("academy",0,Vector2(-86,14))
+ var start=m.serial
+ F.develop(m,0)
+ check(m.serial==start and f.next_engine==0.,"Waves wait for a supply claim")
+ var sites=[]
+ for site in m.u.values():
+  if site.get("rich",false): sites.append(site)
+ for i in 4:
+  F.harvest(m,{t=0},sites[i],12)
+  F.develop(m,0)
+  check(F.engine_health(f,0.)==[2240.,2720.,3200.,3200.][i],"Deployment health at %d claims"%(i+1))
+ var first=m.u[start]
+ check(first.cap==2240. and first.hp==first.cap,"Later captures do not buff a deployed engine")
+ m.clock=F.WAVE
+ F.develop(m,0)
+ check(m.u[start+1].cap==3950.,"Next wave uses current supply and elapsed time")
+ m.clock=2.*F.WAVE
+ F.develop(m,0)
+ check(m.serial==start+2,"Expired supply stops the next deployment")
+ F.harvest(m,{t=0},sites[0],12)
+ F.develop(m,0)
+ check(m.serial==start+3 and f.next_engine==m.clock+F.WAVE,"Recapture resumes one wave without banking missed waves")
+ check(F.engine_health(f,4000.)==6720.,"Late royal engine health has a supply-adjusted ceiling")
+ for seconds in [0.,299.,300.,1200.,2400.]:
+  m=Match.new()
+  m.clock=seconds
+  m.hurt(m.u[0],m.u[5],999.)
+  check(m.u[5].respawn==[8.,8.,10.,16.,18.][[0.,299.,300.,1200.,2400.].find(seconds)],"Respawn delay at %ds"%seconds)
+

@@ -1,0 +1,6 @@
+from pathlib import Path as P
+exec(P('shadePages.py').read_text().split("page('shade'")[0])
+page('bend367','River surface and banks','Drag the divider to compare the river from the same position. The reviewers saw both crossings in all three views. The spring is an extra check.',[(368,'Wet rock and foam'),(367,'Crossing ripples')],[('bend','Bend'),('ford','Ford'),('pool','Spring')],'The current now breaks up the long wave bands. A weaker set of ripples crosses the stream at an angle. Foam gathers in patches where the water meets the bank. 368 also brightens foam from overhead and narrows the damp edge on the low stones. Inspect the gravel and reed reflections from first person. <a href="balance366.html">Compare marching poses</a>.','bendAB','brook','left=366,a=right===367?right:left')
+p=P('bend367.html')
+p.write_text(p.read_text().replace("el('note').textContent='The reviewers saw A ('+a+') and B ('+b+').';", """el('note').textContent=phase==='pool'?'Additional test view outside the blind comparison.':'The reviewers saw A ('+a+') and B ('+b+').';"""))
+P('testBank.cjs').write_text(P('testShade.cjs').read_text().replace("['shade',54],['ward',30],['index',64]","['balance366',27],['bend367',27],['through367',72]").replace('[350,352','[362,350,352'))

@@ -1,0 +1,105 @@
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D noise_map : repeat_enable,filter_linear_mipmap;
+uniform sampler2D soil_diff : repeat_enable,filter_linear_mipmap_anisotropic;
+uniform sampler2D soil_nor_gl : repeat_enable,filter_linear_mipmap;
+varying vec3 ground;
+varying float hot;
+varying float salt;
+varying float layer;
+varying vec3 soil;
+// Linear interpolation between the actual two radial bands of the cut.
+float cavity(float r){
+ return .079-.037*clamp(r/.21,0.,1.)-.042*clamp((r-.21)/.18,0.,1.);
+}
+void vertex(){
+ float age=INSTANCE_CUSTOM.x;
+ float angle=TAU*INSTANCE_CUSTOM.y;
+ mat2 rot=mat2(vec2(cos(angle),sin(angle)),vec2(-sin(angle),cos(angle)));
+ float seconds=INSTANCE_CUSTOM.w;
+ float settle=1.-smoothstep(.42+UV2.y*.18,1.,age);
+ salt=UV2.y;
+ layer=UV2.x;
+ soil=VERTEX;
+ float scale=length(MODEL_MATRIX[0].xyz);
+ float form=smoothstep(.24,.46,seconds)*(1.-smoothstep(.57,.94,age));
+ if(layer>5.5){
+  float r=length(soil.xz);
+  float depth=cavity(r)*form;
+  VERTEX.y=(-.042+.001*smoothstep(.34,.39,r))/scale-depth;
+  NORMAL=normalize(vec3(-soil.x*.83*form,1.,-soil.z*.83*form));
+  hot=1.-smoothstep(.68,4.6,seconds);
+  if(INSTANCE_CUSTOM.z<.5) VERTEX=vec3(0.);
+ }else if(layer>=2.){
+  float lift=smoothstep(.0,.28,seconds)*(1.-smoothstep(.5,1.,age));
+  // Break up the lip with low saddles where the turf tore away.
+  float breach=smoothstep(.19,.86,sin(soil.z*13.+soil.x*7.)*.62+.45*sin(soil.x*22.-soil.z*5.));
+  VERTEX.y=mix(-.059,min(VERTEX.y,VERTEX.y*mix(.66,.18,breach))-.012*breach,lift);
+  VERTEX.xz=rot*VERTEX.xz;
+  hot=(1.-smoothstep(.27,3.72,seconds))*step(.51,salt);
+ }else{
+  float t=clamp((seconds-.12*salt)/(.32+.55*layer),0.,1.);
+  vec2 origin=UV*t*(1.+.33*salt*(1.-t));
+  VERTEX.xz=rot*(origin+(VERTEX.xz-UV)*settle*.58);
+  VERTEX.y=(VERTEX.y*.59+(.41+.58*layer+.56*salt)*t*(1.-t))*settle-.02;
+  VERTEX.y-=.16*(1.-smoothstep(.0,.09,t));
+  if(length(UV)<.39){
+   VERTEX.y+=(.02-.042/scale-cavity(length(VERTEX.xz))*form)*t;
+   if(INSTANCE_CUSTOM.z<.5) VERTEX=vec3(0.);
+  }
+  hot=(1.-smoothstep(.42,2.95,seconds))*step(.59,layer);
+ }
+ if(layer<5.5) NORMAL.xz=rot*NORMAL.xz;
+ if(COLOR.a>.001){
+  float heading=(COLOR.b-.5)*TAU;
+  vec2 axis=vec2(cos(heading),sin(heading));
+  vec2 delta=VERTEX.xz*scale-(COLOR.rg-.5)*10.;
+  float gap=length(delta-axis*clamp(dot(delta,axis),-.84,.84));
+  float pressure=COLOR.a*(1.-smoothstep(.46,1.04,gap));
+  // Loose material fills the gap below the resting flank.
+  float rested=layer>=2.?1.:smoothstep(.42,.89,seconds);
+  float seat=layer>5.5?-.043/scale:min(VERTEX.y,-.039/scale);
+  VERTEX.y=mix(VERTEX.y,seat,pressure*rested);
+ }
+ ground=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+}
+void fragment(){
+ // Sample in metres, including across the seam between the bank and
+ // bowl. Tilt the sampling plane slightly to keep striations on cuts.
+ vec2 uv=ground.xz*.51+ground.y*vec2(.19,-.26);
+ vec3 earth=texture(soil_diff,uv).rgb;
+ vec2 grit=texture(soil_nor_gl,uv).rg*2.-1.;
+ float grain=dot(earth,vec3(.31,.57,.12));
+ float vein=texture(noise_map,uv*.37).r;
+ float fleck=texture(noise_map,uv*1.59).r;
+ float dust=smoothstep(.32,.69,vein+.33*(fleck-.5)+.34*(grain-.38));
+ vec3 coal=mix(vec3(.047,.038,.034),vec3(.255,.244,.226),dust);
+ vec3 ash=coal*(.47+1.22*grain+.23*(fleck-.5));
+ vec3 dirt=earth*vec3(.66,.49,.4)*(.66+.53*vein);
+ // Clusters of coals glow through breaks in a cooler crust. Broad
+ // variations remain readable after the finest pores mip out.
+ float broken=abs(vein-.49+.13*(fleck-.5)+.15*grit.x);
+ float seam=1.-smoothstep(.008,.052,broken);
+ float exposed=smoothstep(.43,.68,fleck-.23*grit.y);
+ float ember=exposed*(seam+.16*smoothstep(.56,.71,vein));
+ float pulse=.87+.13*sin(TIME*5.+37.*vein+13.*fleck);
+ float bed=smoothstep(.42,.6,vein)*smoothstep(.36,.59,fleck);
+ vec3 glow=hot*pulse*(ember*vec3(4.1,1.12,.09)+bed*vec3(.88,.106,.007));
+ if(layer>5.5){
+  float r=length(soil.xz);
+  float occlusion=1.-.62*smoothstep(.2,.38,r);
+  ALBEDO=ash*occlusion;
+  EMISSION=glow;
+ }else if(layer>=2.){
+  float top=smoothstep(-.013,.09,soil.y+.078*(fleck-.5));
+  float torn=top*(layer<2.5?.22:.93);
+  ALBEDO=mix(ash,dirt,torn)*(.71+.38*top);
+  EMISSION=glow*(1.-.81*top);
+ }else{
+  ALBEDO=mix(dirt,ash,salt*.75)*(.62+.63*salt);
+  EMISSION=.61*glow;
+ }
+ vec3 relief=mat3(VIEW_MATRIX)*vec3(grit.x,0.,-grit.y);
+ NORMAL=normalize(NORMAL+.88*(relief-dot(relief,NORMAL)*NORMAL));
+ ROUGHNESS=.96;
+}

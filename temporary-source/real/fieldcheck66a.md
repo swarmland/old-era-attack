@@ -1,0 +1,16 @@
+**Photographic Realism**
+The overhead terrain looks convincingly naturalistic: weathered cobblestones, worn dirt ruts, mottled grass, and consistent low-angle sunlight casting crisp upper-right shadows across trees, rocks, and actors. Realism is undercut by flat neon-cyan world overlays (selection rings, dashed path, AoE circle in [windup.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/fieldcheck66a/windup.png)), stacked unit silhouettes, and a slightly pasted crater edge.
+
+**Scores (out of 10)**
+- **Weight and grounding: 7/10** — Long directional and contact shadows anchor the king on cobbles, wizard, cavalry, and trees, but soldiers bunching straight through the crater and corpses ([fight.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/fieldcheck66a/fight.png)) weaken physical mass.
+- **Visible hit feedback: 7/10** — Fiery streak ([windup.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/fieldcheck66a/windup.png)), bright flash with warm terrain light bounce ([burst.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/fieldcheck66a/burst.png)), flame plume ([reaction.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/fieldcheck66a/reaction.png)), dropping red bars, and collapsing enemies including the prone archer right of the crater ([recover.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/fieldcheck66a/recover.png)) read clearly; melee recoil poses are obscured inside the cluster.
+- **Sustained impact marks: 8/10** — From [brace.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/fieldcheck66a/brace.png) to [end.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/fieldcheck66a/end.png), the charred crater, fading embers, smoke wisps, nearby dark-red splatters, and corpses persist well, though the rim looks slightly stamped and undisturbed when crossed.
+- **Readable orders: 8/10** — Cyan rings, dashed path to `>>` ([start.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/fieldcheck66a/start.png)–[clash.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/fieldcheck66a/clash.png)), and HUD shifting from `Marching` to `Holding` ([end.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/fieldcheck66a/end.png)) are clear, though overlapping rings clutter the blast and the wizard shows no order.
+- **Visible footfalls: 1/10** — Across nine frames of marching infantry, cavalry, and the walking wizard over dirt, grass, and ash, zero footprints, hoofprints, dust puffs, or turf disturbance appear.
+
+**Cannot Be Established by Stills**
+Animation fluidity, foot-plant lock versus sliding, hit-stop, camera shake, knockback trajectories, smoke speed, audio, and transient sub-frame step puffs or sparks between timestamps remain unknown.
+
+**Two Highest-Impact Recommendations**
+1. **Add subtle footfall cues:** Emit light boot/hoof dust on dirt ruts and brief ash tracks when units cross craters ([fight.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/fieldcheck66a/fight.png)–[clash.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/fieldcheck66a/clash.png)).
+2. **Soften overlays and de-cluster formations:** Feather the crater rim into terrain normals, space soldiers around corpses so rings don't overlap, and mute the flat cyan AoE ring and path.

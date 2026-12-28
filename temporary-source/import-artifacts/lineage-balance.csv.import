@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://crdyja1mym3wt"
+
+[deps]
+
+files=["res://lineage-balance.role.translation", "res://lineage-balance.lineage.translation", "res://lineage-balance.lineage.translation", "res://lineage-balance.level.translation", "res://lineage-balance.swapped.translation", "res://lineage-balance.previous.translation", "res://lineage-balance.previous.translation", "res://lineage-balance.current.translation", "res://lineage-balance.current.translation"]
+
+source_file="res://lineage-balance.csv"
+dest_files=["res://lineage-balance.role.translation", "res://lineage-balance.lineage.translation", "res://lineage-balance.lineage.translation", "res://lineage-balance.level.translation", "res://lineage-balance.swapped.translation", "res://lineage-balance.previous.translation", "res://lineage-balance.previous.translation", "res://lineage-balance.current.translation", "res://lineage-balance.current.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

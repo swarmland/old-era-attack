@@ -1,0 +1,48 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Three wins move the shrine to open ground toward rival 1
+PASS Central ford returns after side shrine
+PASS Three wins move the shrine to open ground toward rival 0
+PASS Central ford returns after side shrine
+PASS Revival speeds the journey from home
+PASS Taking damage cancels travel speed
+PASS Travel speed expires
+PASS Travel speed ends before reaching the far side
+PASS Firing cancels travel speed
+PASS A second gather command preserves the first manual route
+PASS No tonic before four items
+PASS Brief shop transition protects against double clicks
+PASS One timed choice and one charge per cooldown
+PASS Ember boosts damage to units
+PASS No bonus against palace
+PASS Effect expires before cooldown
+PASS Server rejects overspending
+PASS Cooldown ends cleanly
+PASS No tonic before four items
+PASS Brief shop transition protects against double clicks
+PASS One timed choice and one charge per cooldown
+PASS Oak reduces incoming damage
+PASS Effect expires before cooldown
+PASS Server rejects overspending
+PASS Cooldown ends cleanly
+PASS No tonic before four items
+PASS Brief shop transition protects against double clicks
+PASS One timed choice and one charge per cooldown
+PASS Gale improves movement
+PASS Effect expires before cooldown
+PASS Server rejects overspending
+PASS Cooldown ends cleanly
+PASS King retains the RTS command set
+PASS Live JSON orders pass validation
+PASS Player input cannot inject an army order through a skill
+PASS Shooter crosses the initial mainland waypoint without oscillating
+ERROR: All allied roles occupy player slots and receive orders
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://test_squad.gd:9)
+       [1] agent_input (res://test_squad.gd:119)
+       [2] _initialize (res://test_squad.gd:53)
+PASS Agent saves for the requested weapon while using the pistol
+PASS Agent equips its requested weapon once affordable

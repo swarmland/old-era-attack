@@ -1,0 +1,43 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS Walls cannot be farmed for rewards
+PASS Five troops per level
+PASS Trained soldiers pay full personal and city gold
+PASS Warrior Strength adds five percent of base power
+ERROR: Wizard level and Strength each grant seven percent
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://test_balance.gd:9)
+       [1] _init (res://test_balance.gd:26)
+PASS Early Wizard durability converges at level ten
+PASS Levels and talents stop at thirty
+PASS Fortitude adds 260 health
+PASS Level cap preserves gold income
+PASS Temporary infantry pay half gold and XP
+PASS King sends both halves of a summon reward to the city
+PASS Shrine treants grant reduced gold and no Shooter XP
+PASS Bounty after 1 consecutive hero kills
+PASS Bounty after 2 consecutive hero kills
+PASS Bounty after 3 consecutive hero kills
+PASS Bounty after 4 consecutive hero kills
+PASS Bounty after 5 consecutive hero kills
+PASS Shutdown pays once and resets
+PASS Repeated damage to a corpse does not pay
+PASS Repeated gear pays diminishing returns and respects slots
+PASS Distant Shooter damage against buildings reduced
+PASS Close Shooter damage against buildings reduced less
+PASS Other heroes keep normal building damage
+PASS Bots pay the same prices
+PASS Bots preserve a disconnected player's build
+PASS Orc protection is directional
+PASS Shield does not steal health
+PASS Bot can tune with 400 gold and still afford a refill
+PASS Wizard bot finds an off-axis tree
+PASS Warrior 0 reaches the first ford before capture opens
+PASS Warrior 4 reaches the first ford before capture opens
+PASS Early arrival grants no capture progress
+PASS Opening shrine rotation respects player control
+PASS Bot King holds while palace stands
+PASS Both Kings remain in their castles
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)

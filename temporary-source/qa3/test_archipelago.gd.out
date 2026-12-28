@@ -1,0 +1,153 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Six transports available for course checks
+PASS Separate berths near the selected fleet destination (-500.0, -390.0)
+PASS Separate berths near the selected fleet destination (-462.0, -306.0)
+PASS Separate berths near the selected fleet destination (-570.0, -414.0)
+PASS Separate berths near the selected fleet destination (-570.0, 414.0)
+PASS Separate berths near the selected fleet destination (570.0, -414.0)
+PASS Separate berths near the selected fleet destination (570.0, 414.0)
+PASS Camera clipping spans at most 24 m per edge
+PASS Subdivided islands preserve the exact playable area
+PASS Camera clipping spans at most 24 m per edge
+PASS Continuous coverage across the sheet
+PASS Camera clipping spans at most 24 m per edge
+PASS Continuous coverage across the sheet
+PASS Six landmasses retain the expanded headlands within one percent
+PASS Continental dragon and northwest island
+PASS Open channel at (-218.0, 53.0)
+PASS Open channel at (-25.0, -81.0)
+PASS Open channel at (-108.0, -138.0)
+PASS Open channel at (120.0, -178.0)
+PASS Trail stays on land from (-369.0, 241.0)
+PASS Trail stays on land from (-218.0, 157.0)
+PASS Trail stays on land from (379.0, -206.0)
+PASS Trail stays on land from (226.0, -69.0)
+PASS Trail stays on land from (-425.0, 181.0)
+PASS Trail stays on land from (-449.0, 29.0)
+PASS Trail stays on land from (374.0, -247.0)
+PASS Trail stays on land from (214.0, -307.0)
+PASS Trail stays on land from (-370.0, -19.0)
+PASS Trail stays on land from (-147.0, 64.0)
+PASS Trail stays on land from (115.0, -276.0)
+PASS Trail stays on land from (91.0, -77.0)
+PASS Trail stays on land from (-339.0, -310.0)
+PASS Trail stays on land from (-79.0, 0.0)
+PASS Trail stays on land from (-401.0, 240.0)
+PASS Trail stays on land from (-388.0, 240.0)
+PASS Trail stays on land from (401.0, -240.0)
+PASS Trail stays on land from (387.0, -240.0)
+PASS Trail stays on land from (-449.0, 29.0)
+PASS Trail stays on land from (-449.0, -11.0)
+PASS Trail stays on land from (-430.0, -26.0)
+PASS Trail stays on land from (-370.0, -19.0)
+PASS Trail stays on land from (-48.0, -301.0)
+PASS Trail stays on land from (106.0, -303.0)
+PASS Trail stays on land from (-339.0, -310.0)
+PASS Trail stays on land from (-416.0, -314.0)
+PASS Trail stays on land from (-440.0, -331.0)
+PASS Trail stays on land from (-218.0, 157.0)
+PASS Trail stays on land from (-147.0, 64.0)
+PASS Trail stays on land from (-79.0, 0.0)
+PASS Trail stays on land from (226.0, -69.0)
+PASS Trail stays on land from (91.0, -77.0)
+PASS Trail stays on land from (-165.0, 144.0)
+PASS Trail stays on land from (41.0, 132.0)
+PASS Trail stays on land from (80.0, 125.0)
+PASS Trail stays on land from (243.0, 78.0)
+PASS Trail stays on land from (284.0, 75.0)
+PASS Trail stays on land from (86.0, -34.0)
+PASS Renderable coastline for Crownlands
+PASS Renderable coastline for Tide
+PASS Tide to Crownlands has 51.0 m of open water
+PASS Renderable coastline for Ember
+PASS Ember to Crownlands has 60.1 m of open water
+PASS Ember to Tide has 745.9 m of open water
+PASS Renderable coastline for Westwatch
+PASS Westwatch to Crownlands has 55.8 m of open water
+PASS Westwatch to Tide has 52.4 m of open water
+PASS Westwatch to Ember has 627.1 m of open water
+PASS Renderable coastline for Northreach
+PASS Northreach to Crownlands has 54.0 m of open water
+PASS Northreach to Tide has 519.8 m of open water
+PASS Northreach to Ember has 57.4 m of open water
+PASS Northreach to Westwatch has 309.0 m of open water
+PASS Renderable coastline for Eldergold
+PASS Eldergold to Crownlands has 58.7 m of open water
+PASS Eldergold to Tide has 353.3 m of open water
+PASS Eldergold to Ember has 536.5 m of open water
+PASS Eldergold to Westwatch has 123.4 m of open water
+PASS Eldergold to Northreach has 153.1 m of open water
+PASS Both abutments connect to fast trails
+PASS Short defended crossing 68 m
+PASS Ships can sail across the centreline under each deck
+PASS Guarded continuous crossing 1 to 0
+PASS Both abutments connect to fast trails
+PASS Short defended crossing 72 m
+PASS Ships can sail across the centreline under each deck
+PASS Guarded continuous crossing 2 to 0
+PASS Both abutments connect to fast trails
+PASS Short defended crossing 70 m
+PASS Ships can sail across the centreline under each deck
+PASS Guarded continuous crossing 1 to 3
+PASS Both abutments connect to fast trails
+PASS Short defended crossing 71 m
+PASS Ships can sail across the centreline under each deck
+PASS Guarded continuous crossing 2 to 4
+PASS Both abutments connect to fast trails
+PASS Short defended crossing 73 m
+PASS Ships can sail across the centreline under each deck
+PASS Guarded continuous crossing 3 to 0
+PASS Both abutments connect to fast trails
+PASS Short defended crossing 70 m
+PASS Ships can sail across the centreline under each deck
+PASS Guarded continuous crossing 4 to 0
+PASS Both abutments connect to fast trails
+PASS Short defended crossing 76 m
+PASS Ships can sail across the centreline under each deck
+PASS Guarded continuous crossing 5 to 0
+PASS Each capital and each independent mainland route
+PASS Opposite resource island remains reachable for Tide
+PASS No direct land route from Tide to Northreach
+PASS Level two cannot research shipbuilding
+PASS Only the King can give naval orders
+PASS Research and two hulls charged once
+PASS Launch at separate sea berths
+PASS Embark troops on home soil
+PASS Boarding preserves census and removes targets
+PASS Warship targets enemy vessel
+PASS Fleet splits along the landing shore
+PASS A second transport cannot reboard troops in the same order
+PASS Sea-only voyage and landing on Eldergold
+PASS Landed troops discard the march to their original dock
+PASS Trained siege takes the whole deck
+PASS Archer stays ashore and crew counts once
+PASS Sea route to Ember flank in 114.7 s
+PASS Landing on hostile coast
+PASS Landing bypasses towers outside the castle
+PASS Naval landing preserves development requirements
+PASS Developed kingdoms can siege from a beachhead
+PASS Landed siege reaches the keep and gate protection still applies
+PASS Opposite resource island remains reachable for Ember
+PASS No direct land route from Ember to Westwatch
+PASS Level two cannot research shipbuilding
+PASS Only the King can give naval orders
+PASS Research and two hulls charged once
+PASS Launch at separate sea berths
+PASS Embark troops on home soil
+PASS Boarding preserves census and removes targets
+PASS Warship targets enemy vessel
+PASS Fleet splits along the landing shore
+PASS A second transport cannot reboard troops in the same order
+PASS Sea-only voyage and landing on Eldergold
+PASS Landed troops discard the march to their original dock
+PASS Trained siege takes the whole deck
+PASS Archer stays ashore and crew counts once
+PASS Sea route to Tide flank in 113.8 s
+PASS Landing on hostile coast
+PASS Landing bypasses towers outside the castle
+PASS Naval landing preserves development requirements
+PASS Developed kingdoms can siege from a beachhead
+PASS Landed siege reaches the keep and gate protection still applies

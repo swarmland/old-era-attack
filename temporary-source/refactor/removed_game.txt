@@ -1,0 +1,413 @@
+func tutorial_input(e):
+ if options or roster or sim.winner>=0: return false
+ if comms.inspecting:
+  if e is InputEventMouseMotion: tutorial.inspect(hud,e.position)
+  if e is InputEventKey and e.keycode==KEY_ESCAPE: tutorial.inspected=false
+  if e is InputEventKey and e.keycode==KEY_F1 and not e.pressed and tutorial.step==Tutorial.INSPECT and tutorial.inspected:
+   tutorial.step=Tutorial.MOVE
+  return false
+ if comms.busy(): return false
+ if e is InputEventKey and e.pressed and not e.echo:
+  if e.keycode==KEY_H or (tutorial.step==Tutorial.DONE and e.keycode in [KEY_ENTER,KEY_KP_ENTER]):
+   tutorial=null
+   if hud.atlas.expanded: set_map(false)
+   return true
+  if e.keycode==KEY_N and tutorial.step<Tutorial.DONE:
+   tutorial.skipped+=1
+   if tutorial.step<=Tutorial.WATER: tutorial.step=Tutorial.INSPECT
+   else: tutorial.step+=1
+   if hud.atlas.expanded: set_map(false)
+   focus_lesson()
+   return true
+  if e.keycode==KEY_SPACE and tutorial.step==Tutorial.SPECIAL and player_role==Roster.KING:
+   focus_lesson()
+   return true
+ return false
+
+func map_input(e):
+ var atlas=hud.atlas
+ if atlas.expanded or eagle or not Roster.mouse_look(player_role):
+  if e is InputEventMouseMotion and dragging_map:
+   look_at_map(atlas.unproject(e.position))
+   return true
+  if e is InputEventMouseButton and e.pressed:
+   if eagle and not atlas.expanded and e.button_index==MOUSE_BUTTON_LEFT:
+    if hud.objective_rect.has_point(e.position): return hud.sidebar_click(e.position,player_role)
+    var shop=hud.Field.SHOP if hud.focused() else hud.ShooterHUD.SHOP
+    if shop.has_point(e.position):
+     set_build(true)
+     return true
+   var ally=hud.Field.ally_at(hud,e.position)
+   if ally>=0:
+    if e.button_index==1 and sim.u.has(ally): look_at_map(sim.u[ally].p)
+    return true
+   if atlas.expanded:
+    if e.button_index==1 and atlas.toggle_filter(e.position): return true
+    if e.button_index==1 and atlas.switch_rect().has_point(e.position):
+     toggle_water()
+     return true
+    var spring=atlas.spring_at(e.position)
+    if spring:
+     if e.button_index==1 and (eagle or not Roster.mouse_look(player_role)):
+      look_at_map(spring.p)
+      set_map(false)
+     elif e.button_index==2 and player_role==Roster.KING:
+      if squad_ui.ids.size(): squad_ui.context(self,spring.p)
+      else: issue(Cmd.GATHER_ONE,spring.p)
+     elif e.button_index==MOUSE_BUTTON_MIDDLE: rally_at(e.position)
+     return true
+   if atlas.bounds.has_point(e.position):
+    var p=sim.clamp_map(atlas.unproject(e.position))
+    if placement==Cmd.SAIL and e.button_index==2:
+     placement=-1
+    elif placement==Cmd.SAIL and e.button_index==1:
+     issue(Cmd.SAIL,p)
+     placement=-1
+    elif atlas.expanded and e.button_index==MOUSE_BUTTON_MIDDLE:
+     rally_at(e.position)
+    elif player_role==Roster.KING and e.button_index==2:
+     var site=atlas.site_at(e.position) if atlas.expanded else null
+     if squad_ui.ids.size(): squad_ui.context(self,site.p if site else p,e.shift_pressed)
+     elif site: issue(Cmd.GATHER_ONE,site.p)
+     elif (not atlas.expanded or atlas.filter_index<0) and sim.Vale.Isles.walkable(p): issue(Cmd.march(army,e.shift_pressed),p)
+    elif player_role==Roster.KING and e.button_index==1:
+     if atlas.expanded and not atlas.water_view: atlas.pin_site(e.position)
+     focus=p
+     dragging_map=true
+    elif (eagle or Roster.click_hero(player_role)) and e.button_index==1:
+     look_at_map(p)
+     if atlas.expanded: set_map(false)
+     else: dragging_map=true
+    elif Roster.click_hero(player_role) and e.button_index==2:
+     issue(Cmd.MOVE,p)
+    elif player_role==Roster.KING and e.button_index in [4,5]:
+     lens.scroll_map(zoom,e.button_index,Vector2.ZERO)
+    return true
+   if atlas.panel.has_point(e.position) or atlas.expanded:
+    if e.button_index==1 and atlas.dismiss_at(e.position): set_map(not atlas.expanded)
+    return true
+ return false
+
+func pan_input(e):
+ if (eagle or not Roster.mouse_look(player_role)) and not hud.atlas.expanded:
+  if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_MIDDLE:
+   panning=e.pressed
+   return true
+  if panning and e is InputEventMouseMotion:
+   look_at_map(focus+world.point(e.position-e.relative)-world.point(e.position))
+   return true
+ return false
+
+func king_shortcut(e,atlas):
+ if e.keycode in [KEY_T,KEY_N,KEY_Q,KEY_E,KEY_F,KEY_G,KEY_H] or e.alt_pressed: hud.tools.page=hud.tools.CLOSED
+ if e.keycode==KEY_R and not atlas.expanded and not tutorial:
+  squad_ui.start_wall(self)
+  return true
+ if e.keycode==KEY_F2 and not atlas.expanded and not tutorial:
+  hud.city.toggle(self)
+  return true
+ if squad_ui.shortcut(self,e): return true
+ if e.keycode==KEY_Y and not atlas.expanded:
+  placement=Cmd.FARM
+  return true
+ var fleet_keys=[KEY_I,KEY_O,KEY_P,KEY_J,KEY_K,KEY_U]
+ if e.keycode in fleet_keys:
+  if e.keycode==KEY_J and e.shift_pressed: return true
+  if e.keycode==KEY_U: issue(Cmd.REINFORCE,Vector2.ZERO)
+  else: issue(Cmd.SHIPBUILDING+fleet_keys.find(e.keycode))
+  return true
+ if e.keycode==KEY_G:
+  issue(Cmd.AUTO_GATHER,Vector2.ZERO)
+  return true
+ if e.keycode==KEY_F:
+  placement=-1
+  issue(Cmd.HOME_GUARD,Vector2.ZERO)
+  return true
+ if e.keycode==KEY_Q and not atlas.expanded:
+  var pin=hud.pinned_resource(get_viewport().get_mouse_position())
+  issue(Cmd.GATHER_ONE if e.shift_pressed else Cmd.GATHER,pin.p if pin else aim_point())
+  return true
+ if e.keycode==KEY_Q and atlas.expanded:
+  var cursor=get_viewport().get_mouse_position()
+  var spring=atlas.spring_at(cursor)
+  if spring: issue(Cmd.GATHER_ONE if e.shift_pressed else Cmd.GATHER,spring.p)
+  elif atlas.bounds.has_point(cursor):
+   var site=atlas.site_at(cursor)
+   if site: issue(Cmd.GATHER_ONE if e.shift_pressed else Cmd.GATHER,site.p)
+   elif atlas.filter_index<0: issue(Cmd.GATHER_ONE if e.shift_pressed else Cmd.GATHER,atlas.unproject(cursor))
+  return true
+ if e.keycode==KEY_T:
+  army=(army+1)%4
+  return true
+ if e.keycode==KEY_E:
+  if not atlas.expanded or atlas.bounds.has_point(get_viewport().get_mouse_position()):
+   issue(Cmd.march(army,e.shift_pressed))
+  return true
+ return false
+
+func _unhandled_input(e):
+ if leaving: return
+ if away_slot>=0 or remove_peer!=0 or (lobby.staging and confirm_leave):
+  if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT: hud.click(e.position)
+  elif e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE:
+   remove_peer=0
+   confirm_leave=false
+   hud.buttons.clear()
+  return
+ if lobby.staging or matcher.visible():
+  if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT: hud.click(e.position)
+  elif e is InputEventKey and e.pressed and not e.echo:
+   if e.keycode==KEY_ESCAPE: leave_match(true)
+   elif matcher.visible(): hud.LobbyHUD.picker_key(self,e.keycode)
+  return
+ if stroke.size():
+  if me<0 or not active_input() or sim.u[me].hp<=0 or (e is InputEventKey and e.keycode==KEY_ESCAPE):
+   stroke.clear()
+  elif e is InputEventMouseMotion:
+   var point=sim.clamp_map(world.point(e.position))
+   if stroke[-1].distance_to(point)>=.55:
+    if player_role==Roster.WIZARD and stroke.size()==Match.Warrior.SAMPLES:
+     # Preserve the whole boundary during long, high-frequency mouse strokes.
+     var compact=PackedVector2Array()
+     for i in range(0,stroke.size(),2): compact.append(stroke[i])
+     stroke=compact
+    if stroke.size()<Match.Warrior.SAMPLES: stroke.append(point)
+  elif e is InputEventKey and e.keycode==KEY_E and not e.pressed:
+   var path=stroke
+   stroke=PackedVector2Array()
+   issue(Cmd.SECONDARY,path[-1],path)
+   return
+ if tutorial and tutorial_input(e): return
+ if comms.handle(e) or votes.key(e): return
+ if e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_F8:
+  toggle_graphics()
+  return
+ if e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_ESCAPE:
+  if build_open: set_build(false)
+  elif confirm_leave: confirm_leave=false
+  elif options: set_options(false)
+  elif roster: set_roster(false)
+  elif hud.atlas.expanded: set_map(false)
+  elif hud.city.opened: hud.city.opened=false
+  elif hud.tools.page!=hud.tools.CLOSED: hud.tools.page=hud.tools.CLOSED
+  elif eagle: set_eagle(false)
+  elif placement>=0: placement=-1
+  elif player_role==Roster.KING and squad_ui.ids.size(): squad_ui.clear()
+  elif me>=0 and sim.winner<0: set_options(true)
+  elif mode!="menu": leave_match()
+  elif hud.customizing: hud.customizing=false
+  return
+ if me<0 or options:
+  if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT: hud.click(e.position)
+  elif e is InputEventKey and e.pressed and not e.echo and mode=="menu" and not address.has_focus():
+   hud.Welcome.key(hud,e.keycode)
+  return
+ if sim.winner>=0:
+  if e is InputEventMouseButton and e.pressed and e.button_index==1: hud.click(e.position)
+  return
+ if build_open and not (e is InputEventKey and e.keycode in [KEY_K,KEY_TAB,KEY_M]):
+  if e is InputEventKey and e.pressed and not e.echo:
+   if player_role==Roster.SHOOTER: hud.ShooterHUD.key(hud,e.keycode)
+   elif Roster.click_hero(player_role): hud.Build.key(hud,e)
+  if e is InputEventMouseButton and e.pressed and e.button_index==1:
+   if player_role==Roster.SHOOTER: hud.ShooterHUD.click(hud,e.position)
+   else: hud.Build.click(hud,e.position)
+  return
+ if e is InputEventKey and e.pressed and not e.echo:
+  if e.keycode==KEY_F7:
+   hud.compact=not hud.compact
+   return
+  if e.keycode==KEY_TAB:
+   set_roster(not roster)
+   return
+  if e.keycode==KEY_K and player_role!=Roster.KING and not roster and not tutorial_paused():
+   if hud.atlas.expanded: set_map(false)
+   set_build(not build_open)
+   return
+  if e.keycode==KEY_F and player_role==Roster.SHOOTER and not roster and not tutorial_paused():
+   if hud.atlas.expanded: set_map(false)
+   set_eagle(not eagle)
+   return
+  if e.keycode==KEY_Z and (player_role!=Roster.SHOOTER or e.shift_pressed or hud.atlas.expanded) and not roster and not tutorial_paused():
+   if hud.atlas.expanded: rally_at(hud.get_local_mouse_position())
+   elif placement<0: issue(Cmd.RALLY,aim_point())
+   return
+  if e.keycode==KEY_V:
+   if hud.atlas.expanded:
+    rally_at(hud.get_local_mouse_position())
+   else: issue(Cmd.BACKUP,Vector2.ZERO)
+   return
+  if e.keycode==KEY_M: roster=false
+ if roster:
+  if e is InputEventMouseButton and e.pressed and e.button_index==1: hud.click(e.position)
+  return
+ if e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_M:
+  set_map(not hud.atlas.expanded)
+  return
+ if e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_L and (not tutorial_paused() or tutorial.step==Tutorial.WATER):
+  toggle_water()
+  return
+ if tutorial_paused():
+  if e is InputEventMouseButton and e.pressed and e.button_index==1:
+   if hud.atlas.expanded and hud.atlas.switch_rect().has_point(e.position): toggle_water()
+   elif hud.atlas.panel.has_point(e.position) and hud.atlas.dismiss_at(e.position): set_map(not hud.atlas.expanded)
+  return
+ if (not hud.atlas.expanded and not hud.focused() and not Roster.mouse_look(player_role)
+  and e is InputEventMouseButton and e.button_index==1 and e.pressed and hud.SHORTCUTS.has_point(e.position)):
+  if hud.CHAT_BUTTON.has_point(e.position): comms.open_chat(e.shift_pressed)
+  elif e.position.x>=hud.CHAT_BUTTON.end.x: set_options(true)
+  else: set_roster(true)
+  return
+ if e is InputEventMouseButton and not e.pressed and e.button_index==1:
+  dragging_map=false
+  suppress_fire=false
+ if player_role==Roster.KING and squad_ui.input(self,e): return
+ if pan_input(e) or map_input(e): return
+ var atlas=hud.atlas
+ if player_role==Roster.KING and e is InputEventKey and e.pressed and not e.echo:
+  if king_shortcut(e,atlas): return
+ if atlas.expanded: return
+ if eagle:
+  if e is InputEventMouseButton and e.pressed:
+   if e.button_index==4: hero_zoom=maxf(9.,hero_zoom-2.)
+   if e.button_index==5: hero_zoom=minf(36.,hero_zoom+2.)
+  if e is InputEventKey and e.pressed and e.keycode==KEY_SPACE: focus=sim.u[me].p
+  return
+ if not Roster.mouse_look(player_role) and e is InputEventMouseButton and e.pressed:
+  if field_click(e): return
+ if e is InputEventMouseMotion and Roster.mouse_look(player_role):
+  var rate = .00082 if sim.u[me].scope else .0026
+  yaw-=e.relative.x*rate
+  pitch=clampf(pitch-e.relative.y*rate,-1.25,1.18)
+ if e is InputEventMouseButton and e.pressed:
+  if Roster.click_hero(player_role):
+   match e.button_index:
+    MOUSE_BUTTON_LEFT: issue(Cmd.MOVE,hero_destination(e.position))
+    MOUSE_BUTTON_RIGHT:
+     if player_role==Roster.WARRIOR: issue(Cmd.MOVE,hero_destination(e.position))
+    MOUSE_BUTTON_WHEEL_UP: hero_zoom=maxf(9.,hero_zoom-2.)
+    MOUSE_BUTTON_WHEEL_DOWN: hero_zoom=minf(36.,hero_zoom+2.)
+  if player_role==Roster.SHOOTER:
+   match e.button_index:
+    MOUSE_BUTTON_LEFT: tap_fire=true
+    MOUSE_BUTTON_RIGHT: issue(Cmd.THIRD)
+    MOUSE_BUTTON_WHEEL_DOWN: issue(Cmd.NEXT_WEAPON)
+    MOUSE_BUTTON_WHEEL_UP: issue(Cmd.PREV_WEAPON)
+  if player_role==Roster.KING and e.button_index in [4,5]:
+   # Keep the tile beneath the pointer stationary while zooming on the field.
+   lens.scroll_map(zoom,e.button_index,(world.point(e.position)-focus)/zoom)
+ if e is InputEventKey and e.pressed and not e.echo:
+  if player_role==Roster.SHOOTER:
+   var action=FPS.binding(e.keycode)
+   if action>=0: issue(action)
+  elif player_role==Roster.KING:
+   if e.keycode==KEY_SPACE: focus=sim.u[me].p
+   if e.keycode>=KEY_0 and e.keycode<=KEY_9:
+    hud.production_click(posmod(e.keycode-KEY_1,10))
+  else: hero_key(e)
+
+func hero_key(e):
+ var i = [KEY_Q,KEY_E,KEY_F,KEY_R].find(e.keycode)
+ if i>=0 and e.ctrl_pressed:
+  issue(Cmd.TRAIN_SKILL+i)
+  return
+ if i>=0 and Roster.click_hero(player_role) and not Match.Progress.rank(sim.u[me],i):
+  var a=sim.u[me]
+  var tip="Ultimate requires level 6" if i==3 and a.level<6 else ("Ctrl + "+hud.KEYS[i]+" to learn" if a.points else "Skill not learned   ·   K")
+  sim.note(a,tip)
+  return
+ var trace_blade=player_role==Roster.WARRIOR and not Match.Warrior.front(sim.u[me])
+ var trace_roots=player_role==Roster.WIZARD and not e.shift_pressed and sim.Wizard.Forest.elf(sim.u[me])
+ if i==Cmd.SECONDARY and (trace_blade or trace_roots):
+  stroke=PackedVector2Array([sim.clamp_map(aim_point())])
+  return
+ if i>=0 and e.shift_pressed and player_role==Roster.WIZARD:
+  if i==0: issue(Cmd.MEND if sim.Arcana.human(sim.u[me]) else 0,sim.u[me].p)
+  else: issue(Cmd.FROST+i-1)
+ elif i>=0: issue(i)
+ var j = [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,KEY_9,KEY_0].find(e.keycode)
+ if j>=0 and j<5:
+  placement=-1
+  issue(Cmd.POWER+j)
+ if e.keycode==KEY_G and player_role!=Roster.KING: issue(Cmd.RESCUE,Vector2.ZERO)
+ if e.keycode==KEY_B: issue(Cmd.RECALL)
+ if e.keycode==KEY_SPACE:
+  if player_role==Roster.WIZARD and sim.u[me].spell: issue(Cmd.CANCEL_CAST)
+  else:
+   following=true
+   panning=false
+   dragging_map=false
+   focus=sim.u[me].p
+
+# Resolve a click on a visible figure to its feet. Only the destination
+# crosses the network. The simulation validates visibility and target locks.
+func hero_destination(pixel:Vector2) -> Vector2:
+ var ground=world.point(pixel)
+ var point=ground
+ var best=INF
+ var cam=world.cam
+ for b in sim.u.values():
+  if b.t==side or not sim.active(b) or sim.solid(b): continue
+  if b.p.distance_squared_to(ground)>100. or not world.sight.detects(b): continue
+  var model=world.models.get(b.id)
+  if not model or not model.visible or cam.is_position_behind(model.position): continue
+  var base=model.position
+  var height=1.82*model.scale.y if b.id<Roster.SIZE else 1.65
+  var feet=cam.unproject_position(base)
+  var top=cam.unproject_position(base+Vector3.UP*height)
+  var nearest=Geometry2D.get_closest_point_to_segment(pixel,feet,top)
+  var distance=nearest.distance_squared_to(pixel)
+  var radius=feet.distance_to(cam.unproject_position(base+Vector3.RIGHT*b.r))
+  if distance<best and distance<=radius*radius:
+   best=distance
+   point=b.p
+ return point
+
+func field_click(e:InputEventMouseButton) -> bool:
+ if player_role==Roster.KING:
+  if e.button_index==2 and hud.tools.page!=hud.tools.CLOSED:
+   hud.tools.page=hud.tools.CLOSED
+   return true
+  if e.button_index==2 and placement>=0:
+   placement=-1
+   return true
+  if not tutorial and hud.city.contains(hud,e.position):
+   if e.button_index==1: hud.city.click(hud,e.position)
+   return true
+  if e.button_index==1 and hud.focused() and hud.Field.Command.click(hud,e):
+   hud.tools.page=hud.tools.CLOSED
+   return true
+  if e.button_index==1 and hud.sidebar_click(e.position,player_role): return true
+  if hud.king_panel_at(e.position): return true
+  hud.tools.page=hud.tools.CLOSED
+  var p=world.point(e.position)
+  var pin=hud.pinned_resource(e.position)
+  if pin and placement==Cmd.GATHER: p=pin.p
+  if placement>=0 and e.button_index==1:
+   squad_ui.place(self,p)
+   return true
+  if e.button_index==2:
+   if pin and squad_ui.worker(self): squad_ui.context(self,pin.p)
+   elif squad_ui.ids.size(): squad_ui.context(self,p,e.shift_pressed)
+   elif pin: issue(Cmd.GATHER_ONE,pin.p)
+   else: issue(Cmd.march(army,e.shift_pressed),p)
+   return true
+  if e.button_index==1:
+   squad_ui.pick(self,e)
+   return true
+  return false
+ if hud.action_bounds().has_point(e.position):
+  if e.button_index==1 and Roster.click_hero(player_role):
+   for slot in 4:
+    if hud.skill_box(slot).has_point(e.position) and Match.Progress.can_train(sim.u[me],slot):
+     issue(Cmd.TRAIN_SKILL+slot)
+     return true
+  if e.button_index==1 and hud.layout_button().has_point(e.position): hud.compact=not hud.compact
+  return true
+ if e.button_index==1 and hud.sidebar_click(e.position,player_role): return true
+ if placement>=0 and e.button_index in [1,2]:
+  if e.button_index==1: issue(placement,world.point(e.position))
+  placement=-1
+  return true
+ return false
+

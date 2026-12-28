@@ -1,0 +1,11 @@
+**Scores (Hit Clarity / Realism, out of 10)**
+
+- **First-person** — [Afirst.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/flashcheck107a/Afirst.png) (2/10, 6/10), [Bfirst.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/flashcheck107a/Bfirst.png) (2/10, 6/10): Effectively identical. Four allied soldiers block the impact; only a rearing red-shielded rider and partial helmet peek through while sparks sit near allied feet, obscuring who is hit. Sky, terrain, and cloth look solid, but the stylized pistol clashes and fire lacks smoke or bounce light. **Preferred:** None.
+- **Hero-follow** — [Ahero.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/flashcheck107a/Ahero.png) (5/10, 6/10), [Bhero.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/flashcheck107a/Bhero.png) (5/10, 6/10): Effectively identical. The rearing horse and leaning rider react clearly, but bright flames and haze wash out the red-shielded footman, blurring single vs. multi-target impact. Strong grass and shadows clash with the flat jagged scorch decal, sprite fire, and missing firelight. **Preferred:** None.
+- **Command** — [Aarmy.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/flashcheck107a/Aarmy.png) (3/10, 5/10), [Barmy.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/flashcheck107a/Barmy.png) (4/10, 4/10): `Aarmy` blends the horseman into orange crater clutter with poor hit separation. `Barmy` adds pale bright puffs over the enemy footman and distant right archer, signaling affected units slightly better but blotting tiny silhouettes and looking artificial. **Preferred:** Slight edge to `Aarmy` (cleaner silhouettes/realism).
+
+**Bright debris:** Mostly **obscures** reactions—flames, glowing chunks, and puffs veil the footman (`hero`), swallow the horseman (`command`), and wash out `Barmy`'s small figures; only the horse rearing clear above the fire reads cleanly.
+
+**Top 2 Fixes:**
+1. **Protect struck silhouettes:** Lower flame/debris opacity over torsos, push bright sparks outward, and add localized hit-point/recoil cues.
+2. **Ground VFX:** Soften the jagged scorch decal, add smoke, and cast dynamic orange firelight onto nearby armor and grass.

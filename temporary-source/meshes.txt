@@ -1,0 +1,5 @@
+ for k in data:
+  var material:Material=paint
+  if k in ["maple","tree","grove","autumn"]: material=canopy
+  elif k in FIGHTERS or k in MAGES or k in ["king","shooter","guard","bridge","gold","mountain","golem"]: material=enamel
+  build_meshes(k,data[k],material)

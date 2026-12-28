@@ -1,0 +1,14 @@
+from pathlib import Path
+import subprocess as s,time
+out=Path('../../recordings/vale-5048')
+for i in range(8):
+ base=('ember' if i<4 else 'tide')+'-'+['warrior','shooter','wizard','king'][i%4]
+ src=out/(base+'.mp4')
+ while not src.exists():time.sleep(4)
+ files=[]
+ for t in [0,44,599.8,600.2,1199.8,1200.2,1799.8,1800.2,2199,2399.8,2400.2,2624,2866,2999.8,3000.2,3052]:
+  p=f'{base}-{t}.jpg'
+  s.run(['ffmpeg','-nostdin','-v','error','-threads','2','-ss',str(t),'-i',src,'-frames:v','1','-vf','scale=256:160','-q:v','3','-y',p],check=True)
+  files.append(p)
+ s.run(['magick','montage','-font','/System/Library/Fonts/Supplemental/Arial.ttf',*files,'-tile','4x','-geometry','+1+1',f'check{i}.jpg'],check=True)
+ print('inspected',base,flush=True)

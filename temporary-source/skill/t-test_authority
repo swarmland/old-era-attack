@@ -1,0 +1,68 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Allies receive cast and target
+PASS Fog hides enemy casts
+PASS Visible cast exposes timing only
+PASS Cancellation clears the client cast bar
+PASS Only Wizard can cancel a spell
+PASS Wizard may issue alternate 17
+PASS Non-Wizard cannot issue alternate 17
+PASS Wizard may issue alternate 18
+PASS Non-Wizard cannot issue alternate 18
+PASS Wizard may issue alternate 19
+PASS Non-Wizard cannot issue alternate 19
+PASS Only frames sent to this peer may anchor input
+PASS King cannot send continuous movement
+PASS Reject excess movement
+PASS Click heroes reject continuous movement
+PASS Click heroes accept map destinations
+PASS Click heroes reject continuous movement
+PASS Click heroes accept map destinations
+PASS Reject degenerate aim
+PASS Hero cannot issue construction
+PASS King cannot issue hero purchases
+PASS Mouse-look roles cannot issue overhead movement
+PASS Nonfinite point rejected
+PASS Bound bursts of actions
+PASS Separate continuous input budget
+PASS Budget replenishes
+PASS Tide filtered full snapshot
+PASS Tide hidden actors absent
+PASS Tide no hidden actor secrets
+PASS Tide enemy economy and plans private
+PASS Tide friendly economy retained
+PASS Tide other team notices omitted
+PASS Tide visible hazard without caster tracking
+PASS Tide hidden effects and tracers suppressed
+PASS Tide public scoreboard intact
+PASS Tide projection leaves server unchanged
+PASS Tide entering sight delta
+PASS Tide visible guard reveals only the arc
+PASS Tide expired guard direction stays private
+PASS Tide visible enemy can be rendered
+PASS Tide visible opponents still keep private stats
+PASS Tide leaving sight delta
+PASS Tide fog removes guard state
+PASS Tide fog removes stale actors
+PASS Tide recovery frame preserves fog
+PASS Ember filtered full snapshot
+PASS Ember hidden actors absent
+PASS Ember no hidden actor secrets
+PASS Ember enemy economy and plans private
+PASS Ember friendly economy retained
+PASS Ember other team notices omitted
+PASS Ember visible hazard without caster tracking
+PASS Ember hidden effects and tracers suppressed
+PASS Ember public scoreboard intact
+PASS Ember projection leaves server unchanged
+PASS Ember entering sight delta
+PASS Ember visible guard reveals only the arc
+PASS Ember expired guard direction stays private
+PASS Ember visible enemy can be rendered
+PASS Ember visible opponents still keep private stats
+PASS Ember leaving sight delta
+PASS Ember fog removes guard state
+PASS Ember fog removes stale actors
+PASS Ember recovery frame preserves fog

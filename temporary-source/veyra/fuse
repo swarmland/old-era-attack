@@ -1,0 +1,24 @@
+    def fuse(first,material,voxel,budget):
+        # Weld overlapping muscle volumes in Blender, then smooth away the
+        # voxel grid before simplifying. Keep hard keratin out of this pass.
+        mesh=bpy.data.meshes.new("muscle")
+        mesh.from_pydata(v[first: ],[],[[idx-first for idx in poly] for poly in f[cut:]])
+        obj=bpy.data.objects.new("muscle",mesh)
+        bpy.context.collection.objects.link(obj)
+        bpy.context.view_layer.objects.active=obj
+        mesh.remesh_voxel_size=voxel
+        bpy.ops.object.voxel_remesh()
+        smooth=obj.modifiers.new("Muscle transitions",'SMOOTH')
+        smooth.factor=.91
+        smooth.iterations=7
+        reduce=obj.modifiers.new("Silhouette",'DECIMATE')
+        reduce.ratio=min(1.,budget/(2*len(obj.data.polygons)))
+        evaluated=obj.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+        del v[first:]
+        del f[cut:]
+        del cols[cut:]
+        v.extend(tuple(round(c,4) for c in pt.co) for pt in evaluated.vertices)
+        for poly in evaluated.polygons:
+            face(material,[first+i for i in poly.vertices])
+        bpy.data.objects.remove(obj,do_unlink=True)
+        if not mesh.users: bpy.data.meshes.remove(mesh)

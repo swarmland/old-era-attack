@@ -1,0 +1,63 @@
+func squad(sim,a,y):
+ var x=size.x-358
+ for slot in range(a.t*4,a.t*4+4):
+  if slot==a.id: continue
+  var b=sim.u[slot]
+  var tint=TEAMS[a.t] if b.hp>b.cap*.4 else Color("ff9179")
+  var status=("Player" if sim.humans.has(slot) else "AI")+"  ·  %dm"%roundi(b.p.distance_to(a.p))
+  if b.hp<=0: status="Down %ds"%ceili(b.respawn) if b.respawn>0 else "Fallen"
+  elif b.recall>0: status="Recalling"
+  elif sim.Bots.rally_order(sim,b): status="Rally  ·  %dm"%roundi(b.p.distance_to(a.p))
+  frame(x,y,110,56)
+  label(x+10,y+18,NAMES[b.role],15,IVORY,bold)
+  bar(x+10,y+24,90,4,b.hp/b.cap,tint)
+  label(x+10,y+46,status,14,tint if b.hp<=b.cap*.4 else FAINT,bold)
+  x+=114
+
+func rally_beacon(order,a):
+ var cam=game.world.cam
+ var origin=game.focus if a.role==3 else a.p
+ var dist=origin.distance_to(order.p)
+ if dist<4.: return
+ var target=game.world.pos(order.p,2.6)
+ var center=size*.5
+ var extent=center-Vector2(452,289)
+ var point=cam.unproject_position(target)
+ var color=GOLD
+ if cam.is_position_behind(target) or not Rect2(center-extent,extent*2).has_point(point):
+  var delta=game.world.pos(order.p-origin)
+  var axis=cam.global_basis
+  var dir=Vector2(delta.dot(axis.x),delta.dot(axis.z)).normalized()
+  point=center+dir*minf(extent.x/maxf(.001,absf(dir.x)),extent.y/maxf(.001,absf(dir.y)))
+  var tip=point+dir*minf(90./maxf(.001,absf(dir.x)),22./maxf(.001,absf(dir.y)))
+  var side=dir.orthogonal()*9
+  draw_colored_polygon(PackedVector2Array([tip+dir*14,tip+side,tip+dir*4,tip-side]),color)
+ else:
+  point.y-=42
+  draw_line(point,point+Vector2.DOWN*42,INK,4)
+  diamond(point.x,point.y+42,8,INK)
+  diamond(point.x,point.y+42,5,color)
+ box(point.x-87,point.y-14,174,28,INK)
+ label(point.x,point.y+5,"%s  ·  %dm"%[order.title,roundi(dist)],15,color,bold,true)
+
+func rally_card(sim,order,caller,a,y):
+ var x=size.x-358
+ var left=order.ends-sim.clock
+ frame(x,y,338,64)
+ box(x,y,4,64,GOLD)
+ var icon=Vector2(x+30,y+30)
+ diamond(icon.x,icon.y,19,Color("344252"))
+ if order.camp>=0: atlas.resource(icon,sim.SITES.find(sim.u[order.camp].k),1.45)
+ else: diamond(icon.x,icon.y,8,GOLD)
+ var who="You" if caller==a.id else NAMES[caller%4]
+ label(x+60,y+23,order.title+"   /   "+who,17,IVORY,bold)
+ label(x+303,y+23,"%ds"%ceili(left),16,GOLD,bold,true)
+ var info="Team notified"
+ if order.helper>=0:
+  var b=sim.u[order.helper]
+  var distance=b.p.distance_to(order.p)
+  info=NAMES[b.role]+(" on site" if distance<=8 else "  ·  %dm away"%ceili(distance))
+ if order.worker>=0: info+="   /   Worker queued"
+ label(x+60,y+45,info,14,FAINT,bold)
+ bar(x+60,y+53,262,3,left/(order.ends-order.started),GOLD)
+

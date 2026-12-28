@@ -1,0 +1,29 @@
+Use **F8** or the Graphics button in the hall or pause menu to cycle through the four presets. Ultra is the default. For a low-end machine, double-click **Play Crownfall - Potato.command** or start Godot with `-- potato`. You can also use `-- balanced`, `-- high` or `-- ultra`. Switching to or from Potato reloads textures and can cause a short pause. Settings last until quit.
+
+| Preset | Requested 3D scale | Water reflections | Scenery and shadows | Burst / trail cap |
+| --- | ---: | --- | --- | ---: |
+| Potato | 60% | Simple river material | 256 px surface maps, simplified trees and cliffs, no sun shadows or screen pass | 6 / 12 |
+| Balanced | 82% | 9 screen steps | Single shadow map, fewer plants, no MSAA | 12 / 28 |
+| High | 100% | 17 screen steps | Two shadow cascades, MSAA, brush and drifting leaves | 18 / 44 |
+| Ultra | 100% | 26 screen steps and world-space mountain rays | Longest shadows, fullest canopy detail and particle density | 24 / 64 |
+
+The overlay stays at native resolution. The engine and graphics driver determine the actual internal scale. The river and eight water sources use reflection rays against the visible scene depth on Balanced and above. Ultra additionally marches rays through the same terrain height field that displaces the mountains. This lets the water reflect peaks outside the camera view. Moving characters, buildings and trees can disappear from reflections when offscreen. The technique runs in shaders on the Compatibility renderer without requiring dedicated ray-tracing hardware. The sea at the map edge keeps its own material.
+
+High and Ultra temporarily reduce shadows, foliage, effects and screen samples when slow frames accumulate. Four seconds of frames under 20 ms restores detail. There is no simulation slowdown or automatic texture reload. A distant King camera also switches to lighter trees, a single shadow map and simpler ground cover. Distant soldiers, riders, scouts and archers share animated meshes. Heroes and royal guards keep articulated models. Damage warnings, sight checks and control inputs remain separate from the limits on decorative effects.
+
+### Alpine combat stress test
+
+Run `godot --script benchmark.gd -- storm ultra` and substitute each preset name. The test uses 30 warmup frames and 120 measured frames per camera at 1280 × 800. The King overlooks 64 additional troops with 24 area bursts and 24 trails requested every eight frames. The Wizard stands near the crossing. The benchmark advances the game by a fixed 1/60 second per frame so the time-based quality reduction stays off. It requests VSync off.
+
+| Build | Wizard mean / p95 ms | King mean / p95 ms | King median draws | King median primitives |
+| --- | ---: | ---: | ---: | ---: |
+| Prior Quality | 16.89 / 20.73 | 29.15 / 33.87 | 2,722 | 2,478,543 |
+| Ultra | 16.66 / 17.70 | 20.39 / 28.30 | 1,405 | 995,630 |
+| High | 16.64 / 17.89 | 23.88 / 32.86 | 1,405 | 994,430 |
+| Balanced | 16.31 / 18.27 | 20.99 / 29.90 | 1,405 | 993,758 |
+| Potato | 16.38 / 17.77 | 20.49 / 28.77 | 1,185 | 300,042 |
+
+These are single local runs on an Apple M5 Pro, Godot 4.7.2, OpenGL Compatibility. The prior build used the same effect injection and scene. Timing varies with system load, particularly around 16.7 ms. Potato reduces submitted geometry by about 88% from the previous build in this fight. Its frame rate on actual low-end hardware remains untested.
+
+Run `godot --headless --script test_graphics.gd` to verify burst limits, visibility, quality recovery and simulation independence. Regenerate the mountain data with `python3 art/bake_range.py` using NumPy. The generated field ships with the game.
+

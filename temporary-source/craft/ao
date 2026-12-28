@@ -1,0 +1,27 @@
+def shelter():
+    """Bake short-range sky occlusion once per vertex for static geometry."""
+    from mathutils.bvhtree import BVHTree
+    tree=BVHTree.FromPolygons(v,f)
+    normals=[Vector() for _ in v]
+    for poly in f:
+        a,b,c=(Vector(v[i]) for i in poly[:3])
+        normal=(b-a).cross(c-a).normalized()
+        for i in poly: normals[i]+=normal
+    rays=[]
+    for i in range(28):
+        y=1.-(i+.5)/14
+        r=sqrt(1-y*y)
+        rays.append(Vector((r*cos(i*2.4),y,r*sin(i*2.4))))
+    result=[]
+    for point,n in zip(v,normals,strict=True):
+        n.normalize()
+        origin=Vector(point)+n*.014
+        shade=0.
+        for ray in rays:
+            cosine=n.dot(ray)
+            if cosine<.035: continue
+            distance=tree.ray_cast(origin,ray,.68)[3]
+            if distance is not None: shade+=cosine*(1.-distance/.68)
+        result.append(min(255,round(shade*255/7)))
+    return result
+

@@ -1,0 +1,273 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+Crownfall solo slot 0
+PASS Selected lineage 0 for role 0
+PASS Paused opening for role 0
+PASS Map study
+PASS Closing early keeps map lesson available
+PASS Water study stays paused
+PASS F1 without inspection does not count
+PASS Hovering a skill registers
+PASS Release resumes controls
+PASS Movement
+PASS Blocked action ignored
+PASS First role action
+PASS Second role action
+PASS Special role action
+PASS Rally does not count as an escort
+PASS Backup cooldown does not count
+PASS Escort
+PASS Continue match
+Crownfall solo slot 4
+PASS Selected lineage 1 for role 0
+PASS Paused opening for role 0
+PASS Map study
+PASS Closing early keeps map lesson available
+PASS Water study stays paused
+PASS F1 without inspection does not count
+PASS Hovering a skill registers
+PASS Release resumes controls
+PASS Movement
+PASS Blocked action ignored
+PASS First role action
+PASS Second role action
+PASS Special role action
+PASS Rally does not count as an escort
+PASS Backup cooldown does not count
+PASS Escort
+PASS Continue match
+Crownfall solo slot 0
+PASS Selected lineage 2 for role 0
+PASS Paused opening for role 0
+PASS Map study
+PASS Closing early keeps map lesson available
+PASS Water study stays paused
+PASS F1 without inspection does not count
+PASS Hovering a skill registers
+PASS Release resumes controls
+PASS Movement
+PASS Blocked action ignored
+PASS First role action
+PASS Second role action
+PASS Special role action
+PASS Rally does not count as an escort
+PASS Backup cooldown does not count
+PASS Escort
+PASS Continue match
+Crownfall solo slot 4
+PASS Selected lineage 3 for role 0
+PASS Paused opening for role 0
+PASS Map study
+PASS Closing early keeps map lesson available
+PASS Water study stays paused
+PASS F1 without inspection does not count
+PASS Hovering a skill registers
+PASS Release resumes controls
+PASS Movement
+PASS Blocked action ignored
+PASS First role action
+PASS Second role action
+PASS Special role action
+PASS Rally does not count as an escort
+PASS Backup cooldown does not count
+PASS Escort
+PASS Continue match
+Crownfall solo slot 5
+PASS Selected lineage 0 for role 1
+PASS Paused opening for role 1
+PASS Map study
+PASS Closing early keeps map lesson available
+PASS Water study stays paused
+PASS F1 without inspection does not count
+PASS Hovering a skill registers
+PASS Release resumes controls
+PASS Movement
+PASS Blocked action ignored
+PASS First role action
+PASS Second role action
+PASS Special role action
+PASS Rally does not count as an escort
+PASS Backup cooldown does not count
+PASS Escort
+PASS Continue match
+Crownfall solo slot 1
+PASS Selected lineage 1 for role 1
+PASS Paused opening for role 1
+PASS Map study
+PASS Closing early keeps map lesson available
+PASS Water study stays paused
+PASS F1 without inspection does not count
+PASS Hovering a skill registers
+PASS Release resumes controls
+PASS Movement
+PASS Blocked action ignored
+PASS First role action
+PASS Second role action
+PASS Special role action
+PASS Rally does not count as an escort
+PASS Backup cooldown does not count
+PASS Escort
+PASS Continue match
+Crownfall solo slot 5
+PASS Selected lineage 2 for role 1
+PASS Paused opening for role 1
+PASS Map study
+PASS Closing early keeps map lesson available
+PASS Water study stays paused
+PASS F1 without inspection does not count
+PASS Hovering a skill registers
+PASS Release resumes controls
+PASS Movement
+PASS Blocked action ignored
+PASS First role action
+PASS Second role action
+PASS Special role action
+PASS Rally does not count as an escort
+PASS Backup cooldown does not count
+PASS Escort
+PASS Continue match
+Crownfall solo slot 2
+PASS Selected lineage 0 for role 2
+PASS Paused opening for role 2
+PASS Map study
+PASS Closing early keeps map lesson available
+PASS Water study stays paused
+PASS F1 without inspection does not count
+PASS Hovering a skill registers
+PASS Release resumes controls
+PASS Movement
+PASS Blocked action ignored
+PASS First role action
+PASS Second role action
+PASS Special role action
+PASS Rally does not count as an escort
+PASS Backup cooldown does not count
+PASS Escort
+PASS Continue match
+Crownfall solo slot 6
+PASS Selected lineage 1 for role 2
+PASS Paused opening for role 2
+PASS Map study
+PASS Closing early keeps map lesson available
+PASS Water study stays paused
+PASS F1 without inspection does not count
+PASS Hovering a skill registers
+PASS Release resumes controls
+PASS Movement
+PASS Blocked action ignored
+PASS First role action
+PASS Second role action
+PASS Special role action
+PASS Rally does not count as an escort
+PASS Backup cooldown does not count
+PASS Escort
+PASS Continue match
+Crownfall solo slot 2
+PASS Selected lineage 2 for role 2
+PASS Paused opening for role 2
+PASS Map study
+PASS Closing early keeps map lesson available
+PASS Water study stays paused
+PASS F1 without inspection does not count
+PASS Hovering a skill registers
+PASS Release resumes controls
+PASS Movement
+PASS Blocked action ignored
+PASS First role action
+PASS Second role action
+PASS Special role action
+PASS Rally does not count as an escort
+PASS Backup cooldown does not count
+PASS Escort
+PASS Continue match
+Crownfall solo slot 6
+PASS Selected lineage 3 for role 2
+PASS Paused opening for role 2
+PASS Map study
+PASS Closing early keeps map lesson available
+PASS Water study stays paused
+PASS F1 without inspection does not count
+PASS Hovering a skill registers
+PASS Release resumes controls
+PASS Movement
+PASS Blocked action ignored
+PASS First role action
+PASS Second role action
+PASS Special role action
+PASS Rally does not count as an escort
+PASS Backup cooldown does not count
+PASS Escort
+PASS Continue match
+Crownfall solo slot 7
+PASS Selected lineage 0 for role 3
+PASS Paused opening for role 3
+PASS Map study
+PASS Closing early keeps map lesson available
+PASS Water study stays paused
+PASS F1 without inspection does not count
+PASS Hovering a skill registers
+PASS Release resumes controls
+PASS Movement
+PASS Blocked action ignored
+PASS First role action
+PASS Second role action
+PASS Camera finds friendly farm
+PASS Empty ground cannot complete farming
+PASS Farm has an assigned worker
+PASS Special role action
+PASS Rally does not count as an escort
+PASS Backup cooldown does not count
+PASS Escort
+PASS Continue match
+Crownfall solo slot 3
+PASS Selected lineage 1 for role 3
+PASS Paused opening for role 3
+PASS Map study
+PASS Closing early keeps map lesson available
+PASS Water study stays paused
+PASS F1 without inspection does not count
+PASS Hovering a skill registers
+PASS Release resumes controls
+PASS Movement
+PASS Blocked action ignored
+PASS First role action
+PASS Second role action
+PASS Camera finds friendly farm
+PASS Empty ground cannot complete farming
+PASS Farm has an assigned worker
+PASS Special role action
+PASS Rally does not count as an escort
+PASS Backup cooldown does not count
+PASS Escort
+PASS Continue match
+Crownfall solo slot 7
+PASS Selected lineage 2 for role 3
+PASS Paused opening for role 3
+PASS Map study
+PASS Closing early keeps map lesson available
+PASS Water study stays paused
+PASS F1 without inspection does not count
+PASS Hovering a skill registers
+PASS Release resumes controls
+PASS Movement
+PASS Blocked action ignored
+PASS First role action
+PASS Second role action
+PASS Camera finds friendly farm
+PASS Empty ground cannot complete farming
+PASS Farm has an assigned worker
+PASS Special role action
+PASS Rally does not count as an escort
+PASS Backup cooldown does not count
+PASS Escort
+PASS Continue match
+Crownfall solo slot 7
+PASS Skip map lesson closes overlay
+PASS Keyboard alternative resumes play
+Crownfall solo slot 7
+PASS Skip resumes simulation
+Crownfall solo slot 7
+Crownfall solo slot 7
+PASS Normal solo stays independent

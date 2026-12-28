@@ -1,0 +1,10 @@
+orders pixels changed by >10/255 264310 brighter by >30/255 in all channels 1000
+start pixels changed by >10/255 2556 brighter by >30/255 in all channels 4
+windup pixels changed by >10/255 241560 brighter by >30/255 in all channels 843
+burst pixels changed by >10/255 254669 brighter by >30/255 in all channels 585
+reaction pixels changed by >10/255 254692 brighter by >30/255 in all channels 614
+brace pixels changed by >10/255 243631 brighter by >30/255 in all channels 611
+recover pixels changed by >10/255 241917 brighter by >30/255 in all channels 760
+fight pixels changed by >10/255 246478 brighter by >30/255 in all channels 630
+clash pixels changed by >10/255 273366 brighter by >30/255 in all channels 665
+end pixels changed by >10/255 270647 brighter by >30/255 in all channels 741

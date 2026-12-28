@@ -1,0 +1,41 @@
+ m=Match.new()
+ Bots.handoff(m,3,true)
+ var point=m.shrine.p
+ m.command(3,Bots.RALLY,point)
+ var flag=m.rallies[0][3]
+ var responder=m.u[flag.helper]
+ check(flag.p==point and m.rallies[1].is_empty() and responder.role!=3,"Team rally selects a combat bot")
+ m.command(3,Bots.CALL,Vector2.ZERO)
+ m.command(3,Bots.RALLY,Vector2.ZERO)
+ check(m.rallies[0][3].p==point and responder.escort<0 and m.u[3].call_ready==15.,"Escort and rally share the cooldown")
+ Bots.plan(m,0,true,false)
+ check(responder.task==Bots.Task.RALLY and [m.u[0].task,m.u[1].task,m.u[2].task].count(Bots.Task.SHRINE)==0,"A shrine rally covers the normal rotation")
+ var distance=responder.p.distance_to(point)
+ for j in 60: m.tick(.05)
+ check(responder.p.distance_to(point)<distance-3.,"Responder moves toward the flag")
+ Bots.handoff(m,responder.id,true)
+ check(flag.helper==-1 and responder.task==Bots.Task.ADVANCE,"Player takeover releases the responder")
+ m.clock=Bots.RALLY_TIME
+ Bots.plan(m,0,false,false)
+ check(m.rallies[0].is_empty(),"Expired flags disappear")
+ m=Match.new()
+ for id in 8: Bots.handoff(m,id,true)
+ m.command(4,Bots.RALLY,Vector2(500,500))
+ check(m.rallies[1][4].helper==-1 and m.rallies[1][4].p==Vector2(51,28),"Full human teams keep a bounded rally marker")
+ Bots.handoff(m,4,false)
+ check(m.rallies[1].is_empty(),"Disconnect removes the caller's flag")
+ m.command(4,Bots.RALLY,Vector2.ZERO)
+ m.u[5].hp=0
+ m.command(5,Bots.RALLY,Vector2.ZERO)
+ check(m.rallies[1].is_empty(),"Bots and fallen players cannot request a rally")
+ m=Match.new()
+ Bots.handoff(m,0,true)
+ Bots.handoff(m,3,true)
+ m.command(0,Bots.RALLY,Vector2.ZERO)
+ m.command(3,Bots.RALLY,Vector2.ZERO)
+ var first=m.rallies[0][0].helper
+ var second=m.rallies[0][3].helper
+ check(first>=0 and second>=0 and first!=second,"Simultaneous calls reserve different teammates")
+ m.u[first].hp=0
+ Bots.plan(m,0,false,false)
+ check(m.rallies[0][0].helper==-1 and m.u[second].task==Bots.Task.RALLY,"Fallen responder leaves the team marker intact")

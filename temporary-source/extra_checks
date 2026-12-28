@@ -1,0 +1,61 @@
+func check_shift(race):
+ var m=arena(race)
+ var a=m.u[2]
+ var ally=m.u[0]
+ var enemy=m.u[4]
+ var q=Vector2(12,0)
+ var hp=enemy.hp
+ var label=Z.TITLES[race]+" "
+ enemy.p=Vector2.RIGHT*5
+ ally.p=enemy.p
+ var tower=m.spawn("tower",1,enemy.p)
+ var neutral=m.spawn("guard",2,enemy.p)
+ m.command(2,Cmd.FROST,q)
+ m.command(2,1,q)
+ check(a.mana==80 and a.cd[1]==Z.TIMES[race][1] and m.strikes.is_empty(),label+"Frost shares E")
+ check(enemy.hp==hp-45 and enemy.slow_until==2 and ally.hp==ally.cap,label+"Frost centers on caster")
+ check(tower.hp==tower.cap and neutral.hp==neutral.cap,label+"Frost skips forts and neutrals")
+ ally.p=q
+ ally.blind=2.
+ ally.slow_until=3.
+ ally.mark_end=4.
+ enemy.p=q
+ enemy.blind=2.
+ m.command(2,Cmd.PURIFY,q)
+ check(ally.blind==0 and ally.slow_until==0 and ally.mark_end==0 and m.support[0].has(2),label+"Purify cleanses and earns support")
+ check(a.mana==60 and a.cd[2]==Z.TIMES[race][2] and enemy.blind==2,label+"Purify affects only allies")
+ var wall=m.spawn("wall",1,q)
+ wall.summoner=6
+ var own=m.spawn("wall",0,q+Vector2.UP*3)
+ own.summoner=2
+ var permanent=m.spawn("wall",1,q)
+ var far=m.spawn("wall",1,q+Vector2.RIGHT*12)
+ far.summoner=6
+ m.command(2,Cmd.SHATTER,q)
+ check(a.mana==40 and a.cd[3]==Z.TIMES[race][3] and wall.hp==0 and own.hp==0,label+"Shatter clears both teams' conjured walls")
+ check(permanent.hp>0 and far.hp>0 and a.xp==0,label+"Shatter respects range and protects permanent defenses")
+
+func check_limits():
+ var m=arena(0)
+ var a=m.u[2]
+ var enemy=m.u[4]
+ for action in [Cmd.FROST,Cmd.PURIFY,Cmd.SHATTER]:
+  for role in 4: check(Cmd.allowed(role,action)==(role==2),"Wizard authorization %d/%d"%[role,action])
+  m.command(2,action,a.p)
+ check(a.mana==100 and a.cd==[0.,0.,0.,0.],"Empty alternate casts cost nothing")
+ enemy.p=Vector2.RIGHT
+ a.blind=1.
+ m.command(2,Cmd.FROST,a.p)
+ a.blind=0.
+ a.mana=19
+ m.command(2,Cmd.FROST,a.p)
+ check(enemy.hp==enemy.cap and a.mana==19,"Blindness and mana gate Frost")
+ a.mana=100
+ m.command(2,1,enemy.p)
+ m.command(2,Cmd.FROST,a.p)
+ check(a.mana==80 and enemy.hp==enemy.cap,"Regular spell locks alternate")
+ m.u[0].p=Vector2.LEFT
+ m.u[0].blind=1.
+ Z.bot_response(m,a,enemy,1.)
+ check(m.u[0].blind==0 and a.cd[2]>0,"Bot cleanses a blinded teammate")
+

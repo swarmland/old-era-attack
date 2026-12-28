@@ -1,0 +1,31 @@
+shader_type spatial;
+render_mode cull_disabled;
+uniform float fade_end=38.;
+varying vec3 tint;
+void vertex(){
+ vec3 p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+ float gust=sin(dot(p.xz,vec2(.63,.41))-TIME*1.93);
+ float flutter=sin(dot(p.xz,vec2(2.7,-1.26))-TIME*3.74);
+ float bend=smoothstep(.04,.53,p.y);
+ float sweep=sin(dot(p.xz,vec2(.31,.16))-TIME*1.57);
+ float variation=sin(p.x*1.14+p.z*.48)*cos(p.z*1.62-p.x*.22);
+ // Sink distant blades into the turf before their cell is culled.
+ float fade=(1.-PROJECTION_MATRIX[3][3])*smoothstep(fade_end*.66,fade_end,distance(p,CAMERA_POSITION_WORLD));
+ VERTEX.y=mix(VERTEX.y,-.045,fade);
+ VERTEX.xz+=vec2(.092,.061)*(gust+.18*flutter+.48*sweep)*bend;
+ VERTEX.y-=.022*gust*gust*bend;
+ float back=clamp(dot(normalize(CAMERA_POSITION_WORLD-p),vec3(.67,-.49,-.56)),0.,1.);
+ tint=COLOR.rgb*(.93+.07*gust)*mix(vec3(.83,.88,.83),vec3(1.17,1.08,.91),bend);
+ tint*=mix(vec3(.71,.78,.64),vec3(1.13,1.04,.94),.5+.5*variation);
+ tint+=vec3(.115,.074,.023)*back*back*bend;
+ // Vertex colours arrive in linear or display space depending on the
+ // renderer. Preserve the bounced light on dark stems in both cases.
+ float green=smoothstep(.0,.07,COLOR.g-COLOR.b)*smoothstep(-.08,.035,COLOR.g-COLOR.r);
+ tint+=green*vec3(.046,.066,.023)*(1.-bend*.52);
+}
+void fragment(){
+ NORMAL=mat3(VIEW_MATRIX)*vec3(0.,1.,0.);
+ ALBEDO=tint;
+ EMISSION=tint*.135+vec3(.027,.034,.014)*(1.-smoothstep(.04,.34,tint.g));
+ ROUGHNESS=1.;
+}

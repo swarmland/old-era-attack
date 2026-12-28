@@ -1,0 +1,89 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+Crownfall solo slot 3
+PASS Performance mode reduces render load
+PASS Balanced retains screen shading
+PASS High uses screen rays
+PASS Quality restores original settings
+PASS Rendered sight matches simulation for every unit and deposit
+PASS T shows the live roster with seven AI
+PASS King can request backup from the roster
+PASS Esc closes roster without leaving
+PASS Opening objective strip is visible
+PASS Objective opens the checklist without issuing a command
+PASS Locked fleet leaves the field clickable
+PASS Compact coordinates
+PASS King pan without movement
+PASS Drag camera
+PASS Expanded coordinates
+PASS Backup cooldown blocks rally
+PASS Middle click rallies without moving the King
+PASS King movement stays in courtyard
+PASS Resource legend isolates gold
+PASS Rich deposits snap beyond the world gather radius
+PASS Clicking a resource keeps the route visible
+PASS Island trip follows bridges from the gate
+PASS Filtered gold cannot receive a water order
+PASS Second click restores every resource
+PASS Right click sends one villager to a deposit
+PASS Shift Q on expanded map assigns one worker
+PASS Q sends all workers without closing map
+PASS G restores auto gather on expanded map
+PASS Escape closes only the map
+PASS Enemy concealed
+PASS Teammate visible
+PASS Select armory
+PASS Cancel placement
+PASS King can preview a farm from the keyboard
+PASS King can preview a farm from the population panel
+PASS Village water button opens the spring list
+PASS All rich springs in north to south order
+PASS Spring rows and pins share the target
+PASS Middle click rallies at the chosen spring
+PASS Inspecting a spring pans without issuing movement
+PASS L opens water view
+PASS Battlefield toggle disables spring targets
+PASS Shift Q sends one worker from the spring list
+PASS King reserve hotkey adds two courtyard defenders
+PASS King J reaches sailing without muting voice
+PASS Shift J changes King voice
+PASS An empty fleet cannot start targeting
+PASS Fleet panel researches and launches both hulls
+PASS Fleet header finds first hull
+PASS Header cycles to the transport
+PASS Sail selection carries into the atlas
+PASS Map click sails to the previewed anchorage
+Crownfall solo slot 0
+PASS Warrior retains J for voice
+PASS Warrior opens the checklist without moving
+PASS Warrior movement
+PASS Shop purchase
+Crownfall solo slot 1
+PASS Water map suppresses combat for role 1
+PASS L restores battlefield without returning to combat
+PASS Fire disabled on expanded map
+PASS V rallies at cursor for role 1
+PASS Map suppresses aiming and abilities
+PASS Return to combat
+PASS Z rallies at ground aim for role 1
+Crownfall solo slot 2
+PASS Water map suppresses combat for role 2
+PASS L restores battlefield without returning to combat
+PASS Fire disabled on expanded map
+PASS V rallies at cursor for role 2
+PASS Map suppresses aiming and abilities
+PASS Return to combat
+PASS Z rallies at ground aim for role 2
+PASS G picks up a nearby teammate for the Wizard
+PASS G drops the teammate at the current position
+PASS Shift Q heals the Wizard while aiming away
+PASS Shift E triggers Frost pulse
+PASS Shift F purifies the aimed ally
+PASS Shift R shatters the aimed wall
+PASS Holding Shift previews alternate spell radii
+PASS Right button previews wall sections
+PASS Expanded map hides wall preview
+Crownfall solo slot 6
+PASS Ember Wizard walls have a mesh

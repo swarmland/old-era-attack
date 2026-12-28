@@ -1,0 +1,10 @@
+All nine times, orders, goals, health, active effects and print counts matched.
+start region pixels changed by >12 2089 lighter 1413 darker 676
+windup region pixels changed by >12 3065 lighter 1872 darker 1193
+burst region pixels changed by >12 13332 lighter 7151 darker 6181
+reaction region pixels changed by >12 18564 lighter 9406 darker 9158
+brace region pixels changed by >12 16944 lighter 8987 darker 7957
+recover region pixels changed by >12 19080 lighter 10322 darker 8758
+fight region pixels changed by >12 20819 lighter 11617 darker 9202
+clash region pixels changed by >12 18297 lighter 9197 darker 9100
+end region pixels changed by >12 11080 lighter 5412 darker 5668

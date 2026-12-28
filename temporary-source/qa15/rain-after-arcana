@@ -1,0 +1,32 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Siege makes progress at 40 percent speed
+PASS Startup before first drain
+PASS Inner drain damages allies and spends once
+PASS Growth catches enemies and tracks losses
+PASS Recast delivers life and mana elsewhere
+PASS Single-use orb respects range
+PASS 20-second channel caps at 600
+PASS Stored orb expires
+PASS Friendly fire counts death without kill rewards
+PASS No overkill charge
+PASS Cancel banks earned charge
+PASS Death clears the orb
+PASS Fireball telegraph
+PASS Fireball damages all enemies in radius
+PASS Shield lasts 30 seconds
+PASS Shield absorbs and returns 40 percent
+PASS Double shield cannot recurse
+PASS No protection at deadline
+PASS Peak has a summit and a walkable edge
+PASS Visible terrain replicated
+PASS No overlapping peaks
+PASS Peak interrupts a low trajectory
+PASS Travel over the summit is clear
+PASS Recast collapses during cooldown without another charge
+PASS Fall damages both teams by height
+PASS Ground-level siege takes no fall damage
+PASS Expiry triggers the same fall
+PASS Fall applied once

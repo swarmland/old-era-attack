@@ -1,0 +1,168 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS 0/0 one opening point, no active skills
+PASS 0/0 locked casts have no side effects
+PASS 0/0 first point reserved for a basic skill
+PASS 0/0 only the chosen slot unlocks
+PASS 0/0 cannot upgrade twice by level two
+PASS 0/0 banking points cannot rush an ultimate
+PASS 0/0 ultimate costs a point at level six
+PASS 0/0 bot buys ultimate at 6
+PASS 0/0 bot buys ultimate at 12
+PASS 0/0 bot buys ultimate at 18
+PASS 0/0 bot learns all four skills
+PASS 0/1 one opening point, no active skills
+PASS 0/1 locked casts have no side effects
+PASS 0/1 first point reserved for a basic skill
+PASS 0/1 only the chosen slot unlocks
+PASS 0/1 cannot upgrade twice by level two
+PASS 0/1 banking points cannot rush an ultimate
+PASS 0/1 ultimate costs a point at level six
+PASS 0/1 bot buys ultimate at 6
+PASS 0/1 bot buys ultimate at 12
+PASS 0/1 bot buys ultimate at 18
+PASS 0/1 bot learns all four skills
+PASS 0/2 one opening point, no active skills
+PASS 0/2 locked casts have no side effects
+PASS 0/2 first point reserved for a basic skill
+PASS 0/2 only the chosen slot unlocks
+PASS 0/2 cannot upgrade twice by level two
+PASS 0/2 banking points cannot rush an ultimate
+PASS 0/2 ultimate costs a point at level six
+PASS 0/2 bot buys ultimate at 6
+PASS 0/2 bot buys ultimate at 12
+PASS 0/2 bot buys ultimate at 18
+PASS 0/2 bot learns all four skills
+PASS 0/3 one opening point, no active skills
+PASS 0/3 locked casts have no side effects
+PASS 0/3 first point reserved for a basic skill
+PASS 0/3 only the chosen slot unlocks
+PASS 0/3 cannot upgrade twice by level two
+PASS 0/3 banking points cannot rush an ultimate
+PASS 0/3 ultimate costs a point at level six
+PASS 0/3 bot buys ultimate at 6
+PASS 0/3 bot buys ultimate at 12
+PASS 0/3 bot buys ultimate at 18
+PASS 0/3 bot learns all four skills
+PASS 2/0 one opening point, no active skills
+PASS 2/0 locked casts have no side effects
+PASS 2/0 first point reserved for a basic skill
+PASS 2/0 only the chosen slot unlocks
+PASS 2/0 cannot upgrade twice by level two
+PASS 2/0 banking points cannot rush an ultimate
+PASS 2/0 ultimate costs a point at level six
+PASS 2/0 Shift shares the unlocked slot
+PASS 2/0 bot buys ultimate at 6
+PASS 2/0 bot buys ultimate at 12
+PASS 2/0 bot buys ultimate at 18
+PASS 2/0 bot learns all four skills
+PASS 2/1 one opening point, no active skills
+PASS 2/1 locked casts have no side effects
+PASS 2/1 first point reserved for a basic skill
+PASS 2/1 only the chosen slot unlocks
+PASS 2/1 cannot upgrade twice by level two
+PASS 2/1 banking points cannot rush an ultimate
+PASS 2/1 ultimate costs a point at level six
+PASS 2/1 Shift shares the unlocked slot
+PASS 2/1 bot buys ultimate at 6
+PASS 2/1 bot buys ultimate at 12
+PASS 2/1 bot buys ultimate at 18
+PASS 2/1 bot learns all four skills
+PASS 2/2 one opening point, no active skills
+PASS 2/2 locked casts have no side effects
+PASS 2/2 first point reserved for a basic skill
+PASS 2/2 only the chosen slot unlocks
+PASS 2/2 cannot upgrade twice by level two
+PASS 2/2 banking points cannot rush an ultimate
+PASS 2/2 ultimate costs a point at level six
+PASS 2/2 Shift shares the unlocked slot
+PASS 2/2 bot buys ultimate at 6
+PASS 2/2 bot buys ultimate at 12
+PASS 2/2 bot buys ultimate at 18
+PASS 2/2 bot learns all four skills
+PASS 2/3 one opening point, no active skills
+PASS 2/3 locked casts have no side effects
+PASS 2/3 first point reserved for a basic skill
+PASS 2/3 only the chosen slot unlocks
+PASS 2/3 cannot upgrade twice by level two
+PASS 2/3 banking points cannot rush an ultimate
+PASS 2/3 ultimate costs a point at level six
+PASS 2/3 Shift shares the unlocked slot
+PASS 2/3 bot buys ultimate at 6
+PASS 2/3 bot buys ultimate at 12
+PASS 2/3 bot buys ultimate at 18
+PASS 2/3 bot learns all four skills
+PASS Non-leveling role 1
+PASS Non-leveling role 3
+PASS Early attack damage grows at level 1 for role 0
+PASS Early attack damage grows at level 2 for role 0
+PASS Early attack damage grows at level 3 for role 0
+PASS Early attack damage grows at level 4 for role 0
+PASS Early attack damage grows at level 5 for role 0
+PASS Early attack damage grows at level 6 for role 0
+PASS Early attack damage grows at level 7 for role 0
+PASS Early attack damage grows at level 8 for role 0
+PASS Early attack damage grows at level 9 for role 0
+PASS Early attack damage grows at level 10 for role 0
+PASS Level ten baseline restored
+PASS Max-rank cooldown cap
+PASS Max-rank cooldown cap
+PASS Max-rank cooldown cap
+PASS Max-rank cooldown cap
+PASS Early attack damage grows at level 1 for role 2
+PASS Early attack damage grows at level 2 for role 2
+PASS Early attack damage grows at level 3 for role 2
+PASS Early attack damage grows at level 4 for role 2
+PASS Early attack damage grows at level 5 for role 2
+PASS Early attack damage grows at level 6 for role 2
+PASS Early attack damage grows at level 7 for role 2
+PASS Early attack damage grows at level 8 for role 2
+PASS Early attack damage grows at level 9 for role 2
+PASS Early attack damage grows at level 10 for role 2
+PASS Level ten baseline restored
+PASS Max-rank cooldown cap
+PASS Max-rank cooldown cap
+PASS Max-rank cooldown cap
+PASS Max-rank cooldown cap
+PASS Fang on final hit against wall
+PASS Fang on final hit against tower
+PASS Fang on final hit against vine
+PASS Fang on final hit against soldier
+PASS Level gaps affect XP for role 0
+PASS Level gates preserve unspent points
+PASS Stats and abilities share a finite budget
+PASS Level 30 dominates level 5 in health and power
+PASS Skill ranks and Hourglass reduce actual cooldown
+PASS Shutdown pays multiple levels and carries the remainder
+PASS Friendly build survives team filtering
+PASS Reject malformed skill rank
+PASS Level gaps affect XP for role 2
+PASS Level gates preserve unspent points
+PASS Stats and abilities share a finite budget
+PASS Level 30 dominates level 5 in health and power
+PASS Skill ranks and Hourglass reduce actual cooldown
+PASS Shutdown pays multiple levels and carries the remainder
+PASS Friendly build survives team filtering
+PASS Reject malformed skill rank
+PASS Starting Shooter pays base XP
+PASS Armor and strongest weapon upgrade raise Shooter defeat XP
+PASS Backup upgrades cannot stack XP
+PASS Strongest upgrade counts while unequipped
+PASS Reject unaffordable Striders
+PASS Charge only once for Striders
+PASS Reject unaffordable Bastion
+PASS Charge only once for Bastion
+PASS Reject unaffordable Fang
+PASS Charge only once for Fang
+PASS Reject unaffordable Hourglass
+PASS Charge only once for Hourglass
+PASS Reject unaffordable Quicksilver
+PASS Charge only once for Quicksilver
+PASS Reject unaffordable Bloom
+PASS Charge only once for Bloom
+PASS Only occupied slots can be forged once
+PASS Build commands excluded for role 1
+PASS Build commands excluded for role 3
+PASS Unclaimed bots spend talent points
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)

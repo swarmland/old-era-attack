@@ -1,0 +1,82 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+Old Era Attack solo slot 2
+PASS Foliage clears the follow camera
+PASS Foliage clears the follow camera
+PASS Resources between hero and camera stay visible at full size
+PASS Remote camera stays at the inspected location after rendering
+PASS Clicking the enemy torso selects its feet
+PASS Canopy and bark share the visible mesh
+PASS copper2 has leaf UVs and bark
+PASS coppice2 has leaf UVs and bark
+PASS Bridge spans the river within the lane
+PASS Island terrain extends beneath city 0
+PASS Island terrain extends beneath city 1
+PASS warrior0 shares corners across all ten articulated meshes
+PASS sun_knight0 shares corners across all ten articulated meshes
+PASS stonewarden0 shares corners across all ten articulated meshes
+PASS reaver0 shares corners across all ten articulated meshes
+PASS wizard0 shares corners across all ten articulated meshes
+PASS archon0 shares corners across all ten articulated meshes
+PASS geomancer0 shares corners across all ten articulated meshes
+PASS stormbinder0 shares corners across all ten articulated meshes
+PASS king0 shares corners across all ten articulated meshes
+PASS king2 shares corners across all ten articulated meshes
+PASS king4 shares corners across all ten articulated meshes
+PASS shooter0 shares corners across all ten articulated meshes
+PASS shooter2 shares corners across all ten articulated meshes
+PASS shooter4 shares corners across all ten articulated meshes
+PASS Character texture bound for wardrobe
+PASS Character texture bound for portraits
+PASS wizard0 has the correct face quadrant
+PASS king0 has the correct face quadrant
+PASS shooter0 has the correct face quadrant
+PASS archon0 has the correct face quadrant
+PASS king2 has the correct face quadrant
+PASS shooter2 has the correct face quadrant
+PASS geomancer0 has the correct face quadrant
+PASS king4 has the correct face quadrant
+PASS shooter4 has the correct face quadrant
+PASS stormbinder0 has the correct face quadrant
+PASS wizard1 has the correct face quadrant
+PASS king1 has the correct face quadrant
+PASS shooter1 has the correct face quadrant
+PASS archon1 has the correct face quadrant
+PASS king3 has the correct face quadrant
+PASS shooter3 has the correct face quadrant
+PASS geomancer1 has the correct face quadrant
+PASS king5 has the correct face quadrant
+PASS shooter5 has the correct face quadrant
+PASS stormbinder1 has the correct face quadrant
+PASS king0 has flexible coat panels
+PASS shooter2 has flexible coat panels
+PASS reaver0 has flexible coat panels
+PASS tidecaller2 has flexible coat panels
+PASS Embroidered cape stays attached to torso
+PASS Showcase is hidden in play
+PASS Wizard has four independently posed limbs
+PASS Wizard has both articulated knees
+PASS Robe hem carries stride weights independently of cape wind
+PASS Robe deformation is local to the wizard skeleton
+PASS Recovering leg bends during a stride
+PASS Legs alternate while moving
+PASS Arm counters the leg on its side
+PASS Footfalls create ripples in the river
+PASS Stopping settles the gait and clears the wake
+PASS Casting winds up before release
+PASS Casting turns the torso
+PASS Recall snaps to land without trailing steps
+PASS Horse legs trot in diagonal pairs
+PASS Rider leans with the trot
+PASS Crouching keeps both feet level at their rest height
+PASS No airborne footfall
+PASS Both hands follow the same firing motion
+PASS Touchdown generates a footfall
+PASS Knees compress on landing
+PASS Landing and recoil settle at rest
+PASS Half a metre of clearance to every bridge fixture
+Old Era Attack solo slot 1
+PASS Friendly cloak clears the reticle at the recorded distance
+PASS Turning the mouse restores the off-axis ally

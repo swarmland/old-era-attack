@@ -1,0 +1,55 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS University required
+PASS Research required
+PASS Tiers cannot be skipped
+PASS Non-Kings cannot invest
+PASS Reject stale or forged discounts
+PASS Insufficient funds never partially debit
+PASS Apply a better price on purchase
+PASS Charge the right material
+PASS No switching or duplicate purchase
+PASS Craft bonuses are exclusive
+PASS Canals improve only delivered grain
+PASS Steel requires payment
+PASS Steel health or damage
+PASS Mastery available at full price after losing sites
+PASS Mastery separates offense from defense
+PASS Automatic engines excluded
+PASS No automated spending for a human
+PASS Bots fund all tiers from their own bank
+PASS University required
+PASS Research required
+PASS Tiers cannot be skipped
+PASS Non-Kings cannot invest
+PASS Reject stale or forged discounts
+PASS Insufficient funds never partially debit
+PASS Apply a better price on purchase
+PASS Charge the right material
+PASS No switching or duplicate purchase
+PASS Craft bonuses are exclusive
+PASS Canals improve only delivered grain
+PASS Steel requires payment
+PASS Steel health or damage
+PASS Mastery available at full price after losing sites
+PASS Mastery separates offense from defense
+PASS Automatic engines excluded
+PASS No automated spending for a human
+PASS Bots fund all tiers from their own bank
+PASS Early troop damage stays unchanged
+PASS Regular troops lose bonus damage gradually after level 15
+PASS Defensive Mastery does not grant field armor
+PASS Armor applies only to trained cavalry and siege
+PASS Siege works preserves troop counterplay
+PASS Heavy troops and royal engines retain full pressure
+PASS Armor applies only to trained cavalry and siege
+PASS Siege works preserves troop counterplay
+PASS Heavy troops and royal engines retain full pressure
+PASS Armor applies only to trained cavalry and siege
+PASS Siege works preserves troop counterplay
+PASS Heavy troops and royal engines retain full pressure
+PASS Armor applies only to trained cavalry and siege
+PASS Siege works preserves troop counterplay
+PASS Heavy troops and royal engines retain full pressure
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)

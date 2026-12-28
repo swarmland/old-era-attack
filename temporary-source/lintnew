@@ -1,0 +1,4 @@
+".tmp/lint-env/bin/gdlint" .
+./game.gd:1000: Error: Function "_unhandled_input" has more than 30 return statements (max-returns)
+Failure: 1 problem found
+make: *** [lint] Error 1

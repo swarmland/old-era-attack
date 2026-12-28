@@ -1,0 +1,93 @@
+func palace_health(sim,team):
+ for unit in sim.u.values():
+  if unit.t==team and unit.k=="palace": return maxf(0.,unit.hp/unit.cap)
+ return 0.
+
+func team_board(sim,a,team,left,y,finished):
+ var c=TEAMS[team]
+ var friendly=team==a.t
+ var palace=palace_health(sim,team)
+ var king=sim.u[team*4+3]
+ var kills=0
+ for slot in 4: kills+=sim.u[team*4+slot].kills
+ gradient(Rect2(left,y,556,100),c.darkened(.73),BASE,true)
+ box(left,y,4,100,c)
+ crown(Vector2(left+36,y+32),c,.77)
+ label(left+67,y+41,["Tide","Ember"][team],30,IVORY,title)
+ label(left+171,y+39,"YOUR TEAM" if friendly else "OPPONENTS",14,c,bold)
+ label(left+322,y+39,"%d hero kills"%kills,17,IVORY,bold)
+ diamond(left+454,y+33,9,GOLD)
+ diamond(left+454,y+33,4,BASE)
+ label(left+470,y+39,"%d shrines"%king.captures,15,GOLD,bold)
+ label(left+22,y+78,"Palace",16,FAINT,bold)
+ bar(left+91,y+68,233,10,palace,c)
+ label(left+362,y+79,"%d%%"%ceili(palace*100),16,c,bold,true)
+ label(left+409,y+78,"King alive" if king.hp>0 else "King down",16,IVORY if king.hp>0 else FAINT,bold)
+ label(left+18,y+128,"ROLE",13,FAINT,bold)
+ label(left+198,y+128,"PILOT",13,FAINT,bold,true)
+ label(left+252,y+128,"LINEAGE" if finished or not friendly else "STATUS",13,FAINT,bold)
+ for j in 3: label(left+426+j*51,y+128,["K","D","A"][j],15,GOLD,bold,true)
+ for role in 4:
+  var b=sim.u[team*4+role]
+  var human=sim.humans.has(b.id)
+  var race=sim.crowns[team].race if role==3 else b.lineage
+  var hero=[W.TITLES,S.TITLES,Z.TITLES,K.SPECIALISTS][role][race]
+  var top=y+141+role*72
+  var mine=b.id==a.id
+  box(left,top,556,67,c.darkened(.8) if mine else Color("142838"))
+  if mine:
+   box(left,top,4,67,c)
+   draw_rect(Rect2(left,top,556,67),Color(c,.52),false,1)
+  role_icon(Vector2(left+31,top+34),role,c)
+  label(left+60,top+28,NAMES[role],18,IVORY,bold)
+  label(left+60,top+51,hero if role!=3 else K.POWERS[race],15,W.COLORS[race])
+  box(left+165,top+21,66,25,Color(c,.14) if human else BASE)
+  label(left+198,top+39,"YOU" if mine else ("PLAYER" if human else "AI"),13,c if human else FAINT,bold,true)
+  if friendly and not finished:
+   var action="Player" if human else sim.Bots.TASKS[b.task]
+   if not human and b.escort>=0: action="Cover "+NAMES[b.escort%4]
+   if b.hp<=0:
+    action="Fallen" if role==3 and palace<=0 else "Return in %ds"%ceili(b.respawn)
+   label(left+252,top+30,action,15,IVORY,bold)
+   bar(left+252,top+43,129,6,b.hp/b.cap,c)
+  else:
+   crest(Vector2(left+264,top+33),race,.64)
+   label(left+288,top+39,W.NAMES[race],15,W.COLORS[race],bold)
+  for j in 3:
+   label(left+426+j*51,top+41,str([b.kills,b.deaths,b.assists][j]),20,IVORY if j==0 else FAINT,bold,true)
+
+func draw_roster(sim,a,finished=false):
+ buttons.clear()
+ var x=size.x*.5-590
+ var y=size.y*.5-318
+ box(0,0,size.x,size.y,Color("030d1ac9"))
+ frame(x,y,1180,636)
+ var elapsed="%02d:%02d"%[int(sim.clock/60),int(sim.clock)%60]
+ if finished:
+  var c=TEAMS[sim.winner]
+  crown(Vector2(x+56,y+50),c,1.12)
+  label(x+102,y+65,"Victory" if sim.winner==a.t else "Defeat",48,IVORY,title)
+  label(x+326,y+59,["Tide","Ember"][sim.winner]+" claimed the Vale",21,c,bold)
+  var funds="%d gold"%a.gold if a.role!=3 else "%d city gold"%sim.banks[a.t][0]
+  label(x+946,y+58,elapsed+"    /    "+NAMES[a.role]+"    /    "+funds,17,FAINT,bold,true)
+ else:
+  label(x+32,y+61,"Field roster",38,IVORY,title)
+  var count=sim.humans.size()
+  label(x+304,y+57,"%d %s    /    %d AI"%[count,"player" if count==1 else "players",8-count],17,FAINT,bold)
+  diamond(x+780,y+51,5,TEAMS[0])
+  label(x+798,y+57,"LIVE     "+elapsed,17,IVORY,bold)
+  button(x+984,y+28,162,45,35,"T    Close")
+ for team in 2: team_board(sim,a,team,x+24+576*team,y+99,finished)
+ label(x+32,y+566,"K   Kills      D   Deaths      A   Assists",15,FAINT,bold)
+ if finished:
+  label(x+32,y+600,"Stats include everyone who played each role.",16,IVORY)
+  if game.mode=="solo":
+   button(x+627,y+551,251,58,34,"Return to hall")
+   button(x+896,y+551,251,58,6,"PLAY AGAIN     ›")
+  else: button(x+807,y+551,340,58,34,"Return to hall")
+ else:
+  var hint="V    Call an AI teammate for 10s"
+  if a.call_ready>sim.clock: hint="Backup ready in %ds"%ceili(a.call_ready-sim.clock)
+  elif not sim.Bots.helper_for(sim,a): hint="No AI teammate available"
+  label(x+32,y+601,hint,17,GOLD,bold)
+  label(x+855,y+586,"The match continues while open",16,FAINT)

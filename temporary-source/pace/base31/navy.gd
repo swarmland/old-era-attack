@@ -1,0 +1,159 @@
+extends RefCounted
+const Isles=preload("res://archipelago.gd")
+const Cmd=preload("res://commands.gd")
+const COST=[[120,160],[100,120],[50,90]]
+const LIMIT=6
+const BERTHS=6
+const CELL=3
+var sea:AStarGrid2D
+var coast=PackedVector2Array()
+var routes={}
+var passengers={}
+
+func chart():
+ if sea: return
+ sea=AStarGrid2D.new()
+ var bounds=Vector2i(Isles.LIMIT/CELL)
+ sea.region=Rect2i(-bounds,2*bounds+Vector2i.ONE)
+ sea.cell_size=Vector2.ONE*CELL
+ sea.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+ sea.jumping_enabled=true
+ sea.update()
+ Isles.block_water(sea,CELL,true)
+ for y in range(-bounds.y+1,bounds.y):
+  for x in range(-bounds.x+1,bounds.x):
+   var cell=Vector2i(x,y)
+   if sea.is_point_solid(cell): continue
+   for step in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.DOWN,Vector2i.UP]:
+    if sea.is_point_solid(cell+step):
+     coast.append(Vector2(cell)*CELL)
+     break
+
+func harbor(p,occupied=[]):
+ chart()
+ var best=INF
+ var anchor=Vector2.ZERO
+ for q in coast:
+  var d=q.distance_squared_to(p)
+  if d<best and not Isles.bridge(q):
+   if occupied.any(func(at):return at.distance_squared_to(q)<42.): continue
+   best=d
+   anchor=q
+ return anchor
+
+func fleet(sim,t):
+ var ships=[]
+ for b in sim.u.values():
+  if b.t==t and b.hp>0 and b.k in ["warship","transport"]: ships.append(b)
+ return ships
+
+func restriction(sim,t,action,ships):
+ var f=sim.crowns[t].fort
+ if f.age<2: return "Requires civilization level 3"
+ if action==Cmd.SHIPBUILDING:
+  if f.get("naval",false): return "Shipbuilding learned"
+  if not sim.has(t,"academy"): return "Build a university first"
+ elif not f.get("naval",false): return "Research shipbuilding first"
+ if action==Cmd.SAIL: return "Build a ship first" if ships.is_empty() else ""
+ if action==Cmd.BOARD: return "" if ships.any(func(b):return b.k=="transport") else "Build a transport first"
+ if action!=Cmd.SHIPBUILDING and ships.size()>=LIMIT: return "Fleet limit reached"
+ var cost=COST[action-Cmd.SHIPBUILDING]
+ var bank=sim.banks[t]
+ if bank[0]<cost[0] or bank[1]<cost[1]: return "Need %d gold and %d wood"%cost
+ return ""
+
+func order(sim,king,action,p):
+ var t=king.t
+ var f=sim.crowns[t].fort
+ var ships=fleet(sim,t)
+ var reason=restriction(sim,t,action,ships)
+ if reason!="": return sim.note(king,reason)
+ if action==Cmd.SAIL:
+  var anchors=[]
+  for i in ships.size():
+   sail(ships[i],p+Vector2.from_angle(i*2.4)*sqrt(i)*6.,anchors)
+   anchors.append(ships[i].goal)
+  return
+ if action==Cmd.BOARD:
+  var count=0
+  for ship in ships:
+   if ship.k=="transport": count+=transfer(sim,ship)
+  return sim.note(king,"%d transferred   ·   Bring troops within 12 m of transports"%count)
+ var cost=COST[action-Cmd.SHIPBUILDING]
+ var bank=sim.banks[t]
+ bank[0]-=cost[0]
+ bank[1]-=cost[1]
+ if action==Cmd.SHIPBUILDING:
+  f.naval=true
+  return sim.note(king,"Shipbuilding learned   ·   Fleet ready for orders")
+ var dock=harbor(sim.Fort.point(t,49.,-12.*(1-2*t)),ships.map(func(b):return b.p))
+ var ship=sim.spawn("warship" if action==Cmd.WARSHIP else "transport",t,dock)
+ ship.aboard=0
+ ship.face=.55 if t==0 else PI+.55
+ sim.note(king,ship.k.capitalize()+" launched   ·   J to sail")
+
+func destination(p,anchors=[]):
+ chart()
+ var cell=Vector2i((p/CELL).round())
+ if not sea.is_in_boundsv(cell) or sea.is_point_solid(cell): cell=Vector2i(harbor(p,anchors)/CELL)
+ return cell
+
+func sail(ship,p,anchors):
+ var cell=destination(p,anchors)
+ var path=sea.get_point_path(Vector2i((ship.p/CELL).round()),cell)
+ if path.is_empty(): return
+ ship.goal=path[-1]
+ routes[ship.id]={path=path,index=0}
+
+func transfer(sim,ship):
+ if not passengers.has(ship.id): passengers[ship.id]=[]
+ var hold=passengers[ship.id]
+ var before=hold.size()
+ if before==0:
+  for b in sim.u.values():
+   if b.t!=ship.t or b.hp<=0 or b.has("royal") or b.job==-2: continue
+   if b.k not in ["soldier","archer","scout","cavalry"] or ship.p.distance_to(b.p)>12.: continue
+   sim.navigation.routes.erase(b.id)
+   sim.u.erase(b.id)
+   hold.append(b)
+   if hold.size()==BERTHS: break
+ else:
+  for i in range(3,12):
+   for j in 24:
+    if hold.is_empty(): break
+    var p=ship.p+Vector2.from_angle(j*TAU/24.)*i
+    if Isles.region(p)<0 or Isles.bridge(p) or not sim.open_space(p,1.): continue
+    if sim.Fort.inside(0,p) or sim.Fort.inside(1,p): continue
+    var b=hold.pop_back()
+    b.p=p
+    b.home=p
+    b.goal=p
+    b.target=-1
+    sim.u[b.id]=b
+ ship.aboard=hold.size()
+ return absi(before-ship.aboard)
+
+func tick(sim,ship,dt):
+ var route=routes.get(ship.id)
+ if route:
+  var p=route.path[route.index]
+  var dir=ship.p.direction_to(p)
+  if dir!=Vector2.ZERO: ship.face=atan2(dir.x,dir.y)
+  ship.p=ship.p.move_toward(p,dt*sim.STATS[ship.k][1])
+  if ship.p==p:
+   route.index+=1
+   if route.index==route.path.size(): routes.erase(ship.id)
+ if ship.k!="warship" or ship.wait>0: return
+ var stats=sim.STATS.warship
+ var target=null
+ var best=stats[2]
+ for b in sim.opponents_of(ship.t,ship.p,best):
+  if b.t!=1-ship.t or not sim.active(b) or not sim.Fort.permitted(sim,ship,b): continue
+  var d=ship.p.distance_to(b.p)
+  if d<best and sim.seen(b.p,ship.t):
+   best=d
+   target=b
+ if target:
+  ship.wait=stats[4]
+  sim.fx(ship.p,target.p,Color("ffd483"))
+  sim.hurt(ship,target,stats[3])

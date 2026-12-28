@@ -1,0 +1,125 @@
+# Both teams can see the shrine. Only heroes count towards control.
+const HOLD_SECONDS=4.
+const SHRINE_RADIUS=4.5
+const RECALL_SECONDS=3.
+var shrine={p=Vector2(0,-15),opens=15.,closes=45.,progress=0.,contested=false,owner=-1,round=0}
+var strikes=[]
+var contributors={}
+var support={}
+var feed=[]
+
+func announce(msg,t):
+ feed.push_front([msg,t,clock+4.])
+ if feed.size()>3: feed.pop_back()
+
+func shrine_open():
+ return clock>=shrine.opens and clock<shrine.closes and shrine.owner<0
+
+func update_shrine(dt):
+ if clock>=shrine.closes:
+  shrine.round+=1
+  shrine.opens=shrine.closes+20.
+  shrine.closes=shrine.opens+30.
+  shrine.p=-shrine.p
+  shrine.progress=0.
+  shrine.contested=false
+  shrine.owner=-1
+ if not shrine_open(): return
+ var present=[false,false]
+ for id in 8:
+  var a=u[id]
+  if a.hp>0 and a.p.distance_to(shrine.p)<=SHRINE_RADIUS:
+   present[a.t]=true
+ shrine.contested=present[0] and present[1]
+ if shrine.contested: return
+ if not present[0] and not present[1]:
+  shrine.progress=move_toward(shrine.progress,0.,dt*.65)
+  return
+ var team=0 if present[0] else 1
+ shrine.progress+=dt*(1 if team==0 else -1)
+ if absf(shrine.progress)<HOLD_SECONDS-.0001: return
+ shrine.owner=team
+ banks[team][0]+=50
+ banks[team][3]+=15
+ for id in range(team*4,team*4+3): u[id].gold+=20
+ for side in [-1,1]:
+  var ally=spawn("treant",team,shrine.p+Vector2(2*side,0))
+  ally.life=40.
+ fx(shrine.p,shrine.p,Color.GOLD,SHRINE_RADIUS)
+ announce("Shrine secured   ·   Two treants join the march",team)
+
+func reward(a,gold,xp):
+ a.gold+=gold
+ if a.role not in [0,2]: return
+ a.xp+=xp
+ if a.xp<100: return
+ a.xp-=100
+ a.level+=1
+ a.cap+=25
+ if a.hp>0: a.hp=minf(a.cap,a.hp+50)
+ a.power+=.13
+ a.points+=1
+ fx(a.p,a.p,Color.GOLD,3)
+
+func helped(a,b):
+ if a.id>=8 or a.id==b.id or b.id>=8: return
+ if not support.has(b.id): support[b.id]={}
+ support[b.id][a.id]=clock+6.
+
+func credit(a,b):
+ if a.t<2: banks[a.t][0]+=8
+ if a.id<8: reward(a,45 if b.id<8 else 22,50)
+ if b.id>=8: return
+ var team=1-b.t
+ announce("%s defeated"%b.k.capitalize(),team)
+ var assists={}
+ for id in contributors.get(b.id,{}):
+  if contributors[b.id][id]>=clock:
+   assists[id]=true
+   for helper in support.get(id,{}):
+    if support[id][helper]>=clock: assists[helper]=true
+ for id in assists:
+  if id==a.id or u[id].t!=team: continue
+  if u[id].role==3:
+   banks[team][0]+=20
+   note(u[id],"Assist   +20 city gold")
+  else:
+   reward(u[id],20,25)
+   note(u[id],"Assist   +20 gold")
+ contributors.erase(b.id)
+ support.erase(b.id)
+
+func windup(a,p,r,damage,delay):
+ strikes.append({source=a.id,p=p,r=r,damage=damage*a.power,ends=clock+delay,duration=delay})
+
+func resolve_strikes():
+ for i in range(strikes.size()-1,-1,-1):
+  var strike=strikes[i]
+  if clock+.00001<strike.ends: continue
+  strikes.remove_at(i)
+  var caster=u[strike.source]
+  burst(caster,strike.p,strike.r,strike.damage/caster.power)
+
+func interrupt(a):
+ if a.recall>0:
+  a.recall=0.
+  note(a,"Recall interrupted")
+
+func channel(a,dt):
+ if a.recall<=0: return false
+ if not has(a.t,"palace") or a.blind>0 or (a.role in [1,2] and (a.move.length_squared()>.01 or a.fire)):
+  interrupt(a)
+  return false
+ a.recall=maxf(0.,a.recall-dt)
+ if a.recall<.0001:
+  a.recall=0.
+  fx(a.p,a.p,Color.AQUAMARINE,2.5)
+  a.p=a.home
+  a.goal=a.home
+  a.hp=minf(a.cap,a.hp+a.cap*.3)
+  a.mana=100.
+  a.return_cd=24.
+  fx(a.p,a.p,Color.AQUAMARINE,2.5)
+  note(a,"Back at the palace")
+ return true
+

@@ -1,0 +1,28 @@
+;FFMETADATA1
+title=Crownfall | The Vale and the Wyrm
+comment=Scripted solo encounters in Crownfall recorded at normal speed with Godot Movie Maker.
+[CHAPTER]
+TIMEBASE=1/1000
+START=0
+END=10000
+title=King • Raise an army
+[CHAPTER]
+TIMEBASE=1/1000
+START=10000
+END=19000
+title=Warrior • Guard the crossing
+[CHAPTER]
+TIMEBASE=1/1000
+START=19000
+END=29000
+title=Wizard • Shape the battlefield
+[CHAPTER]
+TIMEBASE=1/1000
+START=29000
+END=35000
+title=Veyra • The northern mines
+[CHAPTER]
+TIMEBASE=1/1000
+START=35000
+END=45000
+title=Shooter • Raid the den

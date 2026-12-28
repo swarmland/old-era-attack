@@ -1,0 +1,7 @@
+Stereo duration 7.616s, peak -24.72 dBFS
+Foot on grass L -56.58 dBFS, R -51.50 dBFS, R minus L +5.08 dB
+Hooves on grass L -45.44 dBFS, R -40.37 dBFS, R minus L +5.07 dB
+Hooves on road L -40.52 dBFS, R -45.59 dBFS, R minus L -5.07 dB
+Wading L -40.13 dBFS, R -45.20 dBFS, R minus L -5.07 dB
+Distant hooves L -60.45 dBFS, R -55.35 dBFS, R minus L +5.10 dB
+Attenuation from 3 m to 12 m 14.97 dB

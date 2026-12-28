@@ -1,0 +1,13 @@
+**Summary:** Across all four pairs ([Aorders.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/contact218a/Aorders.png)/[Borders.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/contact218a/Borders.png), [Aburst.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/contact218a/Aburst.png)/[Bburst.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/contact218a/Bburst.png), [Areaction.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/contact218a/Areaction.png)/[Breaction.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/contact218a/Breaction.png), [Abrace.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/contact218a/Abrace.png)/[Bbrace.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/contact218a/Bbrace.png)), Builds A and B are visually identical in framing, HUD, VFX, decals, and lighting.
+
+**1. Commands & selection — A: 7/10, B: 7/10 (Tie)**
+`orders` displays 8 selected units (4 infantry, 4 cavalry) in cyan rings, a gold-ringed crown hero, dashed path to `March` `>>`, and `8 units`, `Marching`; `burst`–`brace` show 3 soldiers (`In combat`), unlabeled `>>` waypoint, and blue-diamond ally. *Artifacts/inference:* Crowded rings overlap, a rider right of the hero lacks a ring, and a stray cyan bar floats left of the diamond ally in `reaction`. Players infer count, stance, and target clearly, less so individual melee selection.
+
+**2. Hit feedback & damage — A: 7/10, B: 7/10 (Tie)**
+*Counts:* `orders` shows **2** grouped boxes (`-62 ea. / 3 units`, `-49 ea. / 3 units`, 6 hits); `burst`, `reaction`, `brace` each show **3** boxes (`-110`, `-125`, `-80`). *Artifacts/inference:* Crisp boxes show an AoE hit two classes in `orders`, peaking at `-125` while `-80` staggers. Callouts stay static (0.65s–0.90s), depleted bars lack contrast, and a faint vertical line drops below `-125` in `brace`.
+
+**3. Impact mark realism — A: 6/10, B: 6/10 (Tie)**
+`orders` shows unit hit-glows only. `burst` flashes yellow-orange; `reaction` forms a fire ring over brown scorch; `brace` leaves a charred patch with embers and debris specks as the center rider collapses. *Artifacts/inference:* The scorch reads as a flat decal without crater depth, soil displacement, or shadow shifts—reading as a stylized fiery blast.
+
+**4. World photographic plausibility — A: 7/10, B: 7/10 (Tie)**
+Consistent low-left sunlight casts upper-right shadows over cobbles, rutted dirt, grass, trees, rocks, and a lily pond. *Artifacts/inference:* Oversized cobbles, chunky rocks, and floating golden motes near the top-right unit feel like a painterly diorama, not photography.

@@ -1,0 +1,18 @@
+;FFMETADATA1
+title=Crownfall | Veyra at the northern mines
+comment=In-engine dragon review with two staged camera passes, a solo raid and a custom sound mix.
+[CHAPTER]
+TIMEBASE=1/1000
+START=0
+END=6000
+title=Roost and unfurl
+[CHAPTER]
+TIMEBASE=1/1000
+START=6000
+END=12000
+title=Weight shift and rolling breath
+[CHAPTER]
+TIMEBASE=1/1000
+START=12000
+END=24000
+title=Solo gameplay

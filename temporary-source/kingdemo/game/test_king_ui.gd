@@ -1,0 +1,233 @@
+extends SceneTree
+
+var g
+var errors=0
+
+func check(ok,label):
+ if ok: print("PASS ",label)
+ else:
+  errors+=1
+  push_error(label)
+
+func mouse(p,button=1,shift=false,ctrl=false,pressed=true):
+ var e=InputEventMouseButton.new()
+ e.button_index=button
+ e.position=p
+ e.pressed=pressed
+ e.shift_pressed=shift
+ e.ctrl_pressed=ctrl
+ g._unhandled_input(e)
+
+func key(code,shift=false):
+ var e=InputEventKey.new()
+ e.keycode=code
+ e.pressed=true
+ e.shift_pressed=shift
+ g._unhandled_input(e)
+
+func _initialize(): run.call_deferred()
+
+func run():
+ g=load("res://main.tscn").instantiate()
+ root.add_child(g)
+ g.pick=3
+ g.start("solo",false)
+ g.set_process(false)
+ g.camera(.016)
+ await process_frame
+ var h=g.hud
+ var cmd=h.Field.Command
+ var ui=g.squad_ui
+ var sim=g.sim
+ var king=sim.u[g.me]
+ var p=king.p+Vector2(4,2)
+ var sword=sim.spawn("soldier",0,p)
+ var archer=sim.spawn("archer",0,p+Vector2(2,0))
+ var screen=g.world.cam.unproject_position(g.world.pos(p))
+ mouse(screen-Vector2(22,35))
+ var motion=InputEventMouseMotion.new()
+ motion.position=g.world.cam.unproject_position(g.world.pos(archer.p))+Vector2(20,24)
+ g._unhandled_input(motion)
+ var preview=ui.box_members(g)
+ await process_frame
+ mouse(motion.position,1,false,false,false)
+ check(ui.ids==preview and ui.ids.has(sword.id) and ui.ids.has(archer.id),"Marquee preview matches released selection")
+ ui.select(g,PackedInt32Array([sword.id,archer.id]),false)
+ var first=cmd.group_box(h,0).get_center()
+ mouse(first)
+ check(ui.groups.get(KEY_1)==ui.ids and not ui.drag,"Save a selection with the plus chip")
+ var chip=cmd.selection_box(h,0).get_center()
+ mouse(chip)
+ check(ui.ids==PackedInt32Array([sword.id]),"Isolate a troop type")
+ mouse(first)
+ check(ui.ids.size()==2 and g.focus==sword.p,"Recall and locate a saved group")
+ mouse(chip,1,true)
+ check(ui.ids==PackedInt32Array([archer.id]),"Shift-click removes only the chosen type")
+ mouse(first,2)
+ check(not archer.has("directive"),"Right-click on control groups never moves troops")
+ sword.hp=0
+ ui.prune(g)
+ check(ui.groups[KEY_1]==ui.ids,"Saved groups drop fallen members")
+ ui.clear()
+ mouse(cmd.group_box(h,0).get_center(),1,false,true)
+ check(ui.groups.is_empty(),"Ctrl-click empty selection clears group")
+ var worker=sim.u[10]
+ worker.job=-1
+ key(KEY_N,true)
+ check(ui.ids.size()==1 and cmd.duty(sim,sim.u[ui.ids[0]])==4,"Jump to an idle villager")
+ var gold=sim.u.values().filter(func(b):return b.k==sim.SITES[0] and b.hp>0 and not sim.Vale.guarded(sim,b))[0]
+ var pin=Rect2(h.size*.5,Vector2(36,36))
+ h.site_pins[gold.id]=pin
+ ui.select(g,PackedInt32Array([worker.id]),false)
+ mouse(pin.get_center(),2)
+ check(worker.job==gold.id,"Raised resource pin dispatches to the deposit instead of the ground behind it")
+ h.site_pins.clear()
+ var field=sim.u.values().filter(func(b):return b.t==0 and b.k=="farm")[0]
+ worker.job=field.id
+ mouse(cmd.FARMERS.get_center())
+ check(ui.ids.has(worker.id),"Select farmers without recalling the army")
+ mouse(cmd.FARMERS.get_center())
+ check(g.focus==sim.u[ui.ids[0]].p,"Second click locates farmers")
+ var site=sim.Fort.point(0,82,-18)
+ g.focus=site
+ g.camera(.016)
+ var tile=h.size*.5+Vector2(97,0)
+ var before=g.world.point(tile)
+ mouse(tile,MOUSE_BUTTON_WHEEL_UP)
+ g.camera(.016)
+ check(before.distance_to(g.world.point(tile))<.02,"Zoom anchors the ground under the pointer")
+ mouse(tile,MOUSE_BUTTON_MIDDLE)
+ motion.position=tile+Vector2(50,0)
+ motion.relative=Vector2(50,0)
+ g._unhandled_input(motion)
+ mouse(motion.position,MOUSE_BUTTON_MIDDLE,false,false,false)
+ check(g.focus.x<site.x and ui.ids.has(worker.id) and not g.panning,"Middle drag pans without disturbing orders")
+ g.focus=site
+ g.camera(.016)
+ sim.banks[0][1]=0
+ key(KEY_Y)
+ var plan=sim.RTS.build_plan(sim,0,[worker],sim.Production.FARM,site)
+ check(plan.error!="" and not worker.has("directive"),"Preview catches missing wood without assigning a builder")
+ await process_frame
+ mouse(h.size*.5)
+ check(g.placement==g.Cmd.FARM and sim.banks[0][1]==0,"Rejected placement stays active at no cost")
+ sim.banks[0][1]=100
+ mouse(h.size*.5)
+ check(g.placement<0 and sim.banks[0][1]==55 and worker.has("directive"),"Retry sends the selected builder and charges once")
+ await process_frame
+ mouse(h.city.button(h).get_center())
+ mouse(h.city.water_button(h).get_center())
+ check(h.atlas.expanded and h.atlas.water_view and not h.city.opened,"City opens the water map directly")
+ key(KEY_ESCAPE)
+ key(KEY_F2)
+ check(h.city.opened,"F2 opens city")
+ var city_chip=h.city.chip(h,0).get_center()
+ mouse(city_chip)
+ check(ui.ids.size()>=2 and g.focus==sim.u[ui.ids[0]].p,"Select deployed villagers and jump to first")
+ mouse(city_chip)
+ check(ui.ids.size()>=2 and g.focus==sim.u[ui.ids[1]].p,"Cycle worker locations")
+ key(KEY_ESCAPE)
+ check(not h.city.opened,"Close city with Escape")
+ key(KEY_6)
+ check(h.city.opened and h.city.siege_open,"Locked siege opens checklist")
+ mouse(h.city.action(h).get_center())
+ check(g.placement==g.Cmd.production(sim.Production.ARMORY),"Checklist starts missing armory placement")
+ key(KEY_ESCAPE)
+ sim.spawn("armory",0,site)
+ sim.spawn("academy",0,site+Vector2(6,0))
+ check(h.city.siege_step(sim,0).get("map",false),"Buildings alone do not unlock siege")
+ var fort=sim.crowns[0].fort
+ var town=sim.crowns[0].town
+ check(h.city.next_age(sim,fort).begins_with("Start"),"City explains first rich harvest")
+ fort.sites={100:true,101:true}
+ fort.supply=sim.Fort.LOADS
+ fort.study=sim.Fort.RESEARCH
+
+ check(h.city.siege_step(sim,0).label.contains("Warrior"),"Checklist identifies missing hero levels")
+ key(KEY_F2)
+ check(not h.city.siege_open and not h.city.contains(h,h.city.action(h).get_center()),"Closed checklist leaves the field usable")
+ mouse(h.city.siege_button(h).get_center())
+ mouse(h.city.action(h).get_center())
+ check(h.atlas.expanded and not h.city.opened,"Unmet goals open the assault map")
+ key(KEY_ESCAPE)
+ town.food=0
+ check(h.city.growth(sim,0,6).contains("10 more food"),"Food shortage explains direct recruitment")
+ town.food=50
+ check(h.city.growth(sim,0,15).contains("spring"),"City explains spring staffing")
+ town.supplied=1
+ check(h.city.growth(sim,0,15).contains("45 open slots"),"City reports available slots")
+ fort.ready=true
+ sim.banks[0]=[1000,500,300,100]
+ var selected_worker=sim.u[ui.ids[0]] if ui.ids.size() else worker
+ ui.select(g,PackedInt32Array([selected_worker.id]),false)
+ key(KEY_F2)
+ mouse(h.city.siege_button(h).get_center())
+ mouse(h.city.action(h).get_center())
+ check(sim.u[sim.serial-1].k=="siege" and selected_worker.hp>0 and town.food==40 and sim.banks[0][0]==920 and sim.banks[0][2]==280,"Siege purchase preserves the selected worker")
+ key(KEY_F2)
+ var panel=h.city.panel(h)
+ var investments=h.city.investments
+ mouse(investments.tab(panel).get_center())
+ mouse(investments.card(panel,0).get_center())
+ h.queue_redraw()
+ await process_frame
+ check(investments.active and fort.picks.is_empty(),"Preview upgrade without spending")
+ mouse(investments.confirm(panel).get_center())
+ check(fort.picks==[0] and sim.banks[0][0]==520,"Explicit City confirmation purchases the selected upgrade")
+ mouse(investments.confirm(panel).get_center())
+ check(fort.picks==[0] and sim.banks[0][0]==520,"Extra clicks cannot buy another tier")
+ key(KEY_ESCAPE)
+ var tools=h.tools
+ var before_ids=ui.ids.duplicate()
+ mouse(tools.tab(h,tools.TRAIN).get_center())
+ var recruits=sim.Pop.census(sim,0)
+ for i in 2: mouse(h.production_row(sim.Production.VILLAGER).get_center())
+ check(sim.Pop.census(sim,0)==recruits+2 and ui.ids==before_ids,"Recruit repeatedly while preserving the selection")
+ check(tools.current(h)==tools.TRAIN and not tools.tile(h,tools.WALL).has_area(),"Train only shows recruits")
+ mouse(tools.tab(h,tools.BUILD).get_center())
+ check(tools.current(h)==tools.BUILD and not h.production_row(0).has_area(),"Switch tools without issuing an order")
+ var wall=tools.tile(h,tools.WALL).get_center()
+ key(KEY_ESCAPE)
+ check(not h.king_panel_at(wall) and not g.options,"Escape releases the tray area before opening the menu")
+ mouse(tools.tab(h,tools.BUILD).get_center())
+ mouse(wall)
+ check(g.placement==ui.NEW_WALL and ui.anchor==null,"Wall button starts a new line")
+ key(KEY_ESCAPE)
+ key(KEY_R)
+ var start=sim.Fort.point(0,89,19)
+ g.focus=start
+ g.camera(.016)
+ var origin=g.world.cam.unproject_position(g.world.pos(start))
+ var end=g.world.cam.unproject_position(g.world.pos(start+Vector2.LEFT*3.6))
+ var stone=sim.banks[0][2]
+ mouse(origin)
+ check(ui.anchor!=null and sim.banks[0][2]==stone,"First wall click anchors without payment")
+ mouse(end)
+ check(g.placement<0 and sim.banks[0][2]==stone-70 and sim.u[sim.serial-1].get("blueprint")=="rampart","Second click builds two wall sections")
+ var tower=sim.spawn("tower",0,start+Vector2(5,0))
+ var recruit=sim.spawn("archer",0,start)
+ ui.select(g,PackedInt32Array([recruit.id]),false)
+ mouse(g.world.cam.unproject_position(g.world.pos(tower.p,3.4)),2)
+ check(sim.Garrison.incoming(sim,tower),"Right-clicking the platform dispatches a selected archer")
+ h.queue_redraw()
+ await process_frame
+ var pop=sim.Pop.census(sim,0)
+ for i in 100:
+  if sim.Garrison.staffed(tower): break
+  sim.navigation.begin_turn()
+  sim.tick_unit(recruit,.05)
+ check(sim.Garrison.staffed(tower) and not sim.u.has(recruit.id) and sim.Pop.census(sim,0)==pop,"Arrival staffs tower without duplicating unit or losing population")
+ ui.clear()
+ town.food=20
+ sim.banks[0]=[160,0,40,0]
+ var first_engine=sim.serial
+ key(KEY_6)
+ check(sim.serial==first_engine+1 and sim.u[first_engine].k=="siege" and town.food==10,"6 trains one engine after readiness")
+ mouse(tools.tab(h,tools.TRAIN).get_center())
+ mouse(h.production_row(sim.Production.SIEGE).get_center())
+ check(sim.serial==first_engine+2 and sim.u[first_engine+1].k=="siege" and town.food==0 and sim.banks[0]==[0,0,0,0],"Train menu uses the same paid order")
+ key(KEY_6)
+ check(sim.serial==first_engine+2,"No siege when the treasury is empty")
+ g.queue_free()
+ await process_frame
+ quit(int(errors>0))

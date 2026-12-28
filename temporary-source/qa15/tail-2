@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+Tails Opening tick max 331.867ms  >50ms 1
+Opening tick mean 4.007 ms, p95 3.106 ms
+State 25745763
+Tails Army tick max 24.258ms  >50ms 0
+Army tick mean 5.406 ms, p95 5.588 ms
+State 2438291143
+Tails Battle (+260) tick max 37.329ms  >50ms 0
+Battle (+260) tick mean 16.602 ms, p95 17.648 ms
+State 2961064750

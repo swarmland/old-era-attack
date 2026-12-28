@@ -1,0 +1,133 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Stable wire seats
+PASS Team and field hero iteration
+PASS Invalid slots never share a team
+PASS Spawn and seat agree 0
+PASS Spawn and seat agree 1
+PASS Spawn and seat agree 2
+PASS Spawn and seat agree 3
+PASS Spawn and seat agree 4
+PASS Spawn and seat agree 5
+PASS Spawn and seat agree 6
+PASS Spawn and seat agree 7
+PASS Reject invalid seat -1
+PASS Reject invalid seat 8
+PASS Lineage count for warrior
+PASS Reject invalid lineage before Vanguard
+PASS Claim Vanguard
+PASS Reject duplicate seat for Vanguard
+PASS Vanguard ability Battle Cry
+PASS Vanguard ability Stomp
+PASS Vanguard ability Shield
+PASS Vanguard ability Axe Dance
+PASS Replacement inherits Vanguard
+PASS Reject invalid lineage before Shade
+PASS Claim Shade
+PASS Reject duplicate seat for Shade
+PASS Shade ability Swift of Grace
+PASS Shade ability Knife Motion
+PASS Shade ability Poof
+PASS Shade ability Dark Side
+PASS Replacement inherits Shade
+PASS Reject invalid lineage before Shade
+PASS Claim Shade
+PASS Reject duplicate seat for Shade
+PASS Shade ability Swift of Grace
+PASS Shade ability Knife Motion
+PASS Shade ability Poof
+PASS Shade ability Dark Side
+PASS Replacement inherits Shade
+PASS Reject invalid lineage before Vanguard
+PASS Claim Vanguard
+PASS Reject duplicate seat for Vanguard
+PASS Vanguard ability Battle Cry
+PASS Vanguard ability Stomp
+PASS Vanguard ability Shield
+PASS Vanguard ability Axe Dance
+PASS Replacement inherits Vanguard
+PASS Lineage count for shooter
+PASS Reject invalid lineage before Sunwatch
+PASS Claim Sunwatch
+PASS Reject duplicate seat for Sunwatch
+PASS Sunwatch ability Grenade
+PASS Sunwatch ability Flash
+PASS Sunwatch ability Scope
+PASS Sunwatch ability Rally
+PASS Replacement inherits Sunwatch
+PASS Reject invalid lineage before Windrunner
+PASS Claim Windrunner
+PASS Reject duplicate seat for Windrunner
+PASS Windrunner ability Grenade
+PASS Windrunner ability Flash
+PASS Windrunner ability Scope
+PASS Windrunner ability Slipstep
+PASS Replacement inherits Windrunner
+PASS Reject invalid lineage before Runekeeper
+PASS Claim Runekeeper
+PASS Reject duplicate seat for Runekeeper
+PASS Runekeeper ability Grenade
+PASS Runekeeper ability Flash
+PASS Runekeeper ability Scope
+PASS Runekeeper ability Haven
+PASS Replacement inherits Runekeeper
+PASS Lineage count for wizard
+PASS Reject invalid lineage before Arcanist
+PASS Claim Arcanist
+PASS Reject duplicate seat for Arcanist
+PASS Arcanist ability Destruction
+PASS Arcanist ability Fireball
+PASS Arcanist ability Arcane Shield
+PASS Arcanist ability Mountains
+PASS Replacement inherits Arcanist
+PASS Reject invalid lineage before Wildkeeper
+PASS Claim Wildkeeper
+PASS Reject duplicate seat for Wildkeeper
+PASS Wildkeeper ability Healing Cloud
+PASS Wildkeeper ability Trapping Roots
+PASS Wildkeeper ability Clearing Restoration
+PASS Wildkeeper ability Raise of the Forest
+PASS Replacement inherits Wildkeeper
+PASS Reject invalid lineage before Geomancer
+PASS Claim Geomancer
+PASS Reject duplicate seat for Geomancer
+PASS Geomancer ability Runic Ward
+PASS Geomancer ability Fault Line
+PASS Geomancer ability Rune Golem
+PASS Geomancer ability Citadel
+PASS Replacement inherits Geomancer
+PASS Reject invalid lineage before Stormbinder
+PASS Claim Stormbinder
+PASS Reject duplicate seat for Stormbinder
+PASS Stormbinder ability Surge
+PASS Stormbinder ability Chain Storm
+PASS Stormbinder ability Stormheart
+PASS Stormbinder ability Thunder Cage
+PASS Replacement inherits Stormbinder
+PASS Lineage count for king
+PASS Reject invalid lineage before High King
+PASS Claim High King
+PASS Reject duplicate seat for High King
+PASS High King has no active skills
+PASS High King has no active skills
+PASS High King has no active skills
+PASS High King has no active skills
+PASS Replacement inherits High King
+PASS Reject invalid lineage before Grove King
+PASS Claim Grove King
+PASS Reject duplicate seat for Grove King
+PASS Grove King has no active skills
+PASS Grove King has no active skills
+PASS Grove King has no active skills
+PASS Grove King has no active skills
+PASS Replacement inherits Grove King
+PASS Reject invalid lineage before Forge King
+PASS Claim Forge King
+PASS Reject duplicate seat for Forge King
+PASS Forge King has no active skills
+PASS Forge King has no active skills
+PASS Forge King has no active skills
+PASS Forge King has no active skills
+PASS Replacement inherits Forge King

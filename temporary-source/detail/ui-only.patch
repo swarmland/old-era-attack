@@ -1,0 +1,1363 @@
+diff --git a/build_hud.gd b/build_hud.gd
+index 69dcc6a..a2bc5c3 100644
+--- a/build_hud.gd
++++ b/build_hud.gd
+@@ -4,0 +5 @@ const Loadouts=preload("res://loadouts.gd")
++const Tonics=preload("res://tonics.gd")
+@@ -19 +20,4 @@ static func tile(i):
+-static func enabled(a,i):
++static func tonic_card(i):
++ return Rect2(506+i*159,113,152,199)
++
++static func enabled(a,i,clock=0.):
+@@ -22,2 +26,3 @@ static func enabled(a,i):
+- if i<9: return a.items.size()<4 and a.gold>=Cmd.ITEM_COST
+- if i<15: return a.items.size()<4 and a.gold>=P.COST[i-9] and not P.GEAR[i-9] in a.items
++ if i<9 and Tonics.unlocked(a): return a.hp>0 and a.gold>=Tonics.PRICE and clock>=a.tonic_ready
++ if i<9: return a.items.size()<Cmd.ITEM_LIMIT and a.gold>=Cmd.ITEM_COST
++ if i<15: return a.items.size()<Cmd.ITEM_LIMIT and a.gold>=P.COST[i-9] and not P.GEAR[i-9] in a.items
+@@ -25,0 +31,16 @@ static func enabled(a,i):
++static func activate(h,i):
++ var a=h.game.sim.u[h.game.me]
++ if not enabled(a,i,h.game.sim.clock): return
++ if i>=15: h.game.issue(Cmd.FORGE+i-15)
++ elif i>=9: h.game.issue(Cmd.RELIC+i-9)
++ elif i>=6: h.game.issue((Cmd.EMBER_TONIC if Tonics.unlocked(a) else Cmd.POWER)+i-6)
++ elif i>=4: h.game.issue(Cmd.STRENGTH+i-4)
++ else: h.game.issue(Cmd.TRAIN_SKILL+i)
++
++static func key(h,event):
++ if event.ctrl_pressed:
++  var slot=[KEY_Q,KEY_E,KEY_F,KEY_R].find(event.keycode)
++  if slot>=0: activate(h,slot)
++ elif event.keycode>=KEY_1 and event.keycode<=KEY_5:
++  activate(h,[6,7,8,4,5][event.keycode-KEY_1])
++
+@@ -30 +51 @@ static func click(h,p):
+-  h.game.build_open=false
++  h.game.set_build(false)
+@@ -34,8 +55,3 @@ static func click(h,p):
+-  if tile(i).has_point(local) and enabled(a,i):
+-   var action=Cmd.TRAIN_SKILL+i
+-   if i>=15: action=Cmd.FORGE+i-15
+-   elif i>=9: action=Cmd.RELIC+i-9
+-   elif i>=6: action=Cmd.POWER+i-6
+-   elif i>=4: action=Cmd.STRENGTH+i-4
+-   h.game.issue(action)
+-   return
++  if Tonics.unlocked(a) and i>=6 and i<15:
++   if i<9 and tonic_card(i-6).has_point(local): return activate(h,i)
++  elif tile(i).has_point(local): return activate(h,i)
+@@ -68 +84,3 @@ static func draw(h,a):
+- h.label(x+90,y+74,"Learn Q, E or F to begin" if a.ranks.max()==0 else "Rank up a skill or raise a stat",16,INK)
++ var lesson="Learn Q, E or F to begin" if a.ranks.max()==0 else "Improve a skill or a stat"
++ if not a.points: lesson="All points spent" if a.level>=P.MAX_LEVEL else "%d XP to your next point"%(100-a.xp)
++ h.label(x+90,y+74,lesson,16,INK)
+@@ -74 +92,3 @@ static func draw(h,a):
+- h.label(x+570,y+74,"%d / 4 equipped    ·    First row stacks"%a.items.size(),16,INK)
++ var full=Tonics.unlocked(a)
++ var stock="4 / 4 equipped    ·    Tonics unlocked" if full else "%d / 4 equipped    ·    First row stacks"%a.items.size()
++ h.label(x+570,y+74,stock,16,INK)
+@@ -76 +96 @@ static func draw(h,a):
+- h.label(x+853,y+50,str(a.gold),21,INK,h.bold)
++ h.label(x+853,y+50,str(a.gold),h.fit(str(a.gold),h.bold,21,77),INK,h.bold)
+@@ -82,0 +103 @@ static func draw(h,a):
++ if full: tonic_page(h,a,origin)
+@@ -83,0 +105 @@ static func draw(h,a):
++  if full and i>=6 and i<15: continue
+@@ -86 +108 @@ static func draw(h,a):
+-  var ready=enabled(a,i)
++  var ready=enabled(a,i,h.game.sim.clock)
+@@ -92 +114 @@ static func draw(h,a):
+- h.label(x+585,y+427,"+8% power and +180 health per slot",15,INK)
++ h.label(x+585,y+427,"+8% power and +180 health once per slot",15,INK)
+@@ -93,0 +116 @@ static func draw(h,a):
++ h.label(x+555,y+531,"1–3    "+("Drink tonic" if full else "Buy from top row"),14,BROWN)
+@@ -96,0 +120,57 @@ static func draw(h,a):
++static func vial(h,p,i,bright):
++ var color=[Color("d93515"),Color("269951"),Color("1c72c3")][i]
++ if not bright: color=color.darkened(.36)
++ var shadow=p+Vector2(0,3)
++ h.draw_circle(shadow,30,Color(INK,.22),true,-1,true)
++ h.draw_circle(p,29,BROWN,true,-1,true)
++ h.draw_circle(p,27,h.GOLD,true,-1,true)
++ h.draw_circle(p,25,color.darkened(.58),true,-1,true)
++ h.draw_circle(p+Vector2(0,2),22,color,true,-1,true)
++ h.draw_arc(p,23,PI+.18,PI*1.42,20,Color(h.IVORY,.82),2.,true)
++ h.draw_arc(p,22,.35,1.83,20,Color(h.INK,.39),3.,true)
++ h.box(p.x-9,p.y-41,18,15,BROWN)
++ h.box(p.x-6,p.y-39,12,11,Color("cf8552"))
++ h.box(p.x-13,p.y-35,26,9,INK)
++ h.gradient(Rect2(p.x-12,p.y-34,24,7),h.GOLD,h.BRASS)
++ h.glyph(["power","heart","march"][i],p.x,p.y,h.IVORY,1.18)
++
++static func tonic_page(h,a,origin):
++ var now=h.game.sim.clock
++ var active=Tonics.active(a,now)
++ var wait=maxi(0,ceili(a.tonic_ready-now))
++ var ready=enabled(a,6,now)
++ var effects=["damage to units","damage taken","movement speed"]
++ for i in 3:
++  var r=tonic_card(i)
++  r.position+=origin
++  var x=r.get_center().x
++  var y=r.position.y
++  var ink=GREEN if active==i else (RED if ready else BROWN)
++  h.draw_rect(r,Color(ink,.16 if h.hovered(r) or active==i else .05))
++  h.draw_rect(r,ink,false,1.)
++  if active==i: h.draw_rect(r.grow(-3),GREEN,false)
++  h.keycap(r.position.x+9,y+9,str(i+1))
++  vial(h,Vector2(x,y+60),i,ready or active==i)
++  h.label(x,y+112,Tonics.NAMES[i],22,ink,h.title,true)
++  h.label(x,y+135,Tonics.BONUS[i],19,INK,h.bold,true)
++  h.label(x,y+155,effects[i],15,BROWN,h.bold,true)
++  if active==i: h.label(x,y+183,"%ds active"%ceili(a.tonic_until-now),16,GREEN,h.bold,true)
++  else:
++   h.art.painting(h,Rect2(x-26,y+169,18,18),h.art.COIN)
++   h.label(x-3,y+184,str(Tonics.PRICE),17,ink,h.bold)
++  var tip=Tonics.DESCRIPTION[i]+"   "+Tonics.BONUS[i]+" for %ds."%int(Tonics.DURATION)
++  if wait: tip+=" Ready in %ds."%wait
++  elif a.gold<Tonics.PRICE: tip+=" Need %d more gold."%(Tonics.PRICE-a.gold)
++  h.explain(r,Tonics.NAMES[i]+" tonic",tip)
++ var center=origin.x+741
++ var line="Drink one tonic for %ds"%int(Tonics.DURATION)
++ if wait: line="Next tonic in %ds"%wait
++ elif a.hp<=0: line="Available after revival"
++ elif not ready: line="Need %d more gold"%(Tonics.PRICE-a.gold)
++ h.label(center,origin.y+342,line,19,RED,h.title,true)
++ h.label(center,origin.y+365,"All tonics share a %ds cooldown."%int(Tonics.COOLDOWN),16,BROWN,h.body,true)
++ var track=Rect2(origin.x+513,origin.y+380,455,5)
++ h.draw_rect(track,Color(RULE,.3))
++ track.size.x*=clampf(1.-(a.tonic_ready-now)/Tonics.COOLDOWN,0.,1.)
++ h.draw_rect(track,GREEN if ready else RULE)
++
+@@ -104,0 +185,28 @@ const EFFECTS=[
++static func cooldown(h,a,i):
++ if a.role==h.Roster.WARRIOR: return h.W.cooldown(a,i)
++ return P.cooldown(a,i,Loadouts.cooldown(a.role,a.lineage,i))
++
++static func skill_status(a,i):
++ var gate=P.gate(a,i)
++ if not gate: return "Max rank"
++ if gate>a.level: return "Level %d"%gate
++ if not a.points: return "Rank %d"%P.rank(a,i) if P.rank(a,i) else "Unlearned"
++ return "Rank up" if P.rank(a,i) else "Learn"
++
++static func rank_tip(h,a,i):
++ var rank=P.rank(a,i)
++ var gate=P.gate(a,i)
++ var detail=Loadouts.description(a.role,a.lineage,i)
++ if a.role==h.Roster.WIZARD: detail=h.art.wizard_tip(h,i,false,detail)
++ if not gate: return detail+"\nMaximum rank reached."
++ var condition="1 point" if gate<=a.level else "Level %d"%gate
++ if rank:
++  # Use the live computation, including gear and Battle Cry's own rank curve.
++  var next={role=a.role,lineage=a.lineage,ranks=a.ranks.duplicate(),items=a.items}
++  next.ranks[i]+=1
++  detail+="\nRank %d   ·   %s   ·   %.1fs → %.1fs cooldown"%[rank+1,condition,cooldown(h,a,i),cooldown(h,next,i)]
++  if a.role==h.Roster.WARRIOR and h.W.front(a) and i==0:
++   detail+="\nNext taunt   ·   %d m for %.1fs"%[h.W.CRY_RANGE[rank],h.W.CRY_TIME[rank]]
++ else: detail+="\nLearn   ·   "+condition
++ return detail
++
+@@ -113 +220,0 @@ static func skill_row(h,a,i,r,ready):
+- var hue=GREEN if rank else RED
+@@ -117 +224 @@ static func skill_row(h,a,i,r,ready):
+- h.art.icon(h,icon,h.art.skill_id(a.role,a.lineage,i),Color("8994a8") if locked else Color.WHITE)
++ h.art.icon(h,icon,h.art.skill_id(a.role,a.lineage,i),Color("8994a8") if not rank and not ready else Color.WHITE)
+@@ -122 +229 @@ static func skill_row(h,a,i,r,ready):
+- var cd=h.W.cooldown(a,i) if a.role==0 else P.cooldown(a,i,Loadouts.cooldown(a.role,a.lineage,i))
++ var cd=cooldown(h,a,i)
+@@ -126 +233 @@ static func skill_row(h,a,i,r,ready):
+- var status="Max rank" if not gate else (("Rank up" if rank else "Learn") if ready else ("Level %d"%gate if locked else "1 point"))
++ var status=skill_status(a,i)
+@@ -129 +236,2 @@ static func skill_row(h,a,i,r,ready):
+- h.label(x+375+(9 if locked else 0),y+32,status,16,h.IVORY if ready else BROWN,h.display if ready else h.bold,true)
++ var ink=h.IVORY if ready else (BROWN if gate else GREEN)
++ h.label(x+375+(9 if locked else 0),y+32,status,16,ink,h.display if ready else h.bold,true)
+@@ -133 +241 @@ static func skill_row(h,a,i,r,ready):
+-  h.diamond(mid,y+57,6,RED if j<rank else RULE)
++  h.diamond(mid,y+57,6,(RED if gate else GREEN) if j<rank else RULE)
+@@ -135,3 +243 @@ static func skill_row(h,a,i,r,ready):
+- var detail=Loadouts.description(a.role,a.lineage,i)
+- if gate: detail+="\nCooldown decreases by %d%% per rank."%(12 if i==3 else 8)
+- h.explain(r,skill,detail)
++ if hover: h.explain(r,"%s   ·   %d / %d"%[skill,rank,count],rank_tip(h,a,i))
+@@ -148 +254,2 @@ static func stat_row(h,a,i,r,ready):
+- h.explain(r,stat,"Learn a skill first." if a.ranks.max()==0 else "Costs one skill point.")
++ var hint="Costs one skill point." if ready else "No skill points available."
++ h.explain(r,stat,"Learn a skill first." if a.ranks.max()==0 else hint)
+@@ -157,0 +265 @@ static func offer(h,a,i,r,ready):
++ if ready: h.draw_rect(r,Color(RED,.06))
+@@ -164 +272 @@ static func offer(h,a,i,r,ready):
+- h.art.item_icon(h,icon,i)
++ h.art.item_icon(h,icon,i,Color.WHITE if ready or owned else Color("c4b69b"))
+@@ -176,0 +285 @@ static func offer(h,a,i,r,ready):
++ if i<3 and ready: detail+="   ·   Press %d or click to buy."%(i+1)
+@@ -198 +307,2 @@ static func socket(h,a,slot,r,ready):
+- h.explain(r,item,"Already forged." if forged else "Forge once for %d gold."%P.UPGRADE)
++ var hint="Forge once for %d gold."%P.UPGRADE if ready else "Need %d more gold to forge."%(P.UPGRADE-a.gold)
++ h.explain(r,item,"Already forged." if forged else hint)
+diff --git a/field_hud.gd b/field_hud.gd
+index c5403ec..52dbef4 100644
+--- a/field_hud.gd
++++ b/field_hud.gd
+@@ -26,0 +27 @@ static func click(h,p,role):
++ elif role==h.Roster.SHOOTER: return false
+@@ -81 +82,2 @@ static func header(h,sim,a):
+-  tip="%d points available. Choose a skill or stat."%points if h.Build.P.can_train_stat(a) else "Choose Q, E or F to start."
++  tip="Choose Q, E or F to start."
++  if h.Build.P.can_train_stat(a): tip="%d point%s available. Choose a skill or stat."%[points,"" if points==1 else "s"]
+@@ -95,0 +98 @@ static func belt(h,sim,a):
++ elif a.role==h.Roster.WARRIOR and a.hp>0 and warrior_effect(h,a,sim.clock): return
+@@ -100,0 +104,21 @@ static func belt(h,sim,a):
++static func warrior_effect(h,a,clock):
++ var shadow=a.get("shadow_until",0.)>clock
++ var dance=a.get("dance_until",0.)>clock
++ var guard=a.get("guard_until",0.)>clock
++ if not shadow and not dance and not guard and a.get("swift_until",0.)<=clock: return false
++ var index=3 if shadow or dance else (2 if guard else 0)
++ var ends=a.shadow_until if shadow else (a.dance_until if dance else (a.guard_until if guard else a.swift_until))
++ var duration=h.W.SHADOW if shadow else (h.W.DANCE if dance else (h.W.GUARD_TIME if guard else 4.))
++ var x=h.size.x*.5-151
++ var y=h.size.y-158
++ var tint=h.Roster.COLORS[a.lineage]
++ var seconds=ends-clock
++ var label=h.W.SKILLS[a.lineage][index]
++ if shadow: label+="    +%d"%a.echo
++ h.frame(x,y,302,46)
++ h.art.icon(h,Rect2(x+8,y+7,32,32),h.art.skill_id(a.role,a.lineage,index))
++ h.label(x+53,y+23,label,17,h.IVORY,h.bold)
++ h.label(x+262,y+23,"%.1fs"%seconds,16,tint,h.bold,true)
++ h.bar(x+53,y+31,234,5,seconds/duration,tint)
++ return true
++
+@@ -104 +128 @@ static func warrior(h,sim,a):
+- var c=r.position+Vector2(42,39)
++ var c=r.position+Vector2(43,43)
+@@ -106 +130 @@ static func warrior(h,sim,a):
+- var y=r.position.y
++ var y=r.position.y+4
+@@ -108,2 +132,2 @@ static func warrior(h,sim,a):
+- h.finish.surface(h,Rect2(r.position+Vector2(5,5),Vector2(226,68)),h.finish.DAMASK,.82)
+- h.art.portrait(h,c,31,a.role,race,h.BRASS,a.hp<=0)
++ h.finish.surface(h,Rect2(r.position+Vector2(5,5),Vector2(226,76)),h.finish.DAMASK,.82)
++ h.art.portrait(h,c,32,a.role,race,h.BRASS,a.hp<=0)
+@@ -111 +135,2 @@ static func warrior(h,sim,a):
+- if xp>0: h.draw_arc(c,35,-PI*.5,TAU*xp-PI*.5,64,h.GOLD,3,true)
++ h.draw_arc(c,36,0,TAU,64,h.BASE,5,true)
++ if xp>0: h.draw_arc(c,36,-PI*.5,TAU*xp-PI*.5,64,h.GOLD,3,true)
+@@ -122,2 +147,2 @@ static func warrior(h,sim,a):
+- h.box(x+25,y+30,86,17,Color("08161388"))
+- h.label(x+68,y+43,health,15,h.IVORY,h.bold,true)
++ h.box(x+19,y+30,98,17,Color("081613aa"))
++ h.label(x+68,y+43,health,h.fit(health,h.bold,15,96),h.IVORY,h.bold,true)
+@@ -130 +155,2 @@ static func warrior(h,sim,a):
+- h.explain(Rect2(r.position,Vector2(230,78)),health+" HP",h.W.AURA_TEXT[race]+"\nB   Recall     V   Backup     K   Upgrades")
++ h.explain(Rect2(r.position,Vector2(232,86)),health+" HP",h.W.AURA_TEXT[race]+"\nB   Recall     V   Backup     K   Upgrades")
++ h.explain(Rect2(c-Vector2(38,38),Vector2(76,76)),title+"   ·   Level %d"%a.level,xp_hint(a,sim))
+@@ -132,0 +159,4 @@ static func warrior(h,sim,a):
++static func xp_hint(a,sim):
++ if a.level>=sim.MAX_LEVEL: return "Maximum level"
++ return "%d / 100 XP   ·   %d to level %d"%[a.xp,100-a.xp,a.level+1]
++
+@@ -136 +166 @@ static func globe(h,p,value,maximum,color,caption):
+- h.draw_circle(p,45,h.INK,true,-1,true)
++ h.draw_circle(p,47,h.INK,true,-1,true)
+@@ -146 +176,7 @@ static func globe(h,p,value,maximum,color,caption):
+- h.draw_arc(p,43,0,TAU,64,h.BRASS,3.,true)
++ h.draw_arc(p,45,0,TAU,64,h.BRASS,2.,true)
++ h.draw_arc(p,42,0,TAU,64,h.LINE,2.,true)
++ h.draw_arc(p,44,PI+.25,PI*1.62,32,h.GOLD,2.,true)
++ for direction in [Vector2.DOWN,Vector2.UP]:
++  var jewel=p+direction*44
++  h.diamond(jewel.x,jewel.y,6,h.GOLD)
++  h.diamond(jewel.x,jewel.y,4,color)
+@@ -157 +193 @@ static func wizard(h,sim,a):
+- var rail=Rect2(c-Vector2(151,36),Vector2(302,72))
++ var rail=Rect2(c-Vector2(166,40),Vector2(332,80))
+@@ -161 +197 @@ static func wizard(h,sim,a):
+-  var p=c+Vector2(178*sign_x,0)
++  var p=c+Vector2(194*sign_x,0)
+@@ -167 +203 @@ static func wizard(h,sim,a):
+-  var hint=h.Loadouts.TITLES[a.role][race] if life else "Shift   Alternate spells"
++  var hint=h.Loadouts.TITLES[a.role][race]+"   ·   "+xp_hint(a,sim) if life else "Shift   Alternate spells\nB   Recall to base"
+@@ -175 +211 @@ static func wizard(h,sim,a):
+- h.bar(c.x-124,c.y+36,248,3,xp,h.GOLD)
++ h.bar(c.x-140,c.y+40,280,4,xp,h.GOLD)
+@@ -180 +216 @@ static func ally_box(h,role,index):
+- if role==h.Roster.WIZARD: return Rect2(15,64+45*index,143,41)
++ if role==h.Roster.WIZARD: return Rect2(15,61+49*index,173,44)
+@@ -202 +238 @@ static func party(h,sim,a):
+-  var center=rect.position+Vector2(20,20)
++  var center=rect.position+Vector2(20,roundf(rect.size.y*.5))
+@@ -215,5 +251,10 @@ static func party(h,sim,a):
+-  if a.role==h.Roster.WIZARD:
+-   h.gradient(Rect2(center.x,center.y-18,122,36),Color("140f21fa"),Color("180c24ba"),true)
+-   h.label(61,center.y-2,h.role_names[b.role],14,h.IVORY,h.bold)
+-   h.label(137,center.y-2,text,12,tint,h.bold,true)
+-   h.bar(61,center.y+4,87,7,fraction,tint)
++  var healer=a.role==h.Roster.WIZARD
++  if healer:
++   var strip=Rect2(center.x,center.y-20,rect.size.x-20,40)
++   h.gradient(strip,Color("140f21fa"),Color("180c24e3"),true)
++   var start=center.x+26
++   if not down and fraction<=.3: h.gradient(strip,Color(tint,.27),Color(tint,0.),true)
++   h.box(strip.end.x-2,strip.position.y+2,2,36,tint)
++   h.label(start,center.y-1,h.role_names[b.role],16,h.IVORY,h.bold)
++   h.label(strip.end.x-27,center.y-1,text,15,tint,h.bold,true)
++   h.bar(start,center.y+6,115,7,fraction,tint)
+@@ -223 +264 @@ static func party(h,sim,a):
+-  if down:
++  if down and not healer:
+@@ -225 +266 @@ static func party(h,sim,a):
+-   h.label(center.x,center.y+4,text,12,h.IVORY,h.bold,true)
++   h.label(center.x,center.y+4,text,h.fit(text,h.bold,14,31),h.IVORY,h.bold,true)
+@@ -227 +268,4 @@ static func party(h,sim,a):
+-  elif not down and b.recall>0: h.glyph("home",center.x+12,center.y+11,h.GOLD,.63)
++  elif down and healer: h.glyph("clock",center.x,center.y,h.IVORY,.85)
++  elif not down and b.recall>0:
++   h.draw_circle(center+Vector2(12,11),9,h.BASE,true,-1,true)
++   h.glyph("home",center.x+12,center.y+11,h.GOLD,.63)
+@@ -230,0 +275,4 @@ static func party(h,sim,a):
++   if down and b.respawn>0:
++    if b.get("carrier",-1)==a.id: hint="B   Recall with your ally to the shrine."
++    elif b.has("carrier"): hint="Your team is taking this ally back to the shrine."
++    elif a.role!=h.Roster.KING: hint+="\nG   Pick up nearby     B   Recall to the shrine"
+@@ -243 +291 @@ static func shooter(h,a):
+- var x=h.size.x-240
++ var x=h.size.x-275
+@@ -259,2 +307,3 @@ static func shooter(h,a):
+- tactical(h,x,y,224,true)
+- h.explain(Rect2(x,y,224,48),h.S.NAMES[i],"1–9   Equip     Q   Swap     R   Reload     K   Armory")
++ tactical(h,x,y,259,true)
++ h.explain(Rect2(x,y,259,48),h.S.NAMES[i],"1–9   Equip     Q   Swap     R   Reload     K   Armory")
++ h.keycap(x+21,y+13,str(i+1))
+@@ -262,2 +311,3 @@ static func shooter(h,a):
+- if a.prone: state="Prone"
+- if a.loading>0: state="Reload"
++ var low=not bomb and a.ammo[i]<=h.ShooterHUD.A.CAPACITY[i]*.2
++ var delay=h.ShooterHUD.A.cooldown(a,i,h.game.sim.clock) if bomb else 0.
++ if a.loading>0: state="Reloading"
+@@ -265 +315,9 @@ static func shooter(h,a):
+- h.label(x+23,y+30,state,h.fit(state,h.bold,17,90),h.FAINT,h.bold)
++ elif delay>0.: state="Ready in %.1fs"%delay
++ elif low and a.reserve[i]>0: state="R   Reload"
++ h.label(x+54,y+30,state,h.fit(state,h.bold,17,96),h.GOLD if low else h.FAINT,h.bold)
++ if a.previous!=i and h.ShooterHUD.A.selectable(a,a.previous) and not h.game.eagle:
++  var prev=Rect2(x+60,y-30,199,26)
++  h.gradient(prev,Color("0c101700"),Color("0c1017df"),true)
++  h.label(x+171,y-12,"Q    "+h.S.NAMES[a.previous],14,h.IVORY,h.bold,true)
++  h.ShooterHUD.preview(h,a.previous,Rect2(x+227,y-24,30,14))
++ x+=35
+@@ -268 +326,2 @@ static func shooter(h,a):
+- h.label(x+(170 if bomb else 146),y+34,ammo,h.fit(ammo,h.bold,31,45),h.IVORY if a.ammo[i] else h.TEAMS[1],h.bold,true)
++ var ink=h.TEAMS[1] if not a.ammo[i] else (h.GOLD if low else h.IVORY)
++ h.label(x+(170 if bomb else 146),y+34,ammo,h.fit(ammo,h.bold,31,45),ink,h.bold,true)
+@@ -275 +334 @@ static func shooter(h,a):
+-  h.bar(x+5,y+44,216,3,fill,h.GOLD)
++  h.bar(x-30,y+44,250,3,fill,h.GOLD)
+diff --git a/hud_art.gd b/hud_art.gd
+index 15acfd9..8de4b71 100644
+--- a/hud_art.gd
++++ b/hud_art.gd
+@@ -127,0 +128,2 @@ func action(h,card,id,j,ready,empowered,hue,a,duration,shifted):
++  h.draw_circle(p,card.size.x*.34,Color("120905bb"),true,-1,true)
++  h.draw_arc(p,card.size.x*.37,0,TAU,48,Color("050508e8"),4.,true)
+@@ -129 +131,2 @@ func action(h,card,id,j,ready,empowered,hue,a,duration,shifted):
+-  h.label(p.x,p.y+5,"%.1f"%remaining,16 if h.focused() else 21,h.IVORY,h.bold,true)
++  var clock="%.1f"%(ceilf(remaining*10.)*.1) if remaining<5 else str(ceili(remaining))
++  h.label(p.x,p.y+6,clock,19 if h.focused() else 21,h.IVORY,h.bold,true)
+@@ -132 +135 @@ func action(h,card,id,j,ready,empowered,hue,a,duration,shifted):
+-  h.label(card.end.x-15,card.end.y-5,str(cost if shifted else h.Z.cost(a,j)),14,Color("93d8ff") if ready else h.TEAMS[1],h.bold,true)
++  h.label(card.end.x-15,card.end.y-5,str(cost if shifted else h.Z.cost(a,j)),14,h.TEAMS[1],h.bold,true)
+@@ -137 +140 @@ func action(h,card,id,j,ready,empowered,hue,a,duration,shifted):
+- if h.focused(): key=Rect2(x-2,card.end.y-15,17,17)
++ if h.focused(): key=Rect2(x-2,card.end.y-18,21,21)
+@@ -140 +143,24 @@ func action(h,card,id,j,ready,empowered,hue,a,duration,shifted):
+- h.label(key.get_center().x,key.end.y-4,h.KEYS[j],14 if h.focused() else 16,h.IVORY,h.bold,true)
++ h.label(key.get_center().x,key.end.y-5,h.KEYS[j],16,h.IVORY,h.bold,true)
++
++func rank_badge(h,card,a,j,available):
++ var rank=h.Build.P.rank(a,j)
++ var p=card.position
++ if available:
++  h.draw_rect(card,h.GOLD,false,1.5)
++  var add=Vector2(card.end.x-9,p.y+9)
++  h.draw_circle(add,12,h.INK,true,-1,true)
++  h.draw_circle(add,10.5,h.GOLD,true,-1,true)
++  h.box(add.x-6,add.y-1,12,2,h.INK)
++  h.box(add.x-1,add.y-6,2,12,h.INK)
++ elif not rank:
++  var gate=h.Build.P.gate(a,j)
++  h.box(card.end.x-24,p.y,24,20,h.INK)
++  if gate>a.level: h.label(card.end.x-12,p.y+15,"L%d"%gate,14,h.GOLD,h.bold,true)
++  else: h.glyph("lock",card.end.x-12,p.y+10,h.FAINT,.65)
++ if rank<=0: return
++ var count=h.Build.P.GATES[j].size()
++ var start=Vector2(p.x+6,p.y+3) if h.focused() else Vector2(p.x+4,p.y+24)
++ for index in count:
++  var mark=start+(Vector2.RIGHT if h.focused() else Vector2.DOWN)*index*8
++  h.diamond(mark.x,mark.y,4.5,h.BASE)
++  h.diamond(mark.x,mark.y,3.2,h.GOLD if index<rank else h.LINE)
+diff --git a/lobby_hud.gd b/lobby_hud.gd
+index c020c17..832a49d 100644
+--- a/lobby_hud.gd
++++ b/lobby_hud.gd
+@@ -103,3 +103,5 @@ static func draw(h):
+- h.crown(Vector2(x+422,y+42),h.GOLD,.9)
+- h.label(x+422,y+97,"Private lobby" if lobby.key!="" else "Open lobby",42,h.IVORY,h.title,true)
+- h.label(x+422,y+129,"%d / 8 joined     ·     Bots fill open seats"%game.sim.humans.size(),17,h.FAINT,h.body,true)
++ h.crown(Vector2(x+56,y+37),h.GOLD,.85)
++ h.label(x+96,y+49,"Private lobby" if lobby.key!="" else "Open lobby",31,h.IVORY,h.display)
++ h.label(x+744,y+44,"%d / 8 joined"%game.sim.humans.size(),18,h.GOLD,h.bold,true)
++ var intro="Share the invite with friends." if host else "Waiting for the host to start."
++ h.label(x+36,y+105,intro+"   Bots play any unfilled roles.",17,h.FAINT)
+@@ -109 +111,4 @@ static func draw(h):
+-  h.section(left,y+175,376,Roster.TEAMS[team].to_upper())
++  var count=0
++  for job in Roster.TEAM_SIZE:
++   if game.sim.humans.has(Roster.slot(team,job)): count+=1
++  team_header(h,left,y+133,376,team,count)
+@@ -112 +117 @@ static func draw(h):
+-   var top=y+190+role*54
++   var top=y+181+role*54
+@@ -117 +122 @@ static func draw(h):
+-   if mine: h.box(left,top,3,48,h.GOLD)
++   if mine: h.draw_rect(seat,h.GOLD,false,2.)
+@@ -120 +125 @@ static func draw(h):
+-   var state="Held" if lobby.held(id) else "Open"
++   var state="Reserved" if lobby.held(id) else "Open"
+@@ -129 +134,2 @@ static func draw(h):
+-  h.button(x+438,y+450,132,44,39,"Next IP")
++  if lobby.addresses.size()>1: h.button(x+438,y+450,132,44,39,"Next IP")
++  else: game.share_address.size.x=534
+@@ -135 +141,4 @@ static func draw(h):
+-  h.label(x+422,y+475,"Waiting for the host to start",23,h.GOLD,h.bold,true)
++  h.art.portrait(h,Vector2(x+79,y+469),36,Roster.role(game.me),h.Loadouts.lineage(game.sim,game.sim.u[game.me]),h.GOLD)
++  var job=Roster.role(game.me)
++  h.label(x+137,y+461,h.Welcome.OPENINGS[job][0],24,h.GOLD,h.title)
++  h.label(x+137,y+489,h.Welcome.OPENINGS[job][1],17,h.IVORY)
+@@ -142,0 +152,4 @@ const CONFIRM=60
++const RACE=100
++
++# Bind a race tile to its seat as well as its index. A live refresh can
++# invalidate a choice between the frame being drawn and the next click.
+@@ -143,0 +157 @@ static func choose(game,button):
++ var m=game.matcher
+@@ -144,0 +159,7 @@ static func choose(game,button):
++ elif m.pending: return
++ elif button>=RACE:
++  var id=(button-RACE)/4
++  if id!=m.selected or not Matching.available(m.states,id) or m.states[id]!=Matching.OPEN: return
++  var role=Roster.role(id)
++  var race=(button-RACE)%4
++  if race<game.Loadouts.count(role): game.choices[role]=race
+@@ -146 +167,84 @@ static func choose(game,button):
+- elif button>=PICK: game.matcher.select(button-PICK)
++ elif button>=PICK: m.select(button-PICK)
++
++static func picker_key(game,code):
++ var m=game.matcher
++ if m.pending: return
++ if code in [KEY_ENTER,KEY_KP_ENTER]:
++  if m.selected>=0: game.confirm_seat(m.selected)
++ elif code in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
++  var slot=m.selected
++  if slot<0: return m.select(m.recommended)
++  var step=-1 if code in [KEY_LEFT,KEY_UP] else 1
++  if code in [KEY_LEFT,KEY_RIGHT]:
++   slot=Roster.slot(1-Roster.team(slot),Roster.role(slot))
++   step=1
++  else: slot=Roster.slot(Roster.team(slot),posmod(Roster.role(slot)+step,Roster.TEAM_SIZE))
++  for i in Roster.TEAM_SIZE:
++   var id=Roster.slot(Roster.team(slot),posmod(Roster.role(slot)+i*step,Roster.TEAM_SIZE))
++   if Matching.available(m.states,id): return m.select(id)
++ elif code>=KEY_1 and code<=KEY_4 and m.selected>=0:
++  choose(game,RACE+m.selected*4+code-KEY_1)
++
++static func team_header(h,x,y,width,t,count):
++ var c=h.TEAMS[t]
++ h.gradient(Rect2(x,y,width,40),Color(c,.23),Color(c,.03),true)
++ h.box(x,y,3,40,c)
++ h.crown(Vector2(x+27,y+21),c,.57)
++ h.label(x+55,y+28,Roster.TEAMS[t],22,h.IVORY,h.display)
++ h.label(x+width-48,y+27,"%d / 4"%count,18,c,h.bold,true)
++
++static func seat_card(h,rect,slot):
++ var m=h.game.matcher
++ var state=m.states[slot]
++ var free=Matching.available(m.states,slot)
++ var selected=m.selected==slot
++ var role=Roster.role(slot)
++ var c=h.TEAMS[Roster.team(slot)]
++ var x=rect.position.x
++ var y=rect.position.y
++ if free and not m.pending: h.tile(rect,PICK+slot,selected,c)
++ else:
++  h.box(x,y,rect.size.x,rect.size.y,Color(h.BASE,.82))
++  h.draw_rect(rect,Color(c if selected else h.LINE,.55),false)
++ h.art.badge(h,Vector2(x+32,y+30),h.art.ROLE+role,42,c if free else h.LINE,Color.WHITE if free else Color("98847c"))
++ h.label(x+66,y+26,h.role_names[role],22,h.IVORY if free else h.FAINT,h.title)
++ var summary=h.Welcome.ROLES[role][0] if state<0 else Roster.RACES[state]+"   ·   Inherit character"
++ h.label(x+66,y+48,summary,15,h.FAINT)
++ var info="Held" if state==Matching.HELD else "Joined"
++ if free: info="Best fit" if m.recommended==slot else "Open"
++ var tx=rect.end.x-80
++ if not free: h.glyph("lock",tx-39,y+30,h.FAINT,.63)
++ if free and m.recommended==slot: h.box(tx-44,y+15,88,30,Color(h.GOLD,.12))
++ h.label(tx,y+36,info,16,h.GOLD if free and slot==m.recommended else (c if free else h.FAINT),h.bold,true)
++
++static func race_strip(h,x,y):
++ var g=h.game
++ var m=g.matcher
++ if m.selected<0:
++  var tip="All seats taken. Waiting for an opening…"
++  if m.recommended>=0: tip="Your seat was taken. Choose another open role."
++  h.label(x+434,y+58,tip,23,h.GOLD,h.title,true)
++  return
++ var id=m.selected
++ var role=Roster.role(id)
++ var fixed=m.states[id]>=0
++ var race=m.states[id] if fixed else g.choices[role]
++ var c=h.TEAMS[Roster.team(id)]
++ var section=Roster.TEAMS[Roster.team(id)].to_upper()+"   /   "+h.role_names[role].to_upper()
++ h.section(x,y+19,868,section+("    ·    INHERITED" if fixed else "    ·    CHOOSE RACE"))
++ if fixed:
++  h.art.portrait(h,Vector2(x+31,y+70),26,role,race,c)
++  h.label(x+76,y+65,h.Loadouts.TITLES[role][race],23,h.IVORY,h.title)
++  h.label(x+76,y+90,"You take over this character with its existing race and progress.",16,h.FAINT)
++  return
++ var count=h.Loadouts.count(role)
++ var width=(868.-(count-1)*10)/count
++ for i in count:
++  var left=x+i*(width+10)
++  var rect=Rect2(left,y+36,width,68)
++  if not m.pending: h.tile(rect,RACE+id*4+i,i==race,c)
++  else: h.finish.face(h,rect,false,i==race,c)
++  h.art.portrait(h,Vector2(left+32,y+70),23,role,i,c if i==race else h.LINE)
++  h.label(left+66,y+65,Roster.RACES[i],20,h.IVORY,h.title)
++  var caption=h.Loadouts.TITLES[role][i]
++  h.label(left+66,y+87,caption,h.fit(caption,h.bold,15,width-92),h.FAINT,h.bold)
+@@ -152,2 +256,2 @@ static func draw_picker(h):
+- var x=h.size.x*.5-422
+- var y=h.size.y*.5-311
++ var x=h.size.x*.5-468
++ var y=h.size.y*.5-346
+@@ -156,3 +260,8 @@ static func draw_picker(h):
+- h.frame(x,y,844,622)
+- h.crown(Vector2(x+422,y+43),h.GOLD,.9)
+- h.label(x+422,y+98,"Choose your seat",42,h.IVORY,h.title,true)
++ h.frame(x,y,936,692)
++ h.crown(Vector2(x+56,y+37),h.GOLD,.85)
++ h.label(x+96,y+49,"Choose your seat",31,h.IVORY,h.display)
++ var left=maxi(0,ceili(m.deadline-g.elapsed))
++ var time_color=h.GOLD if left>10 else h.TEAMS[1]
++ h.glyph("clock",x+781,y+37,time_color,.94)
++ h.label(x+803,y+43,"%ds to join"%left,18,time_color,h.bold)
++ h.bar(x+12,y+69,912,3,left/Matching.BROWSE_SECONDS,time_color)
+@@ -160,35 +269,18 @@ static func draw_picker(h):
+- h.label(x+422,y+131,"%s     ·     %ds to join"%[phase,maxi(0,ceili(m.deadline-g.elapsed))],17,h.FAINT,h.body,true)
+- for t in 2:
+-  var left=x+36+t*396
+-  var c=h.TEAMS[t]
+-  h.section(left,y+174,376,"%s     %d / 4"%[Roster.TEAMS[t].to_upper(),sizes[t]])
+-  for r in 4:
+-   var slot=Roster.slot(t,r)
+-   var top=y+191+r*64
+-   var free=Matching.available(m.states,slot)
+-   var state=m.states[slot]
+-   var selected=m.selected==slot
+-   var rect=Rect2(left,top,376,56)
+-   if free: h.tile(rect,PICK+slot,selected,c)
+-   else: h.box(left,top,376,56,h.BASE)
+-   h.art.badge(h,Vector2(left+31,top+28),h.art.ROLE+r,38,c if free else h.LINE,Color.WHITE if free else h.FAINT)
+-   h.label(left+62,top+36,h.role_names[r],23,h.IVORY if free else h.FAINT,h.title)
+-   var info="Held" if state==Matching.HELD else "Joined"
+-   if free: info="Best fit" if m.recommended==slot else "Open"
+-   var recommended=free and m.recommended==slot
+-   if recommended: h.box(left+254,top+13,92,30,Color(h.GOLD,.13))
+-   h.label(left+300,top+34,info,16,h.GOLD if recommended else h.FAINT,h.bold,true)
+- var tip="All seats taken. Waiting for an opening…"
+- if m.lost and m.recommended>=0: tip="Seat changed. Select another open role."
+- if m.selected>=0:
+-  var role=Roster.role(m.selected)
+-  var fixed=m.states[m.selected]>=0
+-  var race=m.states[m.selected] if fixed else g.choices[role]
+-  var team=Roster.team(m.selected)
+-  tip="%s   ·   %s   ·   %s"%[Roster.TEAMS[team],h.role_names[role],Roster.RACES[race]]
+-  if fixed: tip+="   ·   Inherited"
+-  var caption="Joining…" if m.pending else "JOIN "+Roster.TEAMS[team].to_upper()+"     ›"
+-  h.button(x+482,y+540,326,50,CONFIRM+m.selected,caption,true)
+- h.label(x+422,y+482,tip,21,h.IVORY,h.bold,true)
+- h.label(x+422,y+511,"Best fit favors balanced teams and your preferred role.",16,h.FAINT,h.body,true)
+- h.button(x+36,y+540,216,50,31,"Back")
++ h.label(x+34,y+104,phase+"    ·    Best fit favors balanced teams and your preferred role.",17,h.FAINT)
++ for team in 2:
++  var start=x+34+team*440
++  team_header(h,start,y+127,428,team,sizes[team])
++  for r in Roster.TEAM_SIZE:
++   seat_card(h,Rect2(start,y+175+r*66,428,60),Roster.slot(team,r))
++ race_strip(h,x+34,y+455)
++ h.box(x+34,y+581,868,1,h.LINE)
++ h.button(x+34,y+606,146,52,31,"Esc    Back")
++ var keys="Arrows   Seat"
++ if m.selected>=0 and m.states[m.selected]==Matching.OPEN: keys+="      1–%d   Race"%h.Loadouts.count(Roster.role(m.selected))
++ if not m.pending: h.label(x+202,y+638,keys,16,h.FAINT,h.bold)
++ if m.selected<0: return
++ var caption="Join "+Roster.TEAMS[Roster.team(m.selected)]+"   ·   "+h.role_names[Roster.role(m.selected)]
++ if m.pending: h.label(x+734,y+638,"Joining…",19,h.GOLD,h.bold,true)
++ else:
++  h.button(x+566,y+606,336,52,CONFIRM+m.selected,caption,true)
++  h.label(x+514,y+638,"Enter",16,h.GOLD,h.bold,true)
+diff --git a/shooter_hud.gd b/shooter_hud.gd
+index f81a6a5..3b76392 100644
+--- a/shooter_hud.gd
++++ b/shooter_hud.gd
+@@ -138,0 +139 @@ static func guide(h,_a,i,left,row,hue):
++const SHOP=Rect2(18,78,259,75)
+@@ -140 +141 @@ static func summary(h,a):
+- h.frame(18,78,259,75)
++ h.frame(SHOP.position.x,SHOP.position.y,SHOP.size.x,SHOP.size.y)
+@@ -144,2 +145,4 @@ static func summary(h,a):
+- h.label(204,105,str(a.gold),16,h.GOLD,h.bold)
+- h.label(33,136,"F   Eagle view     ·     Z   Prone",15,h.FAINT,h.bold)
++ h.label(204,105,str(a.gold),h.fit(str(a.gold),h.bold,16,64),h.GOLD,h.bold)
++ var hint="F   Return     ·     Space   Center" if h.game.eagle else "F   Eagle view     ·     Z   Prone"
++ h.label(33,136,hint,15,h.FAINT,h.bold)
++ h.explain(SHOP,"K   Armory","Inspect equipment, refill supplies and upgrade gear.")
+@@ -201,0 +205,7 @@ static func key(h,code):
++ elif code in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
++  var pos=ORDER.find(h.armory_slot)
++  var col=pos%3
++  var row=pos/3
++  if code in [KEY_LEFT,KEY_RIGHT]: col=posmod(col+(1 if code==KEY_RIGHT else -1),3)
++  else: row=posmod(row+(1 if code==KEY_DOWN else -1),3)
++  h.armory_slot=ORDER[row*3+col]
+@@ -221 +231 @@ static func click(h,p):
+-static func preview(h,i,rect):
++static func preview(h,i,rect,dim=false):
+@@ -225 +235 @@ static func preview(h,i,rect):
+- h.draw_texture_rect_region(sheet,rect,src)
++ h.draw_texture_rect_region(sheet,rect,src,Color("c2b4a4") if dim else Color.WHITE)
+@@ -239 +249,2 @@ static func card(h,a,i,origin):
+- var tone=h.GOLD if selected else (h.IVORY if hover else h.LINE)
++ var affordable=A.PRICE[i]<=a.gold
++ var tone=h.GOLD if selected else (h.TEAMS[0] if equipped else h.FAINT)
+@@ -241,3 +252,9 @@ static func card(h,a,i,origin):
+- h.keycap(x+10,y+9,str(i+1),tone if selected else h.FAINT)
+- h.label(x+44,y+26,A.NAMES[i],19,h.IVORY,h.title)
+- preview(h,i,Rect2(x+18,y+31,176,66))
++ h.gradient(Rect2(x+3,y+3,206,95),Color("160d0999"),Color("140e0c22"))
++ if selected:
++  h.box(x+4,y+3,204,2,h.GOLD)
++  for edge in [x+4,x+206]: h.box(edge,y+4,2,12,h.GOLD)
++ h.keycap(x+10,y+9,str(i+1),tone)
++ h.label(x+44,y+26,A.NAMES[i],19,h.GOLD if selected else h.IVORY,h.title)
++ if equipped: h.glyph("check",x+191,y+20,h.TEAMS[0],.85)
++ preview(h,i,Rect2(x+18,y+31,176,66),not owned and not affordable and not selected and not hover)
++ h.box(x+5,y+98,202,30,Color(h.BASE,.66))
+@@ -251 +268 @@ static func card(h,a,i,origin):
+-  if a.tuning[i]>0: pips(h,x+12,y+124,a.tuning[i])
++  if a.tuning[i]>0: pips(h,x+74,y+112,a.tuning[i])
+@@ -253 +269,0 @@ static func card(h,a,i,origin):
+-  var ready=A.PRICE[i]<=a.gold
+@@ -255,2 +271,2 @@ static func card(h,a,i,origin):
+-  h.atlas.resource(Vector2(x+154,y+114),0,.78)
+-  h.label(x+169,y+119,A.PRICE[i],15,h.GOLD if ready else h.FAINT,h.bold)
++  h.art.painting(h,Rect2(x+144,y+105,17,17),h.art.COIN,Color.WHITE if affordable else h.FAINT)
++  h.label(x+168,y+120,A.PRICE[i],16,h.GOLD if affordable else h.FAINT,h.bold)
+@@ -260,3 +276,6 @@ static func stat(h,x,y,title,value,ratio,reference=-1.):
+- h.bar(x+106,y-9,124,6,ratio,h.TEAMS[0])
+- if reference>=0.: h.box(x+105+124*minf(reference,1.),y-13,3,14,h.GOLD)
+- h.label(x+276,y,value,15,h.IVORY,h.bold,true)
++ h.bar(x+100,y-10,136,7,ratio,h.TEAMS[0])
++ if reference>=0.:
++  var marker=x+100+136*clampf(reference,0.,1.)
++  h.box(marker-2,y-15,4,17,h.BASE)
++  h.box(marker-1,y-14,2,15,h.GOLD)
++ h.label(x+277,y,value,16,h.IVORY,h.bold,true)
+@@ -270,2 +289,4 @@ static func details(h,a,origin):
+- h.gradient(Rect2(x-19,y+74,352,451),Color("45271a"),h.BASE)
+- h.draw_rect(Rect2(x-19,y+74,352,451),h.LINE,false)
++ var well=Rect2(x-19,y+74,352,451)
++ h.finish.inset(h,well)
++ h.gradient(well.grow(-2),Color("573624a0"),Color("180e09b9"))
++ h.draw_rect(well,h.LINE,false)
+@@ -275 +296 @@ static func details(h,a,origin):
+- preview(h,i,Rect2(x+13,y+138,288,108))
++ preview(h,i,Rect2(x+29,y+138,256,96))
+@@ -276,0 +298,2 @@ static func details(h,a,origin):
++ var held=a.weapon
++ var compare=held!=i and held not in A.BOMBS and not bomb
+@@ -279,4 +302,4 @@ static func details(h,a,origin):
+-  stat(h,x,y+275,"Radius","%.2f m"%radius,radius/10.)
+-  if i==2: stat(h,x,y+304,"Peak hit",damage,damage/320.)
+-  else: stat(h,x,y+304,"Duration","3 s" if i==3 else "9 s",.333 if i==3 else 1.)
+-  stat(h,x,y+333,"Charges",a.ammo[i] if owned else A.CAPACITY[i],float(a.ammo[i])/A.CAPACITY[i] if owned else 1.)
++  stat(h,x,y+254,"Radius","%.2f m"%radius,radius/10.)
++  if i==2: stat(h,x,y+282,"Peak hit",damage,damage/320.)
++  else: stat(h,x,y+282,"Duration","3 s" if i==3 else "9 s",.333 if i==3 else 1.)
++  stat(h,x,y+310,"Charges",a.ammo[i] if owned else A.CAPACITY[i],float(a.ammo[i])/A.CAPACITY[i] if owned else 1.)
+@@ -284,2 +306,0 @@ static func details(h,a,origin):
+-  var held=a.weapon
+-  var compare=held!=i and held not in A.BOMBS
+@@ -290,6 +311,8 @@ static func details(h,a,origin):
+-  stat(h,x,y+275,"Damage",damage,damage/ceiling,power(a,held)/ceiling if compare else -1.)
+-  stat(h,x,y+304,"Range","%d m"%A.RANGE[i],A.RANGE[i]/55.,A.RANGE[held]/55. if compare else -1.)
+-  stat(h,x,y+333,"Fire rate","%.1f/s"%(1./A.RATE[i]),.14/A.RATE[i],.14/A.RATE[held] if compare else -1.)
+- var caption="Includes %d charges"%A.CAPACITY[i] if bomb else "%d + %d rounds    ·    %.2f s reload"%[A.CAPACITY[i],A.RESERVE[i],A.RELOAD[i]]
+- if owned and not bomb: caption="%d loaded    ·    %d reserve    ·    %.2f s reload"%[a.ammo[i],a.reserve[i],A.RELOAD[i]]
+- if not owned and a.gold<A.PRICE[i]: caption="Need %d more gold"%(A.PRICE[i]-a.gold)
++  stat(h,x,y+254,"Damage",damage,damage/ceiling,power(a,held)/ceiling if compare else -1.)
++  stat(h,x,y+282,"Range","%d m"%A.RANGE[i],A.RANGE[i]/55.,A.RANGE[held]/55. if compare else -1.)
++  stat(h,x,y+310,"Fire rate","%.1f/s"%(1./A.RATE[i]),.14/A.RATE[i],.14/A.RATE[held] if compare else -1.)
++ var fastest=A.SPEED.max()
++ stat(h,x,y+338,"Move speed","%d%%"%roundi(100*A.SPEED[i]),A.SPEED[i]/fastest,A.SPEED[held]/fastest if compare else -1.)
++ var caption="%d + %d rounds    ·    %.2f s reload"%[A.CAPACITY[i],A.RESERVE[i],A.RELOAD[i]]
++ if owned: caption="%d loaded    ·    %d reserve    ·    %.2f s reload"%[a.ammo[i],a.reserve[i],A.RELOAD[i]]
++ if bomb: caption="Refills at base   ·   %d gold"%A.COST[i]
+@@ -297,29 +320,3 @@ static func details(h,a,origin):
+- h.label(x+157,y+376,caption,15,h.FAINT,h.bold,true)
+- for j in 3:
+-  var rect=button(i,j)
+-  rect.position+=origin
+-  var info=option(a,i,j)
+-  var cost=info[1]
+-  var ready=cost>=0 and a.gold>=cost and a.hp>0
+-  var active=j==0 and ready
+-  var ink=h.BASE if active else (h.IVORY if ready else h.FAINT)
+-  h.draw_rect(rect,h.GOLD if active else h.PANEL)
+-  if ready and rect.has_point(h.pointer): h.draw_rect(rect,Color(h.IVORY,.15))
+-  h.draw_rect(rect,h.GOLD if ready and not active else h.LINE,false)
+-  var c=rect.get_center()
+-  var text=info[2]
+-  if j==0:
+-   if cost>0: text+="    ·    %d gold"%cost
+-   if active: text+="     [Enter]"
+-   h.label(c.x,c.y+6,text,18,ink,h.bold,true)
+-  else:
+-   if not owned:
+-    var future="%d gold"%A.upgrade_cost(0) if A.DAMAGE[i]>0 else "Unavailable"
+-    if j==1: future="%d gold"%A.COST[i] if A.COST[i] else "Free"
+-    action_text(h,c,"Refill at base" if j==1 else "Upgrade",future,ink)
+-   elif j==2 and not A.DAMAGE[i]: action_text(h,c,"Damage","Unavailable",ink)
+-   else:
+-    var price="%d gold"%cost if cost>0 else ("Free" if cost==0 else text)
+-    var title="Refill" if j==1 else "Damage"
+-    if cost>=0: title="R   Refill" if j==1 else "U   "+text+" dmg"
+-    action_text(h,c,title,price,h.GOLD if ready else ink)
++ h.box(x,y+352,314,1,Color(h.LINE,.4))
++ h.label(x+157,y+381,caption,h.fit(caption,h.bold,15,308),h.FAINT,h.bold,true)
++ for j in 3: purchase_button(h,a,i,j,origin)
+@@ -327,3 +324,34 @@ static func details(h,a,origin):
+-static func action_text(h,c,title,detail,ink):
+- h.label(c.x,c.y-3,title,15,ink,h.bold,true)
+- h.label(c.x,c.y+16,detail,14,h.FAINT,h.bold,true)
++static func purchase_button(h,a,i,j,origin):
++ var rect=button(i,j)
++ rect.position+=origin
++ var c=rect.get_center()
++ var info=option(a,i,j)
++ var text=info[2]
++ var cost=info[1]
++ var ready=cost>=0 and a.gold>=cost and a.hp>0
++ var hover=rect.has_point(h.pointer)
++ if ready and j==0: h.finish.gold(h,rect,hover)
++ elif ready: h.finish.face(h,rect,hover,true,h.GOLD)
++ else: h.finish.inset(h,rect)
++ if j==0:
++  if cost>0: text+="   ·   %d gold"%cost
++  if ready: text+="      [Enter]"
++  elif cost>a.gold: text+="   ·   Need %d more"%(cost-a.gold)
++  var equipped=a.weapon==i and A.stock(a,i)>0
++  var ink=h.BASE if ready else (h.TEAMS[0] if equipped else h.FAINT)
++  if not ready: h.glyph("check" if equipped else "lock",rect.position.x+21,c.y,ink,.8)
++  h.label(c.x,c.y+6,text,h.fit(text,h.bold,18,258),ink,h.bold,true)
++  return
++ var label="Refill" if j==1 else "Damage"
++ var detail=text
++ if not A.owned(a,i): detail="Buy first"
++ elif j==2 and not A.DAMAGE[i]: detail="Unavailable"
++ elif cost>=0:
++  if j==2: label=text+" dmg"
++  detail="%d gold"%cost if cost>0 else "Free"
++  if cost>a.gold: detail="Need %d more"%(cost-a.gold)
++ if ready:
++  h.keycap(rect.position.x+8,c.y-11,"R" if j==1 else "U")
++  c.x+=14
++ h.label(c.x,c.y-3,label,h.fit(label,h.bold,15,117),h.GOLD if ready else h.FAINT,h.bold,true)
++ h.label(c.x,c.y+16,detail,14,h.IVORY if ready else h.FAINT,h.bold,true)
+@@ -338 +366 @@ static func equipment(h,a,origin,j):
+- var ready=cost>=0 and cost<=a.gold
++ var ready=cost>=0 and cost<=a.gold and a.hp>0
+@@ -341 +369,2 @@ static func equipment(h,a,origin,j):
+- h.finish.face(h,rect,hover, equipped,h.TEAMS[0] if equipped else h.GOLD)
++ if equipped or ready: h.finish.face(h,rect,hover and ready,equipped,h.TEAMS[0] if equipped else h.GOLD)
++ else: h.finish.inset(h,rect)
+@@ -352,2 +381,2 @@ static func equipment(h,a,origin,j):
+- h.label(x+60,y+24,title,18,h.IVORY,h.title)
+- h.label(x+60,y+46,info[2],14,h.TEAMS[0],h.bold)
++ h.label(x+60,y+24,title,h.fit(title,h.title,19,134),h.IVORY,h.title)
++ h.label(x+60,y+46,info[2],15,h.TEAMS[0] if ready or equipped else h.FAINT,h.bold)
+@@ -354,0 +384 @@ static func equipment(h,a,origin,j):
++ var tint=h.GOLD if ready else (h.TEAMS[0] if equipped else h.FAINT)
+@@ -356 +386,3 @@ static func equipment(h,a,origin,j):
+- h.label(x+60,y+69,status,15,h.GOLD if ready else (h.TEAMS[0] if equipped else h.FAINT),h.bold)
++ if ready: h.art.painting(h,Rect2(x+60,y+56,16,16),h.art.COIN)
++ else: h.glyph("check" if equipped else "lock",x+68,y+64,tint,.63)
++ h.label(x+82,y+69,status,15,tint,h.bold)
+@@ -372,2 +404,6 @@ static func market(h,a):
+- h.label(x+910,y+41,"%d gold"%a.gold,19,h.GOLD,h.bold)
+- h.label(x+1045,y+43,"×",26,h.IVORY,h.bold,true)
++ var balance="%d gold"%a.gold
++ h.label(x+910,y+41,balance,h.fit(balance,h.bold,19,106),h.GOLD,h.bold)
++ var close=Rect2(origin+CLOSE.position,CLOSE.size)
++ h.draw_circle(close.get_center(),17,h.BRASS,true,-1,true)
++ h.draw_circle(close.get_center(),15,h.Build.RED.lightened(.14) if h.hovered(close) else h.Build.RED,true,-1,true)
++ h.label(x+1045,y+41,"×",24,h.IVORY,h.bold,true)
+@@ -380,2 +416,2 @@ static func market(h,a):
+- h.label(x+24,y+574,"ARMOR",14,h.FAINT,h.bold)
+- h.label(x+856,y+574,"UPGRADES",14,h.FAINT,h.bold)
++ h.section(x+24,y+574,824,"ARMOR    %d / %d"%[a.items.size(),Cmd.ITEM_LIMIT])
++ h.section(x+856,y+574,200,"BOOTS    %d / 3"%a.boots)
+@@ -383 +419 @@ static func market(h,a):
+- h.label(x+24,y+702,"1–9   Inspect      Enter   Buy or equip      R   Refill      U   Upgrade",15,h.FAINT,h.bold)
++ h.label(x+24,y+702,"1–9 or arrows   Inspect      Enter   Buy or equip      R   Refill      U   Upgrade",15,h.FAINT,h.bold)
+diff --git a/tactical_map.gd b/tactical_map.gd
+index f79615e..34305aa 100644
+--- a/tactical_map.gd
++++ b/tactical_map.gd
+@@ -179,0 +180,11 @@ func filter_row(i):
++func clear_rect():
++ return Rect2(bounds.end.x+139,bounds.position.y+356,101,29)
++
++func close_rect():
++ return Rect2(panel.end.x-125,panel.position.y+18,106,37)
++
++func dismiss_at(p):
++ # The frame and legends are safe places to read and hover.
++ if expanded: return close_rect().has_point(p) or not panel.has_point(p)
++ return panel.has_point(p) and not bounds.has_point(p)
++
+@@ -181,0 +193,4 @@ func toggle_filter(cursor):
++ if filter_index>=0 and clear_rect().has_point(cursor):
++  filter_index=-1
++  pinned_id=-1
++  return true
+@@ -644,2 +659,6 @@ func draw_legend(a,plan):
+- hud.label(x,y+378,"RESOURCES",14,GOLD,hud.bold)
+- hud.label(x+116,y+378,"Filter" if filter_index<0 else "Clear filter",14,MUTED,hud.bold)
++ hud.label(x,y+378,"RESOURCES",15,GOLD,hud.bold)
++ if filter_index>=0:
++  var reset=clear_rect()
++  hud.finish.face(hud,reset,reset.has_point(hud.pointer))
++  hud.label(reset.get_center().x,y+376,"Clear filter",15,PAPER,hud.bold,true)
++ else: hud.label(x+121,y+378,"Click to filter",14,MUTED,hud.bold)
+@@ -673,0 +693,26 @@ func springs():
++var spring_sources=PackedVector2Array()
++var spring_pins=PackedVector2Array()
++
++# Only the map labels move. Their leader lines, routes and orders remain
++# anchored to the actual spring. Cache by projected coordinates so changing
++# window shape, zoom or sites always invalidates the arrangement.
++func spring_positions(sites):
++ var source=PackedVector2Array()
++ for b in sites: source.append(project(b.p))
++ if source==spring_sources: return spring_pins
++ spring_sources=source
++ spring_pins=source.duplicate()
++ var safe=bounds.grow(-19)
++ for pass_index in 16:
++  var moved=false
++  for i in spring_pins.size():
++   for j in i:
++    var delta=spring_pins[i]-spring_pins[j]
++    if delta.length_squared()>=36.*36.: continue
++    var shift=delta.normalized()*(36.-delta.length())*.5 if delta!=Vector2.ZERO else Vector2(18,0)
++    spring_pins[i]=(spring_pins[i]+shift).clamp(safe.position,safe.end)
++    spring_pins[j]=(spring_pins[j]-shift).clamp(safe.position,safe.end)
++    moved=true
++  if not moved: break
++ return spring_pins
++
+@@ -676,0 +722 @@ func spring_at(cursor):
++ var pins=spring_positions(sites)
+@@ -681 +727,2 @@ func spring_at(cursor):
+-  var distance=project(sites[i].p).distance_squared_to(cursor)
++  if spring_sources[i].distance_squared_to(cursor)<16.: return sites[i]
++  var distance=pins[i].distance_squared_to(cursor)
+@@ -728 +775,4 @@ func water_layer(a):
+- hud.gradient(Rect2(x,y,238,96),hud.PANEL,hud.BASE)
++ var cap=sim.Pop.capacity(sim,a.t)
++ var gain=sim.Pop.spring_bonus(sim,a.t)
++ hud.finish.inset(hud,Rect2(x,y,238,102))
++ hud.gradient(Rect2(x,y,238,102),Color(WATER,.12),Color(WATER,0.))
+@@ -730,3 +780,6 @@ func water_layer(a):
+- hud.label(x+145,y+23,"%d stored"%sim.banks[a.t][3],14,PAPER,hud.bold)
+- hud.label(x+12,y+49,"Population   %d / %d"%[n,sim.Pop.capacity(sim,a.t)],16,PAPER,hud.bold)
+- hud.label(x+12,y+76,"%d staffed   ·   %d held"%[town.supplied,town.claims],14,WATER,hud.bold)
++ var stored="%d stored"%sim.banks[a.t][3]
++ hud.label(x+180,y+23,stored,hud.fit(stored,hud.bold,14,100),PAPER,hud.bold,true)
++ hud.label(x+12,y+48,"Population",17,PAPER,hud.bold)
++ hud.label(x+180,y+48,"%d / %d"%[n,cap],18,GOLD if n>=cap else PAPER,hud.bold,true)
++ hud.bar(x+12,y+57,214,6,float(n)/cap,GOLD if n>=cap else WATER)
++ hud.label(x+12,y+87,"%d staffed   ·   %d held"%[town.supplied,town.claims],15,WATER,hud.bold)
+@@ -735 +788 @@ func water_layer(a):
+- hud.label(x+164,y+121,"2 per site",13,MUTED,hud.bold)
++ hud.label(x+164,y+121,"%d per site"%sim.Pop.SPRING_CREW,14,MUTED,hud.bold)
+@@ -736,0 +790 @@ func water_layer(a):
++ var pins=spring_positions(sites)
+@@ -737,0 +792,5 @@ func water_layer(a):
++ for i in sites.size():
++  if pins[i].distance_squared_to(spring_sources[i])<=12.*12.: continue
++  line(spring_sources[i],pins[i],INK,4.)
++  line(spring_sources[i],pins[i],GOLD if sites[i]==active else WATER,1.5)
++  disc(spring_sources[i],3.,WATER)
+@@ -740 +799 @@ func water_layer(a):
+-  var p=project(b.p)
++  var p=pins[i]
+@@ -761 +820,2 @@ func water_layer(a):
+-  hud.finish.face(hud,r,hud.hovered(r),selected)
++  hud.draw_rect(r,Color(GOLD,.22) if selected else Color(INK,.42 if i%2 else .66))
++  hud.box(x,r.position.y,2,r.size.y,tone if held or selected else hud.LINE)
+@@ -765 +825 @@ func water_layer(a):
+-  hud.label(x+151,r.position.y+17,status,13,tone if known or held else MUTED,hud.bold)
++  hud.label(x+151,r.position.y+17,status,14,tone if known or held else MUTED,hud.bold)
+@@ -772,3 +832,3 @@ func water_layer(a):
+-  if held or known:
+-   disc(p+Vector2(13,-12),9,INK)
+-   hud.glyph(icon,p.x+13,p.y-12,tone,.58)
++  if held or (known and icon!="check"):
++   disc(p+Vector2(10,-10),7,INK)
++   hud.glyph(icon,p.x+10,p.y-10,tone,.5)
+@@ -779 +839,2 @@ func water_layer(a):
+- hud.label(x+4,y+560,"Max population   %d"%sim.Pop.LIMIT,15,WATER,hud.bold)
++ var bonus="+%d capacity"%gain if gain>0 else "Cap reached"
++ hud.label(x+4,y+560,bonus+"   ·   Max %d"%sim.Pop.LIMIT,15,WATER,hud.bold)
+@@ -815,0 +877,3 @@ func draw():
++  if expanded:
++   hud.finish.face(hud,close_rect(),close_rect().has_point(hud.pointer))
++   top+=3
+@@ -817 +881 @@ func draw():
+-  if expanded: hud.label(key+32,top+17,"Close",16,MUTED,hud.bold)
++  if expanded: hud.label(key+32,top+17,"Close",16,PAPER,hud.bold)
+@@ -845,2 +909 @@ func draw():
+-  hud.draw_rect(switch,Color("24475a") if hover else hud.PANEL)
+-  hud.draw_rect(switch,WATER if water_view else hud.LINE,false,1.)
++  hud.finish.face(hud,switch,hover,water_view,WATER)
+@@ -852 +915 @@ func draw():
+-  if water_view: details="Water sources   /   "+("Click a spring row to inspect" if a.role==3 else "Select a spring and rally your team")
++  if water_view: details=game.sim.Pop.spring_help(game.sim,a.t)
+@@ -876 +939 @@ func draw():
+-  hud.label(x+198,panel.end.y-24,hint,16,MUTED)
++  hud.label(x+198,panel.end.y-24,hint,hud.fit(hint,hud.body,16,panel.size.x-548),MUTED)
+diff --git a/test_comms.gd b/test_comms.gd
+index 8937874..78cb7a9 100644
+--- a/test_comms.gd
++++ b/test_comms.gd
+@@ -391,2 +391,3 @@ func private_session(host,ally,rival):
+- rival.matcher.select(7)
+- rival.confirm_seat(7)
++ await click_action(rival,rival.hud.LobbyHUD.PICK+7)
++ await click_action(rival,rival.hud.LobbyHUD.RACE+7*4+2)
++ await click_action(rival,rival.hud.LobbyHUD.CONFIRM+7)
+@@ -396,0 +398 @@ func private_session(host,ally,rival):
++ check(host.sim.crowns[1].race==2 and rival.sim.crowns[1].race==2,"Picker race reaches both the host and joining King")
+diff --git a/test_map.gd b/test_map.gd
+index d9a371d..3396d02 100644
+--- a/test_map.gd
++++ b/test_map.gd
+@@ -97,0 +98,8 @@ func run():
++ mouse(atlas.clear_rect().get_center(),1)
++ check(atlas.expanded and atlas.filter_index==-1,"Clear filter resets the legend without closing it")
++ mouse(atlas.bounds.end+Vector2(54,-400),1)
++ check(atlas.expanded,"Reading the legend does not close the map")
++ mouse(atlas.close_rect().get_center(),1)
++ check(not atlas.expanded,"Map close control dismisses the panel")
++ key(KEY_M)
++ mouse(atlas.filter_row(0).get_center(),1)
+@@ -195,0 +204 @@ func run():
++ var pins=atlas.spring_positions(sites)
+@@ -197,0 +207,3 @@ func run():
++  if atlas.spring_at(pins[i])!=sites[i]: linked=false
++  for j in i:
++   if pins[i].distance_to(pins[j])<34.: linked=false
+@@ -346,0 +359,4 @@ func run():
++   mouse(g.hud.Field.SHOP.get_center(),1)
++   check(g.build_open and g.eagle,"Eagle view can open the compact armory")
++   key(KEY_ESCAPE)
++   check(g.eagle and not g.build_open,"Closing the armory returns to scouting")
+@@ -363,0 +380,7 @@ func run():
++   key(KEY_LEFT)
++   check(g.hud.armory_slot==market.ORDER[2],"Armory arrow wraps to utility in the same row")
++   key(KEY_UP)
++   check(g.hud.armory_slot==market.ORDER[8],"Armory arrow wraps vertically in the same category")
++   key(KEY_RIGHT)
++   key(KEY_DOWN)
++   check(g.hud.armory_slot==shooter.weapon and shooter.gold==500,"Grid navigation never commits a purchase")
+diff --git a/test_menu.gd b/test_menu.gd
+index b238a70..c9883ee 100644
+--- a/test_menu.gd
++++ b/test_menu.gd
+@@ -51,0 +52,63 @@ func check_hero_bar(h,margin):
++func check_book(h):
++ var a=g.sim.u[g.me]
++ var origin=h.Build.bounds(h).position
++ var e=InputEventKey.new()
++ e.pressed=true
++ e.ctrl_pressed=true
++ e.keycode=KEY_Q
++ g._unhandled_input(e)
++ check(a.ranks[0]==1 and a.points==0 and g.build_open,"Ctrl learns a skill from the open book")
++ check(h.Build.skill_status(a,0)=="Level 3" and h.Build.skill_status(a,1)=="Unlearned","Rank gates and unlearned skills have distinct labels")
++ check(h.Build.rank_tip(h,a,0).contains("Rank 2"),"Skill preview gives the next rank")
++ a.gold=800
++ for code in [KEY_1,KEY_1,KEY_2,KEY_3]: key(code)
++ check(a.items==["Power","Power","Vitality","Blast"],"Top-row shopping keys work inside the book")
++ var price=a.gold
++ var spot=origin+h.Build.tonic_card(2).get_center()
++ h.Build.click(h,spot)
++ check(a.gold==price,"Last item cannot accidentally buy a tonic")
++ a.tonic_ready=g.sim.clock
++ h.Build.click(h,spot)
++ key(KEY_2)
++ check(a.gold==price-h.Tonics.PRICE and a.tonic==2,"Full book shows tonics with a shared cooldown")
++ h.Build.click(h,origin+h.Build.tile(15).get_center())
++ check(a.forged==1,"Forge remains accessible with a full inventory")
++ await refresh()
++
++func check_picker():
++ var h=g.hud
++ var picker=g.matcher
++ var old=g.choices.duplicate()
++ var seats=PackedInt32Array([-2,-1,-3,1,-1,-1,-1,-1])
++ picker.update(seats,0,1,g.choices)
++ picker.select(1)
++ g.mode="connecting"
++ g.connecting=g.elapsed
++ picker.deadline=g.elapsed+60.
++ await refresh()
++ check_targets("Seat picker")
++ click(h.LobbyHUD.RACE+4+2)
++ check(g.choices[1]==2,"Pick a race for an open role before confirming")
++ key(KEY_DOWN)
++ check(picker.selected==3,"Arrow navigation skips a reserved seat")
++ key(KEY_3)
++ check(g.choices[3]==old[3],"Inherited race is read only")
++ key(KEY_RIGHT)
++ key(KEY_2)
++ check(picker.selected==7 and g.choices[3]==1,"Switch teams and update an open character")
++ h.LobbyHUD.choose(g,h.LobbyHUD.RACE+4)
++ check(g.choices[1]==2,"Delayed clicks cannot edit a previous seat")
++ picker.pending=true
++ key(KEY_1)
++ key(KEY_UP)
++ check(g.choices[3]==1 and picker.selected==7,"Pending claims freeze race and role controls")
++ seats.fill(-2)
++ picker.pending=false
++ picker.update(seats,0,1,g.choices)
++ await refresh()
++ check(h.buttons.size()==1 and h.buttons[0][1]==31,"Full lobby leaves only Back")
++ g.mode="menu"
++ g.matcher=g.Matching.new()
++ g.choices=old
++ await refresh()
++
+@@ -104,0 +168 @@ func run():
++ await check_picker()
+@@ -105,0 +170,7 @@ func run():
++ for job in 4:
++  key(KEY_1+job)
++  check(g.pick==job,"Number selects banner %d"%job)
++ for b in h.buttons:
++  if b[1]==1:
++   h.click(b[0].end-Vector2(3,3))
++   check(g.pick==3,"Empty space beside the pennant tip does not select a role")
+@@ -133,0 +205,4 @@ func run():
++ await refresh()
++ check(h.buttons.any(func(b):return b[1]==24),"Connection errors leave sound settings accessible")
++ g.address.text_changed.emit("example.invalid")
++ check(g.status=="","Editing the address clears its previous validation warning")
+@@ -182,0 +258 @@ func run():
++ await check_book(h)
+@@ -255,0 +332,2 @@ func run():
++ await refresh()
++ check(h.buttons.size()==1 and h.buttons[0][1]==23,"Reconnecting leaves only the cancel action")
+diff --git a/ui_finish.gd b/ui_finish.gd
+index 70c8e35..e0f5c68 100644
+--- a/ui_finish.gd
++++ b/ui_finish.gd
+@@ -56,0 +57,20 @@ func frame(h,r):
++func entry(h,field:LineEdit,points:int):
++ var normal=StyleBoxFlat.new()
++ normal.bg_color=Color("21120d")
++ normal.border_color=h.LINE
++ normal.set_border_width_all(1)
++ normal.content_margin_left=13
++ normal.content_margin_right=13
++ var focus=normal.duplicate()
++ focus.draw_center=false
++ focus.border_color=h.GOLD
++ focus.set_border_width_all(2)
++ field.add_theme_font_override("font",h.body)
++ field.add_theme_font_size_override("font_size",points)
++ field.add_theme_stylebox_override("normal",normal)
++ field.add_theme_stylebox_override("focus",focus)
++ field.add_theme_color_override("font_color",h.IVORY)
++ field.add_theme_color_override("font_placeholder_color",h.FAINT)
++ field.add_theme_color_override("caret_color",h.GOLD)
++ field.add_theme_color_override("selection_color",Color("72431d"))
++
+@@ -80,0 +101,6 @@ func gold(h,r,hover):
++# Use an inset plate for a status that occupies a button's place.
++func inset(h,r):
++ h.draw_rect(r,Color("140e0ce8"))
++ h.draw_rect(r,Color(h.LINE,.45),false)
++ h.box(r.position.x+1,r.end.y-2,r.size.x-2,1,Color(h.BRASS,.22))
++
+@@ -82,0 +109,7 @@ func gold(h,r,hover):
++static func hem(r):
++ return minf(r.size.x*.28,r.size.y*.22)
++
++static func on_cloth(r,p):
++ if not r.has_point(p): return false
++ return r.end.y-p.y>=hem(r)*absf(p.x-r.get_center().x)/(r.size.x*.5)
++
+@@ -88 +121 @@ func pennant(h,r,selected,hover=false):
+- var tip=minf(w*.28,r.size.y*.22)
++ var tip=hem(r)
+diff --git a/welcome.gd b/welcome.gd
+index 0972107..cc9ee78 100644
+--- a/welcome.gd
++++ b/welcome.gd
+@@ -9 +9 @@ const ROLES=[
+- ["Strategy","Run a city and command an army."]]
++ ["City commander","Build a city and command an army."]]
+@@ -11,3 +11,3 @@ const CONTROLS=[
+- "Click to move or attack. You control one hero.",
+- "Move with WASD. Aim with the mouse.",
+- "Click to move. Aim spells with the mouse.",
++ "Click to move or attack. Spend your first skill point with K.",
++ "Move with WASD. Aim with the mouse. Buy gear with K.",
++ "Click to move and aim spells. Spend your first skill point with K.",
+@@ -26,2 +26,2 @@ const SPECIALTIES=[
+- [["Protect your allies","Draw enemies close with Q, then stun them with E."],
+-  ["Strike and escape","Trace a slash with E, then teleport away with F."]],
++ [["Protect your allies","Learn Q to draw enemies in, then E to stun them."],
++  ["Strike and escape","Learn E to trace a slash, then F to teleport away."]],
+@@ -31,4 +31,4 @@ const SPECIALTIES=[
+- [["Shape the fight","Aim at a group and cast a fireball with E."],
+-  ["Control a clearing","Heal with Q and draw a patch of roots with E."],
+-  ["Protect a crossing","Shield an ally with Q and raise walls with R."],
+-  ["Catch a group","Cast E to send lightning between enemies."]],
++ [["Shape the fight","Learn E to cast a fireball into a group."],
++  ["Control a clearing","Learn Q to heal, then E to draw a patch of roots."],
++  ["Protect a crossing","Learn Q to shield allies. Unlock walls at level 6."],
++  ["Catch a group","Learn E to send lightning between enemies."]],
+@@ -42,0 +43,12 @@ static func steps(role,race):
++static func key(h,code):
++ var g=h.game
++ if code>=KEY_1 and code<=KEY_4:
++  g.pick=code-KEY_1
++ elif code in [KEY_UP,KEY_DOWN]:
++  g.pick=posmod(g.pick+(1 if code==KEY_DOWN else -1),h.Roster.TEAM_SIZE)
++ elif code in [KEY_LEFT,KEY_RIGHT]:
++  h.customizing=true
++  g.choose_lineage(posmod(g.selection()+(1 if code==KEY_RIGHT else -1),h.Loadouts.count(g.pick)))
++ elif code in [KEY_ENTER,KEY_KP_ENTER]:
++  g.start(["solo","host","join"][h.lobby_mode],true,true)
++
+@@ -50 +62 @@ static func overview(h,x,y):
+- h.label(x,y+66,CONTROLS[role],17,h.Build.BROWN)
++ h.label(x,y+66,CONTROLS[role],h.fit(CONTROLS[role],h.body,17,587),h.Build.BROWN)
+@@ -68,0 +81,9 @@ static func overview(h,x,y):
++static func ability(h,x,y,index,name,text,cooldown,c):
++ var icon=Rect2(x,y-5,48,48)
++ h.art.icon(h,icon,h.art.skill_id(h.game.pick,h.game.selection(),index))
++ h.draw_rect(icon,h.BRASS,false,1.)
++ h.keycap(x+59,y-3,h.KEYS[index],c)
++ h.label(x+93,y+14,name,h.fit(name,h.title,20,210),h.IVORY,h.title)
++ h.label(x+313,y+14,"%ss"%cooldown,15,c,h.bold)
++ h.label(x+59,y+40,text,h.fit(text,h.body,16,355),h.FAINT)
++
+@@ -92 +113 @@ static func sidebar(h,y):
+- h.label(266,y+154,"4  vs  4      ·      ONE PLAYER PER ROLE",15,h.GOLD,h.bold,true)
++ h.label(266,y+154,"4  vs  4      ·      ONE PLAYER PER ROLE",16,h.GOLD,h.bold,true)
+@@ -103,0 +125 @@ static func sidebar(h,y):
++  h.keycap(430,top+22,str(j+1),h.GOLD if selected else h.FAINT)
+@@ -116 +138 @@ static func hall(h,y):
+- h.label(mid,y+132,"4  vs  4     ·     CHOOSE YOUR ROLE",17,h.IVORY,h.bold,true)
++ h.label(mid,y+132,"4  vs  4     ·     CHOOSE YOUR ROLE",18,h.IVORY,h.bold,true)
+@@ -124,0 +147 @@ static func hall(h,y):
++ match_controls(h,mid-654,y+607)
+@@ -130,6 +153,5 @@ static func banner(h,mid,y,role):
+- var rect=Rect2(mid-112,y,224,322)
+- var drop=14 if active else 0
+- y+=drop
+- rect.position.y=y
+- var hover=rect.has_point(h.pointer)
+- h.buttons.append([rect,role])
++ # All four poles stay aligned. Only the selected fabric hangs lower.
++ var drop=12 if active else 0
++ var rect=Rect2(mid-112,y,224,322+drop)
++ var hover=h.finish.on_cloth(rect,h.pointer)
++ h.buttons.append([rect,role,h.finish.on_cloth])
+@@ -136,0 +159,2 @@ static func banner(h,mid,y,role):
++ h.keycap(mid-94,y+19,str(role+1),h.GOLD if active or hover else h.FAINT)
++ y+=drop
+@@ -154,2 +178,4 @@ static func match_controls(h,x,y):
+- var help=["You and 3 bots against 4 bots.","Create a lobby, then share the invite with friends.","Paste a friend’s invite or enter the host address."]
+- h.label(x+220,y+74,help[h.lobby_mode],16,h.FAINT,h.body,true)
++ var access="Only friends with your invite can join." if g.locked else "Anyone with the host address can join."
++ var help=["3 allied bots    ·    4 enemy bots",access,"Pick an open role after connecting."]
++ var status=g.status if g.status!="" else help[h.lobby_mode]
++ h.label(x+220,y+74,status,h.fit(status,h.bold,16,432),h.TEAMS[1] if g.status!="" else h.FAINT,h.bold,true)
+@@ -165,14 +191,24 @@ static func match_controls(h,x,y):
+- if g.mode=="connecting":
+-  var phase="Syncing match" if g.joining_slot>=0 else "Connecting"
+-  if g.retry.until>0.:
+-   var left=ceili(maxf(0.,g.retry.until-g.elapsed))
+-   phase="Reconnecting   %d:%02d"%[left/60,left%60]
+-  h.button(x,y+147,440,59,23,phase+"     /     Cancel")
+- else:
+-  h.button(x,y+147,440,59,6,["PLAY WITH 7 BOTS","CREATE LOBBY","JOIN LOBBY"][h.lobby_mode]+"     ›")
+- if g.status!="" and g.mode!="connecting":
+-  h.label(x+220,y+237,g.status,h.fit(g.status,h.bold,16,437),h.TEAMS[1],h.bold,true)
+- else:
+-  h.button(x,y+219,148,34,9,"F8   "+g.GRAPHICS[g.graphics])
+-  h.button(x+155,y+219,130,34,24,"Sound   "+("Off" if g.sound.muted else "On"))
+-  h.button(x+292,y+219,148,34,44,"Music   "+g.sound.score.caption())
++ h.button(x,y+147,440,59,6,["Play with 7 bots","Create lobby","Join lobby"][h.lobby_mode])
++ h.label(x+383,y+182,"Enter",15,h.INK,h.bold,true)
++ h.button(x,y+219,148,34,9,"F8   "+g.GRAPHICS[g.graphics])
++ h.button(x+155,y+219,130,34,24,"Sound   "+("Off" if g.sound.muted else "On"))
++ h.button(x+292,y+219,148,34,44,"Music   "+g.sound.score.caption())
++
++static func connecting(h):
++ var g=h.game
++ var mid=h.size*.5
++ var phase="Syncing match" if g.joining_slot>=0 else "Connecting"
++ var hint="Waiting for the host"
++ if g.retry.until>0.:
++  var left=ceili(maxf(0.,g.retry.until-g.elapsed))
++  phase="Reconnecting"
++  hint="Retrying automatically    ·    %d:%02d remaining"%[left/60,left%60]
++ h.box(0,0,h.size.x,h.size.y,Color("100703af"))
++ h.frame(mid.x-264,mid.y-128,528,256)
++ h.label(mid.x,mid.y-80,phase,29,h.IVORY,h.display,true)
++ var p=mid-Vector2(0,18)
++ h.draw_arc(p,21,0,TAU,48,h.LINE,2.,true)
++ h.draw_arc(p,21,g.elapsed*3.,g.elapsed*3.+2.,24,h.GOLD,3.,true)
++ h.crown(p,h.GOLD,.49)
++ h.label(mid.x,mid.y+34,hint,18,h.IVORY,h.bold,true)
++ h.button(mid.x-111,mid.y+57,222,45,23,"Esc    Cancel")
+diff --git a/game.gd b/game.gd
+index f3dfee9..6d6b669 100644
+--- a/game.gd
++++ b/game.gd
+@@ -149,8 +153 @@ func _ready():
+- var entry=StyleBoxFlat.new()
+- entry.bg_color=Color("24150e")
+- entry.border_color=Color("95724d")
+- entry.set_border_width_all(1)
+- entry.content_margin_left=14
+- address.add_theme_font_override("font",hud.body)
+- address.add_theme_stylebox_override("normal",entry)
+- address.add_theme_color_override("font_color",Color("fff3d9"))
++ hud.finish.entry(hud,address,18)
+@@ -159 +156,3 @@ func _ready():
+- address.text_changed.connect(func(value): address.secret=Lobby.is_invite(value))
++ address.text_changed.connect(func(value):
++  address.secret=Lobby.is_invite(value)
++  if mode=="menu" and hud.lobby_mode==2: status="")
+@@ -162,3 +161 @@ func _ready():
+- share_address.add_theme_font_override("font",hud.body)
+- share_address.add_theme_stylebox_override("normal",entry)
+- share_address.add_theme_font_size_override("font_size",17)
++ hud.finish.entry(hud,share_address,17)
+@@ -172 +168,0 @@ func _ready():
+- address.add_theme_font_size_override("font_size",18)
+@@ -996 +1000,6 @@ func map_input(e):
+-   if eagle and not atlas.expanded and hud.objective_rect.has_point(e.position): return hud.sidebar_click(e.position,player_role)
++   if eagle and not atlas.expanded and e.button_index==MOUSE_BUTTON_LEFT:
++    if hud.objective_rect.has_point(e.position): return hud.sidebar_click(e.position,player_role)
++    var shop=hud.Field.SHOP if hud.focused() else hud.ShooterHUD.SHOP
++    if shop.has_point(e.position):
++     set_build(true)
++     return true
+@@ -1044 +1053 @@ func map_input(e):
+-    if e.button_index==1: set_map(not atlas.expanded)
++    if e.button_index==1 and atlas.dismiss_at(e.position): set_map(not atlas.expanded)
+@@ -1116 +1125,3 @@ func _unhandled_input(e):
+-  elif e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_ESCAPE: leave_match(true)
++  elif e is InputEventKey and e.pressed and not e.echo:
++   if e.keycode==KEY_ESCAPE: leave_match(true)
++   elif matcher.visible(): hud.LobbyHUD.picker_key(self,e.keycode)
+@@ -1158,6 +1169 @@ func _unhandled_input(e):
+-   match e.keycode:
+-    KEY_UP,KEY_DOWN: pick=posmod(pick+(1 if e.keycode==KEY_DOWN else -1),Roster.TEAM_SIZE)
+-    KEY_LEFT,KEY_RIGHT:
+-     hud.customizing=true
+-     choose_lineage(posmod(selection()+(1 if e.keycode==KEY_RIGHT else -1),Loadouts.count(pick)))
+-    KEY_ENTER,KEY_KP_ENTER: start(["solo","host","join"][hud.lobby_mode],true,true)
++   hud.Welcome.key(hud,e.keycode)
+@@ -1169,2 +1175,3 @@ func _unhandled_input(e):
+-  if player_role==Roster.SHOOTER and e is InputEventKey and e.pressed and not e.echo:
+-   hud.ShooterHUD.key(hud,e.keycode)
++  if e is InputEventKey and e.pressed and not e.echo:
++   if player_role==Roster.SHOOTER: hud.ShooterHUD.key(hud,e.keycode)
++   elif Roster.click_hero(player_role): hud.Build.key(hud,e)
+@@ -1212 +1219 @@ func _unhandled_input(e):
+-   elif hud.atlas.panel.has_point(e.position) and not hud.atlas.bounds.has_point(e.position): set_map(not hud.atlas.expanded)
++   elif hud.atlas.panel.has_point(e.position) and hud.atlas.dismiss_at(e.position): set_map(not hud.atlas.expanded)
+diff --git a/hud.gd b/hud.gd
+index 244730a..8010454 100644
+--- a/hud.gd
++++ b/hud.gd
+@@ -31,2 +31,2 @@ func action_bounds() -> Rect2:
+-  if game.player_role==Roster.WIZARD: return Rect2(size.x*.5-226,size.y-110,452,94)
+-  return Rect2(size.x*.5-258,size.y-94,516,78)
++  if game.player_role==Roster.WIZARD: return Rect2(size.x*.5-244,size.y-116,488,100)
++  return Rect2(size.x*.5-270,size.y-102,540,86)
+@@ -54,0 +55 @@ func click(p):
++  if b.size()>2 and not b[2].call(b[0],p): continue
+@@ -141,8 +141,0 @@ func tile(rect,id,selected,c):
+-func ability(x,y,index,name,text,cooldown,c):
+- art.icon(self,Rect2(x,y-5,48,48),art.skill_id(game.pick,game.selection(),index))
+- draw_rect(Rect2(x,y-5,48,48),BRASS,false,1.)
+- keycap(x+59,y-3,KEYS[index],c)
+- label(x+93,y+14,name,fit(name,title,20,210),IVORY,title)
+- label(x+313,y+14,"%ss"%cooldown,15,c,bold)
+- label(x+59,y+40,text,fit(text,body,16,355),FAINT)
+-
+@@ -186 +179 @@ func loadout():
+-   ability(x+430*(j%2),y+137+floori(j/2.)*62,j,kit.SKILLS[race][j],Loadouts.summary(r,race,j),kit.TIMES[race][j],accent)
++   Welcome.ability(self,x+430*(j%2),y+137+floori(j/2.)*62,j,kit.SKILLS[race][j],Loadouts.summary(r,race,j),kit.TIMES[race][j],accent)
+@@ -280,0 +274 @@ func menu():
++ if game.mode=="connecting": return Welcome.connecting(self)
+@@ -288 +281,0 @@ func menu():
+-  Welcome.match_controls(self,size.x*.5-654,y+607)
+@@ -607,0 +601 @@ func warrior_display(a,sim):
++ if focused(): return
+@@ -955 +964 @@ func draw_targeting(sim,a):
+- if r==0 and not focused(): warrior_display(a,sim)
++ if r==0: warrior_display(a,sim)
+@@ -1052,2 +1061,2 @@ func skill_box(index:int) -> Rect2:
+-  if game.player_role==Roster.WIZARD: return Rect2(center+Vector2(-125+64*index,-29),Vector2(58,58))
+-  return Rect2(center+Vector2(-19+68*index,-31),Vector2(62,62))
++  if game.player_role==Roster.WIZARD: return Rect2(center+Vector2(-140+72*index,-32),Vector2(64,64))
++  return Rect2(center+Vector2(-26+73*index,-33),Vector2(66,66))
+@@ -1159 +1168 @@ func draw_skills(sim,a,r,race):
+-  var duration=W.cooldown(a,j) if r==0 else Build.P.cooldown(a,j,Loadouts.cooldown(r,race,j))
++  var duration=Build.cooldown(self,a,j)
+@@ -1163,8 +1172 @@ func draw_skills(sim,a,r,race):
+-  if not learned or available:
+-   var badge="+" if available else ("L6" if j==3 and a.level<6 else "–")
+-   if available: draw_rect(card,GOLD,false,1.5)
+-   box(card.end.x-20,card.position.y,20,18,GOLD if available else INK)
+-   label(card.end.x-10,card.position.y+14,badge,18 if available else 13,INK if available else FAINT,bold,true)
+-  for point in Build.P.rank(a,j):
+-   if focused(): diamond(card.position.x+6+point*6,card.position.y+2,2.5,GOLD)
+-   else: diamond(card.position.x+4,card.position.y+23+point*8,2.5,GOLD)
++  art.rank_badge(self,card,a,j,available)

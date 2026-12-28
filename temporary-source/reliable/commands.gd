@@ -1,0 +1,58 @@
+extends RefCounted
+const Roster=preload("res://roster.gd")
+const Production=preload("res://production.gd")
+
+# Stable command numbers shared by keyboard, HUD, AI and multiplayer.
+# The first four slots are also indices into each hero's cooldown array.
+enum {
+ PRIMARY=0, SECONDARY=1, THIRD=2, ULTIMATE=3,
+ POWER=5, VITALITY=6, BLAST=7, STRENGTH=8, FORTITUDE=9,
+ MOVE=10, RECALL=11, GATHER_ONE=12, AUTO_GATHER=13, BACKUP=14, RALLY=15,
+ TRAIN=20, BUILD=26, ADVANCE=30, DEFEND=34, REINFORCE=38, FARM=39,
+}
+# The Shooter uses the first talent key for a fourth shop item.
+const PRISM=STRENGTH
+const FARM_INDEX=Production.FARM
+const ITEM_COST=60
+const ITEM_LIMIT=4
+const ITEMS=["Power","Vitality","Blast"]
+const BOT_BUILDS=[
+ [VITALITY,POWER,BLAST,VITALITY],
+ [POWER,PRISM,VITALITY,POWER],
+ [POWER,VITALITY,BLAST,POWER]
+]
+
+static func production(index:int) -> int:
+ if index==FARM_INDEX: return FARM
+ if index<0 or index>=FARM_INDEX: return -1
+ return TRAIN+index
+
+static func production_index(action:int) -> int:
+ if action==FARM: return FARM_INDEX
+ if action<TRAIN or action>=ADVANCE: return -1
+ return action-TRAIN
+
+static func march(group:int,defend:bool) -> int:
+ if group<0 or group>=DEFEND-ADVANCE: return -1
+ return (DEFEND if defend else ADVANCE)+group
+
+static func is_march(action:int) -> bool:
+ return action>=ADVANCE and action<REINFORCE
+
+static func shows_target(action:int,king:bool) -> bool:
+ if action==MOVE: return true
+ if not king: return false
+ return action in [PRIMARY,SECONDARY,ULTIMATE,GATHER_ONE,FARM] or (action>=BUILD and action<REINFORCE)
+
+# Authorize the action family here. The match still decides whether the
+# character can afford, reach or cast the requested action on this tick.
+static func allowed(role:int,action:int) -> bool:
+ if role<0 or role>=Roster.TEAM_SIZE: return false
+ if action>=PRIMARY and action<=ULTIMATE: return true
+ if action in [RECALL,BACKUP,RALLY]: return true
+ if action==MOVE: return not Roster.mouse_look(role)
+ if role==Roster.KING:
+  return action in [GATHER_ONE,AUTO_GATHER,REINFORCE] or production_index(action)>=0 or is_march(action)
+ if action>=POWER and action<=BLAST: return true
+ if role==Roster.SHOOTER: return action==PRISM
+ return action in [STRENGTH,FORTITUDE]

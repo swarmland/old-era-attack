@@ -1,0 +1,30 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Standing towers reveal the incoming wave before a scout arrives
+PASS Unseen push leaves Shooter covering lead wave
+PASS Screen does not reserve a human escort slot
+PASS Lost engine releases screen immediately
+PASS Fresh wave behind front does not pull Shooter back
+PASS Scout buys a recall against trained siege
+PASS Warrior maintains pressure
+PASS Losing sight drops the defensive assignment
+PASS Responder prioritizes visible engine over nearby soldier
+PASS Player rally overrides interception
+PASS Player backup overrides interception
+PASS At an open enemy gate the Shooter commits to the finish
+PASS King's home call takes precedence
+PASS Standing towers reveal the incoming wave before a scout arrives
+PASS Unseen push leaves Shooter covering lead wave
+PASS Screen does not reserve a human escort slot
+PASS Lost engine releases screen immediately
+PASS Fresh wave behind front does not pull Shooter back
+PASS Scout buys a recall against trained siege
+PASS Warrior maintains pressure
+PASS Losing sight drops the defensive assignment
+PASS Responder prioritizes visible engine over nearby soldier
+PASS Player rally overrides interception
+PASS Player backup overrides interception
+PASS At an open enemy gate the Shooter commits to the finish
+PASS King's home call takes precedence

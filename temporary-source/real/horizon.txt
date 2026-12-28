@@ -1,0 +1,44 @@
+def foothills(image, angle):
+    """Paint three wooded slopes into the same cylindrical projection as the peaks."""
+    height, width = image.shape[:2]
+    a = angle.ravel()
+    rows = np.arange(height, dtype='f')[::-1, None]
+    for layer, (level, colour) in enumerate([
+            (.128, (.443, .53, .625)), (.083, (.315, .413, .476)),
+            (.041, (.173, .283, .307))]):
+        # Integer harmonics and circular indexing keep the meridian seamless.
+        profile = np.full(width, level, dtype='f')
+        for freq in (3, 5, 9, 15, 27, 49, 93, 171):
+            phase = rng.uniform(-np.pi, np.pi)
+            profile += np.sin(freq*a+phase)*.066/freq**.76
+        ridge = np.maximum(.008, profile)*height/.42
+        canopy = ridge.copy()
+        # Sparse pines at the crest, with clumps of shorter trees below.
+        for i in range(0, width, 2):
+            tip = (i+rng.integers(-1, 2)) % width
+            h = (4+layer*3)*rng.uniform(.3, 1.6)
+            spread = int(h*.18)+1
+            for dx in range(-spread, spread+1):
+                j = (tip+dx) % width
+                canopy[j] = max(canopy[j], ridge[tip]+h-abs(dx)*4.2)
+        span = int(canopy.max())+2
+        v = rows[-span:]
+        d = (ridge-v)/height
+        x = np.broadcast_to(a*width/(2*np.pi), (span, width))
+        # Sample on a cylinder to avoid a join at the wrap.
+        u = np.cos(a)*width/(2*np.pi)
+        w = np.sin(a)*width/(2*np.pi)
+        shadow = noise(u+v*.61, w+v*.8, 52)
+        foliage = noise(u+v*.09, w+v*.28, 3.8)
+        exposure = np.clip(-np.gradient(ridge)*.28+.28, 0, 1)
+        light = .94+.13*exposure+.095*shadow+.074*foliage
+        light += .065*rng.standard_normal(x.shape, dtype='f')
+        rgb = np.array(colour, dtype='f')*light[..., None]
+        mist = smooth(d*4.7)*.52
+        rgb += (np.array([.69,.745,.79],dtype='f')-rgb)*mist[...,None]
+        surface = image[-span:]
+        weight = smooth((canopy-v+.74)/1.48)[..., None]
+        surface[:,:,:3] += (rgb-surface[:,:,:3])*weight
+        surface[:,:,3] += (1-surface[:,:,3])*weight[:,:,0]
+
+

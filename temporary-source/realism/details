@@ -1,0 +1,56 @@
+def tailoring(x,y,z,k):
+    # Bias cut cloth panels. Rows describe centre, height, depth and half width.
+    def panel(color,rows,fold,tilt):
+        n=16
+        for j,(u,h,d,w) in enumerate(rows):
+            for i in range(n+1):
+                t=i*2/n-1
+                crease=fold*(sin(11*t+j*.45)+.48*sin(18*t-j*.62))
+                v.append((x+u+t*w,y+h+tilt*t*w,z+d-(u+t*w)**2*.78+crease))
+                if j and i:
+                    q=len(v)-1
+                    face(brass if i in (1,n) else color,[q-n-2,q-n-1,q,q-1])
+    if k=='king':
+        # Ermine falls forward from the shoulders in uneven overlapping tufts.
+        rng=random.Random(91)
+        for s in (-1,1):
+            orb('cab496',x+s*.355,y+1.192,z-.021,.243,.123,.273,16)
+            for i in range(78):
+                a=i*2.4
+                t=(i+.5)/78
+                u=.35+.208*cos(a)*t**.5
+                d=.241*sin(a)*t**.5
+                h=1.302-.097*t-.22*(u-.35)
+                c=rng.choice(['eee4cf','c9b49d','fff3d9','d6c6ae','ab9785'])
+                if i%8==1: c='393133'
+                sweep(c,[(x+s*(u+.099*f),y+h+.03-.159*f*f,z+d*(1+.31*f),r)
+                         for f,r in [(0,.031),(.48,.05),(.83,.028),(1.16,.002)]],6)
+            orb(brass,x+s*.292,y+1.127,z+.27,.068,.067,.027,12)
+            orb(team,x+s*.292,y+1.127,z+.289,.043,.045,.024,10)
+        panel('741f29',[(.01,.262,.395,.151),(.024,.391,.393,.154),(.009,.524,.355,.139),(0,.691,.295,.121)],.012,.13)
+    elif k=='shooter':
+        panel(leather,[(-.26,.741,.322,.054),(-.193,.836,.343,.055),(-.054,.955,.354,.055),
+                       (.083,1.064,.341,.054),(.227,1.153,.291,.057),(.317,1.219,.176,.054)],.003,-.81)
+        for i in range(7):
+            u=-.213+.061*i
+            sweep(brass if i in (2,4) else '845035',[(x+u+t,y+.913+.815*u-t*.83,z+.355-u*u,.011)
+                  for t in [-.053,.053]],6)
+    elif k=='wizard':
+        loft([brass,leather,leather,leather,brass],[(x,y+h,z+.024,r,d) for h,r,d in [
+            (.737,.326,.266),(.758,.332,.265),(.838,.329,.272),(.888,.351,.291),(.93,.375,.303),(.946,.374,.303)]],32)
+        for s in (-1,1):
+            for j in range(4):
+                sweep('d9b47b',[(x+s*.064,y+.793+j*.031,z+.292+j*.01,.006),
+                                  (x-s*.064,y+.828+j*.031,z+.302+j*.01,.006)],5)
+            sweep(brass,[(x+s*u,y+h,z+d,r) for u,h,d,r in [
+                (.301,1.185,.184,.018),(.235,1.113,.234,.014),(.134,1.037,.298,.013),(0,.962,.324,.01)]])
+        panel(team,[(-.178,.082,.531,.201),(-.146,.176,.52,.211),(-.107,.29,.485,.222),
+                    (-.05,.444,.427,.222),(.04,.546,.38,.204),(.135,.674,.318,.148)],.022,.42)
+    else:
+        for j in range(2):
+            panel(leather,[(-.338,.74+.05*j,.226,.031),(-.191,.712+.05*j,.309,.031),
+                           (0,.68+.05*j,.339,.031),(.167,.635+.05*j,.314,.031),(.329,.579+.05*j,.256,.031)],.002,2.1)
+        for s in (-1,1):
+            sweep(brass,[(x+s*u,y+h,z+d,.009) for u,h,d in [
+                (.32,1.161,.137),(.255,1.102,.213),(.158,1.041,.274),(0,.955,.316)]])
+

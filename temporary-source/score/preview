@@ -1,0 +1,24 @@
+def preview():
+    # Travel both movements, first under siege, then as a quiet journey.
+    # Use the same regional crossfade curve and combat balance as score.gd.
+    route=[("crown",0,16),("sea",16,32),("isles",32,48),("vale",48,64),
+           ("den",64,88),("crown",88,96),("vale",96,112),("isles",112,128),
+           ("sea",128,144),("den",144,160),("crown",160,192)]
+    mix=np.zeros((N,2),dtype="float32")
+    times=np.arange(N,dtype="float32")/RATE
+    chase=np.clip(np.minimum((times-54)*1.7,(88-times)*.44),0,1)
+    battle=np.clip(np.minimum((times-72)*1.7,(86-times)*.44),0,1)
+    for name,start,end in route:
+        a,b=max(0,int((start-1.2)*RATE)),min(N,int((end+1.2)*RATE))
+        data,_=sf.read(f"music/{name}.ogg",start=a,stop=b,dtype="float32")
+        t=times[a:b]
+        fade=np.clip(np.minimum(t-start if start else 2,end-t if end<192 else 2)*.42+.5,0,1)
+        gain=fade/np.sqrt(fade**2+(1-fade)**2)
+        mix[a:b]+=data*(gain*(1-.14*chase[a:b]-.15*battle[a:b]))[:,None]
+    for name,amount in [("pursuit",chase),("siege",battle)]:
+        data,_=sf.read(f"music/{name}.ogg",dtype="float32")
+        mix+=data*(.72*amount)[:,None]
+    mix[-RATE*3:]*=np.linspace(1,0,RATE*3)[:,None]
+    sf.write(WORK/"roads.wav",.95*np.tanh(mix*1.3),RATE)
+
+

@@ -1,0 +1,60 @@
+def farm():
+    rng=random.Random(814)
+    # Irregular ridges and shallow irrigation channels.
+    for i in range(7):
+        x=(i-3)*.6
+        for j in range(17):
+            z=-2.08+.26*j
+            for dx,y in [(-.31,-.035),(-.21,.147),(0,.212),(.21,.147),(.31,-.035)]:
+                v.append((x+dx+rng.uniform(-.025,.025),y+rng.uniform(-.034,.034),z+rng.uniform(-.049,.049)))
+            if j:
+                for a in range(len(v)-5,len(v)-1): face('79462a',[a-5,a,a+1,a-4])
+        if i<6: box('326c74',x+.3,.078,0,.17,.01,4.)
+    for s in [-1,1]:
+        for i in [-2,0,2]:
+            part(oak_beam,2.1*s,0,i,.087,rng.uniform(.85,1.04),.067,7)
+        for y in [.31,.65]:
+            for i in [-2,0]:
+                beam(wood,(2.1*s,y,i),(2.1*s,y+rng.uniform(-.055,.055),i+2),.096,.067)
+            beam(wood,(2.13*s,y,2.),(.93*s,y+.045,2.),.083,.068)
+        part(oak_beam,.96*s,0,2.,.072,.85,.06,7)
+    box(oak_beam,0,.09,-1.55,4.1,1.34,1.02)
+    for i in range(17):
+        box(wood if i%3 else '623a31',(i-8)*.24,.13,-1.,.228,1.27,.073)
+    for x in [-1.97,-.42,.42,1.97]:
+        dressed(oak_beam,x,.04,-.95,.13,1.42,.13,.014)
+    box('422928',0,.09,-.95,.78,1.29,.12)
+    pennant(0,1.34,-.831,0,.47,.245)
+    gable(0,1.43,-1.55,4.15,.98,1.39,'bd6134')
+    for s in [-1,1]:
+        beam(oak_beam,(s*.49,.26,-.91),(s*1.91,1.29,-.91),.082)
+        for y in [.32,1.31]: box(oak_beam,s*1.26,y,-.93,1.49,.083,.07)
+        for i in range(9):
+            box(wood,s*2.055,.11,-2.+i*.113,.051,1.32,.103)
+        beam(oak_beam,(s*2.09,.15,-2.),(s*2.09,1.35,-1.),.069)
+    for x,z in [(-1.62,-.56),(-1.08,-.62)]:
+        loft('623a31',[(x,y,z,r,r) for y,r in [(.16,.204),(.41,.253),(.75,.208)]],14)
+        for y,r in [(.21,.229),(.59,.243),(.71,.224)]: part(iron,x,y,z,r,.036,n=14)
+
+def wheat():
+    # Thin ribbon leaves with bent ears. The entire crop stays one surface.
+    rng=random.Random(45)
+    for i in range(7):
+        for j in range(45):
+            x=(i-3)*.60+rng.uniform(-.195,.195)
+            z=rng.uniform(-.67,1.95)
+            if z<-.19 and x<-.8: continue
+            h=rng.uniform(.49,.94)
+            lean=rng.uniform(-.17,.17)
+            a=rng.random()*tau
+            for side in [-1,1]:
+                dx,dz=side*cos(a),side*sin(a)
+                start=len(v)
+                for t,reach,width in [(0,0,.012),(.52,.025,.026),(.72,.14,.019),(.67,.245,.002)]:
+                    for sign in [-1,1]:
+                        v.append((x+lean*t+reach*dx-width*dz*sign,h*t,z+reach*dz+width*dx*sign))
+                for k in [start,start+2,start+4]: face(rng.choice(['92923c','bba745','8a8436']),[k,k+1,k+3,k+2])
+            beam('bba745',(x,.03,z),(x+lean,h,z),.012)
+            head=rng.choice(['f8c45b','ffc340','e79824','d7ae54'])
+            loft(head,[(x+lean*(1+t*1.8),h+t,z,r,r) for t,r in [(0,.013),(.057,.034),(.162,.025),(.238,.002)]],4)
+

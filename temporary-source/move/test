@@ -1,0 +1,30 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+Crownfall solo slot 2
+PASS Canopy and bark share the visible mesh
+PASS copper2 has leaf UVs and bark
+PASS coppice2 has leaf UVs and bark
+PASS Bridge spans the river within the lane
+PASS All town meshes remain beyond playable ground
+PASS Embroidered cape stays attached to torso
+PASS Showcase is hidden in play
+PASS Wizard has four independently posed limbs
+PASS Wizard shins rotate around two knee pivots
+PASS Recovering leg bends during a stride
+PASS Legs alternate while moving
+PASS Arm counters the leg on its side
+ERROR: Footfalls create ripples in the river
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://test_motion.gd:8)
+       [1] run (res://test_motion.gd:55)
+PASS Stopping settles the gait and clears the wake
+ERROR: Casting turns the torso
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://test_motion.gd:8)
+       [1] run (res://test_motion.gd:64)
+PASS Recall snaps to land without trailing steps
+PASS Horse legs trot in diagonal pairs

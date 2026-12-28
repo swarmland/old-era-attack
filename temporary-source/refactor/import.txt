@@ -1,0 +1,510 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+WARNING: Missing .uid file for path "res://playtest/watch.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (195 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   1% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   1% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   2% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   2% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   3% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   3% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   4% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   4% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   5% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   5% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   6% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   6% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   7% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   7% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   8% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   8% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   9% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   9% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  10% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  10% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  11% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  11% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  12% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  12% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  13% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  13% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  14% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  14% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  15% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  15% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  16% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  16% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  17% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  17% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  18% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  18% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  19% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  19% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  20% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  20% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  21% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  21% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  22% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  22% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  23% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  23% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  24% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  25% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  25% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  26% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  26% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  27% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  27% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  28% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  28% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  29% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  29% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  30% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  30% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  31% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  31% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  32% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  32% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  33% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  33% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  34% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  34% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  35% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  35% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  36% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  36% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  37% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  37% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  38% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  38% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  39% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  39% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  40% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  40% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  41% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  41% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  42% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  42% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  43% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  43% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  44% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  44% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  45% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  45% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  46% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  46% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  47% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  47% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  48% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  48% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  49% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  51% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  51% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  52% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  52% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  53% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  53% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  54% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  54% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  55% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  55% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  56% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  56% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  57% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  57% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  58% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  58% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  59% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  59% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  60% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  60% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  61% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  61% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  62% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  62% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  63% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  63% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  64% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  64% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  65% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  65% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  66% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  66% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  67% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  67% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  68% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  68% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  69% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  69% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  70% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  70% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  71% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  71% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  72% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  72% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  73% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  73% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  74% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  75% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  75% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  76% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  76% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  77% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  77% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  78% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  78% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  79% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  79% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  80% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  80% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  81% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  81% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  82% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  82% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  83% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  83% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  84% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  84% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  85% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  85% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  86% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  86% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  87% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  87% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  88% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  88% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  89% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  89% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  90% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  90% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  91% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  91% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  92% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  92% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  93% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  93% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  94% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  94% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  95% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  95% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  96% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  96% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  97% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  97% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  98% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  98% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1m_update_scan_actions[22m | Started Scanning actions... (94 steps)[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | crown.ogg[39m[0m
+[   1% ] [90m[1m_update_scan_actions[22m | den.ogg[39m[0m
+[   2% ] [90m[1m_update_scan_actions[22m | isles.ogg[39m[0m
+[   3% ] [90m[1m_update_scan_actions[22m | pursuit.ogg[39m[0m
+[   4% ] [90m[1m_update_scan_actions[22m | sea.ogg[39m[0m
+[   5% ] [90m[1m_update_scan_actions[22m | siege.ogg[39m[0m
+[   6% ] [90m[1m_update_scan_actions[22m | stillwater.ogg[39m[0m
+[   7% ] [90m[1m_update_scan_actions[22m | vale.ogg[39m[0m
+[   8% ] [90m[1m_update_scan_actions[22m | arc.ogg[39m[0m
+[   9% ] [90m[1m_update_scan_actions[22m | blast.ogg[39m[0m
+[  10% ] [90m[1m_update_scan_actions[22m | bolt0.ogg[39m[0m
+[  11% ] [90m[1m_update_scan_actions[22m | bolt1.ogg[39m[0m
+[  12% ] [90m[1m_update_scan_actions[22m | bolt2.ogg[39m[0m
+[  13% ] [90m[1m_update_scan_actions[22m | build.ogg[39m[0m
+[  14% ] [90m[1m_update_scan_actions[22m | clash0.ogg[39m[0m
+[  15% ] [90m[1m_update_scan_actions[22m | clash1.ogg[39m[0m
+[  16% ] [90m[1m_update_scan_actions[22m | clash2.ogg[39m[0m
+[  17% ] [90m[1m_update_scan_actions[22m | click.ogg[39m[0m
+[  18% ] [90m[1m_update_scan_actions[22m | clop0.ogg[39m[0m
+[  20% ] [90m[1m_update_scan_actions[22m | clop1.ogg[39m[0m
+[  21% ] [90m[1m_update_scan_actions[22m | clop2.ogg[39m[0m
+[  22% ] [90m[1m_update_scan_actions[22m | critical.ogg[39m[0m
+[  23% ] [90m[1m_update_scan_actions[22m | draw.ogg[39m[0m
+[  24% ] [90m[1m_update_scan_actions[22m | flame.ogg[39m[0m
+[  25% ] [90m[1m_update_scan_actions[22m | heal.ogg[39m[0m
+[  26% ] [90m[1m_update_scan_actions[22m | hit.ogg[39m[0m
+[  27% ] [90m[1m_update_scan_actions[22m | hoof0.ogg[39m[0m
+[  28% ] [90m[1m_update_scan_actions[22m | hoof1.ogg[39m[0m
+[  29% ] [90m[1m_update_scan_actions[22m | hoof2.ogg[39m[0m
+[  30% ] [90m[1m_update_scan_actions[22m | lament.ogg[39m[0m
+[  31% ] [90m[1m_update_scan_actions[22m | level.ogg[39m[0m
+[  32% ] [90m[1m_update_scan_actions[22m | page.ogg[39m[0m
+[  33% ] [90m[1m_update_scan_actions[22m | reload.ogg[39m[0m
+[  34% ] [90m[1m_update_scan_actions[22m | reward.ogg[39m[0m
+[  35% ] [90m[1m_update_scan_actions[22m | road0.ogg[39m[0m
+[  36% ] [90m[1m_update_scan_actions[22m | road1.ogg[39m[0m
+[  37% ] [90m[1m_update_scan_actions[22m | road2.ogg[39m[0m
+[  38% ] [90m[1m_update_scan_actions[22m | roar.ogg[39m[0m
+[  40% ] [90m[1m_update_scan_actions[22m | rush.ogg[39m[0m
+[  41% ] [90m[1m_update_scan_actions[22m | shield.ogg[39m[0m
+[  42% ] [90m[1m_update_scan_actions[22m | start.ogg[39m[0m
+[  43% ] [90m[1m_update_scan_actions[22m | step0.ogg[39m[0m
+[  44% ] [90m[1m_update_scan_actions[22m | step1.ogg[39m[0m
+[  45% ] [90m[1m_update_scan_actions[22m | step2.ogg[39m[0m
+[  46% ] [90m[1m_update_scan_actions[22m | storm.ogg[39m[0m
+[  47% ] [90m[1m_update_scan_actions[22m | triumph.ogg[39m[0m
+[  48% ] [90m[1m_update_scan_actions[22m | victory.ogg[39m[0m
+[  49% ] [90m[1m_update_scan_actions[22m | wade0.ogg[39m[0m
+[  50% ] [90m[1m_update_scan_actions[22m | wade1.ogg[39m[0m
+[  51% ] [90m[1m_update_scan_actions[22m | wade2.ogg[39m[0m
+[  52% ] [90m[1m_update_scan_actions[22m | Alegreya.ttf[39m[0m
+[  53% ] [90m[1m_update_scan_actions[22m | BarlowMedium.ttf[39m[0m
+[  54% ] [90m[1m_update_scan_actions[22m | BarlowSemiBold.ttf[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | Cinzel.ttf[39m[0m
+[  56% ] [90m[1m_update_scan_actions[22m | EBGaramond.ttf[39m[0m
+[  57% ] [90m[1m_update_scan_actions[22m | SourceSans3.ttf[39m[0m
+[  58% ] [90m[1m_update_scan_actions[22m | abilities.webp[39m[0m
+[  60% ] [90m[1m_update_scan_actions[22m | arcane.webp[39m[0m
+[  61% ] [90m[1m_update_scan_actions[22m | armory.webp[39m[0m
+[  62% ] [90m[1m_update_scan_actions[22m | bindings.webp[39m[0m
+[  63% ] [90m[1m_update_scan_actions[22m | codex.webp[39m[0m
+[  64% ] [90m[1m_update_scan_actions[22m | guild.webp[39m[0m
+[  65% ] [90m[1m_update_scan_actions[22m | martial.webp[39m[0m
+[  66% ] [90m[1m_update_scan_actions[22m | portraits.webp[39m[0m
+[  67% ] [90m[1m_update_scan_actions[22m | realm.webp[39m[0m
+[  68% ] [90m[1m_update_scan_actions[22m | relics.webp[39m[0m
+[  69% ] [90m[1m_update_scan_actions[22m | tempest.webp[39m[0m
+[  70% ] [90m[1m_update_scan_actions[22m | valor.webp[39m[0m
+[  71% ] [90m[1m_update_scan_actions[22m | view0.webp[39m[0m
+[  72% ] [90m[1m_update_scan_actions[22m | view1.webp[39m[0m
+[  73% ] [90m[1m_update_scan_actions[22m | view2.webp[39m[0m
+[  74% ] [90m[1m_update_scan_actions[22m | view3.webp[39m[0m
+[  75% ] [90m[1m_update_scan_actions[22m | archipelago-balance.csv[39m[0m
+[  76% ] [90m[1m_update_scan_actions[22m | assault-balance.csv[39m[0m
+[  77% ] [90m[1m_update_scan_actions[22m | balance-results.csv[39m[0m
+[  78% ] [90m[1m_update_scan_actions[22m | balance-update.csv[39m[0m
+[  80% ] [90m[1m_update_scan_actions[22m | castle-balance.csv[39m[0m
+[  81% ] [90m[1m_update_scan_actions[22m | courtyard-balance.csv[39m[0m
+[  82% ] [90m[1m_update_scan_actions[22m | duel-balance.csv[39m[0m
+[  83% ] [90m[1m_update_scan_actions[22m | fight-matches.csv[39m[0m
+[  84% ] [90m[1m_update_scan_actions[22m | fight-times.csv[39m[0m
+[  85% ] [90m[1m_update_scan_actions[22m | guardian-results.csv[39m[0m
+[  86% ] [90m[1m_update_scan_actions[22m | hero-balance.csv[39m[0m
+[  87% ] [90m[1m_update_scan_actions[22m | lineage-balance.csv[39m[0m
+[  88% ] [90m[1m_update_scan_actions[22m | performance.csv[39m[0m
+[  89% ] [90m[1m_update_scan_actions[22m | population-results.csv[39m[0m
+[  90% ] [90m[1m_update_scan_actions[22m | progression-matches.csv[39m[0m
+[  91% ] [90m[1m_update_scan_actions[22m | raid-balance.csv[39m[0m
+[  92% ] [90m[1m_update_scan_actions[22m | role-balance.csv[39m[0m
+[  93% ] [90m[1m_update_scan_actions[22m | siege-results.csv[39m[0m
+[  94% ] [90m[1m_update_scan_actions[22m | siege-rotation.csv[39m[0m
+[  95% ] [90m[1m_update_scan_actions[22m | skill-balance.csv[39m[0m
+[  96% ] [90m[1m_update_scan_actions[22m | stronghold-results.csv[39m[0m
+[  97% ] [90m[1m_update_scan_actions[22m | vale-results.csv[39m[0m
+[92m[ DONE ][39m [1m_update_scan_actions[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (94 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   1% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   2% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   3% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   4% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   5% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   6% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   7% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   8% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   9% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  10% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  11% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  12% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  13% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  14% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  15% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  16% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  17% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  18% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  20% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  21% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  22% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  23% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  24% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  25% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  26% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  27% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  28% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  29% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  30% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  31% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  32% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  33% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  34% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  35% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  36% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  37% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  38% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  40% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  41% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  42% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  43% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  44% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  45% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  46% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  47% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  48% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  49% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  51% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  52% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  53% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  54% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  55% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  56% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  57% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  58% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  60% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  61% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  62% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  63% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  64% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  65% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  66% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  67% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  68% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  69% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  70% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  71% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  72% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  73% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  74% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  75% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  76% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  77% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  78% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  80% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  81% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  82% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  83% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  84% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  85% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  86% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  87% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  88% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  89% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  90% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  91% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  92% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  93% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  94% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  95% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  96% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  97% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing pre-reimport operations...[39m[0m
+[   0% ] [90m[1mreimport[22m | archipelago-balance.csv[39m[0m
+[   1% ] [90m[1mreimport[22m | assault-balance.csv[39m[0m
+[   2% ] [90m[1mreimport[22m | balance-results.csv[39m[0m
+[   3% ] [90m[1mreimport[22m | balance-update.csv[39m[0m
+[   4% ] [90m[1mreimport[22m | castle-balance.csv[39m[0m
+[   5% ] [90m[1mreimport[22m | courtyard-balance.csv[39m[0m
+[   6% ] [90m[1mreimport[22m | duel-balance.csv[39m[0m
+[   7% ] [90m[1mreimport[22m | fight-matches.csv[39m[0m
+[   8% ] [90m[1mreimport[22m | fight-times.csv[39m[0m
+[   9% ] [90m[1mreimport[22m | guardian-results.csv[39m[0m
+[  10% ] [90m[1mreimport[22m | hero-balance.csv[39m[0m
+[  11% ] [90m[1mreimport[22m | lineage-balance.csv[39m[0m
+[  12% ] [90m[1mreimport[22m | performance.csv[39m[0m
+[  13% ] [90m[1mreimport[22m | population-results.csv[39m[0m
+[  14% ] [90m[1mreimport[22m | progression-matches.csv[39m[0m
+[  15% ] [90m[1mreimport[22m | raid-balance.csv[39m[0m
+[  16% ] [90m[1mreimport[22m | role-balance.csv[39m[0m
+[  17% ] [90m[1mreimport[22m | siege-results.csv[39m[0m
+[  18% ] [90m[1mreimport[22m | siege-rotation.csv[39m[0m
+[  20% ] [90m[1mreimport[22m | skill-balance.csv[39m[0m
+[  21% ] [90m[1mreimport[22m | stronghold-results.csv[39m[0m
+[  22% ] [90m[1mreimport[22m | vale-results.csv[39m[0m
+[  23% ] [90m[1mreimport[22m | archipelago-balance.csv[39m[0m
+[  24% ] [90m[1mreimport[22m | assault-balance.csv[39m[0m
+[  25% ] [90m[1mreimport[22m | balance-results.csv[39m[0m
+[  26% ] [90m[1mreimport[22m | balance-update.csv[39m[0m
+[  27% ] [90m[1mreimport[22m | castle-balance.csv[39m[0m
+[  28% ] [90m[1mreimport[22m | courtyard-balance.csv[39m[0m
+[  29% ] [90m[1mreimport[22m | archipelago-balance.csv[39m[0m
+[  30% ] [90m[1mreimport[22m | assault-balance.csv[39m[0m
+[  31% ] [90m[1mreimport[22m | balance-results.csv[39m[0m
+[  32% ] [90m[1mreimport[22m | balance-update.csv[39m[0m
+[  33% ] [90m[1mreimport[22m | castle-balance.csv[39m[0m
+[  34% ] [90m[1mreimport[22m | courtyard-balance.csv[39m[0m
+[  35% ] [90m[1mreimport[22m | duel-balance.csv[39m[0m
+[  36% ] [90m[1mreimport[22m | fight-matches.csv[39m[0m
+[  37% ] [90m[1mreimport[22m | fight-times.csv[39m[0m
+[  38% ] [90m[1mreimport[22m | guardian-results.csv[39m[0m
+[  40% ] [90m[1mreimport[22m | hero-balance.csv[39m[0m
+[  41% ] [90m[1mreimport[22m | lineage-balance.csv[39m[0m
+[  42% ] [90m[1mreimport[22m | performance.csv[39m[0m
+[  43% ] [90m[1mreimport[22m | population-results.csv[39m[0m
+[  44% ] [90m[1mreimport[22m | progression-matches.csv[39m[0m
+[  45% ] [90m[1mreimport[22m | raid-balance.csv[39m[0m
+[  46% ] [90m[1mreimport[22m | role-balance.csv[39m[0m
+[  47% ] [90m[1mreimport[22m | siege-results.csv[39m[0m
+[  48% ] [90m[1mreimport[22m | siege-rotation.csv[39m[0m
+[  49% ] [90m[1mreimport[22m | skill-balance.csv[39m[0m
+[  50% ] [90m[1mreimport[22m | stronghold-results.csv[39m[0m
+[  51% ] [90m[1mreimport[22m | vale-results.csv[39m[0m
+[  52% ] [90m[1mreimport[22m | Alegreya.ttf[39m[0m
+[  53% ] [90m[1mreimport[22m | BarlowMedium.ttf[39m[0m
+[  54% ] [90m[1mreimport[22m | BarlowSemiBold.ttf[39m[0m
+[  55% ] [90m[1mreimport[22m | Cinzel.ttf[39m[0m
+[  56% ] [90m[1mreimport[22m | EBGaramond.ttf[39m[0m
+[  57% ] [90m[1mreimport[22m | SourceSans3.ttf[39m[0m
+[  58% ] [90m[1mreimport[22m | wade2.ogg[39m[0m
+[  60% ] [90m[1mreimport[22m | wade1.ogg[39m[0m
+[  61% ] [90m[1mreimport[22m | wade0.ogg[39m[0m
+[  62% ] [90m[1mreimport[22m | victory.ogg[39m[0m
+[  63% ] [90m[1mreimport[22m | triumph.ogg[39m[0m
+[  64% ] [90m[1mreimport[22m | storm.ogg[39m[0m
+[  65% ] [90m[1mreimport[22m | step2.ogg[39m[0m
+[  66% ] [90m[1mreimport[22m | step1.ogg[39m[0m
+[  67% ] [90m[1mreimport[22m | step0.ogg[39m[0m
+[  68% ] [90m[1mreimport[22m | start.ogg[39m[0m
+[  69% ] [90m[1mreimport[22m | shield.ogg[39m[0m
+[  70% ] [90m[1mreimport[22m | critical.ogg[39m[0m
+[  71% ] [90m[1mreimport[22m | clop2.ogg[39m[0m
+[  72% ] [90m[1mreimport[22m | clop1.ogg[39m[0m
+[  73% ] [90m[1mreimport[22m | clop0.ogg[39m[0m
+[  74% ] [90m[1mreimport[22m | click.ogg[39m[0m
+[  75% ] [90m[1mreimport[22m | clash2.ogg[39m[0m
+[  76% ] [90m[1mreimport[22m | clash1.ogg[39m[0m
+[  77% ] [90m[1mreimport[22m | clash0.ogg[39m[0m
+[  78% ] [90m[1mreimport[22m | build.ogg[39m[0m
+[  80% ] [90m[1mreimport[22m | bolt2.ogg[39m[0m
+[  81% ] [90m[1mreimport[22m | bolt1.ogg[39m[0m
+[  82% ] [90m[1mreimport[22m | archipelago-balance.csv[39m[0m
+[  83% ] [90m[1mreimport[22m | assault-balance.csv[39m[0m
+[  84% ] [90m[1mreimport[22m | balance-results.csv[39m[0m
+[  85% ] [90m[1mreimport[22m | balance-update.csv[39m[0m
+[  86% ] [90m[1mreimport[22m | castle-balance.csv[39m[0m
+[  87% ] [90m[1mreimport[22m | courtyard-balance.csv[39m[0m
+[  88% ] [90m[1mreimport[22m | duel-balance.csv[39m[0m
+[  89% ] [90m[1mreimport[22m | fight-matches.csv[39m[0m
+[  90% ] [90m[1mreimport[22m | fight-times.csv[39m[0m
+[  91% ] [90m[1mreimport[22m | guardian-results.csv[39m[0m
+[  92% ] [90m[1mreimport[22m | hero-balance.csv[39m[0m
+[  93% ] [90m[1mreimport[22m | lineage-balance.csv[39m[0m
+[  94% ] [90m[1mreimport[22m | performance.csv[39m[0m
+[  95% ] [90m[1mreimport[22m | population-results.csv[39m[0m
+[  96% ] [90m[1mreimport[22m | progression-matches.csv[39m[0m
+[  97% ] [90m[1mreimport[22m | raid-balance.csv[39m[0m
+[  98% ] [90m[1mreimport[22m | Finalizing Asset Import...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (94 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing post-reimport operations...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m

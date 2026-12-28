@@ -1,0 +1,385 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+Old Era Attack solo slot 3
+PASS Fog stamp clips at map edge and includes radius
+PASS Overlapping vision leaves no square corners or seams
+PASS Every Shooter slot has a held and world model
+PASS First-person surface binds tooling
+PASS First-person surface binds scroll
+PASS First-person surface binds vault
+PASS First-person surface binds skyline
+PASS Baked first-person contact shadows 0
+PASS No camera hand or burst geometry in world slot 0
+PASS Only selected Shooter slot renders 0
+PASS Held item uses one shared paint surface 0
+PASS Transient light is limited to firing slots 0
+PASS Baked first-person contact shadows 1
+PASS No camera hand or burst geometry in world slot 1
+PASS Only selected Shooter slot renders 1
+PASS Held item uses one shared paint surface 1
+PASS Transient light is limited to firing slots 1
+PASS Baked first-person contact shadows 2
+PASS No camera hand or burst geometry in world slot 2
+PASS Only selected Shooter slot renders 2
+PASS Held item uses one shared paint surface 2
+PASS Transient light is limited to firing slots 2
+PASS Baked first-person contact shadows 3
+PASS No camera hand or burst geometry in world slot 3
+PASS Only selected Shooter slot renders 3
+PASS Held item uses one shared paint surface 3
+PASS Transient light is limited to firing slots 3
+PASS Baked first-person contact shadows 4
+PASS No camera hand or burst geometry in world slot 4
+PASS Only selected Shooter slot renders 4
+PASS Held item uses one shared paint surface 4
+PASS Transient light is limited to firing slots 4
+PASS Baked first-person contact shadows 5
+PASS No camera hand or burst geometry in world slot 5
+PASS Only selected Shooter slot renders 5
+PASS Held item uses one shared paint surface 5
+PASS Transient light is limited to firing slots 5
+PASS Baked first-person contact shadows 6
+PASS No camera hand or burst geometry in world slot 6
+PASS Only selected Shooter slot renders 6
+PASS Held item uses one shared paint surface 6
+PASS Transient light is limited to firing slots 6
+PASS Baked first-person contact shadows 7
+PASS No camera hand or burst geometry in world slot 7
+PASS Only selected Shooter slot renders 7
+PASS Held item uses one shared paint surface 7
+PASS Transient light is limited to firing slots 7
+PASS Baked first-person contact shadows 8
+PASS No camera hand or burst geometry in world slot 8
+PASS Only selected Shooter slot renders 8
+PASS Held item uses one shared paint surface 8
+PASS Transient light is limited to firing slots 8
+PASS Transient light clears after the shot
+PASS Low detail skips the glow pass
+PASS Distinct camp model warden2
+PASS Distinct camp model treant2
+PASS Distinct camp model golem2
+PASS Distinct camp model tidecaller2
+PASS Distinct camp model guard2
+PASS Correct face atlas on sun_knight0
+PASS Correct face atlas on stonewarden0
+PASS Correct face atlas on reaver0
+PASS Correct face atlas on king0
+PASS Correct face atlas on shooter2
+PASS Correct face atlas on wizard0
+PASS Correct face atlas on tidecaller2
+PASS Both banners share king0 geometry
+PASS Both banners share king2 geometry
+PASS Both banners share king4 geometry
+PASS king has three distinct silhouettes
+PASS Both banners share shooter0 geometry
+PASS Both banners share shooter2 geometry
+PASS Both banners share shooter4 geometry
+PASS shooter has three distinct silhouettes
+PASS Baked shading without wind on palace0
+PASS Baked shading without wind on curtain2
+PASS Baked shading without wind on bridge2
+PASS Baked shading without wind on wall0
+PASS Baked shading without wind on hoard2
+PASS Baked shading without wind on farm0
+PASS Wardrobe mapped on warrior0
+PASS Baked shading without wind on warrior0
+PASS Wardrobe mapped on king2
+PASS Baked shading without wind on king2
+PASS Wardrobe mapped on shooter4
+PASS Baked shading without wind on shooter4
+PASS Wardrobe mapped on geomancer1
+PASS Baked shading without wind on geomancer1
+PASS Wardrobe mapped on archer0
+PASS Baked shading without wind on archer0
+PASS Wardrobe mapped on villager1
+PASS Baked shading without wind on villager1
+PASS Wardrobe mapped on scout1
+PASS Baked shading without wind on scout1
+PASS Wardrobe mapped on guard2
+PASS Baked shading without wind on guard2
+PASS Wardrobe mapped on warden2
+PASS Baked shading without wind on warden2
+PASS Wardrobe mapped on tidecaller2
+PASS Baked shading without wind on tidecaller2
+PASS Four lit panes per span and no gap between adjacent bridge decks
+PASS Crop uses wind without static occlusion
+PASS Relic and spell artwork uses eight distinct cells
+PASS Power preview reflects preceding slots
+PASS Vitality preview reflects preceding slots
+PASS Prism includes shooter gear health
+PASS Every command glyph and resource icon fits the shared atlas
+PASS Squad arrows point ahead facing north
+PASS Squad bearings follow camera yaw
+PASS Overhead views preserve diagonal bearings
+PASS Combined sidebar counts match population
+PASS Stationary view retains commands within one tick
+PASS Mouse movement refreshes tooltips immediately
+PASS Moving camera immediately updates world labels
+PASS Simulation tick refreshes HUD data
+PASS A stalled clock still refreshes timeouts
+PASS Canopy clearance has a strict boundary
+PASS Ground cover uses bounded patches
+PASS Individual meadow cells can be culled without shadow work
+PASS Reeds and lilies are culled in short river sections without shadow draws
+PASS Both skies share the meadow cloud field
+PASS Pasture stays in a single bounded shadow-free batch
+PASS Grass and roads share their exclusion field
+PASS Alpine relief stays behind the playable den boundary
+PASS Potato skyline keeps coverage under a fifth of the triangle count
+PASS Summit visibility agrees at the fog boundary true
+PASS Hidden summits do not affect local map picking true
+PASS Summit visibility agrees at the fog boundary false
+PASS Hidden summits do not affect local map picking false
+PASS Shared ship geometry respects hull and faction
+PASS One surface per ship
+PASS Distant watchtowers drop over two thirds of crown triangles
+PASS Near watchtowers share detailed stonework
+PASS Sentry remains aligned with deck
+PASS Near watchtowers share detailed stonework
+PASS Sentry remains aligned with deck
+PASS Near watchtowers share detailed stonework
+PASS Sentry remains aligned with deck
+PASS Grass exclusion preserves spring navigation
+PASS Near springs display reeds at high detail
+PASS One inexpensive tower crown at strategic zoom
+PASS Shared royal guard mesh for team 0 tier 3
+PASS Shared royal guard mesh for team 1 tier 3
+PASS Wide zoom omits spring plants
+PASS Ocean ripples follow the active tier
+PASS Impact bounds cover the full archipelago
+PASS Only one light for overlapping blasts at full quality
+PASS Bounded storm on Ultra
+PASS Footsteps share a capped spray batch on Ultra
+PASS Particle geometry follows preset
+PASS River foliage skips Potato
+PASS Only the selected skyline renders
+PASS Fog uses the live visibility mask
+PASS Telegraph and fog remain active
+PASS Army batches both visible factions
+PASS wardrobe resolution matches tier
+PASS portraits resolution matches tier
+PASS court resolution matches tier
+PASS veterans resolution matches tier
+PASS Surface resolution matches tier
+PASS Shallows and strand use the same coast
+PASS Water and reflection rays share wave slopes
+PASS Wave field follows quality
+PASS Masonry detail follows quality
+PASS Catchment preserves the map aspect
+PASS Meadow shadows follow quality
+PASS Canopy coverage channel follows tier
+PASS Leaf detail follows quality
+PASS Canopy coverage channel follows tier
+PASS Leaf detail follows quality
+PASS All twenty water sites reach the shader
+PASS Tier-specific ray settings
+PASS Graphics leave simulation unchanged
+PASS Expired impacts release all lights
+PASS Burst, trail and wake slots expire
+PASS Shared royal guard mesh for team 0 tier 0
+PASS Shared royal guard mesh for team 1 tier 0
+PASS Wide zoom omits spring plants
+PASS Ocean ripples follow the active tier
+PASS Impact bounds cover the full archipelago
+PASS Only one light for overlapping blasts at full quality
+PASS Bounded storm on Potato
+PASS Footsteps share a capped spray batch on Potato
+PASS Particle geometry follows preset
+PASS River foliage skips Potato
+PASS Only the selected skyline renders
+PASS Fog uses the live visibility mask
+PASS Telegraph and fog remain active
+PASS Army batches both visible factions
+PASS Active soldier batches carry per-instance colours
+PASS wardrobe resolution matches tier
+PASS portraits resolution matches tier
+PASS court resolution matches tier
+PASS veterans resolution matches tier
+PASS Surface resolution matches tier
+PASS Shallows and strand use the same coast
+PASS Water and reflection rays share wave slopes
+PASS Wave field follows quality
+PASS Masonry detail follows quality
+PASS Catchment preserves the map aspect
+PASS Meadow shadows follow quality
+PASS Canopy coverage channel follows tier
+PASS Leaf detail follows quality
+PASS Canopy coverage channel follows tier
+PASS Leaf detail follows quality
+PASS All twenty water sites reach the shader
+PASS Tier-specific ray settings
+PASS Graphics leave simulation unchanged
+PASS Expired impacts release all lights
+PASS Burst, trail and wake slots expire
+PASS Shared royal guard mesh for team 0 tier 1
+PASS Shared royal guard mesh for team 1 tier 1
+PASS Wide zoom omits spring plants
+PASS Ocean ripples follow the active tier
+PASS Impact bounds cover the full archipelago
+PASS Only one light for overlapping blasts at full quality
+PASS Bounded storm on Balanced
+PASS Footsteps share a capped spray batch on Balanced
+PASS Particle geometry follows preset
+PASS River foliage skips Potato
+PASS Only the selected skyline renders
+PASS Fog uses the live visibility mask
+PASS Telegraph and fog remain active
+PASS Army batches both visible factions
+PASS wardrobe resolution matches tier
+PASS portraits resolution matches tier
+PASS court resolution matches tier
+PASS veterans resolution matches tier
+PASS Surface resolution matches tier
+PASS Shallows and strand use the same coast
+PASS Water and reflection rays share wave slopes
+PASS Wave field follows quality
+PASS Masonry detail follows quality
+PASS Catchment preserves the map aspect
+PASS Meadow shadows follow quality
+PASS Canopy coverage channel follows tier
+PASS Leaf detail follows quality
+PASS Canopy coverage channel follows tier
+PASS Leaf detail follows quality
+PASS All twenty water sites reach the shader
+PASS Tier-specific ray settings
+PASS Graphics leave simulation unchanged
+PASS Expired impacts release all lights
+PASS Burst, trail and wake slots expire
+PASS Shared royal guard mesh for team 0 tier 2
+PASS Shared royal guard mesh for team 1 tier 2
+PASS Wide zoom omits spring plants
+PASS Ocean ripples follow the active tier
+PASS Impact bounds cover the full archipelago
+PASS Only one light for overlapping blasts at full quality
+PASS Bounded storm on High
+PASS Footsteps share a capped spray batch on High
+PASS Particle geometry follows preset
+PASS River foliage skips Potato
+PASS Only the selected skyline renders
+PASS Fog uses the live visibility mask
+PASS Telegraph and fog remain active
+PASS Army batches both visible factions
+PASS wardrobe resolution matches tier
+PASS portraits resolution matches tier
+PASS court resolution matches tier
+PASS veterans resolution matches tier
+PASS Surface resolution matches tier
+PASS Shallows and strand use the same coast
+PASS Water and reflection rays share wave slopes
+PASS Wave field follows quality
+PASS Masonry detail follows quality
+PASS Catchment preserves the map aspect
+PASS Meadow shadows follow quality
+PASS Canopy coverage channel follows tier
+PASS Leaf detail follows quality
+PASS Canopy coverage channel follows tier
+PASS Leaf detail follows quality
+PASS All twenty water sites reach the shader
+PASS Tier-specific ray settings
+PASS Graphics leave simulation unchanged
+PASS Expired impacts release all lights
+PASS Burst, trail and wake slots expire
+PASS Shared royal guard mesh for team 0 tier 3
+PASS Shared royal guard mesh for team 1 tier 3
+PASS Wide zoom omits spring plants
+PASS Ocean ripples follow the active tier
+PASS Impact bounds cover the full archipelago
+PASS Only one light for overlapping blasts at full quality
+PASS Bounded storm on Ultra
+PASS Footsteps share a capped spray batch on Ultra
+PASS Particle geometry follows preset
+PASS River foliage skips Potato
+PASS Only the selected skyline renders
+PASS Fog uses the live visibility mask
+PASS Telegraph and fog remain active
+PASS Army batches both visible factions
+PASS wardrobe resolution matches tier
+PASS portraits resolution matches tier
+PASS court resolution matches tier
+PASS veterans resolution matches tier
+PASS Surface resolution matches tier
+PASS Shallows and strand use the same coast
+PASS Water and reflection rays share wave slopes
+PASS Wave field follows quality
+PASS Masonry detail follows quality
+PASS Catchment preserves the map aspect
+PASS Meadow shadows follow quality
+PASS Canopy coverage channel follows tier
+PASS Leaf detail follows quality
+PASS Canopy coverage channel follows tier
+PASS Leaf detail follows quality
+PASS All twenty water sites reach the shader
+PASS Tier-specific ray settings
+PASS Graphics leave simulation unchanged
+PASS Expired impacts release all lights
+PASS Burst, trail and wake slots expire
+PASS Blast lighting uses a fixed shadowless pool
+PASS Wide strategy view skips tiny grass
+PASS Offscreen troops leave the HUD label list
+PASS Panning away skips distant troops without losing vision
+PASS Instanced troops return to the HUD label list
+PASS Panning back restores the troop batch
+PASS Preset changes reuse the symbol atlas
+PASS Sustained slow frames shed detail
+PASS Brief recovery does not cause flicker
+PASS Sustained recovery restores the requested tier
+PASS Fog removes stale batches
+PASS Zoom restores articulated troops
+PASS Close overhead view uses frustum alone
+PASS Forest floor shares seasonal meshes
+PASS Tree detail limited to nearby perspectives
+PASS Close pasture follows Potato
+PASS Understorey follows Potato
+PASS Close pasture follows Balanced
+PASS Understorey follows Balanced
+PASS Close pasture follows High
+PASS Understorey follows High
+PASS Close pasture follows Ultra
+PASS Understorey follows Ultra
+PASS Overhead camera skips understorey
+PASS Strategy view skips the perspective grass grid
+PASS Ground camera fades blades before patch removal
+PASS Adaptive detail reduces grass distance
+PASS Grass returns after stable frame times
+PASS Dragon joints follow the skull and shoulders
+PASS Dragon hide loaded and brood materials independent
+PASS Only the boss charges breath
+PASS Only hatchlings tuck the legs in flight
+PASS Hatchlings retain flight pose without ground contact
+PASS Resting wings gather against the body
+PASS Raised and tucked wrists have distinct resting heights
+PASS Resting wings gather against the body
+PASS Raised and tucked wrists have distinct resting heights
+PASS Both wing meshes carry a complete resting pose and surface normals
+PASS Veyra uses five mesh parts and 44234 triangles
+PASS Mouth corners, jaw, skull, wings and torso retain distinct deformation channels
+PASS Hide, eyes, lids, horn, teeth and plates retain pigment tags and baked occlusion
+PASS Mouth corners share the mandible angle
+PASS Veyra closes her lids during the fast blink
+PASS Breath opens the jaw more than 15 degrees beyond idle
+PASS Jaw settles closed as the wing fingers draw back
+PASS Lids reopen after the blink
+PASS Neck deformation tracks the skull
+PASS Head moves independently of planted body
+PASS Shoulder sweep and tail phase advance
+PASS Repeating the same simulation time restores the same breath socket
+PASS Close breath bends toward the first warning
+PASS Seeking clears residual close-strike tracking
+PASS Veyra folds her mantle at rest
+PASS Wings unfurl gradually on aggro
+PASS Combat raises the head and clears the resting wing pose
+PASS Living dragons share plate detail after switching presets
+PASS Living dragons share plate detail after switching presets
+PASS Visible effects retain separate styles and hidden impacts stay hidden
+PASS Breath starts at the live dragon jaw
+PASS Active breath follows the moving jaw
+PASS The strike point stays fixed when the jaw moves
+PASS Breath and firelight follow the same visible socket
+PASS Breath lingers after a normal trace fades
+PASS Overlapping jets respect the plume budget
+PASS Potato keeps core breath without extra billows
+PASS Hidden jaw clears previous flame tracks
+PASS Leaving play releases all particle slots
+PASS Fire origin follows the posed head

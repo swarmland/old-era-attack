@@ -1,0 +1,78 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Group can tend a farm
+PASS Group and repeated farm clicks keep one carrier
+PASS Multiple builders start one field
+PASS Only one builder stays on the farm
+PASS Both farms staffed with wood as the sole build cost
+PASS Losing a spring keeps farms growing and cargo intact
+PASS Harvest reaches the granary without water
+PASS Only the lost carrier needs replacement
+PASS Automatic replacement after a lost farmer
+PASS Group can tend a farm
+PASS Group and repeated farm clicks keep one carrier
+PASS Multiple builders start one field
+PASS Only one builder stays on the farm
+PASS Both farms staffed with wood as the sole build cost
+PASS Losing a spring keeps farms growing and cargo intact
+PASS Harvest reaches the granary without water
+PASS Only the lost carrier needs replacement
+PASS Automatic replacement after a lost farmer
+PASS Automatic staffing needs only one farmer
+PASS Explicit resource assignment overrides automatic farm jobs
+PASS G restores a farmer
+PASS Loaded workers finish a delivery even after farm loss and reassignment
+PASS Farming leaves the spring crew in place
+PASS A ship needs food before launch
+PASS Each launch consumes one slot and ten food
+PASS Guards require both food payments together
+PASS Guards require two free slots
+PASS Guard recruitment fills the last two slots
+PASS Five harvest routes cover 90 residents and a surplus
+PASS Five farms operate without stored water
+PASS Staffed farms store every delivery without automatic spending
+PASS Only deployed residents count at the start
+PASS Distant workers do not count until arrival
+PASS Pair of villagers supplies spring 1
+PASS Distant workers do not count until arrival
+PASS Pair of villagers supplies spring 2
+PASS Distant workers do not count until arrival
+PASS Pair of villagers supplies spring 3
+PASS A third spring covers a missing worker
+PASS One remaining spring supports 60 residents
+PASS A replacement restores the supply
+PASS Reserve guards cannot exceed the last slot
+PASS Recruit the ninetieth resident
+PASS No purchases beyond 90
+PASS Claim loss pauses recruitment and preserves troops
+PASS Expired claims reduce population capacity
+PASS Invalid farm placement is free
+PASS Farm payment reserves a site before harvest
+PASS Farm costs 45 wood
+PASS Farm order assigns one carrier
+PASS Both farms grow with zero water and no springs
+PASS Collected grain stays in transit
+PASS Snapshots preserve cargo separately from castle reserves
+PASS Delivery at castle wall credits food once
+PASS Empty fields replenish without a spring
+PASS A lost carrier never delivers its cargo
+PASS Harvest never spends stored water
+PASS Invalid farm placement is free
+PASS Farm payment reserves a site before harvest
+PASS Farm costs 45 wood
+PASS Farm order assigns one carrier
+PASS Both farms grow with zero water and no springs
+PASS Collected grain stays in transit
+PASS Snapshots preserve cargo separately from castle reserves
+PASS Delivery at castle wall credits food once
+PASS Empty fields replenish without a spring
+PASS A lost carrier never delivers its cargo
+PASS Harvest never spends stored water
+PASS Recruit soldier from castle food
+PASS No villager is converted
+PASS Empty granary stops purchases without famine
+PASS Grain in transit cannot be spent
+PASS Emergency reserve can only restart the workforce
+PASS Recovery reserve restarts the last farmer

@@ -1,0 +1,11 @@
+**Action:** On flat grass and dirt, a hooded mage (left) faces an armored rider on horseback (center) and a foot soldier (right). In [before.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/flatcheck59a/before.png), a cyan ring circles them and orange fire covers the horse's neck. At [t0.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/flatcheck59a/t0.png), both vanish, the mage gestures, and a white spark appears by the soldier's shield. From [t7.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/flatcheck59a/t7.png) to [t35.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/flatcheck59a/t35.png), the mage shifts his staff then returns to idle; the rider slides off the horse's near side onto his back beside his shield; the horse collapses sideways with a brief dust puff; the soldier recoils amid sparks, kneels, then stands back up. [t49.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/flatcheck59a/t49.png), [t70.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/flatcheck59a/t70.png), and [ending.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/flatcheck59a/ending.png) look static.
+
+**Scores (1–10):** Weight and grounding: 5. Impact readability (pose change only): 6. Photographic realism: 5.
+
+**Issues:**
+- **Poses:** Rider stays rigidly seated while detaching ([t7.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/flatcheck59a/t7.png)–[t16.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/flatcheck59a/t16.png)); downed horse's legs remain stiffly curled; standing figures resume passive idles.
+- **Contact:** Rider hovers mid-fall ([t24.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/flatcheck59a/t24.png)); horse's hooves hover above grass; grass clips through fallen rider and shield.
+- **Lighting & world:** Sunlight/shadows match, but fire casts no light, contact shadows under fallen bodies are weak, and stylized trees, grass cards, chunky rocks, and floating background markers limit realism.
+- **Timing & transitions:** Poses stay neutral at 0.02s, compress all reactions into 0.16s–0.72s, then freeze without settling.
+
+**Not visible:** Between-frame motion, post-1s micro-motion, disabled fire effect, and sound.

@@ -1,0 +1,40 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+Crownfall solo slot 3
+PASS Performance mode reduces render load
+PASS Quality restores original settings
+PASS Rendered sight matches simulation for every unit and deposit
+PASS T shows the live roster with seven AI
+PASS King can request backup from the roster
+PASS Esc closes roster without leaving
+PASS Compact coordinates
+PASS King pan without movement
+PASS Drag camera
+PASS Expanded coordinates
+PASS King move
+PASS Shift Q on expanded map assigns one worker
+PASS Q sends all workers without closing map
+PASS G restores auto gather on expanded map
+PASS Escape closes only the map
+PASS Enemy concealed
+PASS Teammate visible
+PASS Select armory
+PASS Cancel placement
+Crownfall solo slot 0
+PASS Warrior movement
+PASS Shop purchase
+Crownfall solo slot 1
+PASS Fire disabled on expanded map
+PASS Map suppresses aiming and abilities
+PASS Return to combat
+Crownfall solo slot 2
+PASS Fire disabled on expanded map
+PASS Map suppresses aiming and abilities
+PASS Return to combat
+PASS Shift Q heals the Wizard while aiming away
+PASS Right button previews wall sections
+PASS Expanded map hides wall preview
+Crownfall solo slot 6
+PASS Ember Wizard walls have a mesh

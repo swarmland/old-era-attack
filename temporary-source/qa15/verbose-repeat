@@ -1,0 +1,436 @@
+WorkerThreadPool: 15 threads, 4 max low-priority.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+TextServer: Added interface "Dummy"
+TextServer: Added interface "ICU / HarfBuzz / Graphite (Built-in)"
+SDL: Init OK!
+Accessibility: AccessKit driver loaded.
+Accessibility: window 0 adapter created.
+Using "default" pen tablet driver...
+OpenGL debugging not supported!
+Shader 'CanvasSdfShaderGLES3' SHA256: efbfdc7752dcfdd024064e7e3812500e853d2052e65979e33d50224faf10ad8c
+Shader 'SkeletonShaderGLES3' SHA256: dc92bfde32e825e1e8215581dc6578850613f110cea112fe68b1329ac4fc867f
+Shader 'ParticlesShaderGLES3' SHA256: 169002ff147036ac5176708f48b947804d4353cec9ed36c632f14823fa61528f
+Shader 'ParticlesCopyShaderGLES3' SHA256: 44ab0edc9f3fa2308c6468bfe70479b7c021368f14aec952202cf8421a791840
+Shader 'CopyShaderGLES3' SHA256: b76f4843d471ec3a15d510526e4eb69f5cb1052bf8d213f94af7d4b9b231048f
+Shader 'CubemapFilterShaderGLES3' SHA256: fa0d882d616f58191ad3d5e82610a586ba12b30f859c2ec9d0737d17113b4e8f
+Shader 'GlowShaderGLES3' SHA256: b4eaf5000c8534d6e6c664f6a1a23a7d7d16b514e0a0a4a099a49c109621de13
+Shader 'PostShaderGLES3' SHA256: 0ab22d6a8bdbad6dd6f951483ae06453d93836066c6f115e2979c4619e5153c3
+Shader 'FeedShaderGLES3' SHA256: 8d46340b703b81f918834bc306f4bee3ff622ff7e3fc456afd56537fac35293a
+Shader 'CanvasShaderGLES3' SHA256: 6c8b7539938bc79e715673d1b2fd9a9d79189889312de207b8efaf50beb72096
+Shader 'CanvasOcclusionShaderGLES3' SHA256: c58b5d28b9d4a4282bbb85cc59fa3385d23ffdbe5ad2477c53fc87af228bcbe5
+Shader 'SceneShaderGLES3' SHA256: 6d18e82623cd3745fea58788536802b7297b4b44eace7b64ea50f42b83f62d09
+Shader 'SkyShaderGLES3' SHA256: 5409794333fe35dc19bb70812445fbfc9a2979f2ecda6803668ad64a8642b2eb
+Shader 'TexBlitShaderGLES3' SHA256: 34279feceea4fa26081aa0af0168b31383f2b2cccee9f5fff6e6dce1c2783d29
+OpenGL API 4.1 Metal - 90.5 - Compatibility - Using Device: Apple - Apple M5 Pro
+
+TextServer: Primary interface set to: "ICU / HarfBuzz / Graphite (Built-in)".
+CORE API HASH: 2004498165
+EDITOR API HASH: 1696660745
+Loading resource: res://graphics_check.gd remapped: res://graphics_check.gd
+Completed load for: 'res://graphics_check.gd' remapped 'res://graphics_check.gd' at thread -1
+SceneTreeFTI: traversal method DEFAULT
+Loaded system CA certificates
+Loading resource: res://main.tscn remapped: res://main.tscn
+Loading resource: res://game.gd remapped: res://game.gd
+Loading resource: res://guardian_shard.gdshader remapped: res://guardian_shard.gdshader
+Completed load for: 'res://guardian_shard.gdshader' remapped 'res://guardian_shard.gdshader' at thread -1
+Loading resource: res://canopy.gdshader remapped: res://canopy.gdshader
+Completed load for: 'res://canopy.gdshader' remapped 'res://canopy.gdshader' at thread -1
+Loading resource: res://enamel.gdshader remapped: res://enamel.gdshader
+Loading resource: res://sky_light.gdshaderinc remapped: res://sky_light.gdshaderinc
+Completed load for: 'res://sky_light.gdshaderinc' remapped 'res://sky_light.gdshaderinc' at thread -1
+Completed load for: 'res://enamel.gdshader' remapped 'res://enamel.gdshader' at thread -1
+Loading resource: res://wyrm.gdshader remapped: res://wyrm.gdshader
+Completed load for: 'res://wyrm.gdshader' remapped 'res://wyrm.gdshader' at thread -1
+Loading resource: res://daylight.gdshader remapped: res://daylight.gdshader
+Loading resource: res://range.gdshaderinc remapped: res://range.gdshaderinc
+Completed load for: 'res://range.gdshaderinc' remapped 'res://range.gdshaderinc' at thread -1
+Loading resource: res://swell.gdshaderinc remapped: res://swell.gdshaderinc
+Completed load for: 'res://swell.gdshaderinc' remapped 'res://swell.gdshaderinc' at thread -1
+Completed load for: 'res://daylight.gdshader' remapped 'res://daylight.gdshader' at thread -1
+Loading resource: res://veil.gdshader remapped: res://veil.gdshader
+Completed load for: 'res://veil.gdshader' remapped 'res://veil.gdshader' at thread -1
+Loading resource: res://telegraph.gdshader remapped: res://telegraph.gdshader
+Completed load for: 'res://telegraph.gdshader' remapped 'res://telegraph.gdshader' at thread -1
+Loading resource: res://wall_preview.gdshader remapped: res://wall_preview.gdshader
+Completed load for: 'res://wall_preview.gdshader' remapped 'res://wall_preview.gdshader' at thread -1
+Loading resource: res://plinth.gdshader remapped: res://plinth.gdshader
+Completed load for: 'res://plinth.gdshader' remapped 'res://plinth.gdshader' at thread -1
+Loading resource: res://low_ground.gdshader remapped: res://low_ground.gdshader
+Loading resource: res://citadel.gdshaderinc remapped: res://citadel.gdshaderinc
+Completed load for: 'res://citadel.gdshaderinc' remapped 'res://citadel.gdshaderinc' at thread -1
+Completed load for: 'res://low_ground.gdshader' remapped 'res://low_ground.gdshader' at thread -1
+Loading resource: res://ridge_low.gdshader remapped: res://ridge_low.gdshader
+Completed load for: 'res://ridge_low.gdshader' remapped 'res://ridge_low.gdshader' at thread -1
+Loading resource: res://lantern.gdshader remapped: res://lantern.gdshader
+Completed load for: 'res://lantern.gdshader' remapped 'res://lantern.gdshader' at thread -1
+Loading resource: res://drift.gdshader remapped: res://drift.gdshader
+Completed load for: 'res://drift.gdshader' remapped 'res://drift.gdshader' at thread -1
+Loading resource: res://standard.gdshader remapped: res://standard.gdshader
+Completed load for: 'res://standard.gdshader' remapped 'res://standard.gdshader' at thread -1
+Loading resource: res://verge.gdshader remapped: res://verge.gdshader
+Completed load for: 'res://verge.gdshader' remapped 'res://verge.gdshader' at thread -1
+Loading resource: res://veyra_contact.gdshader remapped: res://veyra_contact.gdshader
+Completed load for: 'res://veyra_contact.gdshader' remapped 'res://veyra_contact.gdshader' at thread -1
+Loading resource: res://champion.gdshader remapped: res://champion.gdshader
+Completed load for: 'res://champion.gdshader' remapped 'res://champion.gdshader' at thread -1
+Loading resource: res://arc_carried.gdshader remapped: res://arc_carried.gdshader
+Loading resource: res://arc_finish.gdshaderinc remapped: res://arc_finish.gdshaderinc
+Completed load for: 'res://arc_finish.gdshaderinc' remapped 'res://arc_finish.gdshaderinc' at thread -1
+Completed load for: 'res://arc_carried.gdshader' remapped 'res://arc_carried.gdshader' at thread -1
+Loading resource: res://regalia.gdshader remapped: res://regalia.gdshader
+Completed load for: 'res://regalia.gdshader' remapped 'res://regalia.gdshader' at thread -1
+Loading resource: res://veil_smoke.gdshader remapped: res://veil_smoke.gdshader
+Completed load for: 'res://veil_smoke.gdshader' remapped 'res://veil_smoke.gdshader' at thread -1
+Loading resource: res://summit.gdshader remapped: res://summit.gdshader
+Completed load for: 'res://summit.gdshader' remapped 'res://summit.gdshader' at thread -1
+Loading resource: res://arcana_glow.gdshader remapped: res://arcana_glow.gdshader
+Completed load for: 'res://arcana_glow.gdshader' remapped 'res://arcana_glow.gdshader' at thread -1
+Loading resource: res://healing_mist.gdshader remapped: res://healing_mist.gdshader
+Completed load for: 'res://healing_mist.gdshader' remapped 'res://healing_mist.gdshader' at thread -1
+Loading resource: res://arc.gdshader remapped: res://arc.gdshader
+Completed load for: 'res://arc.gdshader' remapped 'res://arc.gdshader' at thread -1
+Loading resource: res://arc_flare.gdshader remapped: res://arc_flare.gdshader
+Completed load for: 'res://arc_flare.gdshader' remapped 'res://arc_flare.gdshader' at thread -1
+Loading resource: res://pasture.gdshader remapped: res://pasture.gdshader
+Completed load for: 'res://pasture.gdshader' remapped 'res://pasture.gdshader' at thread -1
+Loading resource: res://formation.gdshader remapped: res://formation.gdshader
+Completed load for: 'res://formation.gdshader' remapped 'res://formation.gdshader' at thread -1
+Loading resource: res://pulse.gdshader remapped: res://pulse.gdshader
+Completed load for: 'res://pulse.gdshader' remapped 'res://pulse.gdshader' at thread -1
+Loading resource: res://wake.gdshader remapped: res://wake.gdshader
+Completed load for: 'res://wake.gdshader' remapped 'res://wake.gdshader' at thread -1
+Loading resource: res://plume.gdshader remapped: res://plume.gdshader
+Completed load for: 'res://plume.gdshader' remapped 'res://plume.gdshader' at thread -1
+Loading resource: res://tracer.gdshader remapped: res://tracer.gdshader
+Completed load for: 'res://tracer.gdshader' remapped 'res://tracer.gdshader' at thread -1
+Loading resource: res://mariner.gdshader remapped: res://mariner.gdshader
+Completed load for: 'res://mariner.gdshader' remapped 'res://mariner.gdshader' at thread -1
+Loading resource: res://ward.gdshader remapped: res://ward.gdshader
+Completed load for: 'res://ward.gdshader' remapped 'res://ward.gdshader' at thread -1
+Completed load for: 'res://game.gd' remapped 'res://game.gd' at thread -1
+Completed load for: 'res://main.tscn' remapped 'res://main.tscn' at thread -1
+Loading resource: res://horizon.gdshader remapped: res://horizon.gdshader
+Completed load for: 'res://horizon.gdshader' remapped 'res://horizon.gdshader' at thread -1
+Loading resource: res://meadow.gdshader remapped: res://meadow.gdshader
+Completed load for: 'res://meadow.gdshader' remapped 'res://meadow.gdshader' at thread -1
+Loading resource: res://water.gdshader remapped: res://water.gdshader
+Completed load for: 'res://water.gdshader' remapped 'res://water.gdshader' at thread -1
+Loading resource: res://ridge.gdshader remapped: res://ridge.gdshader
+Completed load for: 'res://ridge.gdshader' remapped 'res://ridge.gdshader' at thread -1
+Loading resource: res://riverstone.gdshader remapped: res://riverstone.gdshader
+Completed load for: 'res://riverstone.gdshader' remapped 'res://riverstone.gdshader' at thread -1
+Loading resource: res://field.gdshader remapped: res://field.gdshader
+Completed load for: 'res://field.gdshader' remapped 'res://field.gdshader' at thread -1
+Old Era Attack solo slot 0
+glTF: Total buffers: 1
+glTF: Total buffer views: 140
+glTF: Total accessors: 137
+glTF: Total images: 3
+Total materials: 1
+glTF: Total skins: 1
+glTF: Parsing mesh: 0
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+glTF: Total meshes: 1
+glTF: Total animations '2'.
+glTF: Converting spatial: Armature
+glTF: Creating mesh for: Mesh_0
+glTF: Total buffers: 1
+glTF: Total buffer views: 140
+glTF: Total accessors: 137
+glTF: Total images: 3
+Total materials: 1
+glTF: Total skins: 1
+glTF: Parsing mesh: 0
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+glTF: Total meshes: 1
+glTF: Total animations '2'.
+glTF: Converting spatial: Armature
+glTF: Creating mesh for: Mesh_0
+glTF: Total buffers: 1
+glTF: Total buffer views: 140
+glTF: Total accessors: 137
+glTF: Total images: 3
+Total materials: 1
+glTF: Total skins: 1
+glTF: Parsing mesh: 0
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+glTF: Total meshes: 1
+glTF: Total animations '2'.
+glTF: Converting spatial: Armature
+glTF: Creating mesh for: Mesh_0
+glTF: Total buffers: 1
+glTF: Total buffer views: 140
+glTF: Total accessors: 137
+glTF: Total images: 3
+Total materials: 1
+glTF: Total skins: 1
+glTF: Parsing mesh: 0
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+glTF: Total meshes: 1
+glTF: Total animations '2'.
+glTF: Converting spatial: Armature
+glTF: Creating mesh for: Mesh_0
+glTF: Total buffers: 1
+glTF: Total buffer views: 140
+glTF: Total accessors: 137
+glTF: Total images: 3
+Total materials: 1
+glTF: Total skins: 1
+glTF: Parsing mesh: 0
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+glTF: Total meshes: 1
+glTF: Total animations '2'.
+glTF: Converting spatial: Armature
+glTF: Creating mesh for: Mesh_0
+glTF: Total buffers: 1
+glTF: Total buffer views: 140
+glTF: Total accessors: 137
+glTF: Total images: 3
+Total materials: 1
+glTF: Total skins: 1
+glTF: Parsing mesh: 0
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+glTF: Total meshes: 1
+glTF: Total animations '2'.
+glTF: Converting spatial: Armature
+glTF: Creating mesh for: Mesh_0
+glTF: Total buffers: 1
+glTF: Total buffer views: 140
+glTF: Total accessors: 137
+glTF: Total images: 3
+Total materials: 1
+glTF: Total skins: 1
+glTF: Parsing mesh: 0
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+glTF: Total meshes: 1
+glTF: Total animations '2'.
+glTF: Converting spatial: Armature
+glTF: Creating mesh for: Mesh_0
+glTF: Total buffers: 1
+glTF: Total buffer views: 140
+glTF: Total accessors: 137
+glTF: Total images: 3
+Total materials: 1
+glTF: Total skins: 1
+glTF: Parsing mesh: 0
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+glTF: Total meshes: 1
+glTF: Total animations '2'.
+glTF: Converting spatial: Armature
+glTF: Creating mesh for: Mesh_0
+glTF: Total buffers: 1
+glTF: Total buffer views: 140
+glTF: Total accessors: 137
+glTF: Total images: 3
+Total materials: 1
+glTF: Total skins: 1
+glTF: Parsing mesh: 0
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+glTF: Total meshes: 1
+glTF: Total animations '2'.
+glTF: Converting spatial: Armature
+glTF: Creating mesh for: Mesh_0
+glTF: Total buffers: 1
+glTF: Total buffer views: 140
+glTF: Total accessors: 137
+glTF: Total images: 3
+Total materials: 1
+glTF: Total skins: 1
+glTF: Parsing mesh: 0
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+glTF: Total meshes: 1
+glTF: Total animations '2'.
+glTF: Converting spatial: Armature
+glTF: Creating mesh for: Mesh_0
+glTF: Total buffers: 1
+glTF: Total buffer views: 140
+glTF: Total accessors: 137
+glTF: Total images: 3
+Total materials: 1
+glTF: Total skins: 1
+glTF: Parsing mesh: 0
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+glTF: Total meshes: 1
+glTF: Total animations '2'.
+glTF: Converting spatial: Armature
+glTF: Creating mesh for: Mesh_0
+glTF: Total buffers: 1
+glTF: Total buffer views: 150
+glTF: Total accessors: 144
+glTF: Total images: 6
+Total materials: 2
+glTF: Total skins: 1
+glTF: Parsing mesh: 0
+glTF: Total meshes: 1
+glTF: Total animations '2'.
+glTF: Converting spatial: Armature
+glTF: Creating mesh for: Mesh_0
+Accessibility: window 0 adapter activated.
+Accessibility: window 0 adapter initial update completed.
+glTF: Total buffers: 1
+glTF: Total buffer views: 140
+glTF: Total accessors: 137
+glTF: Total images: 3
+Total materials: 1
+glTF: Total skins: 1
+glTF: Parsing mesh: 0
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+glTF: Total meshes: 1
+glTF: Total animations '2'.
+glTF: Converting spatial: Armature
+glTF: Creating mesh for: Mesh_0
+glTF: Total buffers: 1
+glTF: Total buffer views: 140
+glTF: Total accessors: 137
+glTF: Total images: 3
+Total materials: 1
+glTF: Total skins: 1
+glTF: Parsing mesh: 0
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+glTF: Total meshes: 1
+glTF: Total animations '2'.
+glTF: Converting spatial: Armature
+glTF: Creating mesh for: Mesh_0
+glTF: Total buffers: 1
+glTF: Total buffer views: 140
+glTF: Total accessors: 137
+glTF: Total images: 3
+Total materials: 1
+glTF: Total skins: 1
+glTF: Parsing mesh: 0
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+glTF: Total meshes: 1
+glTF: Total animations '2'.
+glTF: Converting spatial: Armature
+glTF: Creating mesh for: Mesh_0
+glTF: Total buffers: 1
+glTF: Total buffer views: 140
+glTF: Total accessors: 137
+glTF: Total images: 3
+Total materials: 1
+glTF: Total skins: 1
+glTF: Parsing mesh: 0
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+glTF: Total meshes: 1
+glTF: Total animations '2'.
+glTF: Converting spatial: Armature
+glTF: Creating mesh for: Mesh_0
+glTF: Total buffers: 1
+glTF: Total buffer views: 140
+glTF: Total accessors: 137
+glTF: Total images: 3
+Total materials: 1
+glTF: Total skins: 1
+glTF: Parsing mesh: 0
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+WARNING: glTF import: Buffer view byte stride should be declared for vertex attributes. Assuming packed data and reading anyway.
+glTF: Total meshes: 1
+glTF: Total animations '2'.
+glTF: Converting spatial: Armature
+glTF: Creating mesh for: Mesh_0
+At 30s slot 0 tier 1 frames 1347 median 18.53 p95 28.01 ms VRAM 1541.4 MB nodes 4628 orphan 0
+At 60s slot 1 tier 1 frames 2660 median 21.73 p95 34.47 ms VRAM 1539.5 MB nodes 4752 orphan 0
+At 90s slot 2 tier 1 frames 4336 median 18.52 p95 22.31 ms VRAM 1551.8 MB nodes 4871 orphan 0
+At 120s slot 3 tier 1 frames 5968 median 18.72 p95 22.95 ms VRAM 1535.6 MB nodes 4645 orphan 0
+Rendered 6439 frames through match second 567 winner -1
+Graphics checks complete
+XR: Clearing primary interface
+XR: Removed interface "Native mobile"
+XR: Removed interface "OpenXR"
+Accessibility: window 0 adapter destroyed.

@@ -1,0 +1,4 @@
+fight off peak 139 nonzero 8504 above 16 3864 above 48 731 in formation region >16 2830
+fight repeat peak 93 nonzero 6004 above 16 2470 above 48 175 in formation region >16 1931
+clash off peak 130 nonzero 5324 above 16 1548 above 48 446 in formation region >16 1082
+clash repeat peak 0 nonzero 0 above 16 0 above 48 0 in formation region >16 0

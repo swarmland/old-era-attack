@@ -1,0 +1,97 @@
+static func warrior(h,sim,a):
+ var r=h.action_bounds()
+ var race=h.Loadouts.lineage(sim,a)
+ var c=r.position+Vector2(42,39)
+ var x=r.position.x+87
+ var y=r.position.y
+ h.finish.deck(h,r)
+ h.finish.surface(h,Rect2(r.position+Vector2(5,5),Vector2(226,68)),h.finish.DAMASK,.82)
+ h.art.portrait(h,c,31,a.role,race,h.BRASS,a.hp<=0)
+ var xp=1. if a.level==sim.MAX_LEVEL else a.xp/100.
+ if xp>0: h.draw_arc(c,35,-PI*.5,TAU*xp-PI*.5,64,h.GOLD,3,true)
+ var badge=c+Vector2(24,21)
+ h.draw_circle(badge,14,h.BRASS,true,-1,true)
+ h.draw_circle(badge,12,h.BASE,true,-1,true)
+ h.label(badge.x,badge.y+5,str(a.level),16,h.GOLD,h.bold,true)
+ h.label(x,y+24,h.Loadouts.TITLES[a.role][race],18,h.IVORY,h.title)
+ h.glyph("home",x+110,y+18,h.FAINT,.62)
+ h.label(x+131,y+23,"B" if a.return_cd<=0 else str(ceili(a.return_cd)),13,h.GOLD,h.bold,true)
+ h.bar(x,y+30,136,17,a.hp/a.cap,LIFE if a.hp>a.cap*.25 else h.TEAMS[1])
+ var health="%d / %d"%[ceili(a.hp),a.cap]
+ h.label(x+68,y+44,health,15,h.INK,h.bold,true)
+ h.glyph("guard" if h.W.front(a) else "march",x+8,y+60,h.GOLD,.65)
+ if h.W.front(a):
+  var rank=h.W.rank(a)
+  for i in 4: h.box(x+22+i*10,y+58,7,5,h.GOLD if i<=rank else h.LINE)
+  h.label(x+69,y+65,"%d%% +8"%roundi(h.W.PROTECTION[rank]*100),14,h.GOLD,h.bold)
+ else: h.label(x+22,y+65,"+8%   ·   8 m",14,h.GOLD,h.bold)
+ h.explain(Rect2(r.position,Vector2(230,78)),health+" HP",h.W.AURA_TEXT[race]+"\nB   Recall     V   Backup     K   Upgrades")
+ h.draw_skills(sim,a,a.role,race)
+
+# A circular segment whose waterline follows the actual resource fraction.
+static func globe(h,p,value,maximum,color,caption):
+ var ratio=clampf(value/maximum,0.,1.)
+ h.draw_circle(p,45,h.INK,true,-1,true)
+ h.draw_circle(p,39,Color("100d20"),true,-1,true)
+ if ratio>0:
+  var angle=acos(1.-2.*ratio)
+  var fill=PackedVector2Array()
+  for i in 49:
+   fill.append(p+Vector2.DOWN.rotated(lerpf(-angle,angle,i/48.))*39.)
+  h.draw_colored_polygon(fill,color)
+  h.draw_line(fill[0],fill[-1],color.lightened(.45),1.5,true)
+ h.draw_arc(p,43,0,TAU,64,h.BRASS,3.,true)
+ h.draw_arc(p,38,0,TAU,64,Color("18062270"),5.,true)
+ h.draw_arc(p,32,3.75,4.66,24,Color("ffffff80"),3.,true)
+ h.draw_circle(p+Vector2(-18,-20),4,Color("ffffff77"),true,-1,true)
+ h.label(p.x,p.y+6,caption,20,h.INK,h.bold,true)
+ h.label(p.x,p.y+5,caption,20,h.IVORY,h.bold,true)
+
+static func wizard(h,sim,a):
+ var r=h.action_bounds()
+ var c=r.get_center()
+ var race=h.Loadouts.lineage(sim,a)
+ var rail=Rect2(c-Vector2(151,36),Vector2(302,72))
+ h.gradient(rail,Color("473361"),Color("100a22"))
+ h.draw_rect(rail,h.BRASS,false,1.5)
+ for sign_x in [-1,1]:
+  var p=c+Vector2(178*sign_x,0)
+  var life=sign_x<0
+  var value=maxf(a.hp,0.) if life else a.mana
+  var cap=a.cap if life else 100.
+  var number=str(ceili(value) if life else floori(value))
+  globe(h,p,value,cap,Color("aa1833") if life else Color("2154bb"),number)
+  var hint=h.Loadouts.TITLES[a.role][race] if life else "Shift   Alternate spells"
+  h.explain(Rect2(p-Vector2(45,45),Vector2(90,90)),number+" / "+str(int(cap))+(" HP" if life else " mana"),hint)
+  var badge=p+Vector2(31*sign_x,26)
+  h.draw_circle(badge,14,h.BRASS,true,-1,true)
+  h.draw_circle(badge,12,h.BASE,true,-1,true)
+  var recall="B" if a.return_cd<=0 else str(ceili(a.return_cd))
+  h.label(badge.x,badge.y+5,str(a.level) if life else recall,15,h.GOLD,h.bold,true)
+ var xp=1. if a.level==sim.MAX_LEVEL else a.xp/100.
+ h.bar(c.x-124,c.y+36,248,3,xp,h.GOLD)
+ h.draw_skills(sim,a,a.role,race)
+
+static func party(h,sim,a):
+ var y=66
+ for id in h.Roster.members(a.t):
+  if id==a.id or not sim.u.has(id): continue
+  var ally=sim.u[id]
+  var race=h.Loadouts.lineage(sim,ally)
+  var fraction=clampf(ally.hp/ally.cap,0.,1.)
+  var tint=h.TEAMS[1] if fraction<=.25 else LIFE
+  h.gradient(Rect2(34,y,116,37),Color("140f21fa"),Color("180c24ba"),true)
+  h.art.portrait(h,Vector2(35,y+18),18,ally.role,race,h.BRASS,ally.hp<=0)
+  h.label(61,y+16,h.role_names[ally.role],14,h.IVORY,h.bold)
+  h.label(133,y+16,"%d%%"%ceili(fraction*100),12,tint,h.bold,true)
+  h.bar(61,y+22,81,7,fraction,tint)
+  y+=45
+
+static func tactical(h,x,y,w,right):
+ var notch=13
+ var cut=notch if right else 0
+ var path=PackedVector2Array([Vector2(x+cut,y),Vector2(x+w-notch+cut,y),Vector2(x+w,y+48),Vector2(x,y+48)])
+ h.draw_colored_polygon(path,Color("0c1017de"))
+ h.box(x+cut,y,w-notch,2,h.GOLD)
+ h.box(x+cut,y,30,3,Color("fff0be"))
+

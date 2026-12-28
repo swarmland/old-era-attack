@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+SHOOTER vs warrior at 2.8m retreat 0s critical interval 0 wins 0/24 mean 32.09s
+SHOOTER vs warrior at 2.8m retreat 0s critical interval 4 wins 0/24 mean 32.02s
+SHOOTER vs warrior at 28.0m retreat 0s critical interval 0 wins 0/24 mean 35.50s
+SHOOTER vs warrior at 28.0m retreat 0s critical interval 4 wins 0/24 mean 35.50s
+SHOOTER vs warrior at 28.0m retreat 20s critical interval 0 wins 0/24 mean 55.10s
+SHOOTER vs warrior at 28.0m retreat 20s critical interval 4 wins 8/24 mean 53.36s
+SHOOTER vs wizard at 2.8m retreat 0s critical interval 0 wins 10/24 mean 45.59s
+SHOOTER vs wizard at 2.8m retreat 0s critical interval 4 wins 18/24 mean 37.91s
+SHOOTER vs wizard at 28.0m retreat 0s critical interval 0 wins 7/24 mean 54.15s
+SHOOTER vs wizard at 28.0m retreat 0s critical interval 4 wins 15/24 mean 45.88s
+SHOOTER vs wizard at 28.0m retreat 20s critical interval 0 wins 11/24 mean 61.75s
+SHOOTER vs wizard at 28.0m retreat 20s critical interval 4 wins 18/24 mean 43.22s

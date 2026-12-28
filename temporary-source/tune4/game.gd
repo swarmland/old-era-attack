@@ -1,0 +1,376 @@
+extends Node3D
+const Match = preload("res://match.gd")
+var sim = Match.new()
+var world = preload("res://world.gd").new()
+var sound = preload("res://sound.gd").new()
+var hud = preload("res://hud.gd").new()
+var me = -1
+var pick = 0
+var wizard_race=0
+var race=0
+var shooter_race=0
+var warrior_race=0
+var last_hit=0
+var army=0
+var side = 0
+var mode = "menu"
+var status = ""
+var peers = {}
+var yaw = 0.
+var pitch = -.24
+var focus = Vector2.ZERO
+var zoom = 33.
+var elapsed = 0.
+var acc = 0.
+var seq = 0
+var pending = []
+var address = LineEdit.new()
+var connecting = 0.
+var last_target = Vector2.ZERO
+var marker = 0.
+var placement=-1
+var dragging_map=false
+var suppress_fire=false
+const PORT = 28470
+
+func _ready():
+ multiplayer.server_relay=false
+ add_child(world)
+ add_child(sound)
+ var layer = CanvasLayer.new()
+ add_child(layer)
+ hud.game=self
+ layer.add_child(hud)
+ hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ hud.add_child(address)
+ address.placeholder_text="Host IP"
+ address.text="127.0.0.1"
+ address.size=Vector2(262,45)
+ address.add_theme_font_size_override("font_size",18)
+ multiplayer.connected_to_server.connect(func(): request_slot.rpc_id(1,pick+side*4,[warrior_race,shooter_race,wizard_race,race][pick]))
+ multiplayer.connection_failed.connect(func(): reset("Could not reach host"))
+ multiplayer.server_disconnected.connect(func(): reset("Host disconnected"))
+ multiplayer.peer_disconnected.connect(drop)
+ var args = OS.get_cmdline_user_args()
+ if args.size()>=2:
+  pick=int(args[1])%4
+  side=int(args[1])/4
+  start(args[0])
+
+func drop(peer):
+ if peers.has(peer):
+  var a=sim.u[peers[peer]]
+  a.move=Vector2.ZERO
+  a.fire=false
+  a.scope=false
+  sim.humans.erase(peers[peer])
+  peers.erase(peer)
+
+func set_map(open):
+ placement=-1
+ hud.atlas.expanded=open
+ hud.atlas.layout()
+ dragging_map=false
+ if me>=0 and me%4 in [1,2]:
+  Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if open else Input.MOUSE_MODE_CAPTURED
+  suppress_fire=Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+
+func reset(msg=""):
+ set_map(false)
+ Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+ multiplayer.multiplayer_peer.close()
+ multiplayer.multiplayer_peer=OfflineMultiplayerPeer.new()
+ peers.clear()
+ sim=Match.new()
+ me=-1
+ mode="menu"
+ status=msg
+ pending.clear()
+ seq=0
+ acc=0
+ for n in world.models.values(): n.queue_free()
+ world.models.clear()
+
+func start(kind):
+ address.release_focus()
+ if kind!="solo":
+  var net = ENetMultiplayerPeer.new()
+  var err = net.create_server(PORT,7) if kind=="host" else net.create_client(address.text.strip_edges(),PORT)
+  if err!=OK:
+   status="Unable to open network connection"
+   return
+  multiplayer.multiplayer_peer=net
+  if kind=="join":
+   mode="connecting"
+   connecting=elapsed
+   status="Connecting  ·  Esc to cancel"
+   return
+ mode=kind
+ if pick==2: sim.Wizard.claim(sim.u[side*4+2],wizard_race)
+ if pick==0: sim.Warrior.claim(sim.u[side*4],warrior_race)
+ if pick==1: sim.Shooter.claim(sim.u[side*4+1],shooter_race)
+ if pick==3:
+  sim.claim_crown(side,race)
+  sim.crowns[1-side].race=(race+1)%3
+ begin(pick+side*4)
+ sim.humans[me]=true
+
+func begin(slot):
+ sound.cue(4)
+ army=0
+ me=slot
+ last_hit=0
+ focus=sim.u[slot].p
+ yaw=-PI/2 if slot<4 else PI/2
+ pitch=-.06 if slot%4==1 else -.26
+ if slot%4 in [1,2]: Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+ print("Crownfall ",mode," slot ",slot)
+
+@rpc("any_peer","reliable")
+func request_slot(slot:int,choice:int):
+ if mode!="host": return
+ var peer = multiplayer.get_remote_sender_id()
+ if peers.has(peer): return
+ if slot<0 or slot>=8 or sim.humans.has(slot) or choice<0 or choice> (3 if slot%4 in [0,2] else 2):
+  accept_slot.rpc_id(peer,-1)
+  return
+ if slot%4==0:
+  var warrior=sim.u[slot]
+  if not sim.Warrior.claim(warrior,choice) and warrior.lineage!=choice:
+   sim.note(warrior,"Inherited "+sim.Warrior.TITLES[warrior.lineage]+" Warrior")
+ if slot%4==1:
+  var a=sim.u[slot]
+  if not sim.Shooter.claim(a,choice) and a.lineage!=choice:
+   sim.note(a,"Inherited "+sim.Shooter.TITLES[a.lineage]+" Shooter")
+ if slot%4==2:
+  var mage=sim.u[slot]
+  if not sim.Wizard.claim(mage,choice) and mage.lineage!=choice:
+   sim.note(mage,"Inherited "+sim.Wizard.TITLES[mage.lineage]+" Wizard")
+ if slot%4==3: sim.claim_crown(slot/4,choice)
+ peers[peer]=slot
+ print("Active peers including host ",peers.size()+1)
+ sim.humans[slot]=true
+ if slot%4==3 and sim.crowns[slot/4].race!=choice:
+  sim.note(sim.u[slot],"Inherited city   ·   "+sim.Kingdoms.NAMES[sim.crowns[slot/4].race])
+ accept_slot.rpc_id(peer,slot)
+
+@rpc("authority","reliable")
+func accept_slot(slot:int):
+ if slot<0:
+  reset("Role occupied. Pick another team or role.")
+  return
+ mode="join"
+ begin(slot)
+
+@rpc("any_peer","call_remote","unreliable_ordered",1)
+func controls(move:Vector2,aim:Vector3,fire:bool):
+ var peer = multiplayer.get_remote_sender_id()
+ if mode=="host" and peers.has(peer): apply_controls(peers[peer],move,aim,fire)
+
+func apply_controls(slot,move,aim,fire):
+ if not move.is_finite() or not aim.is_finite(): return
+ var a = sim.u[slot]
+ a.move=move.limit_length()
+ a.aim=aim.normalized()
+ a.fire=fire
+ a.stamp=sim.clock
+
+@rpc("any_peer","reliable")
+func act(i:int,p:Vector2):
+ var peer = multiplayer.get_remote_sender_id()
+ if mode=="host" and peers.has(peer): local_command(peers[peer],i,p)
+
+func local_command(id,i,p):
+ var first=sim.effects.size()
+ sim.command(id,i,p)
+ if mode=="host": pending.append_array(sim.effects.slice(first))
+
+@rpc("authority","call_remote","reliable",2)
+func snapshot(data:PackedByteArray,length:int):
+ if mode!="join" or length>2000000 or length<=0: return
+ var state = bytes_to_var(data.decompress(length))
+ if not state is Array: return
+ sim.u=state[0]
+ sim.banks=state[1]
+ sim.clock=state[2]
+ sim.winner=state[3]
+ sim.effects.append_array(state[4])
+ sim.notices=state[5]
+ sim.humans=state[6]
+ sim.shrine=state[7]
+ sim.strikes=state[8]
+ sim.feed=state[9]
+ sim.crowns=state[10]
+ for t in 2: sim.march[t]=sim.crowns[t].orders[0]
+ if seq==0: print("Received host state at ",sim.clock)
+ seq+=1
+
+func send_state():
+ if peers.size()>0:
+  var data = var_to_bytes([sim.u,sim.banks,sim.clock,sim.winner,pending,sim.notices,sim.humans,sim.shrine,sim.strikes,sim.feed,sim.crowns])
+  snapshot.rpc(data.compress(),data.size())
+ pending.clear()
+
+func input_dir():
+ if hud.atlas.expanded: return Vector2.ZERO
+ return Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W))).limit_length()
+
+func wizard_offset():
+ return clampf(1.88/maxf(.01,-tan(pitch)),1,6)
+
+func aim_point():
+ var a = sim.u[me]
+ if a.role in [1,2]:
+  var forward = Vector2(-sin(yaw),-cos(yaw))
+  var distance = 1.62 if a.role==1 else 4.6
+  var reach = distance/maxf(.01,-tan(pitch))-(0. if a.role==1 else wizard_offset())
+  return a.p+forward*clampf(reach,0,18)+(forward.orthogonal()*-1.1 if a.role==2 else Vector2.ZERO)
+ var cursor=get_viewport().get_mouse_position()
+ if hud.atlas.bounds.has_point(cursor): return sim.clamp_map(hud.atlas.unproject(cursor))
+ return world.point(cursor)
+
+func issue(i,p=aim_point()):
+ if mode=="join": act.rpc_id(1,i,p)
+ else: local_command(me,i,p)
+ if i==10 or (me%4==3 and i not in [11,2] and (i<20 or i>=26)):
+  last_target=p
+  marker=.7
+
+func _unhandled_input(e):
+ if e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_ESCAPE:
+  if hud.atlas.expanded: set_map(false)
+  elif placement>=0: placement=-1
+  elif mode!="menu": reset()
+  return
+ if me<0:
+  if mode=="menu" and e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT: hud.click(e.position)
+  return
+ if sim.winner>=0: return
+ if e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_M:
+  set_map(not hud.atlas.expanded)
+  return
+ if e is InputEventMouseButton and not e.pressed and e.button_index==1:
+  dragging_map=false
+  suppress_fire=false
+ var atlas=hud.atlas
+ if atlas.expanded or me%4 in [0,3]:
+  if e is InputEventMouseMotion and dragging_map:
+   focus=sim.clamp_map(atlas.unproject(e.position))
+   return
+  if e is InputEventMouseButton and e.pressed:
+   if atlas.bounds.has_point(e.position):
+    var p=sim.clamp_map(atlas.unproject(e.position))
+    if me%4==3 and e.button_index==1:
+     focus=p
+     dragging_map=true
+    elif me%4 in [0,3] and e.button_index in [1,2]:
+     issue(10,p)
+    elif me%4==3 and e.button_index in [4,5]:
+     zoom=clampf(zoom+(3 if e.button_index==5 else -3),16,61)
+    return
+   if atlas.panel.has_point(e.position) or atlas.expanded:
+    if e.button_index==1: set_map(not atlas.expanded)
+    return
+ if me%4==3 and e is InputEventKey and e.pressed and not e.echo:
+  if e.keycode==KEY_TAB:
+   army=(army+1)%4
+   return
+  if e.keycode==KEY_E:
+   if not atlas.expanded or atlas.bounds.has_point(get_viewport().get_mouse_position()):
+    issue((34 if e.shift_pressed else 30)+army)
+   return
+ if atlas.expanded: return
+ if me%4 in [0,3] and e is InputEventMouseButton and e.pressed:
+  if e.button_index==1 and hud.sidebar_click(e.position,me%4): return
+  if placement>=0 and e.button_index in [1,2]:
+   if e.button_index==1: issue(placement,world.point(e.position))
+   placement=-1
+   return
+ if e is InputEventMouseMotion and me%4 in [1,2]:
+  var rate = .00082 if sim.u[me].scope else .0026
+  yaw-=e.relative.x*rate
+  pitch=clampf(pitch-e.relative.y*rate,-1.25,1.18 if me%4==1 else -.05)
+ if e is InputEventMouseButton and e.pressed:
+  if me%4 in [0,3] and e.button_index in [1,2]: issue(10)
+  if me%4==1 and e.button_index==2: issue(2)
+  if me%4==3 and e.button_index in [4,5]: zoom=clampf(zoom+(3 if e.button_index==5 else -3),16,61)
+ if e is InputEventKey and e.pressed and not e.echo:
+  var i = [KEY_Q,KEY_E,KEY_F,KEY_R].find(e.keycode)
+  if i==0 and e.shift_pressed and me%4==2: issue(0,sim.u[me].p)
+  elif i>=0: issue(12 if i==0 and e.shift_pressed and me%4==3 else i)
+  var j = [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,KEY_9,KEY_0].find(e.keycode)
+  if j>=0 and (me%4==3 or j<5):
+   placement=-1
+   issue(20+j if me%4==3 else 5+j)
+  if e.keycode==KEY_B: issue(11)
+  if e.keycode==KEY_SPACE: focus=sim.u[me].p
+
+func camera(dt):
+ var cam = world.cam
+ cam.projection=Camera3D.PROJECTION_PERSPECTIVE
+ cam.fov=52
+ if me<0:
+  cam.position=Vector3(-22.4+sin(elapsed*.12)*1.1,11.2,10)
+  cam.look_at(Vector3(-38,4.34,5))
+  return
+ var a = sim.u[me]
+ var base = world.pos(a.p)
+ if a.role in [1,2]:
+  cam.fov=26 if a.scope else 75
+  cam.rotation=Vector3(pitch,yaw,0)
+  cam.position=base+Vector3.UP*1.62 if a.role==1 else base+Vector3.UP*4.6+Vector3(sin(yaw),0,cos(yaw))*wizard_offset()+cam.global_basis.x*1.1
+ else:
+  if a.role==3: focus=sim.clamp_map(focus+input_dir()*dt*zoom*.67)
+  else: focus=focus.lerp(a.p,minf(1,dt*12))
+  cam.projection=Camera3D.PROJECTION_ORTHOGONAL
+  cam.size=zoom if a.role==3 else 22
+  cam.position=world.pos(focus)+Vector3(0,39,29)
+  cam.look_at(world.pos(focus))
+
+func wants_fire():
+ return not hud.atlas.expanded and not suppress_fire and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+
+func _process(dt):
+ elapsed+=dt
+ marker-=dt
+ address.visible=mode=="menu"
+ if mode=="connecting" and elapsed-connecting>9: reset("Connection timed out")
+ if me>=0:
+  acc+=minf(dt,.2)
+  while acc>=.05:
+   acc-=.05
+   var movement = input_dir().rotated(-yaw)
+   var aim = -Basis.from_euler(Vector3(pitch,yaw,0)).z
+   var fire = wants_fire()
+   if mode=="join": controls.rpc_id(1,movement,aim,fire)
+   else:
+    apply_controls(me,movement,aim,fire)
+    var prev = sim.effects.size()
+    sim.tick(.05)
+    pending.append_array(sim.effects.slice(prev))
+    seq+=1
+    if seq%2==0: send_state()
+ if hud.atlas.expanded and sim.winner>=0: set_map(false)
+ if me>=0 and sim.u[me].hp<=0: placement=-1
+ camera(dt)
+ if me>=0:
+  if me%4==1 and sim.u[me].hit_seq!=last_hit:
+   var a=sim.u[me]
+   last_hit=a.hit_seq
+   if a.hit_until>sim.clock: sound.cue(3 if a.critical or a.finish else 2,-16)
+  for effect in sim.effects:
+   var distance = sim.u[me].p.distance_to(effect[0])
+   if distance<23:
+    var tone = 0 if effect[3]==0 else (2 if effect[2] in [Color.CYAN,Color.AQUAMARINE] else 1)
+    sound.cue(tone,-8-distance*.7)
+ world.preview_race=race if me<0 and pick==3 else -1
+ var featured=wizard_race if pick==2 else warrior_race
+ world.showcase(featured if me<0 and pick in [0,2] else -1,side,elapsed,pick==2)
+ world.spell_preview={}
+ if me>=0 and me%4==2 and not hud.atlas.expanded and sim.u[me].hp>0 and sim.winner<0:
+  var caster=sim.u[me]
+  var q=sim.Wizard.aim(sim,caster,aim_point())
+  var walls=sim.Wizard.layout(sim,caster,q,true) if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) else []
+  world.spell_preview={q=q,walls=walls,site=sim.Wizard.summon_site(sim,caster,q)}
+ world.render(sim,me,dt)
+ hud.queue_redraw()

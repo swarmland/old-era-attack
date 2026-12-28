@@ -1,0 +1,48 @@
+uniform bool hero;
+uniform bool portrait;
+uniform bool weathered;
+uniform bool freckles;
+uniform bool orc;
+uniform vec3 iris : source_color;
+uniform vec3 cloth : source_color;
+uniform vec3 alloy : source_color;
+
+// Stable in rest space, including across UV seams.
+float grain(vec2 cell){
+ vec3 h=fract(cell.xyx*vec3(.1031,.1030,.0973));
+ h+=dot(h,h.yzx+33.33);
+ return fract((h.x+h.y)*h.z);
+}
+
+float complexion(vec2 face,float pixel,vec3 pigment,inout vec3 paint,inout float rough){
+ vec2 side=vec2(abs(face.x),face.y);
+ vec2 eye=side-vec2(1.,0.);
+ float socket=1.-smoothstep(.16,.63,length(eye*vec2(.79,1.25)));
+ float cheek=1.-smoothstep(.13,.93,length((side-vec2(1.24,-.59))*vec2(.84,1.25)));
+ float nose=1.-smoothstep(.06,.51,length(side-vec2(0.,-.8)));
+ float skin=smoothstep(.005,.11,pigment.r-pigment.b)*(1.-smoothstep(.21,.46,pigment.r-pigment.g));
+ float close_up=1.-smoothstep(.045,.22,pixel);
+ float pores=grain(floor(face*36.))-.5;
+ float relief=pores*(1.-smoothstep(.012,.048,pixel));
+ vec3 flush=orc?vec3(.98,.91,.84):vec3(1.045,.88,.84);
+ paint*=mix(vec3(1.),flush,skin*(cheek+.84*nose));
+ paint*=1.+skin*(relief*.125-.15*socket);
+ if(freckles){
+  vec2 cell=face*10.;
+  float seed=grain(floor(cell));
+  float spot=1.-smoothstep(.075,.285,length(fract(cell)-vec2(.3,.55)));
+  paint*=1.-.31*spot*step(.75,seed)*skin*(cheek+nose)*close_up;
+ }
+ rough=mix(rough,.59-.105*nose+relief*.16,skin*.78);
+ // Keep the sculpted eyelids and painted whites. Tint the existing iris
+ // inside the lid opening and leave one small reflection on the cornea.
+ float radius=weathered?.155:.184;
+ float opening=1.-smoothstep(.13,.24,length(eye*vec2(.47,1.)));
+ float disc=opening*(1.-smoothstep(radius-.025,radius+.022,length(eye)));
+ float pupil=smoothstep(.055,.105,length(eye));
+ vec3 tint=vec3(.038)+iris*pupil*(.56-eye.y*1.4);
+ paint=mix(paint,tint,disc*close_up*.79);
+ vec2 glint=vec2(eye.x*sign(face.x),eye.y)-vec2(-.052,.04);
+ paint+=vec3(.84,.9,1.)*(1.-smoothstep(.012,.053+.2*pixel,length(glint)))*close_up;
+ return skin;
+}

@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://cyxkdjddwhn0j"
+
+[deps]
+
+files=["res://balance-update.suite.translation", "res://balance-update.pair.translation", "res://balance-update.swap.translation", "res://balance-update.west.translation", "res://balance-update.east.translation", "res://balance-update.winner.translation", "res://balance-update.seconds.translation", "res://balance-update.first.translation", "res://balance-update.breach.translation", "res://balance-update.shrines.translation", "res://balance-update.levels.translation", "res://balance-update.deaths.translation"]
+
+source_file="res://balance-update.csv"
+dest_files=["res://balance-update.suite.translation", "res://balance-update.pair.translation", "res://balance-update.swap.translation", "res://balance-update.west.translation", "res://balance-update.east.translation", "res://balance-update.winner.translation", "res://balance-update.seconds.translation", "res://balance-update.first.translation", "res://balance-update.breach.translation", "res://balance-update.shrines.translation", "res://balance-update.levels.translation", "res://balance-update.deaths.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

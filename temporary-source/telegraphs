@@ -1,0 +1,54 @@
+var fields=[]
+var beacon
+func field(index,p,r,col,progress,objective):
+ if index==fields.size():
+  var plane=PlaneMesh.new()
+  var node=mesh_node(plane,Vector3.ZERO)
+  node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+  var shader=ShaderMaterial.new()
+  shader.shader=preload("res://telegraph.gdshader")
+  node.material_override=shader
+  fields.append(node)
+ var obj=fields[index]
+ obj.visible=true
+ obj.position=pos(p,.12+index*.009)
+ obj.scale=Vector3(r,1,r)
+ obj.material_override.set_shader_parameter("tint",col)
+ obj.material_override.set_shader_parameter("progress",progress)
+ obj.material_override.set_shader_parameter("shrine",objective)
+
+func draw_fields(sim,me):
+ if not beacon:
+  var crystal=PrismMesh.new()
+  crystal.size=Vector3(.7,1.15,.7)
+  beacon=mesh_node(crystal,Vector3.ZERO)
+  beacon.material_override=mat(Color.GOLD)
+  beacon.material_override.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+  beacon.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ var index=0
+ var s=sim.shrine
+ beacon.visible=me>=0 and s.owner<0 and sim.clock>=s.opens-10
+ if beacon.visible:
+  var col=Color("ffcc52")
+  if absf(s.progress)>.01: col=Color("36eadf") if s.progress>0 else Color("ff6753")
+  if s.contested: col=Color("ff9947")
+  beacon.material_override.albedo_color=col
+  beacon.position=pos(s.p,2.55+.21*sin(sim.clock*2.))
+  beacon.rotation=Vector3(.1,sim.clock*1.8,.24)
+  field(index,s.p,sim.SHRINE_RADIUS,col,absf(s.progress)/sim.HOLD_SECONDS,true)
+  index+=1
+ if me>=0:
+  var team=sim.u[me].t
+  for strike in sim.strikes:
+   var ally=sim.u[strike.source].t==team
+   if not ally and not sim.seen(strike.p,team): continue
+   var col=Color("53ddff") if ally else Color("ff3e15")
+   field(index,strike.p,strike.r,col,1.-(strike.ends-sim.clock)/strike.duration,false)
+   index+=1
+  for id in 8:
+   var a=sim.u[id]
+   if a.recall>0 and (a.t==team or sim.seen(a.p,team)):
+    field(index,a.p,1.65,Color.AQUAMARINE,1.-a.recall/sim.RECALL_SECONDS,true)
+    index+=1
+ for i in range(index,fields.size()): fields[i].visible=false
+

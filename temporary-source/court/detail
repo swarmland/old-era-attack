@@ -1,0 +1,122 @@
+def sweep(paint,path,n=8):
+    """Carry a continuous cross-section around a curved trim or crest."""
+    points=[Vector(p[:3]) for p in path]
+    side=Vector((0,0,1))
+    for j,p in enumerate(points):
+        axis=(points[min(j+1,len(path)-1)]-points[max(0,j-1)]).normalized()
+        if abs(side.dot(axis))>.995: side=axis.orthogonal()
+        side=(side-axis*side.dot(axis)).normalized()
+        across=side.cross(axis)
+        base=len(v)
+        for i in range(n):
+            a=tau*i/n
+            pos=p+path[j][3]*(cos(a)*side+sin(a)*across)
+            v.append(tuple(round(c,4) for c in pos))
+        if j:
+            for i in range(n):
+                a=base+i; b=base+(i+1)%n
+                face(paint if isinstance(paint,str) else paint[j-1],[a-n,a,b,b-n])
+        if j==0: face(paint if isinstance(paint,str) else paint[0],list(range(base,base+n)))
+    face(paint if isinstance(paint,str) else paint[-1],list(reversed(range(base,base+n))))
+
+def heraldry(x,y,z,race,hero,royal):
+    # Domed escutcheon. All the raised linework follows the same curved field.
+    styles=[
+        [(0,-.48),(.16,-.36),(.304,-.18),(.36,.035),(.36,.284),(.16,.315),(0,.39)],
+        [(0,-.55),(.12,-.35),(.268,-.106),(.328,.18),(.272,.32),(.123,.39),(0,.522)],
+        [(0,-.395),(.205,-.37),(.362,-.184),(.384,.124),(.31,.31),(.167,.37),(0,.37)],
+        [(0,-.51),(.136,-.24),(.33,-.096),(.309,.118),(.436,.393),(.172,.281),(0,.446)]]
+    outline=styles[race]+[(-a,b) for a,b in styles[race][-2:0:-1]]
+    mult=.83 if royal else 1.
+    def pos(a,b,rise=0):
+        return (x+a*mult,y+b*mult,z+rise-(.86*a*a+.27*b*b)*mult)
+    count=len(outline)
+    for j,(scale,rise,color) in enumerate([(1,-.095,navy),(1,0,brass),(.95,.019,gold),(.87,.017,brass),(.84,0,navy),(.76,0,team),(.73,.004,gold),(.39,0,team),(.005,0,team)]):
+        start=len(v)
+        for a,b in outline: v.append(tuple(round(t,4) for t in pos(a*scale,b*scale,rise)))
+        if not j: face(navy,list(reversed(range(start,start+count))))
+        else:
+            for i in range(count):
+                a=start+i; b=start+(i+1)%count
+                face(color,[a-count,b-count,b,a])
+    face(team,list(range(start,start+count)))
+    if hero:
+        for a,b in outline: orb(ivory,*pos(a*.91,b*.91,.023),.015,.015,n=5)
+    # Sun, leaf, anvil and split moon.
+    motifs=[[(0,.265),(.045,.076),(.188,.12),(.085,0),(.17,-.11),(.04,-.067),(0,-.29)],
+            [(0,.31),(.087,.12),(.039,.017),(.18,.134),(.115,-.064),(.039,-.124),(0,-.32)],
+            [(0,.076),(.215,.114),(.197,.044),(.071,-.045),(.089,-.126),(.153,-.17),(0,-.17)],
+            [(0,.04),(.18,.185),(.145,.023),(.061,-.08),(.092,-.12),(.032,-.16),(0,-.29)]]
+    for sign in [-1,1]:
+        tip=len(v)
+        v.append(pos(0,-.02,.075))
+        for i,(a,b) in enumerate(motifs[race]):
+            v.append(pos(sign*a,b,.019))
+            if i: face(gold if sign==1 else ivory,[tip,tip+i+1,tip+i] if sign==1 else [tip,tip+i,tip+i+1])
+    if hero:
+        orb(brass,*pos(0,0,.065),.065,.072,.028)
+        orb(['226499','1e9971','9c342b','854ee3'][race],*pos(0,0,.086),.048,.056,.023)
+
+def finery(x,y,z,k,race):
+    # Open surcoat panels framing the belt, with a rolled hem over the thighs.
+    mage=k=='wizard'
+    simple=k in ('soldier','archer','guard','villager','cavalry','scout')
+    bottom=.125 if mage else (.34 if k in ('king','warrior') else .437)
+    for s in (-1,1):
+        for j,(h,width,depth) in enumerate([(bottom,.198,.47 if mage else .317), (bottom+.021,.202,.464 if mage else .32),
+                (.471,.178,.36 if mage else .309),(.636,.134,.266),(.687,.13,.248)]):
+            for i,t in enumerate([0,.13,.85,.93,1]):
+                v.append((x+s*(.009+t*width),y+h+(.068*t*t if j<2 else 0),z+depth+.019-.041*t*t+.009*sin(t*7)))
+                if j and i:
+                    a=len(v)-1
+                    ids=[a-6,a-5,a,a-1]
+                    face(brass if j==1 or i==4 else (navy if i==3 else team),ids if s>0 else ids[::-1])
+        if simple: continue
+        sweep(brass,[(x+s*a,y+b,z+c,.016) for a,b,c in [
+            (.32,1.171,.24),(.232,1.095,.275),(.124,1.032,.31),(0,1.005,.315)]])
+        orb(gold,x+s*.304,y+1.156,z+.246,.058,.056,.024)
+        orb(team,x+s*.304,y+1.156,z+.263,.036,.036,.019)
+    if not simple:
+        orb(brass,x,y+1.004,z+.318,.086,.098,.032,12)
+        orb(['236486','389764','b33a26','7942af'][race],x,y+1.004,z+.343,.055,.071,.025,10)
+        orb(trim,x-.014,y+1.033,z+.365,.011,.012,.006,6)
+
+def regalia(x,y,z,k,race):
+    # Swept feathers and curved horns share the skull and shoulder anchors.
+    if race==1:
+        for s in (-1,1):
+            for j in range(3):
+                size=.34-j*.065 if k!='shooter' else .214-j*.046
+                loft(['418960','94f4ac','e6ffbd'],[(x+s*(.176+dx),y+1.53+size*t,z+.034-.084*j-.24*t*t,w,d)
+                     for dx,t,w,d in [(0,0,.048,.064),(.054,.39,.079,.082),(.112+.069*j,.72,.055,.053),(.161+.097*j,1.,.003,.006)]],10)
+            if k in ('king','wizard'):
+                sweep('cf996f',[(x+s*.2,y+1.415,z,.04),(x+s*.26,y+1.483,z-.03,.051),(x+s*.341,y+1.566,z-.127,.003)])
+        orb(gold,x,y+1.574,z+.247,.072,.11,.044)
+        orb('69e6a6',x,y+1.575,z+.274,.051,.077,.035)
+    elif race==2:
+        loft([brass,slate,gold,navy,slate],[(x,y+h,z,r,r*.99) for h,r in [
+             (1.523,.249),(1.557,.297),(1.634,.292),(1.662,.295),(1.739,.218),(1.806,.042)]],16)
+        for s in [-1,1]:
+            for j in range(3):
+                a=.54*j
+                orb(gold,x+s*.29*sin(a),y+1.593,z+.289*cos(a),.029,.039,n=6)
+            if k in ('wizard','king'):
+                for j in range(3):
+                    h=.94-.12*j
+                    loft('713c24',[(x+s*r,y+b,z+d,w,w) for b,d,r,w in [
+                        (h,.451,.105,.008),(h+.098,.43,.096,.047),(1.24,.30,.124,.052),(1.354,.155,.147,.032)]],9)
+                    part(gold,x+s*.101,y+h+.072,z+.435,.053,.049,n=10)
+    elif race==3:
+        for s in (-1,1):
+            sweep([brass,ivory,'e5be89',ivory,trim],[(x+s*a,y+b,z+c,r) for a,b,c,r in [
+                (.18,1.567,0,.128),(.291,1.57,0,.135),(.425,1.614,-.02,.109),
+                (.514,1.726,-.084,.077),(.55,1.881,-.204,.042),(.533,1.958,-.327,.003)]],12)
+        loft(['563486','362840','563486'],[(x,y+h,z,r,r) for h,r in [
+              (1.53,.253),(1.595,.282),(1.689,.272),(1.78,.036)]],16)
+        orb('bc85ef',x,y+1.592,z+.276,.056,.096,.035)
+    elif k=='warrior':
+        for j in range(7):
+            sweep(team if j%2 else '275368',[(x+(j-3)*.021,y+h-.019*abs(j-3),z+d,r) for h,d,r in [
+                (1.596,.047,.026),(1.755,.071,.036),(1.856,-.085,.043),(1.87,-.28,.042),
+                (1.765,-.484,.028),(1.533,-.605-.023*j,.002)]])
+    if k=='king': diadem(x,y,z)

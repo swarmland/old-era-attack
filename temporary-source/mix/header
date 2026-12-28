@@ -1,0 +1,36 @@
+static func scoreboard(h,sim,a):
+ var mid=h.size.x*.5
+ var score=Rect2(mid-180,10,360,36)
+ h.objective_rect=score
+ var fps=a.role==h.Roster.SHOOTER
+ if fps: h.draw_rect(score,Color("0c1017de"))
+ else: h.finish.deck(h,score)
+ for team in 2:
+  var x=mid-180 if team==0 else mid+42
+  var tint=h.TEAMS[team]
+  var alive=sim.king_alive(team)
+  var hp=clampf(h.palace_health(sim,team),0.,1.)
+  var rect=Rect2(x,10,138,36)
+  h.gradient(rect,Color(tint,.24),Color(tint,.03))
+  var badge=Vector2(x+(18 if team==0 else 120),26)
+  if alive: h.atlas.castle(badge,tint,.83)
+  else: h.glyph("clear",badge.x,badge.y,tint,.76)
+  var name=h.Roster.TEAMS[team].to_upper() if alive else "FALLEN"
+  h.label(x+(60 if team==0 else 78),32,name,16,tint,h.bold,true)
+  h.label(x+(111 if team==0 else 27),32,"%d%%"%ceili(hp*100),15,h.IVORY,h.bold,true)
+  h.bar(x+5,39,128,4,hp,tint)
+  if team==a.t:
+   h.diamond(badge.x,10,5,h.GOLD)
+   h.diamond(badge.x,10,2,h.BASE)
+  var status="Your palace" if team==a.t else "Enemy palace"
+  var hint="King alive" if alive else "King defeated"
+  h.explain(rect,status+"   ·   %d%%"%ceili(hp*100),hint+"   ·   M   Tactical map")
+ var clock=Rect2(mid-41,10,82,36)
+ if not fps: h.finish.surface(h,clock,h.finish.DAMASK)
+ for side in [-1,1]: h.box(mid+side*41,11,1,34,h.BRASS)
+ h.label(mid,35,"%02d:%02d"%[int(sim.clock/60),int(sim.clock)%60],21,h.IVORY,h.bold,true)
+ h.explain(clock,"Match time","M   Open the tactical map and assault checklist.")
+
+static func header(h,sim,a):
+ scoreboard(h,sim,a)
+ party(h,sim,a)

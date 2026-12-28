@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS warrior vs shooter   39/72 at 48 m, Vanguard and Shade wins [24, 15]
+PASS warrior vs shooter   24/24 at 2.8 m
+PASS warrior vs wizard   24/32 at 2.8 m
+PASS shooter vs wizard   18/24 at 2.8 m
+PASS warrior vs 35 troops at 14.0 m   24/24
+PASS shooter vs 25 troops at 2.8 m   18/18
+PASS shooter vs 40 troops at 2.8 m   6/18
+PASS shooter vs 40 troops at 48.0 m   18/18
+PASS wizard vs 45 troops at 14.0 m   24/24

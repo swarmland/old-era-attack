@@ -1,0 +1,3 @@
+const {chromium}=require(process.env.HOME+'/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+(async()=>{const b=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']});try{
+const p=await b.newPage();await p.goto('file://'+process.cwd()+'/recordings/promo/Old-Era-Attack.mp4'); console.log(await p.evaluate(async()=>{const v=document.querySelector('video');v.muted=true;await v.play();let samples=[];for(let t of [1,9,20,28]){v.currentTime=t;await new Promise(r=>v.onseeked=r);await new Promise(r=>setTimeout(r,300));samples.push([v.currentTime,v.webkitAudioDecodedByteCount,v.playbackRate])}return samples}))}finally{await b.close()}})()

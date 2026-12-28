@@ -1,0 +1,107 @@
+func team_board(sim,a,team,left,y):
+ var c=TEAMS[team]
+ var friendly=team==a.t
+ var palace=palace_health(sim,team)
+ var king=sim.u[Roster.king(team)]
+ var kills=0
+ for slot in Roster.members(team): kills+=sim.u[slot].kills
+ gradient(Rect2(left,y,556,100),c.darkened(.73),BASE,true)
+ box(left,y,4,100,c)
+ crown(Vector2(left+36,y+32),c,.77)
+ label(left+67,y+41,Roster.TEAMS[team],30,IVORY,title)
+ label(left+171,y+39,"YOUR TEAM" if friendly else "OPPONENTS",14,c,bold)
+ label(left+322,y+39,"1 hero kill" if kills==1 else "%d hero kills"%kills,17,IVORY,bold)
+ diamond(left+454,y+33,9,GOLD)
+ diamond(left+454,y+33,4,BASE)
+ label(left+470,y+39,"1 shrine" if king.captures==1 else "%d shrines"%king.captures,15,GOLD,bold)
+ label(left+22,y+78,"Palace",16,FAINT,bold)
+ bar(left+91,y+68,233,10,palace,c)
+ label(left+362,y+79,"%d%%"%ceili(palace*100),16,c,bold,true)
+ label(left+409,y+78,"King alive" if sim.king_alive(team) else "King down",16,IVORY if sim.king_alive(team) else FAINT,bold)
+ label(left+18,y+128,"ROLE",14,FAINT,bold)
+ label(left+198,y+128,"PLAYER",14,FAINT,bold,true)
+ label(left+252,y+128,"STATUS" if friendly else "LAST SEEN",14,FAINT,bold)
+ for j in 3: label(left+426+j*51,y+128,["K","D","A"][j],15,GOLD,bold,true)
+ for role in 4:
+  var b=sim.u[Roster.slot(team,role)]
+  var human=sim.humans.has(b.id)
+  var race=Loadouts.lineage(sim,b)
+  var hero=Loadouts.TITLES[role][race]
+  var top=y+141+role*72
+  var mine=b.id==a.id
+  box(left,top,556,67,c.darkened(.8) if mine else Color("2c1b12"))
+  if mine:
+   box(left,top,4,67,c)
+   draw_rect(Rect2(left,top,556,67),Color(c,.52),false,1)
+  role_icon(Vector2(left+31,top+34),role,c)
+  var level=Roster.click_hero(role) and b.has("level") and (friendly or game.world.in_sight(b.p))
+  label(left+60,top+28,role_names[role],18,IVORY,title)
+  if level:
+   draw_circle(Vector2(left+45,top+47),11,BASE)
+   label(left+45,top+52,str(b.level),14,GOLD,bold,true)
+  label(left+60,top+51,hero,15,Roster.COLORS[race])
+  if game.mode=="host" and human and not mine:
+   button(left+155,top+15,86,37,LobbyHUD.REMOVE+b.id,"Remove")
+  else:
+   box(left+165,top+21,66,25,Color(c,.14) if human else BASE)
+   label(left+198,top+39,"YOU" if mine else ("PLAYER" if human else "AI"),13,c if human else FAINT,bold,true)
+  if friendly:
+   var action="%d / %d HP"%[ceili(b.hp),b.cap] if human else sim.Bots.TASKS[b.task]
+   if not human and b.task==sim.Bots.Task.ESCORT and b.escort<0: action="Cover siege"
+   if not human and b.escort>=0: action="Cover "+role_names[Roster.role(b.escort)]
+   if b.hp<=0:
+    action="Fallen" if role==3 and palace<=0 else "Return in %ds"%ceili(b.respawn)
+   label(left+252,top+30,action,15,IVORY,bold)
+   bar(left+252,top+43,129,6,b.hp/b.cap,c)
+  else:
+   var note=game.world.scouting.hero_note(b.k,sim.clock)
+   crest(Vector2(left+264,top+22),race,.64)
+   label(left+288,top+28,Roster.RACES[race],15,Roster.COLORS[race],bold)
+   label(left+252,top+56,note if note else "—",14,FAINT,body)
+  for j in 3:
+   label(left+426+j*51,top+41,str([b.kills,b.deaths,b.assists][j]),20,IVORY if j==0 else FAINT,bold,true)
+
+func draw_roster(sim,a):
+ buttons.clear()
+ var x=size.x*.5-590
+ var y=size.y*.5-318
+ box(0,0,size.x,size.y,Color("030d1ac9"))
+ frame(x,y,1180,636)
+ var elapsed="%02d:%02d"%[int(sim.clock/60),int(sim.clock)%60]
+ label(x+32,y+61,"Field roster",38,IVORY,title)
+ var count=sim.humans.size()
+ label(x+304,y+57,"%d %s    /    %d AI"%[count,"player" if count==1 else "players",8-count],17,FAINT,bold)
+ diamond(x+780,y+51,5,TEAMS[0])
+ label(x+798,y+57,"LIVE     "+elapsed,17,IVORY,bold)
+ button(x+984,y+28,162,45,35,"Tab    Close")
+ for team in 2: team_board(sim,a,team,x+24+576*team,y+99)
+ box(x+24,y+534,1132,1,LINE)
+ label(x+32,y+566,"K   Kills      D   Deaths      A   Assists",16,FAINT,bold)
+ var town=sim.crowns[a.t].town
+ var n=sim.Pop.census(sim,a.t)
+ var economy="Your city    ·    %d/%d residents    ·    %d food    ·    %d rich water sites"%[n,sim.Pop.capacity(sim,a.t),town.food,town.claims]
+ label(x+420,y+566,economy,15,Color("ff9368") if town.food<Production.FOOD else IVORY,bold)
+ var hint="V    Call an AI teammate for 10s"
+ if a.call_ready>sim.clock: hint="Backup ready in %ds"%ceili(a.call_ready-sim.clock)
+ elif not sim.Bots.helper_for(sim,a): hint="No AI teammate available"
+ label(x+32,y+601,hint,17,GOLD,bold)
+ draw_scouting(sim,x+420,y+596)
+
+func draw_scouting(sim,x,y):
+ var reports=game.world.scouting
+ var hint="Enemy sightings"
+ for i in reports.KINDS.size():
+  var kind=reports.KINDS[i]
+  var age=reports.age(kind,sim.clock)
+  var p=x+193+i*103
+  var rect=Rect2(p-19,y-16,96,32)
+  var hover=rect.has_point(get_local_mouse_position())
+  if hover:
+   hint=sim.Kingdoms.name_of(kind,sim.crowns[1-Roster.team(game.me)].race)
+   draw_rect(rect,PANEL)
+  var tone=GOLD if age else FAINT
+  if kind=="farm": wheat(Vector2(p,y),tone,.86)
+  else: glyph(kind,p,y,tone,.87)
+  label(p+23,y+5,age if age else "—",15,tone,bold)
+ label(x,y+6,hint,15,FAINT,bold)
+

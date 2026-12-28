@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Flash precedes displacement
+PASS Motion advances between simulation ticks
+PASS Sampling the same age gives the same pose
+PASS Recovery settles past neutral after flash fades
+PASS Rest clears motion without changing game state
+PASS Correct motion for slot 0
+PASS Correct motion for slot 1
+PASS Correct motion for slot 2
+PASS Correct motion for slot 3
+PASS Correct motion for slot 4
+PASS Correct motion for slot 5
+PASS Correct motion for slot 6
+PASS Correct motion for slot 7
+PASS Correct motion for slot 8
+PASS Lower old prop without transferring flash
+PASS Raise the replacement after the handoff
+PASS Previous shot cannot move a newly drawn prop
+PASS Glove moves separately at mid-reload
+PASS Hand returns before settling
+PASS No residual reload pose

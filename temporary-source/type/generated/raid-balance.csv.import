@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://dot3h7eh64qb7"
+
+[deps]
+
+files=["res://raid-balance.pair.translation", "res://raid-balance.swap.translation", "res://raid-balance.west.translation", "res://raid-balance.east.translation", "res://raid-balance.winner.translation", "res://raid-balance.method.translation", "res://raid-balance.seconds.translation", "res://raid-balance.dragon.translation", "res://raid-balance.kill.translation", "res://raid-balance.ready.translation", "res://raid-balance.breach.translation", "res://raid-balance.entry.translation", "res://raid-balance.at.translation", "res://raid-balance.at.translation", "res://raid-balance.at.translation", "res://raid-balance.deaths.translation"]
+
+source_file="res://raid-balance.csv"
+dest_files=["res://raid-balance.pair.translation", "res://raid-balance.swap.translation", "res://raid-balance.west.translation", "res://raid-balance.east.translation", "res://raid-balance.winner.translation", "res://raid-balance.method.translation", "res://raid-balance.seconds.translation", "res://raid-balance.dragon.translation", "res://raid-balance.kill.translation", "res://raid-balance.ready.translation", "res://raid-balance.breach.translation", "res://raid-balance.entry.translation", "res://raid-balance.at.translation", "res://raid-balance.at.translation", "res://raid-balance.at.translation", "res://raid-balance.deaths.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

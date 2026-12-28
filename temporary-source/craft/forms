@@ -1,0 +1,27 @@
+def dressed(c,x,y,z,w,h,d,cut=.045,taper=0.,yaw=0.):
+    """Chamfered masonry, timbers and cast ingots with a smaller upper course."""
+    r=min(cut,w*.21,d*.21,h*.37)
+    for j,(lift,inset) in enumerate([(0,r*.53),(r,0),(h-r,taper),(h,taper+r*.76)]):
+        a=w*.5-inset; b=d*.5-inset
+        base=len(v)
+        for u,t in [(a-r,b),(a,b-r),(a,-b+r),(a-r,-b),(-a+r,-b),(-a,-b+r),(-a,b-r),(-a+r,b)]:
+            v.append((round(x+u*cos(yaw)+t*sin(yaw),4),round(y+lift,4),round(z+t*cos(yaw)-u*sin(yaw),4)))
+        if j:
+            for i in range(8):
+                p=base+i; q=base+(i+1)%8
+                face(c,[p-8,q-8,q,p])
+        else: face(c,list(reversed(range(base,base+8))))
+    face(c,list(range(base,base+8)))
+
+def arch(x,y,z,r,depth,thick,count):
+    # Individual wedge stones meet on radial joints.
+    for j in range(count):
+        base=len(v)
+        for dz in [-depth/2,depth/2]:
+            for i,distance in [(0,r),(0,r+thick),(1,r+thick),(1,r)]:
+                a=pi*(j+(.98 if i else .02))/count
+                v.append((round(x+distance*cos(a),4),round(y+distance*sin(a),4),round(z+dz,4)))
+        c=trim if j==count//2 else ('d2c2ac' if j%2 else stone)
+        for panel in [[3,2,1,0],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]]:
+            face(c,[base+i for i in panel])
+

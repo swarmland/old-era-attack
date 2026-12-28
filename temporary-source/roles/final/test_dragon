@@ -1,0 +1,36 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS First raid opens at 36:30 with a half-minute warning
+PASS No early warning or raid
+PASS Both teams get advance warning at 36:00
+PASS Single public warning before the first spawn
+PASS Dragon waits in the north basin
+PASS Distant damage cannot start the raid
+PASS Two hatchlings absorb 24 percent
+PASS Low aim misses a flying hatchling
+PASS Shooter can hit the moving target at flight height
+PASS Clearing a hatchling removes one shield stack
+PASS Breath telegraphs before dealing damage
+PASS Sidestepping avoids the rolling breath
+PASS Enrage fills the brood and warns of a quake
+PASS Quake damages nearby heroes
+PASS Abandoned raid resets without loot
+PASS Contested last hit awards only the winning team
+PASS Single payout of Gold
+PASS Single payout of Wood
+PASS Single payout of Stone
+PASS Single payout of Water
+PASS Victory clears hazards
+PASS Five minute buff survives snapshot serialization
+PASS Scale protects warrior
+PASS Scale protects soldier
+PASS King protected, opponents and buildings excluded
+PASS Scale leaves siege vulnerable to counterplay
+PASS Scale leaves palace vulnerable to counterplay
+PASS Scale leaves wall vulnerable to counterplay
+PASS Full damage returns at exactly five minutes
+PASS Den remains empty after Scale expires
+PASS Returning dragon warns again before spawning
+PASS Fresh dragon after seven minutes

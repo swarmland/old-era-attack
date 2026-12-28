@@ -1,0 +1,20 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Damage delays regeneration
+PASS Attacking resets the recovery delay
+PASS Field recovery begins at seven seconds
+PASS Home recovery is faster
+PASS Recovery stops at maximum health
+PASS Troop, fort and summoned attacks deal 30, 100 and 10 to heroes
+PASS Hero pressure never multiplies damage to troops
+PASS Sustained [0] fight, late=false, resolved in 61.15s
+PASS Sustained [0] fight, late=true, resolved in 50.75s
+PASS Sustained [1] fight, late=false, resolved in 36.55s
+PASS Sustained [1] fight, late=true, resolved in 35.30s
+PASS Sustained [2] fight, late=false, resolved in 57.80s
+PASS Sustained [2] fight, late=true, resolved in 34.25s
+PASS Sustained [0, 1, 2] fight, late=false, resolved in 89.30s
+PASS Sustained [0, 1, 2] fight, late=true, resolved in 44.35s
+PASS Late Warrior versus Shooter duels in 30–90 seconds: 20/24

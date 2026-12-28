@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bpho3ef5di6q8"
+
+[deps]
+
+files=["res://hero-balance.role.translation", "res://hero-balance.lineage.translation", "res://hero-balance.lineage.translation", "res://hero-balance.level.translation", "res://hero-balance.swapped.translation", "res://hero-balance.previous.translation", "res://hero-balance.previous.translation", "res://hero-balance.current.translation", "res://hero-balance.current.translation"]
+
+source_file="res://hero-balance.csv"
+dest_files=["res://hero-balance.role.translation", "res://hero-balance.lineage.translation", "res://hero-balance.lineage.translation", "res://hero-balance.level.translation", "res://hero-balance.swapped.translation", "res://hero-balance.previous.translation", "res://hero-balance.previous.translation", "res://hero-balance.current.translation", "res://hero-balance.current.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

@@ -1,0 +1,9 @@
+coal207/armysettle.png dark pixels 316 orange pixels 59
+ash207/armysettle.png dark pixels 1058 orange pixels 15
+pass207/after.png dark pixels 1560 orange pixels 28
+coal209/armysettle.png dark pixels 21 orange pixels 82
+ash209/armysettle.png dark pixels 646 orange pixels 20
+pass209/after.png dark pixels 488 orange pixels 30
+coal210/armysettle.png dark pixels 30 orange pixels 1066
+ash210/armysettle.png dark pixels 646 orange pixels 1044
+pass210/after.png dark pixels 539 orange pixels 121

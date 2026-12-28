@@ -1,0 +1,56 @@
+func keycap(x,y,key,c=GOLD):
+ box(x,y,24,22,Color("273845"))
+ draw_rect(Rect2(x,y,24,22),Color("4b5c66"),false,1)
+ label(x+12,y+16,key,15,c,bold,true)
+
+func sidebar(a,sim):
+ frame(18,18,259,48)
+ label(33,48,game.mode.to_upper(),16,GOLD,bold)
+ label(103,48,"%d / 8"%sim.humans.size(),15,IVORY,bold)
+ label(182,48,"Esc  Leave",15,FAINT)
+ if a.role==3:
+  frame(18,78,259,503)
+  label(34,112,"City orders",24,IVORY,title)
+  var bank=sim.banks[a.t]
+  for i in 4:
+   var p=Vector2(44+i%2*112,139+31*floori(i/2.))
+   atlas.resource(p,i,1.15)
+   label(p.x+17,p.y+5,str(bank[i]),16,IVORY,bold)
+   label(p.x+54,p.y+5,["Gold","Wood","Stone","Water"][i],14,FAINT)
+  for j in 10:
+   var y=226+j*29+(28 if j>=6 else 0)
+   if j in [0,6]:
+    label(34,y-10,"TRAIN" if j==0 else "BUILD",13,GOLD,bold)
+    box(97,y-15,162,1,Color("49524f"))
+   keycap(33,y,str((j+1)%10))
+   var cost=sim.COST[j]
+   var extra=j in [5,8,9]
+   var index=1 if j>=6 else 0
+   var enough=bank[index]>=cost and (not extra or bank[2]>=20)
+   label(68,y+17,"University" if j==8 else sim.ORDERS[j].capitalize(),16,IVORY if enough else FAINT)
+   label(171,y+17,str(cost),15,atlas.RESOURCE_COLORS[index] if bank[index]>=cost else TEAMS[1],bold)
+   atlas.resource(Vector2(205,y+11),index,.93)
+   if extra:
+    label(220,y+17,"20",15,FAINT if bank[2]>=20 else TEAMS[1],bold)
+    atlas.resource(Vector2(250,y+11),2,.88)
+  label(33,565,"Aim at open ground to build",15,FAINT)
+ else:
+  frame(18,78,259,192)
+  label(33,110,"Shop",23,IVORY,title)
+  atlas.resource(Vector2(186,103),0,1.1)
+  label(201,109,"%dg"%a.gold,17,GOLD,bold)
+  for i in 3:
+   var y=126+i*32
+   keycap(33,y,str(i+1))
+   label(70,y+17,["Power","Vitality","Blast radius"][i],16,IVORY)
+   label(219,y+17,"60g",15,GOLD if a.gold>=60 and a.items.size()<4 else FAINT,bold)
+  for j in 4:
+   var x=33+j*57
+   var owned=j<a.items.size()
+   box(x,228,52,26,Color("314554") if owned else Color("172b38"))
+   if owned: label(x+26,246,a.items[j],13,IVORY,bold,true)
+   else: diamond(x+26,241,3,Color("657881"))
+  if a.points>0:
+   frame(18,284,259,75)
+   label(33,309,"Spend talent point",16,GOLD,bold)
+   label(33,340,"4  Strength     5  Fortitude",16,IVORY,bold)

@@ -1,0 +1,42 @@
+# Computer rulers use the same prices, placement checks and prerequisites as players.
+func govern(t):
+ var king=u[3+t*4]
+ if king.hp<=0 or not has(t,"palace"): return
+ var race=crowns[t].race
+ var sign_x=1-2*t
+ var money=banks[t]
+ var workers=0
+ var ally=null
+ var need=0.
+ for b in u.values():
+  if b.t!=t or b.hp<=0: continue
+  if b.k=="villager": workers+=1
+  var missing=b.cap-b.hp
+  if race==Kingdoms.Race.DWARF and b.k in BASES: missing*=2
+  if missing>need and b.k!="wall":
+   need=missing
+   ally=b
+ if ally and need>60 and king.cd[3]<=0 and money[3]>=15:
+  command(king.id,3,ally.p)
+ if not has(t,"armory"):
+  order(king,6,Vector2(-42*sign_x,-7*sign_x))
+ elif not has(t,"academy") and money[1]>=100 and money[2]>=20:
+  order(king,8,Vector2(-47*sign_x,7*sign_x))
+ elif not has(t,"stable") and money[1]>=70 and race==0:
+  order(king,7,Vector2(-47*sign_x,-7*sign_x))
+ if not has(t,"armory"): return
+ var wave=int(clock/8)
+ if workers<3 and money[0]>=20:
+  order(king,0,Vector2.ZERO)
+  workers+=1
+ if workers==0: return
+ var preferred=[1,2,5][race]
+ if has(t,"academy") and money[2]>=20 and money[0]>=80 and (race==2 or wave%3==0):
+  order(king,5,Vector2.ZERO)
+ elif race==0 and wave%3==0 and has(t,"stable") and has(t,"academy") and money[0]>=60:
+  order(king,4,Vector2.ZERO)
+ elif race!=2 and money[0]>=COST[preferred]:
+  order(king,preferred,Vector2.ZERO)
+ elif money[0]>=35:
+  order(king,2 if wave%2 else 1,Vector2.ZERO)
+

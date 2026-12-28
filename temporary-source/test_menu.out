@@ -1,0 +1,43 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Solo hides connection settings
+PASS Join reveals the host address
+PASS Empty address keeps the lobby open
+PASS Host hides the address
+PASS Arrow keys wrap role selection
+PASS Preview role 0 lineage 0
+PASS Preview role 0 lineage 1
+PASS Preview role 0 lineage 2
+PASS Preview role 0 lineage 3
+PASS Lineage navigation wraps
+PASS Preview role 1 lineage 0
+PASS Preview role 1 lineage 1
+PASS Preview role 1 lineage 2
+PASS Lineage navigation wraps
+PASS Preview role 2 lineage 0
+PASS Preview role 2 lineage 1
+PASS Preview role 2 lineage 2
+PASS Preview role 2 lineage 3
+PASS Lineage navigation wraps
+PASS Preview role 3 lineage 0
+PASS Preview role 3 lineage 1
+PASS Preview role 3 lineage 2
+PASS Lineage navigation wraps
+Crownfall solo slot 6
+PASS Enter starts chosen role and banner
+PASS Roster blocks movement and attacks
+PASS Roster close button resumes control
+PASS Roster replaces tactical map
+PASS Escape dismisses roster before match menu
+PASS Esc freezes solo simulation
+PASS Menu blocks combat abilities
+PASS Audio and graphics controls
+PASS Leaving requires confirmation
+PASS Stay returns to match menu
+PASS Resume restores live play
+PASS Online menu leaves simulation running
+Crownfall solo slot 6
+PASS Play again creates a fresh match
+PASS Leave returns to the hall

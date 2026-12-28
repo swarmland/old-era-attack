@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Private invite carries an address and random password
+PASS Pasted invite tolerates surrounding whitespace
+PASS Both invite formats are masked and accepted
+PASS Password proof admits a valid invite
+PASS New challenge invalidates captured proof
+PASS Proof binds team, role and lineage
+PASS Direct connection cannot bypass invite
+PASS New lobby invalidates old invite
+PASS Malformed join rejected
+PASS Malformed join rejected
+PASS Malformed join rejected
+PASS Malformed join rejected
+PASS Malformed join rejected
+PASS Malformed join rejected
+PASS Malformed join rejected
+PASS Malformed join rejected
+PASS Open hosts retain direct hostname support
+PASS Both IP families accepted

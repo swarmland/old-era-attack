@@ -1,0 +1,14 @@
+**Scores** (Weight/Contact, Realism; 1–10)
+
+1. **firstcrest** ([A](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/slopeAB254a/Afirstcrest.png)/[B](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/slopeAB254a/Bfirstcrest.png)) A: 6, 6; B: 6, 6 — **Tie.** Infantry boots sit cleanly on rock/grass with believable scale in both, while uphill horses' hind hooves tuck into grass with weak contact shadows. Only slight camera pitch and shield-arm pose phase differ.
+2. **herocrest** ([A](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/slopeAB254a/Aherocrest.png)/[B](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/slopeAB254a/Bherocrest.png)) A: 5, 6; B: 5, 6 — **Tie.** Placement, shadows, and terrain match visually; both pitch the left-slope tan and grey horses stiffly uphill with rigid-looking forelegs and riders tilted back with the horse body.
+3. **armycrest** ([A](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/slopeAB254a/Aarmycrest.png)/[B](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/slopeAB254a/Barmycrest.png)) A: 6, 6; B: 6, 6 — **Tie.** Placement, scale, and shadows are indistinguishable. Overhead legibility works for horse coats, red shields, and the bright center hero, but grey infantry blend into the mottled rock mound.
+4. **herobank** ([A](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/slopeAB254a/Aherobank.png)/[B](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/slopeAB254a/Bherobank.png)) A: 7, 7; B: 7, 7 — **Tie.** Aside from minor shield/head pose phase on the left bay and grey mounts, both anchor hooves and boots solidly on dirt; right-bank horses still pitch rigidly with the slope.
+5. **firstmarch** ([A](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/slopeAB254a/Afirstmarch.png)/[B](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/slopeAB254a/Bfirstmarch.png)) A: 3, 4; B: 7, 7 — **B.** In A, the rightmost soldier visibly floats above the dirt crest with hazy valley/sky under both boots; in B, his front boot plants directly on the ridge and the bay horse behind him seats lower.
+6. **heromarch** ([A](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/slopeAB254a/Aheromarch.png)/[B](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/slopeAB254a/Bheromarch.png)) A: 7, 7; B: 7, 7 — **Tie.** From this high angle, boots, hooves (e.g., bottom-center chestnut's white hind hoof), and directional shadows read identically on dirt and rock.
+
+**Regressions:** Build A regresses clearly in **firstmarch** (floating crest soldier breaks weight and realism). Build B shows no regression.
+
+**Top Two Changes:**
+1. **Terrain-aware foot/hoof IK + tighter contact AO:** Eliminate crest floating and let steep-slope horses flex legs while keeping riders upright.
+2. **Overhead figure-ground separation:** Add subtle value/rim contrast and darker grounding shadows so grey infantry read cleanly against rocky slopes.

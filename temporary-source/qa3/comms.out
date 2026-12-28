@@ -1,0 +1,87 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Old Era Attack solo slot 0
+PASS Chat opens
+PASS Tab preserves chat focus while typing
+PASS Team message submitted
+PASS Shift Enter selects all
+PASS Escape cancels typing
+PASS Wheel points right
+PASS Release sends call
+PASS Center cancels
+PASS History cleared on leave
+Old Era Attack solo slot 0
+Human players 2
+Human players 3
+Old Era Attack join slot 1
+Old Era Attack join slot 4
+PASS Local clients connected
+PASS First playable frame includes the host state
+PASS Both teams receive masked opposing seats
+PASS Opposing orders and funds stay on the host
+PASS Drawn Knife Motion crosses the network and returns a host cooldown
+PASS Host confirms skill, purchase and forge
+PASS Build choices stay on the friendly stream
+PASS Host and ally receive both messages
+PASS Opponent receives only all chat
+PASS Host plays ally audio
+PASS Ally plays host audio
+PASS No opponent audio or self echo
+PASS Game sound crosses the capture bus and network
+PASS Muted voice drops playback
+PASS Ally sees the host-confirmed objective
+PASS Enemy receives no rally markers
+PASS Stalled client warns and pauses input
+PASS Slow player has a bounded snapshot queue
+PASS Healthy player continues during peer stall
+PASS Client catches up after polling resumes
+PASS Disconnect releases seat and removes snapshot queue
+PASS Explicit leave immediately frees the seat
+Human players 3
+Old Era Attack join slot 1
+PASS Rejoin restores the current player state
+PASS Timeout returns the character to its bot
+PASS Dropped seat reserved for the original player
+PASS Retry clears stale client data
+Human players 3
+Old Era Attack join slot 1
+PASS Reconnect restores the same character without manual input
+PASS New connection starts from a fresh baseline
+Old Era Attack solo slot 0
+Human players 2
+Old Era Attack join slot 1
+PASS Wrong password returns an invite error
+PASS Rejected peer gets no seat or stream
+PASS Invite admits friend and clears text field
+PASS Lobby shows roster without playing
+PASS No commands while waiting
+PASS Authenticated picker suggests the smaller team without claiming a seat
+Human players 3
+Old Era Attack join slot 7
+PASS Both teams see late arrivals
+Human players 3
+Old Era Attack join slot 1
+PASS Private lobby reconnect preserves credentials and seat
+PASS Host starts match for all players
+PASS King order reaches host and returns on team stream
+PASS No enemy selection orders in stream
+Old Era Attack dedicated UDP 127.0.0.1:28470, waiting for players
+PASS Dedicated server leaves every seat available
+PASS Server skips world, HUD, audio and microphone
+PASS An empty server stays idle
+PASS Browsing an idle server starts no simulation
+Human players 1
+PASS Contested seat admits one player and keeps the other connected
+Human players 2
+Old Era Attack join slot 0
+Old Era Attack join slot 1
+PASS Two players receive dedicated server updates
+PASS Client recovers after losing its baseline
+PASS Server relays chat without local playback
+PASS Dedicated server confirms rifle switch
+PASS A short click consumes one cell on host and client
+PASS Dedicated host confirms prone pose
+PASS Dedicated pickup reaches both clients
+PASS Shrine delivery clears the rescue link over ENet
+PASS Last disconnect pauses the simulation
+PASS Abandoned match resets for the next group

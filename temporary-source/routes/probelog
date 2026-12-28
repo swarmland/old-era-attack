@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+wall 117 (9.720312, -0.029296) remaining 0.2812180519104
+grove 79 (-28.03931, 15.73362) remaining 0.26926565170288
+pocket 153 (9.987853, 0.002187) remaining 0.01234217360616
+ridge 136 (-8.122975, -54.87548) remaining 0.17501129209995
+gate 69 (-80.78715, 2.194634) remaining 0.28842458128929

@@ -1,0 +1,167 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+Crownfall solo slot 3
+PASS Both banners share king0 geometry
+PASS Both banners share king2 geometry
+PASS Both banners share king4 geometry
+PASS king has three distinct silhouettes
+PASS Both banners share shooter0 geometry
+PASS Both banners share shooter2 geometry
+PASS Both banners share shooter4 geometry
+PASS shooter has three distinct silhouettes
+PASS Baked shading without wind on palace0
+PASS Baked shading without wind on curtain2
+PASS Baked shading without wind on bridge2
+PASS Baked shading without wind on wall0
+PASS Baked shading without wind on hoard2
+PASS Baked shading without wind on farm0
+PASS Baked shading without wind on warrior0
+PASS Baked shading without wind on king2
+PASS Baked shading without wind on shooter4
+PASS Baked shading without wind on geomancer1
+PASS Baked shading without wind on archer0
+PASS Baked shading without wind on villager1
+PASS Baked shading without wind on scout1
+PASS Baked shading without wind on guard2
+PASS Crop uses wind without static occlusion
+PASS Relic and spell artwork uses eight distinct cells
+PASS Power preview reflects preceding slots
+PASS Vitality preview reflects preceding slots
+PASS Prism includes shooter gear health
+PASS Every command glyph and resource icon fits the shared atlas
+PASS Squad arrows point ahead facing north
+PASS Squad bearings follow camera yaw
+PASS Overhead views preserve diagonal bearings
+PASS Combined sidebar counts match population
+PASS Stationary view retains commands within one tick
+PASS Mouse movement refreshes tooltips immediately
+PASS Moving camera immediately updates world labels
+PASS Simulation tick refreshes HUD data
+PASS A stalled clock still refreshes timeouts
+PASS Canopy clearance has a strict boundary
+PASS Ground cover uses bounded patches
+PASS Individual meadow cells can be culled without shadow work
+PASS Reeds and lilies are culled in short river sections without shadow draws
+PASS Both skies share the meadow cloud field
+PASS Potato skyline keeps coverage under a fifth of the triangle count
+PASS Shared ship geometry respects hull and faction
+PASS One surface per ship
+PASS Ocean ripples follow the active tier
+PASS Impact bounds cover the full archipelago
+PASS Only one light for overlapping blasts at full quality
+PASS Bounded storm on Ultra
+PASS Footsteps share a capped spray batch on Ultra
+PASS Particle geometry follows preset
+PASS River foliage skips Potato
+PASS Only the selected skyline renders
+PASS Fog uses the live visibility mask
+PASS Telegraph and fog remain active
+PASS Army batches both visible factions
+PASS Surface resolution matches tier
+PASS Fourteen springs and tier-specific ray settings
+PASS Graphics leave simulation unchanged
+PASS Expired impacts release all lights
+PASS Burst, trail and wake slots expire
+PASS Ocean ripples follow the active tier
+PASS Impact bounds cover the full archipelago
+PASS Only one light for overlapping blasts at full quality
+PASS Bounded storm on Potato
+PASS Footsteps share a capped spray batch on Potato
+PASS Particle geometry follows preset
+PASS River foliage skips Potato
+PASS Only the selected skyline renders
+PASS Fog uses the live visibility mask
+PASS Telegraph and fog remain active
+PASS Army batches both visible factions
+PASS Active soldier batches carry per-instance colours
+PASS Surface resolution matches tier
+PASS Fourteen springs and tier-specific ray settings
+PASS Graphics leave simulation unchanged
+PASS Expired impacts release all lights
+PASS Burst, trail and wake slots expire
+PASS Ocean ripples follow the active tier
+PASS Impact bounds cover the full archipelago
+PASS Only one light for overlapping blasts at full quality
+PASS Bounded storm on Balanced
+PASS Footsteps share a capped spray batch on Balanced
+PASS Particle geometry follows preset
+PASS River foliage skips Potato
+PASS Only the selected skyline renders
+PASS Fog uses the live visibility mask
+PASS Telegraph and fog remain active
+PASS Army batches both visible factions
+PASS Surface resolution matches tier
+PASS Fourteen springs and tier-specific ray settings
+PASS Graphics leave simulation unchanged
+PASS Expired impacts release all lights
+PASS Burst, trail and wake slots expire
+PASS Ocean ripples follow the active tier
+PASS Impact bounds cover the full archipelago
+PASS Only one light for overlapping blasts at full quality
+PASS Bounded storm on High
+PASS Footsteps share a capped spray batch on High
+PASS Particle geometry follows preset
+PASS River foliage skips Potato
+PASS Only the selected skyline renders
+PASS Fog uses the live visibility mask
+PASS Telegraph and fog remain active
+PASS Army batches both visible factions
+PASS Surface resolution matches tier
+PASS Fourteen springs and tier-specific ray settings
+PASS Graphics leave simulation unchanged
+PASS Expired impacts release all lights
+PASS Burst, trail and wake slots expire
+PASS Ocean ripples follow the active tier
+PASS Impact bounds cover the full archipelago
+PASS Only one light for overlapping blasts at full quality
+PASS Bounded storm on Ultra
+PASS Footsteps share a capped spray batch on Ultra
+PASS Particle geometry follows preset
+PASS River foliage skips Potato
+PASS Only the selected skyline renders
+PASS Fog uses the live visibility mask
+PASS Telegraph and fog remain active
+PASS Army batches both visible factions
+PASS Surface resolution matches tier
+PASS Fourteen springs and tier-specific ray settings
+PASS Graphics leave simulation unchanged
+PASS Expired impacts release all lights
+PASS Burst, trail and wake slots expire
+PASS Blast lighting uses a fixed shadowless pool
+PASS Wide strategy view skips tiny grass
+PASS Preset changes reuse the symbol atlas
+PASS Sustained slow frames shed detail
+PASS Brief recovery does not cause flicker
+PASS Sustained recovery restores the requested tier
+PASS Fog removes stale batches
+PASS Zoom restores articulated troops
+PASS Close overhead view uses frustum alone
+PASS Forest floor shares seasonal meshes
+PASS Tree detail limited to nearby perspectives
+PASS Understorey follows Potato
+PASS Understorey follows Balanced
+PASS Understorey follows High
+PASS Understorey follows Ultra
+PASS Overhead camera skips understorey
+PASS Ground camera fades blades before patch removal
+PASS Adaptive detail reduces grass distance
+PASS Grass returns after stable frame times
+PASS Dragon joints follow the skull and shoulders
+PASS Dragon hide loaded and brood materials independent
+PASS Only the boss charges breath
+PASS Veyra uses five mesh parts and 43184 triangles
+PASS Hide, eyes, lids, horn, teeth and plates retain pigment tags and baked occlusion
+PASS Veyra closes her lids during the fast blink
+PASS Breath opens the jaw more than 15 degrees beyond idle
+PASS Lids reopen after the blink
+PASS Neck deformation tracks the skull
+PASS Head moves independently of planted body
+PASS Shoulder sweep and tail phase advance
+PASS Repeating the same simulation time restores the same breath socket
+PASS Visible effects retain separate styles and hidden impacts stay hidden
+PASS Breath starts at the live dragon jaw
+PASS Breath lingers after a normal trace fades
+PASS Leaving play releases all particle slots
+PASS Fire origin follows the posed head

@@ -1,0 +1,110 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS Stationary King
+PASS Reject invalid selection [3]
+PASS Reject invalid selection [2]
+PASS Reject invalid selection [10, 10]
+PASS Reject invalid selection [11, 1]
+PASS Reject invalid selection [999999]
+PASS Hero cannot command villagers
+PASS Direct farm assignment
+PASS Selected villager movement
+PASS Arrive and hold without auto retasking
+PASS Target enemy
+PASS Direct attack uses troop combat
+PASS Lose target in fog
+PASS Human building needs labor
+PASS Idle builder dispatched and paid once
+PASS Builder walks to site and farms on completion
+PASS Scout and settle open land
+PASS Foundation can be damaged
+PASS Unstaffed construction pauses
+PASS Resume construction
+PASS Settlement completes once
+PASS Construction preserves damage through pause and completion
+PASS Set rally and recruit locally
+PASS Local muster follows rally
+PASS Extend construction radius
+PASS Transport leaves active builders and moving workers alone
+PASS Parked worker boards transport
+PASS Worker can disembark for expansion
+PASS Stationary King
+PASS Reject invalid selection [7]
+PASS Reject invalid selection [6]
+PASS Reject invalid selection [50, 50]
+PASS Reject invalid selection [51, 0]
+PASS Reject invalid selection [999999]
+PASS Hero cannot command villagers
+PASS Direct farm assignment
+PASS Selected villager movement
+PASS Arrive and hold without auto retasking
+PASS Target enemy
+PASS Direct attack uses troop combat
+PASS Lose target in fog
+PASS Human building needs labor
+PASS Idle builder dispatched and paid once
+PASS Builder walks to site and farms on completion
+PASS Scout and settle open land
+PASS Foundation can be damaged
+PASS Unstaffed construction pauses
+PASS Resume construction
+PASS Settlement completes once
+PASS Construction preserves damage through pause and completion
+PASS Set rally and recruit locally
+PASS Local muster follows rally
+PASS Extend construction radius
+PASS Transport leaves active builders and moving workers alone
+PASS Parked worker boards transport
+PASS Worker can disembark for expansion
+PASS Can order a visible keep attack
+PASS Individual siege attacks split damage with the intact gate
+PASS The existing gate flank covers the angled approach
+PASS Individual siege breaches a blocking wall without losing the keep order
+PASS Individual siege resumes the keep attack after the breach
+PASS The original order can win by siege with the enemy King alive
+PASS Can order a visible keep attack
+PASS Individual siege attacks split damage with the intact gate
+PASS The existing gate flank covers the angled approach
+PASS Individual siege breaches a blocking wall without losing the keep order
+PASS Individual siege resumes the keep attack after the breach
+PASS The original order can win by siege with the enemy King alive
+PASS Starting gate comes with a sentry
+PASS Only an archer may staff a tower
+PASS Cannot station a unit in an enemy tower
+PASS Occupied tower rejects a second sentry
+PASS Selection sends only the nearest archer
+PASS Tower already expecting a sentry rejects duplicates
+PASS A wounded archer keeps current health on arrival
+PASS Losing a trained archer frees one population slot
+PASS Bot King dispatches a replacement to the empty post
+PASS Starting gate comes with a sentry
+PASS Only an archer may staff a tower
+PASS Cannot station a unit in an enemy tower
+PASS Occupied tower rejects a second sentry
+PASS Selection sends only the nearest archer
+PASS Tower already expecting a sentry rejects duplicates
+PASS A wounded archer keeps current health on arrival
+PASS Losing a trained archer frees one population slot
+PASS Bot King dispatches a replacement to the empty post
+PASS Crowded preview leaves units alone
+PASS Enemy prevents clearance without cost
+PASS Friendly units make space
+PASS Hold follows the predicted sidestep
+PASS Recruit beyond a crowded exit
+PASS Sealed exit preserves gold and food
+PASS Crowded preview leaves units alone
+PASS Enemy prevents clearance without cost
+PASS Friendly units make space
+PASS Hold follows the predicted sidestep
+PASS Recruit beyond a crowded exit
+PASS Sealed exit preserves gold and food
+PASS Start contested farm
+PASS Enemy villager attacks foundation
+PASS Builder starts farming after completion
+PASS An enemy attacking the foundation never inherits the farm job
+PASS Start contested farm
+PASS Enemy villager attacks foundation
+PASS Builder starts farming after completion
+PASS An enemy attacking the foundation never inherits the farm job
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)

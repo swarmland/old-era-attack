@@ -1,0 +1,34 @@
+ for point_to_clear in [Vector2(-23,-14),Vector2(-23,33)]:
+  m=Match.new()
+  m.humans[3]=true
+  var site=m.Vale.closest(m,point_to_clear)
+  m.command(3,12,site.p)
+  var raid=m.rallies[0][3]
+  var worker=m.u[raid.worker]
+  check(raid.camp==site.id and raid.ends==30. and worker.job!=site.id,"Worker waits for the camp to clear")
+  var early=false
+  for j in 600:
+   m.tick(.05)
+   m.effects.clear()
+   if worker.job==site.id and m.Vale.guarded(m,site): early=true
+  check(not early and worker.manual and worker.job==site.id,"Worker leaves after the last guard falls")
+  check(site.owner==0 and site.claim_end>m.clock,"First harvest secures "+raid.title)
+ m=Match.new()
+ m.humans[3]=true
+ m.command(3,12,Vector2(-23,33))
+ var mission=m.rallies[0][3]
+ var lost=mission.helper
+ m.u[lost].hp=0
+ Bots.plan(m,0,false)
+ check(mission.helper>=0 and mission.helper!=lost,"Camp rally replaces a fallen helper")
+ m.u[3].cd[0]=0
+ m.command(3,13,Vector2.ZERO)
+ check(mission.worker==-1 and mission.helper>=0,"Auto gather releases the worker without recalling the hero")
+ m=Match.new()
+ for i in 4: m.humans[i]=true
+ m.command(3,12,Vector2(-23,33))
+ mission=m.rallies[0][3]
+ var reserved=m.u[mission.worker]
+ m.clock=mission.ends
+ Bots.plan(m,0,false)
+ check(m.rallies[0].is_empty() and reserved.job!=mission.camp,"Unanswered order expires without dispatch")

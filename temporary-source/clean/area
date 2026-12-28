@@ -1,0 +1,1 @@
+for i in 0 1 2 3; do magick compare -metric AE -fuzz 1% "$1/ui$i.png" "$1/bg$i.png" null: 2>&1; echo; done

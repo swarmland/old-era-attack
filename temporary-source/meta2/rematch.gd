@@ -1,0 +1,147 @@
+extends SceneTree
+const Roster=preload("res://roster.gd")
+const Match=preload("res://match.gd")
+
+# Warrior, Shooter, Wizard, King. Every pairing also plays on opposite sides.
+const PAIRS=[
+ ["0000","1111"],["2222","3030"],["3101","0212"],["1020","2131"],
+ ["0122","3201"],["2011","1132"],["3230","1021"],["0110","2202"],
+ ["1221","3012"],["2132","0100"],["3020","1211"],["0202","2120"],
+ # Second set with equal appearances of every race within its role.
+ ["0120","1201"],["1212","2030"],["2001","3122"],["3130","0211"],
+ ["0222","1000"],["1011","2132"],["2100","3221"],["3232","0010"],
+ ["0021","1102"],["1110","2231"],["2202","3020"],["3031","0112"]]
+
+# Vary one slot at a time. Preserve the original three-race suite's
+# fixture order so historical pair IDs and side swaps stay comparable.
+func control_pairs(heroes=false):
+ var roles=[0,2] if heroes else [1,3]
+ var backgrounds=["0000","1111","2222"]
+ if not heroes: backgrounds.append("3031")
+ var duels=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]] if heroes else [[0,1],[1,2],[2,0]]
+ var pairs=[]
+ for role in roles:
+  for base in backgrounds:
+   for duel in duels:
+    var pair=[]
+    for race in duel:
+     pair.append(base.substr(0,role)+str(race)+base.substr(role+1))
+    pairs.append(pair)
+ return pairs
+
+var rosters=PAIRS
+
+var wins=[0,0,0]
+var lengths=[]
+var snowballs=0
+var shrine_counts=[0,0]
+var peak_level=1
+var role_results={}
+var controlled=false
+
+func record_roles(pair,winner):
+ var teams=rosters[pair]
+ for role in 4:
+  if controlled and teams[0][role]==teams[1][role]: continue
+  var key=Match.ROLES[role]
+  if not role_results.has(key):
+   var size=Match.Loadouts.count(role)
+   role_results[key]={wins=[],appearances=[]}
+   for i in size:
+    role_results[key].wins.append(0)
+    role_results[key].appearances.append(0)
+  for side in 2:
+   var race=int(teams[side][role])
+   role_results[key].appearances[race]+=1
+   if side==winner: role_results[key].wins[race]+=1
+
+
+class Passive extends Match.Bots.SiegeRead:
+ func observe(_sim,_t):
+  pass
+
+func play(pair,swap):
+ var m=Match.new()
+ m.siege_reads[swap]=Passive.new()
+ var duty=[0,0]
+ for t in 2:
+  var roles=rosters[pair][t^swap]
+  for role in 3: m.u[Roster.slot(t,role)].lineage=int(roles[role])
+  m.claim_crown(t,int(roles[3]))
+ var deaths=[0,0,0,0,0,0,0,0]
+ var shrines=[0,0]
+ var captured=-1
+ var first=-1
+ var last=0
+ var peak_population=[0,0]
+ var breaches=[-1,-1]
+ var entries=[-1,-1]
+ var first_hit=[-1,-1]
+ var dragons=[]
+ var claim=0.
+ for step in 54000:
+  m.tick(.05)
+  m.effects.clear()
+  var shooter=m.u[Roster.slot(1-swap,Roster.SHOOTER)]
+  if shooter.task==Match.Bots.Task.ESCORT: duty[0]+=1
+  if shooter.task==Match.Bots.Task.DEFEND: duty[1]+=1
+  if m.shrine.owner!=-1 and captured!=m.shrine.round:
+   captured=m.shrine.round
+   shrines[m.shrine.owner]+=1
+  for id in Roster.SIZE:
+   if m.u[id].hp<=0 and not (last & (1<<id)):
+    deaths[id]+=1
+    if first<0: first=1-m.u[id].t
+   if m.u[id].hp<=0: last|=1<<id
+   else: last &= ~(1<<id)
+  if m.raid.until>claim:
+   claim=m.raid.until
+   dragons.append([roundi(m.clock),m.raid.owner])
+  if step%10==0 or m.winner>=0:
+   for t in 2:
+    if step%200==0: peak_population[t]=maxi(peak_population[t],m.Pop.census(m,t))
+    var f=m.crowns[1-t].fort
+    if breaches[t]<0 and not m.Fort.living(m,f.gate): breaches[t]=roundi(m.clock)
+    if first_hit[t]<0 and m.u[f.keep].hp<m.u[f.keep].cap: first_hit[t]=roundi(m.clock)
+    if entries[t]<0 and breaches[t]>=0:
+     for id in Roster.heroes(t):
+      if m.Fort.inside(1-t,m.u[id].p): entries[t]=roundi(m.clock)
+  if m.winner>=0: break
+ var levels=[]
+ for id in [0,2,4,6]: levels.append(m.u[id].level)
+ print("DUTY ",duty)
+ print("RESULT ",JSON.stringify({
+  pair=pair,swap=swap,keep_hp=[roundi(m.u[m.crowns[0].fort.keep].hp),roundi(m.u[m.crowns[1].fort.keep].hp)],
+  population=peak_population,famine=[m.crowns[0].town.losses,m.crowns[1].town.losses],
+  food=[m.crowns[0].town.delivered,m.crowns[1].town.delivered],
+  winner=m.winner,method=("timeout" if m.winner<0 else ("regicide" if m.u[Roster.king(1-m.winner)].hp<=0 else "siege")),
+  assault=[m.crowns[0].fort.opened,m.crowns[1].fort.opened],
+  seconds=roundi(m.clock),first=first,gates=breaches,entries=entries,keep_hits=first_hit,
+  dragons=dragons,guards=[m.Fort.guards(m,0),m.Fort.guards(m,1)],
+  deaths=deaths,shrines=shrines,levels=levels,
+  west=rosters[pair][swap],east=rosters[pair][1-swap]}))
+ record_roles(pair,-1 if m.winner<0 else m.winner^swap)
+ wins[2 if m.winner<0 else m.winner]+=1
+ lengths.append(roundi(m.clock))
+ if first>=0 and first==m.winner: snowballs+=1
+ for t in 2: shrine_counts[t]+=shrines[t]
+ peak_level=maxi(peak_level,levels.max())
+
+func _initialize():
+ var args=OS.get_cmdline_user_args()
+ if args and args[0] in ["control","heroes"]:
+  controlled=true
+  rosters=control_pairs(args[0]=="heroes")
+  args=args.slice(1)
+ if args and (not args[0].is_valid_int() or int(args[0])<0 or int(args[0])>=rosters.size()):
+  push_error("Expected a matchup index from 0 through %d"%(rosters.size()-1))
+  quit(2)
+  return
+ for i in rosters.size():
+  if args and i!=int(args[0]): continue
+  for side in 2: play(i,side)
+ lengths.sort()
+ var mid=floori(lengths.size()/2.)
+ print("SUMMARY ",JSON.stringify({tide=wins[0],ember=wins[1],timeouts=wins[2],median_seconds=(lengths[mid-1]+lengths[mid])*.5,
+  roles=role_results,peak_level=peak_level,shrines=shrine_counts,wins_without_first_death=snowballs}))
+ quit(1 if wins[2]>0 else 0)

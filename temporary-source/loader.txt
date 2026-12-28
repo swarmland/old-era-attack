@@ -1,0 +1,53 @@
+# All palettes share geometry. Split the body and leg pivots and calculate
+# face normals once per Blender model, then only recolor each variant.
+func build_meshes(k,data,material):
+ var points=PackedVector3Array()
+ for v in data[0]: points.append(Vector3(v[0],v[1],v[2]))
+ var parts={}
+ for tri in data[1]:
+  var part=int(tri[4])
+  if not parts.has(part): parts[part]=[]
+  parts[part].append(tri)
+ var neutral=k in ["tree","maple","peak","mountain","gold","water","wall","bridge","grove","autumn"]
+ var variants=6 if k in REALMS else (3 if k in ["archon","treant","golem"] else 2)
+ if neutral: variants=1
+ for part in parts:
+  var verts=PackedVector3Array()
+  var normals=PackedVector3Array()
+  var faces=parts[part]
+  for tri in faces:
+   var a=points[int(tri[1])]
+   var b=points[int(tri[2])]
+   var c=points[int(tri[3])]
+   var normal=(b-a).cross(c-a).normalized()
+   verts.append(a)
+   verts.append(c)
+   verts.append(b)
+   for j in 3: normals.append(normal)
+  var arrays=[]
+  arrays.resize(Mesh.ARRAY_MAX)
+  arrays[Mesh.ARRAY_VERTEX]=verts
+  arrays[Mesh.ARRAY_NORMAL]=normals
+  for variant in variants:
+   var team=variant%2 if k in REALMS else variant
+   var race=int(variant/2) if k in REALMS else 0
+   if k in FIGHTERS: race=FIGHTERS.find(k)
+   if k in MAGES: race=MAGES.find(k)
+   var palette={"team":COLORS[team]}
+   var colors=PackedColorArray()
+   for tri in faces:
+    var key=tri[0]
+    if not palette.has(key): palette[key]=Color(PALETTES[race].get(key,key))
+    var tint:Color=palette[key]*(.9+.1*normals[colors.size()].y)
+    colors.append(tint)
+    colors.append(tint)
+    colors.append(tint)
+   arrays[Mesh.ARRAY_COLOR]=colors
+   var mesh=ArrayMesh.new()
+   mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+   mesh.surface_set_material(0,material)
+   kit[k+str(variant)+("" if part==0 else str(part))]=mesh
+ if neutral:
+  kit[k+"1"]=kit[k+"0"]
+  kit[k+"2"]=kit[k+"0"]
+

@@ -1,0 +1,985 @@
+extends Node3D
+const Roster=preload("res://roster.gd")
+const Loadouts=preload("res://loadouts.gd")
+const Cmd=preload("res://commands.gd")
+const Reconnect=preload("res://reconnect.gd")
+const Replication=preload("res://replication.gd")
+const TeamView=preload("res://team_view.gd")
+const StateStream=preload("res://state_stream.gd")
+const EMPTY_RESET_SECONDS=90.
+const TICK_SECONDS=1.0/20.0
+const MAX_INPUT_AGE=int(Replication.WARN_SECONDS/TICK_SECONDS)
+const TICKS_PER_SNAPSHOT=2
+const MAX_CATCH_UP_TICKS=4
+const Match = preload("res://match.gd")
+var sim = Match.new()
+var world
+var sound
+var hud
+var dedicated=false
+var bind_address="127.0.0.1"
+var empty_since=-1.
+var team_view=TeamView.new()
+var outgoing=[StateStream.new(),StateStream.new()]
+var comms=preload("res://comms.gd").new()
+var me = -1
+var pick = 0
+var choices=PackedInt32Array()
+var player_role:
+ get: return Roster.role(me)
+var last_hit=0
+var army=0
+var side = 0
+const Tutorial = preload("res://tutorial.gd")
+var tutorial
+var mode = "menu"
+var status = ""
+var peers = {}
+var streams={}
+var waiting={}
+var seats=Reconnect.Seats.new()
+var retry=Reconnect.Retry.new()
+var leaving=false
+var joining_slot=-1
+var last_state_time=0.
+var last_state_tick=-1
+var yaw = 0.
+var pitch = -.24
+var focus = Vector2.ZERO
+var zoom = 33.
+const GRAPHICS=["Potato","Balanced","High","Ultra"]
+var graphics=3
+var fast=false
+var graphics_notice=0.
+var original_msaa
+var elapsed = 0.
+var acc = 0.
+var seq = 0
+var pending = []
+var address
+const Lobby=preload("res://lobby.gd")
+var lobby=Lobby.new()
+const Matching=preload("res://matchmaking.gd")
+var matcher=Matching.new()
+var locked=true
+var share_address
+var next_roster=0.
+var connecting = 0.
+var last_target = Vector2.ZERO
+var marker = 0.
+var options=false
+var confirm_leave=false
+var roster=false
+var placement=-1
+var dragging_map=false
+var suppress_fire=false
+const PORT = 28470
+
+func _init():
+ choices.resize(Roster.TEAM_SIZE)
+
+func _ready():
+ multiplayer.server_relay=false
+ multiplayer.peer_connected.connect(peer_connected)
+ multiplayer.connection_failed.connect(connection_lost.bind("Could not reach host"))
+ multiplayer.server_disconnected.connect(connection_lost.bind("Host disconnected"))
+ multiplayer.peer_disconnected.connect(drop)
+ var args=OS.get_cmdline_user_args()
+ if args.size()>0 and args[0]=="dedicated":
+  dedicated=true
+  if args.size()>1: bind_address=args[1]
+  Engine.max_fps=30
+ comms.name="Comms"
+ if dedicated:
+  add_child(comms)
+  start_server()
+  return
+ world=preload("res://.tmp/visual4/original/world.gd").new()
+ sound=preload("res://sound.gd").new()
+ hud=preload("res://.tmp/visual4/original/hud.gd").new()
+ address=LineEdit.new()
+ original_msaa=get_viewport().msaa_3d
+ add_child(world)
+ for i in GRAPHICS.size():
+  if GRAPHICS[i].to_lower() in args or (i==0 and "fast" in args): graphics=i
+ set_graphics(graphics)
+ graphics_notice=0.
+ add_child(sound)
+ var layer = CanvasLayer.new()
+ add_child(layer)
+ hud.game=self
+ layer.add_child(hud)
+ hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ add_child(comms)
+ hud.add_child(address)
+ var entry=StyleBoxFlat.new()
+ entry.bg_color=Color("11293a")
+ entry.border_color=Color("486275")
+ entry.set_border_width_all(1)
+ entry.content_margin_left=14
+ address.add_theme_stylebox_override("normal",entry)
+ address.add_theme_color_override("font_color",Color("fff3d9"))
+ address.placeholder_text="Paste invite or enter host address"
+ address.max_length=320
+ address.text_changed.connect(func(value): address.secret=value.strip_edges().begins_with(Lobby.PREFIX))
+ share_address=LineEdit.new()
+ hud.add_child(share_address)
+ share_address.add_theme_stylebox_override("normal",entry)
+ share_address.add_theme_font_size_override("font_size",17)
+ share_address.max_length=253
+ share_address.placeholder_text="Reachable host address"
+ share_address.hide()
+ share_address.text_changed.connect(func(value):
+  lobby.endpoint=value.strip_edges()
+  lobby.feedback_until=0.)
+
+ address.add_theme_font_size_override("font_size",18)
+ address.text_submitted.connect(func(_value):
+  if mode=="menu" and hud.lobby_mode==2: start("join",true,true))
+ address.text="127.0.0.1"
+ address.size=Vector2(440,40)
+ if args.size()>=2 and args[0] in ["solo","host","join"] and args[1].is_valid_int():
+  var slot=int(args[1])
+  if not Roster.valid(slot):
+   status="Invalid player slot"
+   return
+  pick=Roster.role(slot)
+  side=Roster.team(slot)
+  start(args[0])
+
+func start_server():
+ set_process_unhandled_input(false)
+ var net=ENetMultiplayerPeer.new()
+ if not bind_address.is_valid_ip_address():
+  push_error("Pass a local IP address after dedicated")
+  get_tree().quit(2)
+  return
+ net.set_bind_ip(bind_address)
+ var error=net.create_server(PORT,Roster.SIZE+Matching.EXTRA_CONNECTIONS)
+ if error!=OK:
+  push_error("Cannot bind UDP %s:%d (%s)"%[bind_address,PORT,error_string(error)])
+  get_tree().quit(1)
+  return
+ mode="host"
+ multiplayer.multiplayer_peer=net
+ sim.Bots.draft(sim,randi_range(0,sim.Bots.LINEUPS.size()-1))
+ print("Crownfall dedicated UDP %s:%d, waiting for players"%[bind_address,PORT])
+
+func peer_connected(peer):
+ if mode!="host": return
+ var nonce=Lobby.random_key()
+ waiting[peer]={since=elapsed,nonce=nonce,browsing=false,refresh=0.,claim_at=0.}
+ request_seat.rpc_id(peer,nonce)
+
+@rpc("authority","call_remote","reliable")
+func request_seat(nonce:String):
+ if mode!="connecting": return
+ if matcher.requested and retry.ticket.is_empty():
+  request_slot.rpc_id(1,Matching.BROWSE,0,Replication.VERSION,"",lobby.proof(nonce,Matching.BROWSE,0))
+  return
+ var slot=retry.slot if retry.slot>=0 else Roster.slot(side,pick)
+ request_slot.rpc_id(1,slot,selection(),Replication.VERSION,retry.ticket,lobby.proof(nonce,slot,selection()))
+
+func connection_lost(message:String):
+ if mode not in ["join","connecting"]: return
+ if leaving:
+  reset()
+  return
+ if retry.ticket.is_empty() or sim.winner>=0:
+  if matcher.visible() and elapsed>=matcher.deadline-1.: message="Seat selection expired. Find a seat again."
+  reset(message)
+  return
+ # Clear the old world, controls and delta baseline before opening a new peer.
+ var saved=retry
+ var route=lobby
+ reset()
+ lobby=route
+ lobby.staging=false
+ retry=saved
+ retry.schedule(elapsed)
+ mode="connecting"
+ status="Reconnecting"
+
+func leave_match():
+ if mode!="join" or sim.winner>=0:
+  reset()
+  return
+ if leaving: return
+ leaving=true
+ connecting=elapsed
+ release_slot.rpc_id(1)
+
+@rpc("any_peer","reliable")
+func release_slot():
+ var peer=multiplayer.get_remote_sender_id()
+ if mode!="host" or not peers.has(peer): return
+ seats.release(peers[peer])
+ disconnect_client(peer)
+
+func drop(peer):
+ waiting.erase(peer)
+ streams.erase(peer)
+ if peers.has(peer):
+  var slot=peers[peer]
+  seats.hold(slot,elapsed)
+  sim.Bots.handoff(sim,slot,false)
+  comms.deadlines.erase(slot)
+  comms.voice.budgets.erase(slot)
+  peers.erase(peer)
+  if peers.is_empty():
+   pending.clear()
+   outgoing=[StateStream.new(),StateStream.new()]
+   if dedicated: empty_since=elapsed
+
+func set_map(open):
+ if tutorial: tutorial.map_changed(open,false)
+ placement=-1
+ hud.atlas.expanded=open
+ if not open: hud.atlas.water_view=false
+ hud.atlas.layout()
+ dragging_map=false
+ if me>=0 and Roster.mouse_look(player_role):
+  Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if open else Input.MOUSE_MODE_CAPTURED
+  suppress_fire=Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+
+func toggle_water():
+ var active=hud.atlas.expanded and hud.atlas.water_view
+ set_map(true)
+ hud.atlas.water_view=not active
+ if tutorial: tutorial.map_changed(true,hud.atlas.water_view)
+
+func set_roster(open):
+ if open and hud.atlas.expanded: set_map(false)
+ roster=open
+ dragging_map=false
+ hud.buttons.clear()
+ if me>=0 and Roster.mouse_look(player_role):
+  Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if open else Input.MOUSE_MODE_CAPTURED
+  suppress_fire=Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+
+func set_options(open):
+ options=open
+ confirm_leave=false
+ hud.buttons.clear()
+ dragging_map=false
+ if open:
+  roster=false
+  placement=-1
+  Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+ elif me>=0 and Roster.mouse_look(player_role):
+  Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+  suppress_fire=Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+
+func reset(msg=""):
+ comms.reset()
+ tutorial=null
+ set_options(false)
+ roster=false
+ set_map(false)
+ Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+ mode="menu"
+ multiplayer.multiplayer_peer.close()
+ multiplayer.multiplayer_peer=OfflineMultiplayerPeer.new()
+ peers.clear()
+ waiting.clear()
+ lobby=Lobby.new()
+ matcher=Matching.new()
+ share_address.hide()
+ share_address.clear()
+ streams.clear()
+ seats=Reconnect.Seats.new()
+ retry=Reconnect.Retry.new()
+ leaving=false
+ outgoing=[StateStream.new(),StateStream.new()]
+ joining_slot=-1
+ last_state_time=0.
+ last_state_tick=-1
+ sim=Match.new()
+ me=-1
+ status=msg
+ pending.clear()
+ seq=0
+ acc=0
+ for n in world.models.values(): n.queue_free()
+ world.models.clear()
+ world.scouting.reset()
+
+func selection():
+ return choices[pick]
+
+func choose_lineage(choice:int):
+ if choice>=0 and choice<Loadouts.count(pick): choices[pick]=choice
+
+func open_lobby():
+ lobby.create(locked)
+ share_address.text=lobby.endpoint
+ share_address.show()
+ next_roster=elapsed
+
+func copy_invite():
+ if mode!="host" or dedicated: return
+ var text=lobby.invite()
+ lobby.feedback_until=elapsed+3.
+ if text.is_empty():
+  lobby.feedback="Check address"
+ elif DisplayServer.has_feature(DisplayServer.FEATURE_CLIPBOARD):
+  DisplayServer.clipboard_set(text)
+  lobby.feedback="Invite copied"
+ else: lobby.feedback="Clipboard unavailable"
+
+func launch_lobby():
+ if mode!="host" or not lobby.staging: return
+ lobby.staging=false
+ share_address.hide()
+ hud.buttons.clear()
+ acc=0.
+ if Roster.mouse_look(player_role):
+  Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+  suppress_fire=Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+
+func start(kind,randomize_bots=true,stage=false):
+ if kind=="join" and retry.ticket.is_empty() and not lobby.parse(address.text):
+  status="Check your invite or host address"
+  return
+ address.release_focus()
+ status=""
+ if kind!="join": lobby=Lobby.new()
+ if kind!="solo":
+  var net = ENetMultiplayerPeer.new()
+  var err = net.create_server(PORT,Roster.SIZE-1+Matching.EXTRA_CONNECTIONS) if kind=="host" else net.create_client(lobby.endpoint,PORT)
+  if err!=OK:
+   status="Unable to open network connection"
+   return
+  multiplayer.multiplayer_peer=net
+  if kind=="join":
+   matcher.requested=stage and retry.ticket.is_empty()
+   mode="connecting"
+   connecting=elapsed
+   status="Connecting  ·  Esc to cancel"
+   return
+ if kind=="host" and stage: open_lobby()
+ mode=kind
+ if randomize_bots: sim.Bots.draft(sim,randi_range(0,sim.Bots.LINEUPS.size()-1))
+ var slot=Roster.slot(side,pick)
+ if not Loadouts.take_seat(sim,slot,selection()):
+  reset("Invalid team or lineage")
+  return
+ if pick==Roster.KING:
+  sim.crowns[1-side].race=(selection()+1)%Loadouts.count(pick)
+ begin(slot)
+
+func start_tutorial():
+ start("solo")
+ tutorial=Tutorial.new(sim.u[me].p)
+
+func tutorial_paused():
+ return tutorial!=null and tutorial.paused()
+
+func begin(slot):
+ sound.cue(4)
+ army=0
+ me=slot
+ last_hit=0
+ focus=sim.u[slot].p
+ yaw=-PI/2 if Roster.team(slot)==0 else PI/2
+ pitch=-.06 if player_role==Roster.SHOOTER else -.26
+ # Shorten the initial follow distance so the camera clears the gate.
+ if player_role==Roster.WIZARD: pitch=-.39
+ if not lobby.staging and Roster.mouse_look(player_role): Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+ print("Crownfall ",mode," slot ",slot)
+
+@rpc("any_peer","reliable")
+func request_slot(slot:int,choice:int,version:int=0,ticket:String="",response:String=""):
+ if mode!="host": return
+ var peer = multiplayer.get_remote_sender_id()
+ if not waiting.has(peer) or peers.has(peer): return
+ if version!=Replication.VERSION:
+  accept_slot.rpc_id(peer,-2)
+  return
+ var nonce=waiting[peer].nonce
+ waiting[peer].nonce=""
+ if nonce.is_empty() or not lobby.accepts(nonce,slot,choice,response):
+  accept_slot.rpc_id(peer,Lobby.DENIED)
+  return
+ if slot==Matching.BROWSE and ticket.is_empty():
+  waiting[peer].browsing=true
+  waiting[peer].since=elapsed
+  send_board(peer)
+  return
+ admit_peer(peer,slot,choice,ticket)
+
+func send_board(peer,rejected=false):
+ var entry=waiting[peer]
+ if sim.winner>=0:
+  entry.browsing=false
+  accept_slot.rpc_id(peer,Matching.FINISHED)
+  return
+ entry.refresh=elapsed+1.
+ var remaining=ceili(Matching.BROWSE_SECONDS-(elapsed-entry.since))
+ seat_board.rpc_id(peer,Matching.board(sim,seats,elapsed),not lobby.staging,remaining,rejected)
+
+@rpc("authority","call_remote","reliable",2)
+func seat_board(states:PackedInt32Array,live:bool,remaining:int,rejected:bool):
+ if mode!="connecting" or not matcher.requested or joining_slot>=0 or not Matching.valid(states): return
+ connecting=elapsed
+ matcher.deadline=elapsed+remaining
+ matcher.live=live
+ if rejected:
+  matcher.pending=false
+  matcher.selected=-1
+  matcher.lost=true
+ matcher.update(states,side,pick,choices)
+
+func confirm_seat(id):
+ if mode!="connecting" or matcher.pending or id!=matcher.selected or not Matching.available(matcher.states,id): return
+ matcher.pending=true
+ claim_slot.rpc_id(1,id,choices[Roster.role(id)],matcher.states[id])
+
+@rpc("any_peer","reliable")
+func claim_slot(slot:int,choice:int,expected:int):
+ if mode!="host": return
+ var peer=multiplayer.get_remote_sender_id()
+ if not waiting.has(peer) or not waiting[peer].browsing: return
+ var entry=waiting[peer]
+ if elapsed-entry.since>=Matching.BROWSE_SECONDS: return
+ if entry.claim_at>elapsed+.6:
+  entry.rejected=true
+  return
+ entry.claim_at=maxf(entry.claim_at,elapsed)+.2
+ var states=Matching.board(sim,seats,elapsed)
+ if not Matching.available(states,slot) or states[slot]!=expected or sim.winner>=0:
+  send_board(peer,true)
+  return
+ admit_peer(peer,slot,choice,"")
+
+func admit_peer(peer,slot,choice,ticket):
+ if not Roster.valid(slot):
+  accept_slot.rpc_id(peer,-1)
+  return
+ var admission=seats.check(slot,ticket,elapsed)
+ if admission<0:
+  accept_slot.rpc_id(peer,admission)
+  return
+ if not Loadouts.take_seat(sim,slot,choice):
+  accept_slot.rpc_id(peer,-1)
+  return
+ waiting.erase(peer)
+ streams[peer]=Replication.new(elapsed)
+ peers[peer]=slot
+ empty_since=-1.
+ print("Human players ",sim.humans.size())
+ accept_slot.rpc_id(peer,slot,seats.admit(slot))
+
+# Keep admission and snapshots on the same ordered channel.
+@rpc("authority","call_remote","reliable",2)
+func accept_slot(slot:int,ticket:String=""):
+ if mode!="connecting": return
+ if slot==Reconnect.STILL_CONNECTED and not retry.ticket.is_empty():
+  connection_lost("Previous session is closing")
+  return
+ if not Roster.valid(slot):
+  match slot:
+   Matching.FINISHED: reset("This match has ended.")
+   Lobby.DENIED: reset("Invite required or expired. Ask the host.")
+   -2: reset("Different build. Update both games.")
+   Reconnect.RESERVED: reset("Seat held for a reconnecting player.")
+   Reconnect.EXPIRED: reset("Previous session ended. Join a new match.")
+   _: reset("Role occupied. Pick another team or role.")
+  return
+ if ticket.length()!=Reconnect.TOKEN_BYTES*2 or (retry.slot>=0 and slot!=retry.slot):
+  reset("Could not verify seat assignment.")
+  return
+ if matcher.visible():
+  side=Roster.team(slot)
+  pick=Roster.role(slot)
+  matcher=Matching.new()
+ retry.slot=slot
+ retry.ticket=ticket
+ joining_slot=slot
+
+@rpc("any_peer","call_remote","unreliable_ordered",1)
+func controls(tick:int,move:Vector2,aim:Vector3,fire:bool):
+ var peer = multiplayer.get_remote_sender_id()
+ if not accepts_input(peer,tick): return
+ var slot=peers[peer]
+ if streams[peer].allow_controls(Roster.role(slot),move,aim,elapsed): apply_controls(slot,move,aim,fire)
+
+# Delayed input must not reactivate movement after a connection stall.
+func accepts_input(peer:int,tick:int) -> bool:
+ return mode=="host" and not lobby.staging and streams.has(peer) and streams[peer].accepts_input(tick,seq,MAX_INPUT_AGE)
+
+func apply_controls(slot,move,aim,fire):
+ if not move.is_finite() or not aim.is_finite(): return
+ var a = sim.u[slot]
+ a.move=move.limit_length()
+ a.aim=aim.normalized()
+ a.fire=fire
+ a.stamp=sim.clock
+
+@rpc("any_peer","reliable")
+func act(tick:int,i:int,p:Vector2):
+ var peer = multiplayer.get_remote_sender_id()
+ if not accepts_input(peer,tick): return
+ var slot=peers[peer]
+ if streams[peer].allow_action(Roster.role(slot),i,p,elapsed): local_command(slot,i,p)
+
+func local_command(id,i,p):
+ var first=sim.effects.size()
+ sim.command(id,i,p)
+ # Dedicated hosts drain all effects at the next tick. Player hosts must
+ # preserve them before the renderer consumes the current frame.
+ if not dedicated: queue_effects(first)
+
+func queue_effects(first:int):
+ if mode=="host" and not peers.is_empty() and first<sim.effects.size():
+  var remaining=Replication.MAX_EFFECTS-pending.size()
+  if remaining>0: pending.append_array(sim.effects.slice(first,first+remaining))
+
+@rpc("authority","call_remote","reliable",2)
+func snapshot(tick:int,base:int,data:PackedByteArray,length:int,orders:Dictionary,holds:int):
+ # A live game uses -1. In the waiting room only the reserved seat bits are public.
+ var staging=holds>=0
+ var slot=joining_slot if mode=="connecting" else me
+ if mode not in ["connecting","join"] or not Roster.valid(slot) or tick<=last_state_tick: return
+ if not StateStream.install(sim,slot,last_state_tick,[base,data,length],orders):
+  received_state.rpc_id(1,tick,false)
+  return
+ last_state_time=elapsed
+ last_state_tick=tick
+ if lobby.staging and not staging and me>=0 and Roster.mouse_look(player_role):
+  Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+  suppress_fire=Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+ lobby.staging=staging
+ lobby.held_mask=maxi(0,holds)
+ if mode=="connecting":
+  joining_slot=-1
+  retry.connected()
+  if not lobby.key.is_empty(): address.clear()
+  address.secret=false
+  mode="join"
+  begin(slot)
+ seq+=1
+ received_state.rpc_id(1,tick,true)
+
+@rpc("any_peer","call_remote","reliable",2)
+func received_state(tick:int,installed:bool):
+ var peer=multiplayer.get_remote_sender_id()
+ if mode!="host" or not streams.has(peer): return
+ var stream=streams[peer]
+ stream.acknowledge(tick,elapsed,installed)
+ if stream.failures>=3: disconnect_client(peer)
+
+func send_state():
+ var views=[null,null]
+ for peer in streams:
+  var stream=streams[peer]
+  if not stream.available(): continue
+  var team=Roster.team(peers[peer])
+  var channel=outgoing[team]
+  if views[team]==null:
+   views[team]=team_view.build(sim,team,pending)
+   channel.advance(views[team],views[team].effects,seq)
+  var view=views[team]
+  var frame=channel.frame(view,view.effects,-1 if stream.force_full else stream.latest_tick)
+  snapshot.rpc_id(peer,seq,frame[0],frame[1],frame[2],sim.rallies[team],lobby.held_mask if lobby.staging else -1)
+  stream.sent(seq,elapsed,sim.winner>=0)
+ pending.clear()
+
+func stalled() -> bool:
+ return mode=="join" and sim.winner<0 and elapsed-last_state_time>Replication.WARN_SECONDS
+
+func check_connections():
+ if leaving:
+  if elapsed-connecting>2.: reset()
+ elif mode=="connecting" and retry.until>0.:
+  if elapsed>=retry.until:
+   reset("Reconnect timed out. Join again.")
+  elif retry.next_attempt>0.:
+   if elapsed>=retry.next_attempt:
+    retry.next_attempt=0.
+    connecting=elapsed
+    start("join")
+    if multiplayer.multiplayer_peer is OfflineMultiplayerPeer: connection_lost("Retry failed")
+  elif elapsed-connecting>Reconnect.ATTEMPT_SECONDS: connection_lost("Retry timed out")
+ elif mode=="connecting" and elapsed-connecting>Replication.TIMEOUT_SECONDS:
+  connection_lost("Connection timed out")
+ elif stalled() and elapsed-last_state_time>Replication.TIMEOUT_SECONDS:
+  connection_lost("Host stopped responding")
+ elif mode=="host":
+  for peer in waiting.keys():
+   var entry=waiting[peer]
+   if elapsed-entry.since>=(Matching.BROWSE_SECONDS if entry.browsing else Replication.TIMEOUT_SECONDS):
+    disconnect_client(peer)
+   elif entry.browsing and elapsed>=entry.refresh:
+    send_board(peer,entry.get("rejected",false))
+    entry.rejected=false
+  for peer in streams.keys():
+   if streams[peer].expired(elapsed): disconnect_client(peer)
+
+func disconnect_client(peer):
+ drop(peer)
+ multiplayer.multiplayer_peer.disconnect_peer(peer)
+
+func input_dir():
+ if comms.busy() or options or roster or hud.atlas.expanded: return Vector2.ZERO
+ return Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W))).limit_length()
+
+func wizard_offset():
+ return clampf(1.88/maxf(.01,-tan(pitch)),1,6)
+
+func aim_point():
+ var a = sim.u[me]
+ if a.role in [1,2]:
+  var forward = Vector2(-sin(yaw),-cos(yaw))
+  var distance = 1.62 if a.role==1 else 4.6
+  var reach = distance/maxf(.01,-tan(pitch))-(0. if a.role==1 else wizard_offset())
+  return a.p+forward*clampf(reach,0,18)+(forward.orthogonal()*-1.1 if a.role==2 else Vector2.ZERO)
+ var cursor=get_viewport().get_mouse_position()
+ var spring=hud.atlas.spring_at(cursor)
+ if spring: return spring.p
+ if hud.atlas.bounds.has_point(cursor): return sim.clamp_map(hud.atlas.unproject(cursor))
+ return world.point(cursor)
+
+func issue(i,p=aim_point()):
+ if tutorial_paused() or stalled() or leaving: return
+ if tutorial:
+  var a=sim.u[me]
+  var cd=a.cd.duplicate()
+  var call_ready=a.call_ready
+  local_command(me,i,p)
+  var old_step=tutorial.step
+  tutorial.command(sim,a,i,p,cd,call_ready)
+  if tutorial.step!=old_step: focus_lesson()
+ elif mode=="join": act.rpc_id(1,last_state_tick,i,p)
+ else: local_command(me,i,p)
+ if Cmd.shows_target(i,player_role==Roster.KING):
+  last_target=p
+  marker=.7
+
+func rally_at(cursor):
+ var spring=hud.atlas.spring_at(cursor)
+ if spring: issue(Cmd.RALLY,spring.p)
+ elif hud.atlas.bounds.has_point(cursor):
+  issue(Cmd.RALLY,hud.atlas.unproject(cursor))
+
+func set_graphics(level):
+ graphics=clampi(level,0,3)
+ fast=graphics==0
+ get_viewport().msaa_3d=original_msaa if graphics>=2 else Viewport.MSAA_DISABLED
+ get_viewport().scaling_3d_scale=[.60,.82,1.,1.][graphics]
+ world.quality(graphics)
+ graphics_notice=elapsed+2.
+
+func toggle_graphics():
+ set_graphics((graphics+1)%GRAPHICS.size())
+
+func field_click(e:InputEventMouseButton) -> bool:
+ if hud.action_bounds().has_point(e.position):
+  if e.button_index==1 and hud.layout_button().has_point(e.position): hud.compact=not hud.compact
+  return true
+ if e.button_index==1 and hud.sidebar_click(e.position,player_role): return true
+ if placement>=0 and e.button_index in [1,2]:
+  if e.button_index==1: issue(placement,world.point(e.position))
+  placement=-1
+  return true
+ return false
+
+func focus_lesson():
+ if tutorial.step==Tutorial.SPECIAL and player_role==Roster.KING:
+  var field=tutorial.farm(sim,side)
+  if field: focus=field.p
+
+func tutorial_input(e):
+ if options or roster or sim.winner>=0: return false
+ if comms.inspecting:
+  if e is InputEventMouseMotion: tutorial.inspect(hud,e.position)
+  if e is InputEventKey and e.keycode==KEY_ESCAPE: tutorial.inspected=false
+  if e is InputEventKey and e.keycode==KEY_F1 and not e.pressed and tutorial.step==Tutorial.INSPECT and tutorial.inspected:
+   tutorial.step=Tutorial.MOVE
+  return false
+ if comms.busy(): return false
+ if e is InputEventKey and e.pressed and not e.echo:
+  if e.keycode==KEY_H or (tutorial.step==Tutorial.DONE and e.keycode in [KEY_ENTER,KEY_KP_ENTER]):
+   tutorial=null
+   if hud.atlas.expanded: set_map(false)
+   return true
+  if e.keycode==KEY_N and tutorial.step<Tutorial.DONE:
+   tutorial.skipped+=1
+   if tutorial.step<=Tutorial.WATER: tutorial.step=Tutorial.INSPECT
+   else: tutorial.step+=1
+   if hud.atlas.expanded: set_map(false)
+   focus_lesson()
+   return true
+  if e.keycode==KEY_SPACE and tutorial.step==Tutorial.SPECIAL and player_role==Roster.KING:
+   focus_lesson()
+   return true
+ return false
+
+func _unhandled_input(e):
+ if leaving: return
+ if lobby.staging or matcher.visible():
+  if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT: hud.click(e.position)
+  elif e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE: leave_match()
+  return
+ if tutorial and tutorial_input(e): return
+ if comms.handle(e): return
+ if e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_F8:
+  toggle_graphics()
+  return
+ if e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_ESCAPE:
+  if confirm_leave: confirm_leave=false
+  elif options: set_options(false)
+  elif roster: set_roster(false)
+  elif hud.atlas.expanded: set_map(false)
+  elif placement>=0: placement=-1
+  elif me>=0 and sim.winner<0: set_options(true)
+  elif mode!="menu": reset()
+  return
+ if me<0 or options:
+  if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT: hud.click(e.position)
+  elif e is InputEventKey and e.pressed and not e.echo and mode=="menu" and not address.has_focus():
+   match e.keycode:
+    KEY_UP,KEY_DOWN: pick=posmod(pick+(1 if e.keycode==KEY_DOWN else -1),Roster.TEAM_SIZE)
+    KEY_LEFT,KEY_RIGHT:
+     choose_lineage(posmod(selection()+(1 if e.keycode==KEY_RIGHT else -1),Loadouts.count(pick)))
+    KEY_ENTER,KEY_KP_ENTER: start(["solo","host","join"][hud.lobby_mode],true,true)
+  return
+ if sim.winner>=0:
+  if e is InputEventMouseButton and e.pressed and e.button_index==1: hud.click(e.position)
+  return
+ if e is InputEventKey and e.pressed and not e.echo:
+  if e.keycode==KEY_F7:
+   hud.compact=not hud.compact
+   return
+  if e.keycode==KEY_T:
+   set_roster(not roster)
+   return
+  if e.keycode==KEY_Z and not roster and not tutorial_paused():
+   if hud.atlas.expanded: rally_at(hud.get_local_mouse_position())
+   elif placement<0: issue(Cmd.RALLY,aim_point())
+   return
+  if e.keycode==KEY_V:
+   if hud.atlas.expanded:
+    rally_at(hud.get_local_mouse_position())
+   else: issue(Cmd.BACKUP,Vector2.ZERO)
+   return
+  if e.keycode==KEY_M: roster=false
+ if roster:
+  if e is InputEventMouseButton and e.pressed and e.button_index==1: hud.click(e.position)
+  return
+ if e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_M:
+  set_map(not hud.atlas.expanded)
+  return
+ if e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_L and (not tutorial_paused() or tutorial.step==Tutorial.WATER):
+  toggle_water()
+  return
+ if tutorial_paused():
+  if e is InputEventMouseButton and e.pressed and e.button_index==1:
+   if hud.atlas.expanded and hud.atlas.switch_rect().has_point(e.position): toggle_water()
+   elif hud.atlas.panel.has_point(e.position) and not hud.atlas.bounds.has_point(e.position): set_map(not hud.atlas.expanded)
+  return
+ if not hud.atlas.expanded and not Roster.mouse_look(player_role) and e is InputEventMouseButton and e.button_index==1 and e.pressed and Rect2(18,18,259,48).has_point(e.position):
+  if e.position.x>=207: set_options(true)
+  else: set_roster(true)
+  return
+ if e is InputEventMouseButton and not e.pressed and e.button_index==1:
+  dragging_map=false
+  suppress_fire=false
+ var atlas=hud.atlas
+ if atlas.expanded or not Roster.mouse_look(player_role):
+  if e is InputEventMouseMotion and dragging_map:
+   focus=sim.clamp_map(atlas.unproject(e.position))
+   return
+  if e is InputEventMouseButton and e.pressed:
+   if atlas.expanded:
+    if e.button_index==1 and atlas.switch_rect().has_point(e.position):
+     toggle_water()
+     return
+    var spring=atlas.spring_at(e.position)
+    if spring and (not atlas.bounds.has_point(e.position) or atlas.spring_label(atlas.project(spring.p)).has_point(e.position)):
+     if e.button_index==1 and player_role==Roster.KING:
+      focus=spring.p
+      set_map(false)
+     elif e.button_index==MOUSE_BUTTON_MIDDLE: rally_at(e.position)
+     return
+   if atlas.bounds.has_point(e.position):
+    var p=sim.clamp_map(atlas.unproject(e.position))
+    if atlas.expanded and e.button_index==MOUSE_BUTTON_MIDDLE:
+     rally_at(e.position)
+    elif player_role==Roster.KING and e.button_index==1:
+     focus=p
+     dragging_map=true
+    elif not Roster.mouse_look(player_role) and e.button_index in [1,2]:
+     issue(Cmd.MOVE,p)
+    elif player_role==Roster.KING and e.button_index in [4,5]:
+     zoom=clampf(zoom+(3 if e.button_index==5 else -3),16,61)
+    return
+   if atlas.panel.has_point(e.position) or atlas.expanded:
+    if e.button_index==1: set_map(not atlas.expanded)
+    return
+ if player_role==Roster.KING and e is InputEventKey and e.pressed and not e.echo:
+  if e.keycode==KEY_Y and not atlas.expanded:
+   placement=Cmd.FARM
+   return
+  if e.keycode==KEY_U:
+   issue(Cmd.REINFORCE,Vector2.ZERO)
+   return
+  if e.keycode==KEY_G:
+   issue(Cmd.AUTO_GATHER,Vector2.ZERO)
+   return
+  if e.keycode==KEY_Q and atlas.expanded:
+   var cursor=get_viewport().get_mouse_position()
+   var spring=atlas.spring_at(cursor)
+   if spring: issue(Cmd.GATHER_ONE if e.shift_pressed else 0,spring.p)
+   elif atlas.bounds.has_point(cursor): issue(Cmd.GATHER_ONE if e.shift_pressed else 0,atlas.unproject(cursor))
+   return
+  if e.keycode==KEY_TAB:
+   army=(army+1)%4
+   return
+  if e.keycode==KEY_E:
+   if not atlas.expanded or atlas.bounds.has_point(get_viewport().get_mouse_position()):
+    issue(Cmd.march(army,e.shift_pressed))
+   return
+ if atlas.expanded: return
+ if not Roster.mouse_look(player_role) and e is InputEventMouseButton and e.pressed:
+  if field_click(e): return
+ if e is InputEventMouseMotion and Roster.mouse_look(player_role):
+  var rate = .00082 if sim.u[me].scope else .0026
+  yaw-=e.relative.x*rate
+  pitch=clampf(pitch-e.relative.y*rate,-1.25,1.18 if player_role==Roster.SHOOTER else -.05)
+ if e is InputEventMouseButton and e.pressed:
+  if not Roster.mouse_look(player_role) and e.button_index in [1,2]: issue(Cmd.MOVE)
+  if player_role==Roster.SHOOTER and e.button_index==2: issue(Cmd.THIRD)
+  if player_role==Roster.KING and e.button_index in [4,5]: zoom=clampf(zoom+(3 if e.button_index==5 else -3),16,61)
+ if e is InputEventKey and e.pressed and not e.echo:
+  var i = [KEY_Q,KEY_E,KEY_F,KEY_R].find(e.keycode)
+  if i==0 and e.shift_pressed and player_role==Roster.WIZARD: issue(0,sim.u[me].p)
+  elif i>=0: issue(Cmd.GATHER_ONE if i==0 and e.shift_pressed and player_role==Roster.KING else i)
+  var j = [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,KEY_9,KEY_0].find(e.keycode)
+  if j>=0 and (player_role==Roster.KING or j<5):
+   placement=-1
+   issue(Cmd.production(j) if player_role==Roster.KING else Cmd.POWER+j)
+  if e.keycode==KEY_B: issue(Cmd.RECALL)
+  if e.keycode==KEY_SPACE: focus=sim.u[me].p
+
+func camera(dt):
+ var cam = world.cam
+ cam.projection=Camera3D.PROJECTION_PERSPECTIVE
+ cam.fov=52
+ if me<0:
+  cam.position=Vector3(-69.4+sin(elapsed*.12)*1.1,11.2,10)
+  cam.look_at(Vector3(-85,3.3,-5))
+  return
+ var a = sim.u[me]
+ var base = world.pos(a.p)
+ if a.role in [1,2]:
+  cam.fov=26 if a.scope else 75
+  cam.rotation=Vector3(pitch,yaw,0)
+  cam.position=base+Vector3.UP*1.62 if a.role==1 else base+Vector3.UP*4.6+Vector3(sin(yaw),0,cos(yaw))*wizard_offset()+cam.global_basis.x*1.1
+ else:
+  if a.role==3 and not tutorial_paused(): focus=sim.clamp_map(focus+input_dir()*dt*zoom*.67)
+  else: focus=focus.lerp(a.p,minf(1,dt*12))
+  cam.projection=Camera3D.PROJECTION_ORTHOGONAL
+  cam.size=zoom if a.role==3 else 22
+  cam.position=world.pos(focus)+Vector3(0,39,29)
+  cam.look_at(world.pos(focus))
+
+func wants_fire():
+ return not comms.busy() and not options and not roster and not hud.atlas.expanded and not suppress_fire and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+
+func step_match():
+ if mode=="join" and (leaving or sim.winner>=0 or not Roster.mouse_look(player_role)): return
+ if dedicated:
+  sim.tick(TICK_SECONDS)
+  queue_effects(0)
+  sim.effects.clear()
+  seq+=1
+  return
+ var movement=input_dir().rotated(-yaw)
+ var aim=-Basis.from_euler(Vector3(pitch,yaw,0)).z
+ var fire=wants_fire()
+ if mode=="join":
+  if not stalled(): controls.rpc_id(1,last_state_tick,movement,aim,fire)
+  return
+ apply_controls(me,movement,aim,fire)
+ var first=sim.effects.size()
+ var previous_wait=sim.u[me].wait
+ sim.tick(TICK_SECONDS)
+ if tutorial:
+  var hero=sim.u[me]
+  tutorial.movement(hero,focus)
+  tutorial.shot(hero,fire,previous_wait)
+ queue_effects(first)
+ seq+=1
+
+func play_effects():
+ if player_role==Roster.SHOOTER and sim.u[me].hit_seq!=last_hit:
+  var a=sim.u[me]
+  last_hit=a.hit_seq
+  if a.hit_until>sim.clock: sound.cue(3 if a.critical or a.finish else 2,-16)
+ for effect in sim.effects:
+  var distance = sim.u[me].p.distance_to(effect[0])
+  if distance<23:
+   var tone = 0 if effect[3]==0 else (2 if effect[2] in [Color.CYAN,Color.AQUAMARINE] else 1)
+   sound.cue(tone,-8-distance*.7)
+
+func preview_spell():
+ world.spell_preview={}
+ if me>=0 and player_role==Roster.WIZARD and (not comms.busy() or comms.inspecting) and not options and not hud.atlas.expanded and sim.u[me].hp>0 and sim.winner<0:
+  var caster=sim.u[me]
+  var q=sim.Wizard.aim(sim,caster,aim_point())
+  var walls=sim.Wizard.layout(sim,caster,q,true) if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) else []
+  world.spell_preview={q=q,walls=walls,site=sim.Wizard.summon_site(sim,caster,q)}
+
+func advance_match(dt):
+ var previous_tick=seq
+ acc+=minf(dt,TICK_SECONDS*MAX_CATCH_UP_TICKS)
+ while acc>=TICK_SECONDS:
+  acc-=TICK_SECONDS
+  step_match()
+ # A slow frame may advance several ticks. Send only the freshest world.
+ if mode=="host" and seq/TICKS_PER_SNAPSHOT!=previous_tick/TICKS_PER_SNAPSHOT:
+  send_state()
+
+func _process(dt):
+ elapsed+=dt
+ check_connections()
+ if dedicated:
+  if not peers.is_empty():
+   advance_match(dt)
+  elif empty_since>=0 and (sim.winner>=0 or elapsed-empty_since>=EMPTY_RESET_SECONDS):
+   seats=Reconnect.Seats.new()
+   sim=Match.new()
+   sim.Bots.draft(sim,randi_range(0,sim.Bots.LINEUPS.size()-1))
+   empty_since=-1.
+   seq=0
+   acc=0.
+  return
+ if tutorial and tutorial.step==Tutorial.INSPECT:
+  if comms.inspecting: tutorial.inspect(hud,hud.get_local_mouse_position())
+  else: tutorial.inspected=false
+ marker-=dt
+ address.visible=mode=="menu" and hud.lobby_mode==2
+ if lobby.staging:
+  # Keep the existing acknowledged stream alive without running simulation ticks.
+  if mode=="host": lobby.refresh_holds(seats,elapsed)
+  if mode=="host" and elapsed>=next_roster and not peers.is_empty():
+   next_roster=elapsed+.4
+   seq+=1
+   send_state()
+ elif me>=0 and not tutorial_paused() and not (options and mode=="solo"):
+  advance_match(dt)
+ if sim.winner>=0:
+  roster=false
+  if options: set_options(false)
+  if hud.atlas.expanded: set_map(false)
+  Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+ if me>=0 and sim.u[me].hp<=0: placement=-1
+ camera(dt)
+ if me>=0: play_effects()
+ world.preview_race=selection() if me<0 and pick==Roster.KING else -1
+ world.showcase(selection() if me<0 else -1,side,elapsed,pick)
+ preview_spell()
+ if me>=0: world.adapt(dt)
+ world.render(sim,me,dt)
+ hud.queue_redraw()

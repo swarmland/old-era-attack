@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+RESULT 0 0 [72.699999999998, 72.699999999998, 0, 1366, 0, ["Power", "Prism", "Vitality", "Power"]]
+RESULT 0 1 [69.5999999999982, 69.5999999999982, 1, 0, 72, ["Power", "Prism", "Vitality", "Power"]]
+RESULT 0 2 [69.5999999999982, 69.5999999999982, 1, 0, 72, ["Power", "Prism", "Vitality", "Power"]]
+RESULT 0 3 [72.699999999998, 72.699999999998, 0, 1366, 0, ["Power", "Prism", "Vitality", "Power"]]
+RESULT 1 0 [40.7999999999998, 40.7999999999998, 1, 3950, 345, ["Power", "Prism", "Vitality", "Power"]]
+RESULT 1 1 [46.7999999999995, 46.7999999999995, 0, 3950, 0, ["Power", "Prism", "Vitality", "Power"]]
+RESULT 2 0 [50.0499999999993, 50.0499999999993, 0, 3950, 0, ["Power", "Prism", "Vitality", "Power"]]
+RESULT 2 1 [50.2999999999993, 50.2999999999993, 1, 3950, 1054, ["Power", "Prism", "Vitality", "Power"]]
+RESULT 2 2 [57.1499999999989, 57.1499999999989, 1, 3950, 288, ["Power", "Prism", "Vitality", "Power"]]
+RESULT 2 3 [46.8499999999995, 46.8499999999995, 0, 3950, 0, ["Power", "Prism", "Vitality", "Power"]]

@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://doc8n1psq7cj3"
+
+[deps]
+
+files=["res://stronghold-results.swap.translation", "res://stronghold-results.west.translation", "res://stronghold-results.east.translation", "res://stronghold-results.seconds.translation", "res://stronghold-results.winner.translation", "res://stronghold-results.method.translation", "res://stronghold-results.west.translation", "res://stronghold-results.east.translation"]
+
+source_file="res://stronghold-results.csv"
+dest_files=["res://stronghold-results.swap.translation", "res://stronghold-results.west.translation", "res://stronghold-results.east.translation", "res://stronghold-results.seconds.translation", "res://stronghold-results.winner.translation", "res://stronghold-results.method.translation", "res://stronghold-results.west.translation", "res://stronghold-results.east.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

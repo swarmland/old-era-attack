@@ -1,0 +1,84 @@
+def diadem(x,y,z):
+    # Scalloped gold filigree over a fitted velvet cap.
+    loft('47212a',[(x,y+h,z,r,r) for h,r in [(1.58,.251),(1.719,.257),(1.838,.211),(1.89,.073)]],32,.021)
+    loft([brass,gold,'7e4923',brass,gold],[(x,y+h,z,r,r) for h,r in [
+        (1.568,.263),(1.593,.286),(1.615,.286),(1.695,.269),(1.714,.283),(1.739,.274)]],40)
+    for j in range(10):
+        a=tau*j/10
+        dx,dz=sin(a),cos(a)
+        h=.239 if j%2==0 else .131
+        for u in range(11):
+            t=u/10
+            b=a+(t-.5)*tau/10
+            peak=(1-abs(2*t-1))**2.2
+            for r,lift in [(.265,0),(.279+peak*.029,h*peak+.022)]:
+                v.append((x+r*sin(b),y+1.71+lift,z+r*cos(b)))
+            if u:
+                p=len(v)-1
+                face(gold,[p-3,p-1,p,p-2])
+        orb(gold,x+.306*dx,y+1.732+h,z+.306*dz,.029,.039,n=8)
+        orb(gold,x+.283*dx,y+1.653,z+.283*dz,.053,.073,n=10)
+        orb('185670' if j%2==0 else '741c2f',x+.302*dx,y+1.654,z+.302*dz,.043,.052,n=10)
+        orb(trim,x+.339*dx,y+1.674,z+.339*dz,.009,.01,n=6)
+        orb(gold,x+.276*sin(a+.314),y+1.65,z+.276*cos(a+.314),.016,.016,n=7)
+
+def court_face(x,y,z,skin,hair,race,king):
+    # Cross sections follow the chin, cheekbones, eye sockets and temples.
+    rings=[(1.217,.094,.126,.078),(1.259,.139,.167,.055),(1.326,.178,.188,.049),
+           (1.391,.197,.193,.037),(1.435,.211,.207,.03),(1.469,.206,.194,.025),
+           (1.509,.217,.217,.022),(1.561,.216,.215,.014),(1.659,.194,.186,.009),(1.73,.132,.124,0)]
+    loft(skin,[(x,y+h,z+off,r,d) for h,r,d,off in rings],32)
+    def lock(c,sections,n=12):
+        loft(c,[(x+dx,y+h,z+dz,w,d) for dx,h,dz,w,d in sections],n)
+    def strand(c,sections,n=10):
+        # Tapered arcs running from the bridge of the nose towards the ears.
+        base=len(v)
+        for j,(dx,h,dz,r,d) in enumerate(sections):
+            for i in range(n):
+                a=tau*i/n
+                v.append((x+dx,y+h+r*cos(a),z+dz+d*sin(a)))
+                if j:
+                    p=base+j*n+i
+                    q=base+j*n+(i+1)%n
+                    face(c,[p-n,q-n,q,p] if dx>0 else [p,q,q-n,p-n])
+    lock(skin,[(0,1.377,.24,.022,.02),(0,1.397,.266,.042,.045),(0,1.423,.26,.041,.06),
+               (0,1.476,.229,.026,.031),(0,1.515,.208,.024,.024)],18)
+    orb('5c3026',x,y+1.339,z+.241,.078,.014,.022,12)
+    for s in (-1,1):
+        orb(skin,x+s*.039,y+1.399,z+.266,.025,.021,.027,10)
+        orb('4b2922',x+s*.035,y+1.389,z+.285,.012,.006,.009,8)
+        orb(skin,x+s*.209,y+1.433,z+.015,.039,.082,.046,12)
+        orb('92573c',x+s*.231,y+1.433,z+.045,.016,.044,.018,8)
+        orb('452a21',x+s*.089,y+1.462,z+.204,.057,.03,.016,12)
+        orb('d3bda4',x+s*.084,y+1.46,z+.213,.043,.017,.018,12)
+        orb('274140',x+s*.08,y+1.46,z+.229,.016,.017,.007,10)
+        orb('161418',x+s*.08,y+1.46,z+.235,.009,.011,.004,8)
+        orb('f8eccd',x+s*.075,y+1.467,z+.239,.004,.004,.003,6)
+        for lid in [-1,1]:
+            strand(skin,[(s*dx,1.46+lid*rise,dz,w,w) for dx,rise,dz,w in [
+                (.032,0,.226,.009),(.061,.019,.222,.009),(.095,.022,.216,.011),(.13,.014,.192,.014),(.154,0,.158,.005)]])
+        strand(hair,[(s*dx,h,dz,r,d) for dx,h,dz,r,d in [
+            (.016,1.495,.238,.007,.006),(.053,1.499,.236,.019,.014),(.105,1.514,.216,.021,.016),
+            (.147,1.52,.18,.014,.011),(.18,1.501,.137,.004,.003)]])
+        for j in range(7):
+            a=1.036+j*.322
+            lock(hair,[(s*sin(a)*r,h,cos(a)*r+off,w,d) for h,r,off,w,d in [
+                (1.177+.047*sin(j*2.),.226,-.032,.009,.012),(1.345,.219,.012,.049,.061),
+                (1.51,.208,.012,.055,.065),(1.616,.184,.017,.07,.069),(1.723,.071,.011,.046,.044)]])
+    if race not in (0,2): return
+    # A continuous beard under a handful of curved, overlapping locks.
+    lock(hair,[(0,1.014,.286,.025,.025),(0,1.098,.274,.113,.074),(0,1.241,.184,.186,.148),
+               (0,1.311,.139,.204,.137),(0,1.351,.109,.18,.1)],24)
+    for j in range(-8,9):
+        t=j/8
+        h=1.008+.237*abs(t)**1.56+.027*sin(j*4.2)+(.048 if king else 0.)
+        width=.036+.009*sin(7*j)
+        lock(hair,[(.183*t+.021*sin(j),h,.312-.226*t*t,.003,.004),
+                   (.164*t+.015*sin(3*j),h+.071,.314-.189*t*t,width*.7,.027),
+                   (.186*t,1.283+.034*t*t,.293-.172*t*t,width,.037),
+                   (.181*t,1.321+.108*t*t,.237-.097*t*t,.026,.023)],9)
+    for s in [-1,1]:
+        strand(hair,[(dx*s,h,dz,r,d) for dx,h,dz,r,d in [
+            (0,1.363,.265,.008,.006),(.04,1.36,.273,.025,.03),(.094,1.336,.259,.031,.036),
+            (.133,1.306,.244,.024,.026),(.163,1.299,.194,.009,.014),(.178,1.322,.18,.002,.002)]],12)
+

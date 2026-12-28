@@ -1,0 +1,132 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Role pairing 0
+PASS Seats keep the original kit
+PASS Unknown choices rejected
+PASS Protection at rank 1
+PASS Small hits cannot vanish
+PASS Out of aura
+PASS Cry reach, duration and cooldown
+PASS Cannot throw during taunt
+PASS Shooter closes instead of firing
+PASS Forced melee
+PASS Taunt ends
+PASS Protection at rank 2
+PASS Small hits cannot vanish
+PASS Out of aura
+PASS Cry reach, duration and cooldown
+PASS Cannot throw during taunt
+PASS Shooter closes instead of firing
+PASS Forced melee
+PASS Taunt ends
+PASS Protection at rank 3
+PASS Small hits cannot vanish
+PASS Out of aura
+PASS Cry reach, duration and cooldown
+PASS Cannot throw during taunt
+PASS Shooter closes instead of firing
+PASS Forced melee
+PASS Taunt ends
+PASS Protection at rank 4
+PASS Small hits cannot vanish
+PASS Out of aura
+PASS Cry reach, duration and cooldown
+PASS Cannot throw during taunt
+PASS Shooter closes instead of firing
+PASS Forced melee
+PASS Taunt ends
+PASS Stomp interrupts nearby channels
+PASS Channel excludes shield
+PASS First dance beat
+PASS Eight beats at any tick rate
+PASS Stomp interrupts the dance
+PASS Shield catches a shot outside the owner's body
+PASS Frontal reduction
+PASS Flanking bypasses shield
+PASS Expired barrier allows shot
+PASS Role pairing 1
+PASS Seats keep the original kit
+PASS Unknown choices rejected
+PASS Reject invalid path
+PASS Reject oversized path
+PASS Stroke is only allowed on Knife Motion
+PASS Bent slash caps total length and hits once
+PASS Swift attacks
+PASS Poof caps displacement
+PASS Poof respects walls
+PASS Shadow invulnerable
+PASS Echo measures post-defense damage
+PASS No overkill credit
+PASS Front cone replays once
+PASS Vulnerable after release
+PASS Echo safety cap
+PASS No carryover
+PASS Role pairing 2
+PASS Seats keep the original kit
+PASS Unknown choices rejected
+PASS Reject invalid path
+PASS Reject oversized path
+PASS Stroke is only allowed on Knife Motion
+PASS Bent slash caps total length and hits once
+PASS Swift attacks
+PASS Poof caps displacement
+PASS Poof respects walls
+PASS Shadow invulnerable
+PASS Echo measures post-defense damage
+PASS No overkill credit
+PASS Front cone replays once
+PASS Vulnerable after release
+PASS Echo safety cap
+PASS No carryover
+PASS Role pairing 3
+PASS Seats keep the original kit
+PASS Unknown choices rejected
+PASS Protection at rank 1
+PASS Small hits cannot vanish
+PASS Out of aura
+PASS Cry reach, duration and cooldown
+PASS Cannot throw during taunt
+PASS Shooter closes instead of firing
+PASS Forced melee
+PASS Taunt ends
+PASS Protection at rank 2
+PASS Small hits cannot vanish
+PASS Out of aura
+PASS Cry reach, duration and cooldown
+PASS Cannot throw during taunt
+PASS Shooter closes instead of firing
+PASS Forced melee
+PASS Taunt ends
+PASS Protection at rank 3
+PASS Small hits cannot vanish
+PASS Out of aura
+PASS Cry reach, duration and cooldown
+PASS Cannot throw during taunt
+PASS Shooter closes instead of firing
+PASS Forced melee
+PASS Taunt ends
+PASS Protection at rank 4
+PASS Small hits cannot vanish
+PASS Out of aura
+PASS Cry reach, duration and cooldown
+PASS Cannot throw during taunt
+PASS Shooter closes instead of firing
+PASS Forced melee
+PASS Taunt ends
+PASS Stomp interrupts nearby channels
+PASS Channel excludes shield
+PASS First dance beat
+PASS Eight beats at any tick rate
+PASS Stomp interrupts the dance
+PASS Shield catches a shot outside the owner's body
+PASS Frontal reduction
+PASS Flanking bypasses shield
+PASS Expired barrier allows shot
+PASS Precise click
+PASS Switch focus
+PASS Fog prevents targeting
+PASS Vanguard deals 35 base damage to units
+PASS Vanguard saves Stomp and Axe Dance against invulnerability
+PASS Vanguard retaliates as Dark Side expires

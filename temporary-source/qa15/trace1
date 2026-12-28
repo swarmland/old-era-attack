@@ -1,0 +1,75 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+2400 t0 18/105 bank [652, 16064, 993, 25476] fleet { &"ship": 952, &"dock": (-364.0, 249.0), &"until": 2432.04999999991 } guard [false, false, false, false]
+2520 t0 18/105 bank [400, 17018, 913, 26760] fleet { &"done": true } guard [false, false, false, false]
+2520 t1 17/60 bank [83, 9706, 9633, 26055] fleet { &"ship": 976, &"dock": (367.0, -225.0), &"until": 2496.00000000014 } guard [false, false, false, false]
+2640 t0 15/105 bank [255, 17508, 857, 28128] fleet { &"done": true } guard [false, false, false, false]
+2640 t1 14/60 bank [6, 10090, 9673, 26869] fleet { &"done": true } guard [false, false, false, false]
+2760 t0 20/105 bank [36, 18182, 837, 29521] fleet { &"done": true } guard [false, false, false, false]
+2760 t1 21/105 bank [80, 10426, 10016, 28083] fleet { &"done": true } guard [false, false, false, false]
+2880 t0 22/105 bank [38, 18358, 981, 30461] fleet { &"done": true } guard [false, false, false, false]
+2880 t1 23/105 bank [338, 10546, 10501, 29367] fleet { &"done": true } guard [false, false, false, false]
+3000 t0 21/105 bank [141, 18818, 1109, 31843] fleet { &"done": true } guard [false, false, false, false]
+3000 t1 17/60 bank [404, 10666, 11106, 30500] fleet { &"done": true } guard [false, false, false, false]
+3120 t0 23/120 bank [14, 18938, 1129, 33706] fleet { &"done": true } guard [false, false, false, false]
+3120 t1 21/105 bank [449, 10962, 11234, 31770] fleet { &"done": true } guard [false, false, false, false]
+3240 t0 12/60 bank [22, 19058, 1189, 34699] fleet { &"done": true } guard [false, false, false, false]
+3240 t1 17/60 bank [678, 11186, 11850, 32763] fleet { &"done": true } guard [false, false, false, false]
+3360 t0 14/120 bank [3, 19178, 1209, 36011] fleet { &"done": true } guard [false, false, false, false]
+3360 t1 10/60 bank [449, 11506, 11870, 33549] fleet { &"done": true } guard [false, false, false, false]
+SUMMARY 3423.40000000369 1 [{ "": 36, "Need more gold": 30 }, { "": 56, "Need more gold": 8 }]
+951 { &"team": 0, &"born": 2384, &"first": 941, &"best": 22, &"last": 2537, &"end": 22, &"hp": 9, &"point": (414, -262) }
+955 { &"team": 0, &"born": 2400, &"first": 940, &"best": 848, &"last": 2450, &"end": 848, &"hp": 5, &"point": (-306, 204) }
+964 { &"team": 0, &"born": 2416, &"first": 942, &"best": 503, &"last": 2643, &"end": 503, &"hp": 1, &"point": (-22, 8) }
+971 { &"team": 0, &"born": 2432, &"first": 939, &"best": 876, &"last": 2469, &"end": 876, &"hp": 0, &"point": (-331, 218) }
+973 { &"team": 0, &"born": 2448, &"first": 943, &"best": 896, &"last": 2473, &"end": 896, &"hp": 99, &"point": (-352, 221) }
+975 { &"team": 1, &"born": 2448, &"first": 943, &"best": 24, &"last": 2600, &"end": 24, &"hp": 0, &"point": (-414, 264) }
+980 { &"team": 0, &"born": 2464, &"first": 941, &"best": 913, &"last": 2480, &"end": 913, &"hp": 54, &"point": (-368, 227) }
+983 { &"team": 0, &"born": 2480, &"first": 942, &"best": 725, &"last": 2589, &"end": 725, &"hp": 216, &"point": (-205, 134) }
+990 { &"team": 0, &"born": 2496, &"first": 940, &"best": 748, &"last": 2593, &"end": 748, &"hp": 216, &"point": (-226, 144) }
+991 { &"team": 1, &"born": 2496, &"first": 943, &"best": 785, &"last": 2578, &"end": 785, &"hp": 8, &"point": (281, -122) }
+993 { &"team": 0, &"born": 2512, &"first": 943, &"best": 771, &"last": 2598, &"end": 771, &"hp": 216, &"point": (-244, 160) }
+997 { &"team": 0, &"born": 2528, &"first": 941, &"best": 792, &"last": 2603, &"end": 792, &"hp": 216, &"point": (-261, 171) }
+999 { &"team": 0, &"born": 2544, &"first": 940, &"best": 813, &"last": 2608, &"end": 813, &"hp": 216, &"point": (-277, 187) }
+1000 { &"team": 1, &"born": 2544, &"first": 940, &"best": 828, &"last": 2603, &"end": 828, &"hp": 8, &"point": (314, -152) }
+1001 { &"team": 0, &"born": 2560, &"first": 942, &"best": 838, &"last": 2612, &"end": 838, &"hp": 216, &"point": (-298, 199) }
+1010 { &"team": 0, &"born": 2576, &"first": 943, &"best": 861, &"last": 2617, &"end": 861, &"hp": 216, &"point": (-318, 210) }
+1014 { &"team": 0, &"born": 2592, &"first": 941, &"best": 887, &"last": 2629, &"end": 888, &"hp": 216, &"point": (-347, 214) }
+1021 { &"team": 0, &"born": 2608, &"first": 942, &"best": 906, &"last": 2633, &"end": 906, &"hp": 148, &"point": (-365, 219) }
+1031 { &"team": 0, &"born": 2624, &"first": 943, &"best": 916, &"last": 2638, &"end": 916, &"hp": 12, &"point": (-370, 230) }
+1041 { &"team": 0, &"born": 2640, &"first": 940, &"best": 934, &"last": 2643, &"end": 934, &"hp": 0, &"point": (-389, 235) }
+1045 { &"team": 0, &"born": 2656, &"first": 942, &"best": 233, &"last": 3023, &"end": 233, &"hp": 64, &"point": (230, -97) }
+1047 { &"team": 0, &"born": 2672, &"first": 939, &"best": 233, &"last": 3040, &"end": 233, &"hp": 12, &"point": (239, -87) }
+1049 { &"team": 0, &"born": 2688, &"first": 943, &"best": 508, &"last": 2912, &"end": 508, &"hp": 9, &"point": (-2, 49) }
+1050 { &"team": 1, &"born": 2688, &"first": 940, &"best": 204, &"last": 3072, &"end": 204, &"hp": 28, &"point": (-228, 155) }
+1055 { &"team": 0, &"born": 2704, &"first": 941, &"best": 275, &"last": 3050, &"end": 275, &"hp": 216, &"point": (203, -64) }
+1060 { &"team": 1, &"born": 2736, &"first": 943, &"best": 259, &"last": 3095, &"end": 259, &"hp": 17, &"point": (-176, 139) }
+1074 { &"team": 0, &"born": 2768, &"first": 940, &"best": 821, &"last": 2830, &"end": 821, &"hp": 136, &"point": (-284, 190) }
+1078 { &"team": 0, &"born": 2784, &"first": 942, &"best": 581, &"last": 2979, &"end": 581, &"hp": 27, &"point": (-83, 59) }
+1079 { &"team": 1, &"born": 2784, &"first": 940, &"best": 651, &"last": 2933, &"end": 651, &"hp": 8, &"point": (168, -48) }
+1081 { &"team": 0, &"born": 2800, &"first": 943, &"best": 721, &"last": 2921, &"end": 721, &"hp": 48, &"point": (-198, 138) }
+1090 { &"team": 1, &"born": 2832, &"first": 940, &"best": 698, &"last": 2959, &"end": 698, &"hp": 60, &"point": (215, -61) }
+1091 { &"team": 0, &"born": 2848, &"first": 943, &"best": 779, &"last": 2931, &"end": 779, &"hp": 104, &"point": (-251, 164) }
+1102 { &"team": 1, &"born": 2880, &"first": 943, &"best": 776, &"last": 2970, &"end": 776, &"hp": 7, &"point": (274, -116) }
+1103 { &"team": 0, &"born": 2896, &"first": 942, &"best": 849, &"last": 2944, &"end": 849, &"hp": 48, &"point": (-308, 204) }
+1117 { &"team": 0, &"born": 2912, &"first": 939, &"best": 869, &"last": 2949, &"end": 869, &"hp": 47, &"point": (-327, 212) }
+1119 { &"team": 0, &"born": 2928, &"first": 943, &"best": 890, &"last": 2956, &"end": 890, &"hp": 48, &"point": (-345, 221) }
+1120 { &"team": 1, &"born": 2928, &"first": 940, &"best": 842, &"last": 2979, &"end": 842, &"hp": 58, &"point": (325, -161) }
+1126 { &"team": 0, &"born": 2944, &"first": 941, &"best": 255, &"last": 3300, &"end": 255, &"hp": 100, &"point": (223, -71) }
+1134 { &"team": 0, &"born": 2960, &"first": 942, &"best": 900, &"last": 2982, &"end": 900, &"hp": 47, &"point": (-354, 226) }
+1138 { &"team": 0, &"born": 2976, &"first": 940, &"best": 753, &"last": 3071, &"end": 753, &"hp": 64, &"point": (-228, 150) }
+1140 { &"team": 1, &"born": 2976, &"first": 943, &"best": 583, &"last": 3158, &"end": 583, &"hp": 8, &"point": (119, 7) }
+1142 { &"team": 0, &"born": 2992, &"first": 943, &"best": 325, &"last": 3312, &"end": 325, &"hp": 216, &"point": (155, -45) }
+1152 { &"team": 0, &"born": 3008, &"first": 940, &"best": 334, &"last": 3323, &"end": 334, &"hp": 24, &"point": (144, -43) }
+1158 { &"team": 0, &"born": 3024, &"first": 942, &"best": 608, &"last": 3193, &"end": 608, &"hp": 9, &"point": (-107, 69) }
+1159 { &"team": 1, &"born": 3024, &"first": 940, &"best": 562, &"last": 3216, &"end": 562, &"hp": 74, &"point": (103, 21) }
+1177 { &"team": 1, &"born": 3072, &"first": 941, &"best": 714, &"last": 3190, &"end": 714, &"hp": 60, &"point": (230, -66) }
+1183 { &"team": 1, &"born": 3120, &"first": 943, &"best": 787, &"last": 3201, &"end": 787, &"hp": 164, &"point": (284, -120) }
+1196 { &"team": 1, &"born": 3168, &"first": 942, &"best": 805, &"last": 3240, &"end": 805, &"hp": 112, &"point": (297, -135) }
+1214 { &"team": 1, &"born": 3216, &"first": 940, &"best": 870, &"last": 3252, &"end": 870, &"hp": 60, &"point": (345, -182) }
+1229 { &"team": 1, &"born": 3264, &"first": 943, &"best": 817, &"last": 3330, &"end": 817, &"hp": 46, &"point": (305, -144) }
+1239 { &"team": 1, &"born": 3312, &"first": 940, &"best": 879, &"last": 3344, &"end": 879, &"hp": 46, &"point": (351, -188) }
+1251 { &"team": 0, &"born": 3344, &"first": 941, &"best": 844, &"last": 3398, &"end": 844, &"hp": 104, &"point": (-304, 202) }
+1256 { &"team": 0, &"born": 3360, &"first": 942, &"best": 861, &"last": 3402, &"end": 861, &"hp": 60, &"point": (-318, 209) }

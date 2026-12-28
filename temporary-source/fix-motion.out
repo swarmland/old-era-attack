@@ -1,0 +1,472 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+Old Era Attack solo slot 2
+PASS Unseen cavalry cannot influence visible infantry
+PASS A rider in the next cell leaves room for its tail
+PASS A soldier facing away keeps the line
+PASS Hillside clearance stays within one step
+PASS The stance follows the surface under the displayed feet
+PASS Recoil and spacing clear together without moving the simulation
+PASS Mounted stance and hero clearance share a half-metre budget
+PASS Moving cavalry make room for a visible hero at the flank
+PASS A horse never repels itself
+PASS A following rider leaves room for the saddle ahead during a march
+PASS An open march releases the idle stance
+PASS A close file prevents an idle turn into another rider
+PASS A turning file opens each gap within half a metre of the simulated centre
+PASS Diagonal files maintain shoulder clearance without changing stride
+PASS Diagonal files maintain shoulder clearance without changing stride
+PASS Diagonal files maintain shoulder clearance without changing stride
+PASS Diagonal files maintain shoulder clearance without changing stride
+PASS A line abreast keeps its lateral spacing
+PASS Reserve space for the muzzle at a rock face
+PASS A depleted mine releases the stance
+PASS Summit expiry frees all formation cells
+PASS Each hero has independent foot contacts
+Hero coverage 0.24681731330024 head 0.44480662875705 feet 0.69162394205729
+PASS Default framing gives the hero about a quarter of the view
+PASS Follow framing leaves space for approaching troops and the HUD
+PASS Human hero scale stays near ordinary infantry
+PASS Foot shadows follow the local rig at the ford
+PASS Contact plane follows the local forward slope
+PASS Hero clears the slope after leaving a summit
+PASS Undamaged units and minimal graphics skip hit particles
+PASS Heavy foot contact uses the lower of the two contact heights
+PASS Both glint layers share the existing dust and spark draw
+PASS Heavy mounted hits share the bounded reaction batch
+PASS Impact particles align with world recoil
+PASS Dropping detail trims visible reactions
+PASS Hit particle batch retires in under a second
+PASS Foliage clears the follow camera
+PASS Foliage clears the follow camera
+PASS Resources between hero and camera stay visible at full size
+PASS Remote camera stays at the inspected location after rendering
+PASS Clicking the enemy torso selects its feet
+PASS Canopy and bark share the visible mesh
+PASS copper2 has leaf UVs and bark
+PASS coppice2 has leaf UVs and bark
+PASS Bridge spans the river within the lane
+PASS Island terrain extends beneath city 0
+PASS Island terrain extends beneath city 1
+PASS warrior0 shares corners across all ten articulated meshes
+PASS sun_knight0 shares corners across all ten articulated meshes
+PASS stonewarden0 shares corners across all ten articulated meshes
+PASS reaver0 shares corners across all ten articulated meshes
+PASS wizard0 shares corners across all ten articulated meshes
+PASS archon0 shares corners across all ten articulated meshes
+PASS geomancer0 shares corners across all ten articulated meshes
+PASS stormbinder0 shares corners across all ten articulated meshes
+PASS king0 shares corners across all ten articulated meshes
+PASS king2 shares corners across all ten articulated meshes
+PASS king4 shares corners across all ten articulated meshes
+PASS shooter0 shares corners across all ten articulated meshes
+PASS shooter2 shares corners across all ten articulated meshes
+PASS shooter4 shares corners across all ten articulated meshes
+PASS Character material includes the portrait layer
+PASS wizard0 has the correct face quadrant
+PASS king0 has the correct face quadrant
+PASS shooter0 has the correct face quadrant
+PASS archon0 has the correct face quadrant
+PASS king2 has the correct face quadrant
+PASS shooter2 has the correct face quadrant
+PASS geomancer0 has the correct face quadrant
+PASS king4 has the correct face quadrant
+PASS shooter4 has the correct face quadrant
+PASS stormbinder0 has the correct face quadrant
+PASS wizard1 has the correct face quadrant
+PASS king1 has the correct face quadrant
+PASS shooter1 has the correct face quadrant
+PASS archon1 has the correct face quadrant
+PASS king3 has the correct face quadrant
+PASS shooter3 has the correct face quadrant
+PASS geomancer1 has the correct face quadrant
+PASS king5 has the correct face quadrant
+PASS shooter5 has the correct face quadrant
+PASS stormbinder1 has the correct face quadrant
+PASS king0 has flexible coat panels
+PASS shooter2 has flexible coat panels
+PASS reaver0 has flexible coat panels
+PASS tidecaller2 has flexible coat panels
+PASS Embroidered cape stays attached to torso
+PASS Showcase is hidden in play
+PASS Wizard has four independently posed limbs
+PASS Wizard has both articulated knees
+PASS Robe hem carries stride weights independently of cape wind
+PASS Robe deformation is local to the wizard skeleton
+PASS Recovering leg bends during a stride
+PASS Legs alternate while moving
+PASS Arm counters the leg on its side
+PASS Footfalls create ripples in the river
+PASS Stopping settles the gait and clears the wake
+PASS Casting winds up before release
+PASS Casting turns the torso
+PASS Recall snaps to land without trailing steps
+PASS Horse legs trot in diagonal pairs
+PASS Rider leans with the trot
+PASS Mounted fall starts at the animated pose
+PASS A confirmed mounted fall gets one contact burst
+PASS Contact glints composite after the spell plume
+PASS Mounted defeat retains the initial contact flash
+PASS Local defeated rider is not recreated beneath the fall
+PASS Confirmed falls retain the visible troop team
+PASS A visible fall retains the last displayed mounted health
+PASS The rear pivots around planted hind feet
+PASS The front pair lifts clear before the roll
+PASS The final health interval follows the rendered fall clock
+PASS Rider shifts out of the saddle before the mount starts to roll
+PASS The rider travels with the saddle before separating
+Rider fall min joint 0.05399999767542 max hip step 0.09482997655869
+PASS Rider boot joints stay above the local floor throughout the fall
+PASS Rider moves continuously during the descent
+PASS The landing clears the contact flash
+PASS Mount settles on its side
+PASS Rider lands separately on the ground
+PASS Defeated mount remains above the ground after landing
+PASS Rider and horse have independent contact shadows
+PASS Infantry steer clear of a fallen mount within a bounded step
+PASS A sidestep never changes the next stride origin
+PASS Clearing the formation releases the sidestep
+PASS Fallen mount and rider retire together
+PASS Infantry recoil through the spine before settling
+PASS Infantry reach out during the first weight transfer
+PASS Sampling the same fall twice does not accumulate arm rotation
+Infantry fall min joint 0.04499999433756 max hip step 0.03672748431563
+PASS Infantry boot joints stay above the local floor throughout the fall
+PASS Infantry moves continuously during the descent
+PASS Fallen infantry remain through the nearby aftermath
+PASS A settled soldier receives a prone contact
+PASS Infantry leave within the bounded aftermath interval
+PASS Contact peaks with the transient of the clash cue
+PASS Brief pose hold keeps the impact readable
+PASS Contact hold fits inside the original cycle
+PASS Only visible disruptive spells trigger a glance
+PASS Side contact bends the body away
+PASS Area impacts push away from a visible center
+PASS Hidden origin produces a centered flinch
+PASS Health bar remembers the exact lost interval
+PASS Healing never shows a negative damage segment
+PASS Stopping transfers the running weight
+PASS The health trail clears after recovery
+PASS Braking settles at rest
+PASS New hit readout excludes losses from earlier strikes
+PASS Minor damage stays below the stagger threshold
+PASS Large health loss has a stronger reaction
+PASS A heavy reaction resists a new turn during the weight transfer
+PASS Turning infantry catch their weight away from the impact in world space
+PASS A heavy hit sinks the hips into the support knee
+PASS Heavy landings hold the facing through the impact
+PASS Stumble follows the world impulse through a turn
+PASS Motion interpolation starts from the undisturbed root
+PASS Steering and body height recover after the catch
+PASS Recovered infantry resume their normal tracking rate
+PASS Recovery leaves the standing pose and root unchanged
+PASS An interrupted sidestep starts at the live hip position
+PASS An interrupted step tips the body back over the heel
+PASS Mage lifts into a sustained cast
+PASS Canceled spells settle without an attack
+PASS Completed spells release from the hold
+PASS Warrior braces behind a raised shield
+PASS Warrior releases the brace after guard expires
+PASS Spin begins at current facing
+PASS Both grips stay in contact through extension and recovery
+PASS Warrior pivots on both feet during the spin
+PASS Ordinary equipment returns on the final beat
+PASS Loading an existing kingdom skips earlier captures
+PASS King salutes a newly secured site
+PASS King settles in place without repeating the salute
+PASS Bystander raises the free arm at a nearby blast
+PASS Startle leaves planted feet alone
+PASS The head turns towards the visible blast as the arm lowers
+PASS Looking back leaves no residual turn
+PASS Distant blasts leave bystanders undisturbed
+PASS soldier ducks without simulated damage
+PASS soldier keeps boot position and tilt during a nearby blast
+PASS soldier releases the crouch without drift
+PASS soldier keeps the animated knee plane when the running reflex starts
+PASS soldier retains both ankle tracks through a running crouch
+PASS archer ducks without simulated damage
+PASS archer keeps boot position and tilt during a nearby blast
+PASS archer releases the crouch without drift
+PASS archer keeps the animated knee plane when the running reflex starts
+PASS archer retains both ankle tracks through a running crouch
+PASS Builder works with a mallet while on site
+PASS Working builder plants both boots in the contact batch
+PASS A visible mallet sheds chips at contact
+PASS Chips originate at the moving mallet head
+PASS Simultaneous builders respect the chip budget
+PASS Delivery replaces building with a load-bearing gait
+PASS soldier retains stride timing while batched
+PASS soldier retains ground contact during batching
+PASS soldier preserves attack timing across detail changes
+PASS soldier feet match after a distant march
+BOOT soldier -0.0154017591849 0.11303032189608 planted 54 one contact 60
+PASS soldier keeps a short flight with no deep penetration
+PASS soldier has one planted boot through most of the stride
+PASS soldier casting a single foot shadow follows alternating support
+PASS soldier boot shadows leave room for body contacts
+SLOPE soldier 480 boots -0.0207052230835 to 0.03606074482952
+PASS soldier boots stay within five centimetres of the summit
+PASS soldier retains two foot contacts and the held pose on a cross slope
+PASS soldier heel and outer toe stay supported on narrow rock edges
+PASS soldier breathing reuses both planted legs and contact shadows
+PASS soldier toe roll invalidates cached ankle support
+PASS soldier a quality change resamples the visible ledges
+PASS soldier a changed lower pose resamples both boots
+PASS soldier releases the contact positions before the next pose
+SLOPE soldier 480 boots -0.02439093589783 to 0.03928685188293
+PASS soldier boots stay within five centimetres of the summit
+PASS soldier retains two foot contacts and the held pose on a cross slope
+PASS soldier heel and outer toe stay supported on narrow rock edges
+PASS soldier breathing reuses both planted legs and contact shadows
+PASS soldier toe roll invalidates cached ankle support
+PASS soldier a quality change resamples the visible ledges
+PASS soldier a changed lower pose resamples both boots
+PASS soldier releases the contact positions before the next pose
+soldier crest stride mean 0.0042197136509 peak 0.02288627624512
+PASS soldier keeps the supporting boot on the crest throughout a walking stride
+PASS cavalry retains stride timing while batched
+PASS cavalry retains ground contact during batching
+PASS cavalry preserves attack timing across detail changes
+PASS cavalry feet match after a distant march
+PASS Rider and mount stay on the same beat
+PASS Heavy hit lifts the forequarters around grounded rear hooves
+PASS Mount settles after impact without a permanent tilt
+PASS Each lower leg adjusts separately to the rock surface
+PASS Terrain adjustments clear before the next stride
+PASS Four stationary hooves share the body contact batch
+PASS Detailed hoof contacts reserve room for infantry
+PASS Foot contacts reset with the visible formation
+PASS Look direction is absolute on repeat sampling
+PASS Hoof shadow origins follow the four animated sole outlines
+Hoof edge spread 540 median 0.00993285097954 p90 0.01795887947083
+PASS Median hoof edge spread on bare grades stays under 11 mm
+Hoof sole range -0.04017603397369 to 0.02982765436172, buried beyond 5 cm 0 / 960
+PASS No stationary shoe floats over 5 cm above the summit
+PASS All four hooves avoid deep penetration and the median sinks under 2 cm
+PASS Stationary hooves stay within 5 cm of the stone and earth surface
+PASS Look direction is absolute on repeat sampling
+PASS Hoof shadow origins follow the four animated sole outlines
+Hoof edge spread 565 median 0.00997268747672 p90 0.02194356918335
+PASS Median hoof edge spread on bare grades stays under 11 mm
+Hoof sole range -0.02985310554504 to 0.02320393919945, buried beyond 5 cm 0 / 960
+PASS No stationary shoe floats over 5 cm above the summit
+PASS All four hooves avoid deep penetration and the median sinks under 2 cm
+PASS Stationary hooves stay within 5 cm of the stone and earth surface
+PASS Look direction is absolute on repeat sampling
+PASS Hoof shadow origins follow the four animated sole outlines
+Hoof edge spread 546 median 0.00984685542397 p90 0.015291929245
+PASS Median hoof edge spread on bare grades stays under 11 mm
+Hoof sole range -0.03008329868317 to 0.02692055702209, buried beyond 5 cm 0 / 960
+PASS No stationary shoe floats over 5 cm above the summit
+PASS All four hooves avoid deep penetration and the median sinks under 2 cm
+PASS Stationary hooves stay within 5 cm of the stone and earth surface
+PASS Idle mounts look in different directions
+PASS Resting mounts stagger their forefeet
+PASS Resting stance yields to the moving stride
+PASS Mounted attack starts at the current guard on grade -0.5
+PASS Attack cue preserves the horse head pose on grade -0.5
+PASS Both grips clear the mount centreline at contact on grade -0.5
+PASS Mounted sword follows through at the clash cue on grade -0.5
+PASS Mounted recovery restores both grips on grade -0.5
+PASS Mounted attack starts at the current guard on grade 0.0
+PASS Attack cue preserves the horse head pose on grade 0.0
+PASS Both grips clear the mount centreline at contact on grade 0.0
+PASS Mounted sword follows through at the clash cue on grade 0.0
+PASS Mounted recovery restores both grips on grade 0.0
+PASS Mounted attack starts at the current guard on grade 0.5
+PASS Attack cue preserves the horse head pose on grade 0.5
+PASS Both grips clear the mount centreline at contact on grade 0.5
+PASS Mounted sword follows through at the clash cue on grade 0.5
+PASS Mounted recovery restores both grips on grade 0.5
+PASS A mounted reversal stays bounded and settles at 30 Hz
+PASS A mounted reversal stays bounded and settles at 60 Hz
+PASS A mounted reversal stays bounded and settles at 120 Hz
+PASS A mount takes the short turn across the yaw seam
+Rider over 15 grades, head pitch 0.08754275739193 roll 0.12911561131477 body lean 0.08240778744221 seat drift 0.00000025059501
+PASS The mounted rider keeps the horizon in view on cross slopes
+PASS The spine balances over a planted seat
+PASS Mounted shoulders stay within ten degrees of vertical across grades
+PASS A facing horse leaves space for a nearby hero
+PASS A hero behind the mount does not push it backwards
+PASS Resting bearings vary and reproduce by identity
+PASS An attack releases the idle bearing
+PASS Idle horses angle either side of the formation bearing
+PASS Resting mount turns into cross slope -1.0
+PASS Resting mount turns into cross slope 1.0
+PASS An attack releases the slope turn
+PASS Movement releases the slope turn
+PASS Marching infantry follow the order bearing exactly
+PASS Moving horses follow the order bearing exactly
+PASS Loaded joint flexes in its anatomical direction true
+PASS Leg flexion preserves shoe angle and absorbs the lift true
+PASS Loaded joint flexes in its anatomical direction false
+PASS Leg flexion preserves shoe angle and absorbs the lift false
+PASS All four hooves reach the ledge at (-0.677361, 1.69154, 6.786279)
+PASS Head motion keeps the stationary footholds without new terrain queries
+PASS Replacing the summit invalidates the resting pose
+PASS All four hooves reach the ledge at (-3.44016, 3.841251, 2.016188)
+PASS Head motion keeps the stationary footholds without new terrain queries
+PASS Replacing the summit invalidates the resting pose
+PASS All four hooves reach the ledge at (-5.104576, 2.056099, 3.833853)
+PASS Head motion keeps the stationary footholds without new terrain queries
+PASS Replacing the summit invalidates the resting pose
+PASS All four hooves reach the ledge at (-4.877312, 1.019504, 6.190829)
+PASS Head motion keeps the stationary footholds without new terrain queries
+PASS Replacing the summit invalidates the resting pose
+PASS A trotting horse samples the terrain again
+PASS Horse waits for sword contact before lifting its forelegs
+PASS Horse transfers weight onto its rear legs after sword contact
+PASS Raised forelegs leave no dark contact patch
+PASS Distant mount retains the stagger past the hit flash
+PASS Switching to full detail keeps a rearing mount raised
+PASS Switching back after recovery cannot replay the hit
+PASS archer retains stride timing while batched
+PASS archer retains ground contact during batching
+PASS archer preserves attack timing across detail changes
+PASS archer feet match after a distant march
+BOOT archer -0.01341785676777 0.09979052841663 planted 57 one contact 61
+PASS archer keeps a short flight with no deep penetration
+PASS archer has one planted boot through most of the stride
+PASS archer casting a single foot shadow follows alternating support
+PASS archer boot shadows leave room for body contacts
+SLOPE archer 480 boots -0.01610362529755 to 0.02051044414275
+PASS archer boots stay within five centimetres of the summit
+PASS archer retains two foot contacts and the held pose on a cross slope
+PASS archer heel and outer toe stay supported on narrow rock edges
+PASS archer breathing reuses both planted legs and contact shadows
+PASS archer toe roll invalidates cached ankle support
+PASS archer a quality change resamples the visible ledges
+PASS archer a changed lower pose resamples both boots
+PASS archer releases the contact positions before the next pose
+SLOPE archer 480 boots -0.02394413948059 to 0.02345132827759
+PASS archer boots stay within five centimetres of the summit
+PASS archer retains two foot contacts and the held pose on a cross slope
+PASS archer heel and outer toe stay supported on narrow rock edges
+PASS archer breathing reuses both planted legs and contact shadows
+PASS archer toe roll invalidates cached ankle support
+PASS archer a quality change resamples the visible ledges
+PASS archer a changed lower pose resamples both boots
+PASS archer releases the contact positions before the next pose
+archer crest stride mean 0.00477037877272 peak 0.02389287948608
+PASS archer keeps the supporting boot on the crest throughout a walking stride
+PASS Hidden troops leave no contact patches
+PASS Crouching keeps both feet level at their rest height
+PASS No airborne footfall
+PASS Both hands follow the same firing motion
+PASS Touchdown generates a footfall
+PASS Knees compress on landing
+PASS Landing and recoil settle at rest
+PASS Foot plants ahead and trails behind during (1.0, 0.0, 0.0)
+PASS Recovering foot clears the floor during (1.0, 0.0, 0.0)
+PASS Foot plants ahead and trails behind during (0.0, 0.0, -1.0)
+PASS Recovering foot clears the floor during (0.0, 0.0, -1.0)
+PASS Foot plants ahead and trails behind during (-1.0, 0.0, 0.0)
+PASS Recovering foot clears the floor during (-1.0, 0.0, 0.0)
+PASS Terrain height corrections do not trigger steps
+PASS Revival clears an interrupted jump without a phantom footfall
+PASS Half a metre of clearance to every bridge fixture
+Old Era Attack solo slot 1
+PASS Friendly cloak clears the reticle at the recorded distance
+PASS Turning the mouse restores the off-axis ally
+PASS First person eases into zoom
+PASS Field of view returns to the unzoomed lens
+PASS Small elevation changes settle below the step limit
+PASS Large elevation changes reset camera damping
+PASS First-person contacts belong to the local runner
+PASS Moving parts the grass along the recent path
+PASS Hand sway follows the hidden body's stride
+PASS Eagle view clears the hero trail
+PASS Eagle view picks up mid-step
+PASS Pushing against a wall settles the hands
+PASS Teleport emits no contact
+PASS Jumping over a stride emits no contact
+PASS Landing contact and hand compression share a frame
+PASS Opponent is visible before the fall
+PASS Visible enemy death retains the interrupted pose
+PASS Visible unmounted falls keep the contact flash
+PASS Fallen ally stays in the rescue system
+PASS The flash clears before the unmounted landing
+PASS Body rotates through an intermediate pose
+PASS Enemy visuals retire within the budget
+PASS Settled body rests on the ground
+PASS First-person carrier has no obstructing body
+PASS Discarded items do not float around a carrier
+PASS Revival restores the standing rig and equipment
+PASS Losing sight creates no contact effects
+PASS Losing sight of an enemy does not announce a death
+Old Era Attack solo slot 2
+PASS Turning into a march keeps the first hoof arc under 20 cm per frame at 60 Hz
+PASS cavalry tracks summit change on first frame, raised false
+PASS soldier tracks summit change on first frame, raised false
+PASS wizard tracks summit change on first frame, raised false
+PASS cavalry tracks summit change on first frame, raised true
+PASS soldier tracks summit change on first frame, raised true
+PASS wizard tracks summit change on first frame, raised true
+PASS cavalry tracks summit change on first frame, raised false
+PASS soldier tracks summit change on first frame, raised false
+PASS wizard tracks summit change on first frame, raised false
+Old Era Attack solo slot 1
+PASS Melee damage precedes the physical response
+PASS No projectile or early sparks during windup
+PASS Spark releases from the animated shield boss
+PASS Sword reaches the shield on contact
+PASS Blade tip stays in the shield bounds on approach and in guard
+PASS Sparks appear on contact
+PASS Defender yields after contact
+PASS Duel recovers cleanly
+PASS Melee damage precedes the physical response
+PASS No projectile or early sparks during windup
+PASS Spark releases from the animated shield boss
+PASS Sword reaches the shield on contact
+PASS Blade tip stays in the shield bounds on approach and in guard
+PASS Sparks appear on contact
+PASS Defender yields after contact
+PASS Duel recovers cleanly
+PASS Close arrows retain their projectile and immediate reaction
+Old Era Attack solo slot 1
+PASS Melee damage precedes the physical response
+PASS No projectile or early sparks during windup
+PASS Spark releases from the animated shield boss
+PASS Sword reaches the shield on contact
+PASS Blade tip stays in the shield bounds on approach and in guard
+PASS Sparks appear on contact
+PASS Defender yields after contact
+PASS Duel recovers cleanly
+PASS Melee damage precedes the physical response
+PASS No projectile or early sparks during windup
+PASS Spark releases from the animated shield boss
+PASS Sword reaches the shield on contact
+PASS Blade tip stays in the shield bounds on approach and in guard
+PASS Sparks appear on contact
+PASS Defender yields after contact
+PASS Duel recovers cleanly
+PASS Close arrows retain their projectile and immediate reaction
+Old Era Attack solo slot 1
+PASS Melee damage precedes the physical response
+PASS No projectile or early sparks during windup
+PASS Spark releases from the animated shield boss
+PASS Sword reaches the shield on contact
+PASS Blade tip stays in the shield bounds on approach and in guard
+PASS Sparks appear on contact
+PASS Defender yields after contact
+PASS Duel recovers cleanly
+PASS Melee damage precedes the physical response
+PASS No projectile or early sparks during windup
+PASS Spark releases from the animated shield boss
+PASS Sword reaches the shield on contact
+PASS Blade tip stays in the shield bounds on approach and in guard
+PASS Sparks appear on contact
+PASS Defender yields after contact
+PASS Duel recovers cleanly
+PASS Close arrows retain their projectile and immediate reaction
+Old Era Attack solo slot 0
+PASS Ridge camera frames helmets, boots and hooves (1.0, -4.0) frame 12
+PASS Ridge camera frames helmets, boots and hooves (1.0, -4.0) frame 50
+PASS Ridge camera frames helmets, boots and hooves (-3.0, 1.5) frame 12
+PASS Ridge camera frames helmets, boots and hooves (-3.0, 1.5) frame 50
+PASS Ridge camera frames helmets, boots and hooves (0.0, 0.0) frame 12
+PASS Ridge camera frames helmets, boots and hooves (0.0, 0.0) frame 50
+PASS Ridge camera frames helmets, boots and hooves (0.0, -7.0) frame 12
+PASS Ridge camera frames helmets, boots and hooves (0.0, -7.0) frame 50

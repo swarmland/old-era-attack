@@ -1,0 +1,54 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS Head socket hit for role 0 variant 0
+PASS Torso hit for role 0 variant 0
+PASS Head socket hit for role 0 variant 1
+PASS Torso hit for role 0 variant 1
+PASS Head socket hit for role 0 variant 2
+PASS Torso hit for role 0 variant 2
+PASS Head socket hit for role 0 variant 3
+PASS Torso hit for role 0 variant 3
+PASS Head socket hit for role 1 variant 0
+PASS Torso hit for role 1 variant 0
+PASS Head socket hit for role 1 variant 1
+PASS Torso hit for role 1 variant 1
+PASS Head socket hit for role 1 variant 2
+PASS Torso hit for role 1 variant 2
+PASS Head socket hit for role 2 variant 0
+PASS Torso hit for role 2 variant 0
+PASS Head socket hit for role 2 variant 1
+PASS Torso hit for role 2 variant 1
+PASS Head socket hit for role 2 variant 2
+PASS Torso hit for role 2 variant 2
+PASS Head socket hit for role 2 variant 3
+PASS Torso hit for role 2 variant 3
+PASS Crouching shifts critical zone
+PASS Airborne critical zone follows jump
+PASS Standing-height shot passes above prone model
+PASS Prone weak spot is low and forward
+PASS Locked slot cannot be selected or bought on credit
+PASS Owned weapon cannot be bought twice
+PASS Three upgrades affect only the purchased weapon
+PASS Swiftness applies on top of gear weight
+PASS Pistol moves faster than machine gun
+PASS A short click during draw fires once at readiness
+PASS Partial reload consumes only remaining reserve
+PASS Empty reserves cannot create bullets
+PASS Base refill rejected in field
+PASS Free sidearm supply
+PASS Paid supply never double charges
+PASS A neutral chest has a cooldown
+PASS Chest is reusable after cooldown
+PASS Death preserves purchases without restocking bombs
+PASS Distant prone opponent is absent from enemy stream
+PASS Proximity reveals prone opponent
+PASS Lob and overhand arc have different ranges
+PASS Thrown orb 3 spends one charge and waits for fuse
+PASS Stun lands after fuse
+PASS Thrown orb 2 spends one charge and waits for fuse
+PASS Explosive damage resolves after fuse
+PASS Thrown orb 6 spends one charge and waits for fuse
+PASS Cloud masks opponents in network and local views
+PASS Smoke fades and restores sight
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)

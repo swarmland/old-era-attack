@@ -1,0 +1,1051 @@
+import json
+import os
+import random
+from math import atan2, ceil, copysign, cos, hypot, pi, sin, sqrt, tau
+
+import bpy
+from mathutils import Euler, Vector
+
+random.seed(12)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+root=os.path.dirname(os.path.realpath(__file__))
+kit={}
+stone='e5cc9f'; trim='fff0c6'; dark='30344b'; wood='864734'; gold='ffb733'; team='team'; steel='8ea5b6'
+def part(c,x,y,z,r,h,t=None,n=8,d=None,rot=(0,0,0)):
+    t=r if t is None else t
+    base=len(v)
+    for a,b in [(r,0),(t,h)]:
+        for i in range(n):
+            ang=(i+.5)*tau/n
+            p=Vector((a*cos(ang),b,a*sin(ang)*(d/r if d else 1)))
+            p.rotate(Euler(rot))
+            v.append(tuple(round(q,4) for q in p+Vector((x,y,z))))
+    for i in range(n):
+        j=(i+1)%n
+        face(c,[base+i,base+n+i,base+n+j,base+j])
+    face(c,list(range(base,base+n)))
+    face(c,list(reversed(range(base+n,base+2*n))))
+def face(c,ids):
+    f.append(ids); cols.append(c)
+def box(c,x,y,z,w,h,d,rot=(0,0,0)):
+    part(c,x,y,z,w/sqrt(2),h,n=4,d=d/sqrt(2),rot=rot)
+navy='1e2a40'; brass='bc743a'; leather='623a31'; ivory='ffe6a4'; slate='46526a'
+def orb(c,x,y,z,r,h,d=None,n=8):
+    d=d or r
+    loft(c,[(x,y+h*sin(a),z,max(.03,cos(a))*r,max(.03,cos(a))*d) for a in [-pi/2,-.91,-.47,0,.47,.91,pi/2]],n)
+def flag(x,y,z):
+    part(brass,x,y,z,.055,1.93)
+    part(gold,x,y+1.88,z,.14,.42,.016)
+    for i in range(12):
+        a=i/12
+        for c,b,h in [(team,0,.87),(gold,0,.055),(gold,.87,.055)]:
+            box(c,x+.08+i*.15,y+.83+b-.15*sin(a*5)-.24*a,.15*sin(a*6)+z,.16,h,.048)
+    box(gold,x+.65,y+.9,z+.20,.36,.36,.065,(0,0,.785))
+def spire(x,y,z,r):
+    # Stagger tapered shingles on a swept roof. Each lower lip overhangs
+    # the next course and casts a narrow shadow.
+    seeded=random.Random(492)
+    rows=round(10*r**.65)
+    def radius(t): return r*(.083+1.35*(1.-t)**1.29)
+    for j in range(rows):
+        t=j/rows
+        r0=radius(t)
+        r1=radius((j+1)/rows)
+        y0=y+2.28*r*t
+        y1=y+2.28*r*(j+1)/rows
+        count=max(8,int(tau*r0/.275))
+        angle=tau/count
+        for i in range(count):
+            a=angle*(i+.48*(j%2))
+            edge=y0+seeded.uniform(-.012,.012)
+            tint=seeded.choice(['304654','3b5261','425866','344959','3c5463'])
+            idx=len(v)
+            for rad,height in [(r0-.004,edge-.03),(r0+.052,edge),(r1+.009,y1)]:
+                for b in (a,a+angle):
+                    v.append((round(x+rad*sin(b),4),round(height,4),round(z+rad*cos(b),4)))
+            face('182d39',[idx,idx+1,idx+3,idx+2])
+            face(tint,[idx+2,idx+3,idx+5,idx+4])
+    part(brass,x,y-.06,z,r*1.465,.08,r*1.434,24)
+    part(navy,x,y-.145,z,r*1.40,.085,r*1.457,24)
+    part(gold,x,y+2.25*r,z,.132*r,.075,.111*r,14)
+    part(brass,x,y+2.28*r,z,.112*r,.48*r,.013,12)
+    orb(gold,x,y+2.58*r,z,.071*r,.071*r)
+
+def pennant(x,y,z,angle,length,width):
+    base=len(v)
+    for j in range(12):
+        for u in [-1,-.86,-.77,-.51,0,.51,.77,.86,1]:
+            off=.033*cos(u*8+j*.39)+.076*sin(j*.47)*j/11
+            X=width*u
+            height=y-j*length/11-.18*(1-abs(u))*(j/11)**5
+            v.append((round(x+X*cos(angle)+off*sin(angle),4),round(height,4),round(z-X*sin(angle)+off*cos(angle),4)))
+        if j:
+            for i in range(8):
+                idx=base+(j-1)*9+i
+                c=gold if i in [1,6] or j==10 or (i in [3,4] and j in [3,4]) else team
+                face(c,[idx,idx+9,idx+10,idx+1])
+    box(brass,x,y,z,width*2.62,.065,.085,(0,angle,0))
+
+def tower(x,z,r,h):
+    part('a99385',x,0,z,r*1.13,h,r,12)
+    for j in range(8):
+        part(random.choice(['c3afa0','d2c2ac','dfcbb2']),x,h*j/8+.018,z,r*1.02,h/8-.025,n=12)
+    for y,s,a,c in [(0,1.25,.34,slate),(.34,1.19,.17,stone),(.55,1.11,.1,brass),(h*.47,1.08,.13,trim),(h-.65,1.1,.16,steel),(h-.26,1.22,.25,stone),(h,1.26,.1,brass)]:
+        part(c,x,y,z,r*s,a,n=12)
+    for i in range(12):
+        b=i*pi/6
+        def trim_at(c,y,dist,w,l,d,b=b):
+            box(c,x+dist*r*sin(b),y,z+dist*r*cos(b),w,l,d,(0,b,0))
+        trim_at('ab9689',h-.58,1.04,.21,.35,.18)
+        if i%2:
+            trim_at(stone,.16,1.019,.21*r,h-.54,.19)
+            trim_at('ab9689',.16,1.115,.32*r,h*.31,.28)
+            trim_at(trim,h*.31+.16,1.117,.35*r,.109,.31)
+            trim_at(stone,h-.68,1.087,.32*r,.36,.29)
+            if i in (1,5,9):
+                pennant(x+1.18*r*sin(b),h-.58,z+1.18*r*cos(b),b,h*.47,.224*r)
+            continue
+        for y,l in [(h*.23,h*.18),(h*.57,h*.23)]:
+            trim_at(trim,y-.06,.993,.32*r,l+.15,.075)
+            trim_at(navy,y,1.018,.245*r,l,.09)
+            trim_at('ffbb56',y+.07,1.05,.16*r,l-.14,.043)
+            trim_at(slate,y-.04,1.037,.39*r,.1,.13)
+            trim_at(slate,y+.03,1.079,.026*r,l-.061,.037)
+            for t in (.32,.66): trim_at(brass,y+l*t,1.073,.19*r,.03,.038)
+            for side in (-1,1):
+                box(trim,x+1.021*r*sin(b)+side*.086*r*cos(b),y+l-.018,z+1.021*r*cos(b)-side*.086*r*sin(b),.089*r,.237*r,.126,(0,b,-side*.43))
+    spire(x,h+.23,z,r)
+
+def loft(color,profile,n=20,folds=0):
+    # Continuous rings avoid the hidden caps and hard breaks of stacked cones.
+    base=len(v)
+    for j,(x,y,z,r,d) in enumerate(profile):
+        for i in range(n):
+            a=tau*(i+.5)/n
+            w=1.+folds*(sin(9*a+1.2*y)+.48*sin(14*a-y))
+            v.append((round(x+r*w*cos(a),4),round(y,4),round(z+d*w*sin(a),4)))
+        if j:
+            s=base+(j-1)*n
+            for i in range(n):
+                l=(i+1)%n
+                face(color if isinstance(color,str) else color[j-1],[s+i,s+n+i,s+n+l,s+l])
+    face(color if isinstance(color,str) else color[0],list(range(base,base+n)))
+    face(color if isinstance(color,str) else color[-1],list(reversed(range(len(v)-n,len(v)))))
+
+def mantle(x,y,z,hero,mage):
+    start=len(f)
+    sections=32 if hero else 12
+    rows=[0,.024,.05,.083,.102,.17,.29,.44,.61,.76,.88,.96,1.] if hero else [0,.04,.54,1.]
+    for j,t in enumerate(rows):
+        for i in range(sections+1):
+            u=i/sections*2-1
+            hem=(.085 if mage else .22)+.095*u*u+.029*cos(u*13)+.044*sin(u*5)
+            width=.65-.32*t+.12*t**6-.17*t**17
+            fold=(.047*sin(5*pi*u+t)+.024*cos(9*pi*u-.6*t))*(1.-.55*t)
+            depth=.318+.37*(1-t)**1.6-.264*u*u+fold+.031*sin(t*pi)+.042*sin(3*u+8*t)
+            h=hem+(1.247-hem)*t
+            v.append((round(x+width*u,4),round(y+h,4),round(z-depth,4)))
+            if not i or not j: continue
+            a=len(v)-1
+            c=team if not mage or abs(u)>.76 else "30404a"
+            if j==1 or (hero and (j==4 or i in (1,sections))): c=brass
+            elif hero and (j==2 or i in (2,sections-1)): c=navy
+            elif hero and j==3 and i%2==1: c=gold
+            face(c,[a-sections-2,a-1,a,a-sections-1])
+    if hero: joints.update({i:3 for i in range(start,len(f))})
+
+def garments(x,y,z,mage,hero):
+    if mage:
+        profile=[(.054,.54),(.079,.535),(.126,.516),(.143,.51),(.325,.458),(.51,.388),(.705,.345),(.834,.314)]
+        loft([brass,navy,gold,team,team,team,team],[(x,y+h,z,r,r*.85) for h,r in profile],48,.069)
+    else:
+        loft([brass,team,team],[(x,y+h,z,r,r*.79) for h,r in [(.421,.39),(.45,.397),(.62,.34),(.746,.30)]],24 if hero else 12,.035)
+    loft([slate,navy,slate,slate,slate],[(x,y+h,z+offset,r,d) for h,r,d,offset in [
+        (.602,.311,.23,0),(.76,.29,.225,0),(.866,.31,.25,.015),(1.02,.378,.278,.022),(1.128,.394,.24,.01),(1.24,.226,.19,0)]],20 if hero else 10)
+    for i in range(3):
+        part(team if mage else '576473',x,y+.812+i*.057,z+.018,.325+.022*i,.049,.311+i*.021,14,.256+i*.017)
+    part(leather,x,y+.683,z,.34,.124,.326,16,.282)
+    for h in [.685,.785]: part(brass,x,y+h,z,.345,.015,.341,16,.287)
+    box(gold,x,y+.688,z+.289,.155,.108,.029)
+    box(leather,x,y+.704,z+.305,.103,.074,.016)
+    if hero:
+        for i in [-1,1]:
+            for j in range(3):
+                a=i*(.47+j*.27)
+                orb(brass,x+.34*sin(a),y+.745,z+.285*cos(a),.022,.019,n=5)
+        box(leather,x-.296,y+.594,z+.134,.136,.193,.124,rot=(0,-.42,0))
+    mantle(x,y,z,hero,mage)
+    loft([navy,team,team,brass,team],[(x,y+h,z,d,d*.89) for h,d in [(1.10,.393),(1.125,.426),(1.199,.36),(1.216,.319),(1.23,.313),(1.26,.26)]],24 if hero else 12,.037)
+
+def cowl(x,y,z):
+    # Open horseshoe sections wrap the head. The front edge projects
+    # over the brow, returning to the collar on each side of the jaw.
+    profile=[
+        (1.126,.46,.368,.035,.40),(1.173,.448,.39,.025,.47),
+        (1.234,.393,.353,.028,.61),(1.327,.331,.347,.015,.73),
+        (1.411,.323,.346,.002,.83),(1.521,.318,.361,.018,.86),
+        (1.604,.307,.371,.03,.72),(1.66,.293,.387,.045,.51),
+        (1.702,.268,.391,.058,.21),(1.731,.247,.37,.053,0),
+        (1.776,.201,.295,.018,0),(1.819,.128,.194,-.03,0),
+        (1.843,.042,.077,-.066,0),(1.85,.002,.002,-.085,0)]
+    n=40
+    for j,(h,r,d,offset,gap) in enumerate(profile):
+        for i in range(n+1):
+            a=gap+(tau-2*gap)*i/n
+            creases=.025*sin(a*7+h*9)+.014*cos(a*11-h*4)
+            fade=1.-max(0.,(h-1.38)/.47)
+            radius=r+creases*fade
+            depth=d+(.018*sin(a*9+h*14)-.066*cos(a))*fade
+            lip=(.03 if i in (1,n-1) and gap else 0)
+            v.append(tuple(round(q,4) for q in (x+(radius+lip)*sin(a),y+h+.018*fade*sin(3*a),z+offset+(depth+lip)*cos(a))))
+            if i and j:
+                q=len(v)-1
+                c='30404a'
+                if gap or j==9:
+                    if i in (1,n): c=brass
+                    if i in (2,n-1): c=navy
+                face(c,[q-n-2,q-1,q,q-n-1])
+    # Bias-cut, overlapping wool wraps. Lower the front between the clasps.
+    for layer in range(3):
+        n=52
+        for j in range(6):
+            t=j/5
+            for i in range(n):
+                a=tau*i/n
+                h=1.013+layer*.081+.137*t-.136*max(0,cos(a))+.049*sin(a+layer*1.9)+.02*sin(a*3)
+                w=.522-.056*layer-.059*t+.039*sin(t*pi)+.013*sin(a*9+layer)
+                v.append((round(x+sin(a)*w,4),round(y+h,4),round(z+cos(a)*w*.834,4)))
+            if j:
+                for i in range(n):
+                    q=len(v)-n+i
+                    k=len(v)-n+(i+1)%n
+                    face(brass if j==1 and layer==0 else ['30404a','474441','393c3d'][layer],[q-n,k-n,k,q])
+    for s in [-1,1]:
+        orb(brass,s*.374,1.106,.245,.054,.061,.032)
+        orb('25474c',s*.374,1.106,.267,.037,.043,.026)
+
+def portrait(x,y,z,role,race,hero):
+    # Helmeted guards, uncovered faces for the court and travelling mages.
+    c=brass if hero else slate
+    if role not in ('king','wizard','villager'):
+        loft([navy,slate,'15202a','10151b',c,'576473',slate,steel],[(x,y+h,z+o,r,d) for h,r,d,o in [
+          (1.196,.192,.192,0),(1.255,.242,.234,.009),(1.366,.248,.261,.017),
+          (1.419,.249,.268,.006),(1.484,.26,.265,0),(1.507,.277,.281,0),
+          (1.574,.268,.272,-.015),(1.684,.214,.226,-.016),(1.75,.092,.104,-.026)]],18 if hero else 12)
+        part(c,x,y+1.476,z,.275,.026,.283,18,.292)
+        for side in [-1,1]:
+            box(slate,x+side*.106,y+1.40,z+.269,.192,.026,.047,(0,.36*side,.117*side))
+            box(c,x+side*.202,y+1.27,z+.14,.105,.236,.096,(0,.75*side,.235*side))
+            if hero:
+                for j in range(4):
+                    orb(brass,x+side*.207,y+1.308+.049*j,z+.198,.016,.016,.014,5)
+                for j in range(4):
+                    box('141a21',x+side*(.044+.034*j),y+1.277,z+.252-j*.009,.012,.086,.031,(0,.39*side,0))
+        box(c,x,y+1.35,z+.286,.042,.155,.038,(-.118,0,0))
+        return
+    skin=['bd8462','cf996f','a26b4d','79814f'][race]
+    hair=['948776','a18a54','713c24','393133'][race]
+    if role=='villager': hair='5c3724'
+    loft(skin,[(x,y+h,z+dz,r,d) for h,r,d,dz in [
+      (1.216,.133,.129,0),(1.299,.142,.176,.044),(1.328,.178,.188,.051),
+      (1.409,.213,.211,.035),(1.504,.221,.217,.026),(1.618,.211,.212,.013),(1.709,.145,.149,.012)]],18)
+    orb(hair,x,y+1.539,z-.064,.234,.236,.221,12)
+    loft(skin,[(x,y+h,z+d,r,t) for h,d,r,t in [(1.388,.249,.041,.029),(1.414,.252,.044,.067),(1.506,.225,.022,.021)]],8)
+    for i in (-1,1):
+        orb(skin,x+.208*i,y+1.425,z+.02,.041,.078,.043,6)
+        box('452a21',x+i*.088,y+1.468,z+.226,.104,.022,.021,(0,i*.32,i*.096))
+        orb('dad7c5',x+i*.085,y+1.471,z+.236,.039,.009,.012,6)
+        orb('302923',x+i*.083,y+1.471,z+.246,.013,.012,.008,6)
+        box(hair,x+i*.098,y+1.492,z+.222,.144,.028,.042,(0,i*.38,i*.17))
+        for j in range(3 if hero else 1):
+            orb(hair,x+i*(.187+.021*j),y+1.407,z+.118-j*.106,.052,.201,.072,6)
+    box('643931',x,y+1.35,z+.238,.108,.015,.018)
+    if race in (0,2) and hero:
+        for j in range(-5,6):
+            off=abs(j)/5
+            h=1.045+off*.196
+            part(hair,x+j*.03,y+h,z+.389-off*.114,.013,1.35-h,.057,7,rot=(-.22,0,.04*j))
+            part(hair,x+j*.031,y+1.343-off*.038,z+.28-off*.045,.038,.057,.017,6)
+    if role=='villager':
+        part(team,x,y+1.548,z,.26,.083,.23,12)
+        orb('565343',x,y+1.625,z-.04,.243,.132,.236)
+
+def person(x,y,z,k,lineage=0):
+    # Joint IDs: thighs ±1, shoulders ±2, cloak 3, leaves 4, shins ±5, hind legs ±6.
+    first_vertex=len(v)
+    articulated=k in ("wizard","warrior","king","shooter")
+    mage=k=='wizard'
+    royal=k in ['king','warrior','wizard']
+    plate=gold if royal else steel
+    for i in [-1,1]:
+        X=i*.165+x
+        start=len(f)
+        loft([navy,slate,navy],[(X,y+h,z,r,r*1.09) for h,r in [(.303,.094),(.392,.143),(.59,.15),(.695,.129)]],10)
+        if articulated:
+            joints.update({j:i for j in range(start,len(f))})
+            start=len(f)
+        loft([leather,leather,slate,leather,brass],[(X,y+h,z+o,r,d) for h,o,r,d in [
+            (.002,.081,.145,.232),(.034,.083,.143,.233),(.089,.076,.133,.217),
+            (.129,.011,.105,.119),(.281,0,.129,.15),(.309,0,.145,.161)]],12)
+        part(leather,X,y+.143,z,.119,.028,n=12)
+        orb(slate,X,y+.343,z+.055,.136,.087,.139,10)
+        if k not in ['cavalry','scout']:
+            joints.update({j:i*(5 if articulated else 1) for j in range(start,len(f))})
+        start=len(f)
+        X=x+.395*i
+        loft([leather,slate,leather,navy],[(X,y+h,z+o,r,r) for h,r,o in [(.695,.103,.145),(.765,.138,.091),(.92,.107,.013),(.991,.136,0),(1.137,.125,0)]],10)
+        loft([brass,slate,navy,plate,slate,slate,brass],[(X,y+h,z,r,r*1.14) for h,r in [
+            (.957,.16),(.976,.171),(1.046,.168),(1.052,.194),(1.077,.204),(1.16,.181),(1.209,.107),(1.222,.041)]],16 if articulated else 10)
+        if articulated:
+            for j in range(5):
+                a=j*.625
+                orb(brass,X+.192*i*sin(a),y+1.098,z+.216*cos(a),.022,.019,n=5)
+        part(brass,X,y+.83,z+.035,.14,.074)
+        orb(leather,X,y+.728,z+.155,.112,.104)
+        if articulated: joints.update({j:2*i for j in range(start,len(f))})
+    garments(x,y,z,mage,articulated)
+    head_start=len(v)
+    portrait(x,y,z,k,lineage,articulated)
+    # Compress the cranium around the base of the neck.
+    if k not in ["king","wizard"]:
+        for j in range(head_start,len(v)):
+            X,Y,Z=v[j]
+            v[j]=(round(x+(X-x)*.84,4),round(y+1.21+(Y-y-1.21)*.86,4),round(z+(Z-z)*.88,4))
+    if k=='king':
+        part(gold,x,y+1.57,z,.33,.19,.363)
+        for i in range(8): part(gold,x+.31*cos(i*tau/8),y+1.74,z+.31*sin(i*tau/8),.109,.268,.01)
+    if mage:
+        start=len(f)
+        if lineage==1:
+            # Crescent crown and a pair of swept leaf mantles.
+            for side in [-1,1]:
+                for j in range(3):
+                    part(['418960','94f4ac','edffcc'][j],side*.17,1.56,-.11*j,.122,.71-j*.06,.002,6,rot=(-.24,0,-side*(.34+j*.29)))
+                    part('54b582',side*.28,1.03,-.2*j,.11,.6-j*.065,.01,6,rot=(-.55,0,-side*.9))
+            orb('ceff8b',0,1.77,.1,.125,.25,.12)
+        elif lineage==2:
+            part(navy,0,1.61,0,.385,.245,.31,8)
+            part(gold,0,1.82,0,.36,.07,.32,8)
+            part(team,0,1.89,0,.32,.22,.105,8)
+            for i in range(-2,3):
+                part('d67b37',i*.082,.64+abs(i)*.13,.32,.018,.72-abs(i)*.13,.094,6)
+                part(gold,i*.082,.85+abs(i)*.11,.32,.063,.064,.069,6)
+            for side in [-1,1]:
+                box(slate,side*.44,.98,0,.43,.38,.55)
+                box(gold,side*.44,1.33,0,.46,.064,.59)
+        elif lineage==3:
+            part('563486',0,1.56,0,.38,.42,.19,7)
+            for side in [-1,1]:
+                part(ivory,side*.215,1.6,0,.14,.39,.087,7,rot=(0,0,-side*1.07))
+                part(trim,side*.55,1.78,0,.092,.44,.006,7,rot=(-.21,0,side*.34))
+                part(trim,side*.15,1.21,.27,.056,.206,.006,6,rot=(.12,0,-side*.26))
+                for j in range(3):
+                    part('c27af7',side*.36,1.12,-.18*j,.12,.59,.003,5,rot=(-.43,0,-side*(.6+.27*j)))
+            orb('edb1ff',0,1.72,.28,.091,.162,.084)
+        else:
+            cowl(x,y,z)
+        start=len(f)
+        X=x+.519
+        part(wood,X,y,z+.23,.049,1.95)
+        for h in [.13,.78,1.63,1.83]: part(gold,X,y+h,z+.23,.077,.082)
+        for i in [-1,1]:
+            part(brass,X,y+1.85,z+.23,.067,.44,.02,6,rot=(0,0,.55*i))
+        part(['36c5cc','53b56d','e87126','ab36ed'][lineage],X,y+1.93,z+.23,.015,.215,.143,5)
+        part(['a8fff5','ceff8b','ffd77e','f4aaff'][lineage],X,y+2.145,z+.23,.143,.279,.005,5)
+        joints.update({j:2 for j in range(start,len(f))})
+    elif k in ['archer','shooter']:
+        start=len(f)
+        for c,w,l,h in [(navy,.164,1.24,.93),(brass,.169,.5,.97),('77ffdf',.077,1.06,1.084)]:
+            box(c,x+.33,y+h,z+.56,w,.126,l)
+        if articulated: joints.update({j:2 for j in range(start,len(f))})
+    elif k!='villager':
+        if lineage==1:
+            # Paired leaf fans, with a sunstone over the brow.
+            for side in (-1,1):
+                for j in range(3):
+                    part(['418960','94f4ac','daffd3'][j],side*.19,1.56,-.09*j,.101,.65-j*.075,.004,5,rot=(-.35,0,-side*(.45+j*.28)))
+            orb('adff96',0,1.64,.264,.098,.16,.06)
+        elif lineage==2:
+            for side in (-1,1):
+                part('b6542c',side*.42,1.04,0,.285,.27,.253,6)
+                part('ff9534',side*.42,1.29,0,.26,.08,.22,6)
+            for j in range(-2,3):
+                part('b9592a' if j%2 else 'fc963d',j*.087,.73+abs(j)*.09,.31,.022,.64-abs(j)*.09,.1,6)
+            part('533d4b',0,1.62,0,.34,.21,.22,8)
+            part('ff9534',0,1.8,0,.26,.09,.17,8)
+        elif lineage==3:
+            for side in (-1,1):
+                part(ivory,side*.215,1.58,0,.14,.38,.092,7,rot=(0,0,-side*1.12))
+                part(trim,side*.55,1.745,0,.096,.44,.006,7,rot=(-.21,0,-side*.23))
+                for j in range(3):
+                    part('ba74f1',side*.49,1.12,.18*j-.18,.116,.42,.006,5,rot=(0,0,-side*.71))
+        elif k=='warrior':
+            for j in range(8):
+                orb(team,x,y+1.78+.2*sin(j*.51),z+.13-j*.09,.073,.155-j*.008,.105)
+        start=len(f)
+        part(steel,x+.5,y+.86,z+.254,.114,.84,.088,4)
+        part(trim,x+.5,y+1.7,z+.254,.088,.24,.005,4)
+        box(gold,x+.5,y+.85,z+.25,.47,.082,.14)
+        if articulated: joints.update({j:2 for j in range(start,len(f))})
+        start=len(f)
+        for c,w,Z in [(brass,.43,.35),(team,.364,.392),(gold,.19,.424),(navy,.125,.451)]:
+            part(c,x-.44,y+.87,z+Z,w,.08,n=8,rot=(pi/2,0,0))
+        if articulated: joints.update({j:-2 for j in range(start,len(f))})
+    # Remap the figure around hip, shoulder and neck landmarks. Mounts
+    # are authored separately so the saddle and rider still meet.
+    for j in range(first_vertex,len(v)):
+        X,Y,Z=v[j]
+        h=Y-y
+        height=min(h,.59)*1.49+max(0,min(h,1.23)-.59)*.945+max(0,h-1.23)*.694
+        v[j]=tuple(round(q,4) for q in (x+(X-x)*.606,y+height,z+(Z-z)*.616))
+
+def oak(autumn,backdrop=False,old=False):
+    # Model a branching scaffold. Joint 4 marks leaf sprays with per-corner UVs.
+    rng=random.Random(31+int(autumn)*753+int(backdrop)*34+int(old)*233)
+    R=rng.uniform
+    up=Vector((0,1,0))
+    bark=['493930','604b39','534338','483831','534134']
+    leaves=['913f1e','b35520','c16a23','d48b32','d39b43'] if autumn else ['304831','485c32','566930','677540','828842']
+    def radial(a): return Vector((cos(a),0,sin(a)))
+    def limb(a,b,r,t,n=6):
+        axis=(b-a).normalized()
+        i=axis.orthogonal().normalized()
+        j=i.cross(axis)
+        s=len(v)
+        for origin,width in [(a,r),(b,t)]:
+            for k in range(n):
+                angle=tau*k/n
+                p=origin+(i*cos(angle)+j*sin(angle))*width*R(.91,1.09)
+                v.append(tuple(round(c,4) for c in p))
+        for k in range(n):
+            l=(k+1)%n
+            face(rng.choice(bark),[s+k,s+n+k,s+n+l,s+l])
+    def spray(p,d,w,hue):
+        d=d.normalized()
+        across=d.orthogonal().normalized()
+        across=(across*cos(w*38)+across.cross(d)*sin(w*38))*w*.58
+        s=len(v)
+        for q in [p-across*.66,p+across*.66,p+across+d*w,p-across+d*w]:
+            v.append(tuple(round(c,4) for c in q))
+        joints[len(f)]=4
+        face(hue,[s,s+1,s+2,s+3])
+    trunk=[Vector((0,-.09,0)),Vector((.06,.42,.01)),Vector((-.07,1.52,-.05)),Vector((.12,2.45,-.1)),Vector((.03,3.5,.15)),Vector((-.15,4.7,.18)),Vector((.2,5.65,.08))]
+    radii=[.54,.34,.263,.207,.154,.095,.025]
+    loft(bark[2],[(p.x,p.y,p.z,r,r*.94) for p,r in zip(trunk,radii,strict=True)],14,.092)
+    if not backdrop:
+        for i in range(9):
+            d=radial(2.4*i)
+            limb(trunk[1]+d*.12,d*R(.72,1.13)-up*.075,.2,.055)
+    count=12 if backdrop else (24 if old else 18)
+    for i in range(count):
+        t=i/(count-1)
+        a=i*2.4+R(-.35,.35)
+        d=radial(a)
+        h=1.62+t*3.42
+        origin=trunk[1] if h<1.52 else trunk[2].lerp(trunk[3],(h-1.52)/.93)
+        if h>2.45: origin=trunk[3].lerp(trunk[4],(h-2.45)/1.05)
+        if h>3.5: origin=trunk[4].lerp(trunk[5],(h-3.5)/1.2)
+        reach=(1.56-.95*t*t)*R(.63,1.29)
+        if old: reach*=1.23+.243*sin(3.*a+.52)
+        elif not backdrop: reach*=.84+.15*cos(2.*a)
+        elbow=origin+d*reach*.49+up*R(.38,.77)
+        end=origin+d*reach+up*R(.61,1.14)
+        limb(origin,elbow,.135-.07*t,.08-.035*t)
+        limb(elbow,end,.091-.04*t,.024)
+        forks=3 if backdrop else 6
+        for j in range(forks):
+            ray=radial(a+j*2.4)
+            base=elbow.lerp(end,R(.27,1.))
+            tip=base+ray*R(.29,.74)+up*(R(-.33,.41) if old else R(.09,.89))
+            if not backdrop: limb(base,tip,.043,.009,4)
+            for l in range(4 if backdrop else 6):
+                axis=radial(l*2.4+j)+ray*.46+up*(R(-1.6,.44) if old else R(-.8,1.3))
+                color=leaves[max(0,min(4,int((tip.y-2)*.81+R(-1.25,1.4))))]
+                spray(tip-axis*.16,axis,R(.84,1.34) if backdrop else R(.47,.89),color)
+
+# Local +Z faces the river. The town modules sit outside the playable apron.
+iron='353534'
+lime='cabda3'
+oak_beam='544038'
+tile='534f4a'
+def beam(c,a,b,w,d=None):
+    start=len(v)
+    delta=Vector(b)-Vector(a)
+    box(c,*a,w,delta.length,d or w)
+    rotation=Vector((0,1,0)).rotation_difference(delta.normalized())
+    for i in range(start,len(v)):
+        v[i]=tuple(round(t,4) for t in Vector(a)+rotation@(Vector(v[i])-Vector(a)))
+
+def gable(x,y,z,w,h,d,c):
+    # The bargeboards and ridgeline project past the plaster gable end.
+    for side in [-1,1]:
+        base=len(v)
+        Z=z+side*d/2
+        v.extend([(x-w/2,y,Z),(x+w/2,y,Z),(x,y+h,Z)])
+        face(lime,[base,base+1,base+2][::side])
+        beam(oak_beam,(x,y,Z),(x,y+h,Z),.14)
+        for i in [-1,1]:
+            beam(oak_beam,(x+i*w*.294,y,Z),(x+i*w*.294,y+h*.41,Z),.117)
+            beam(oak_beam,(x,y+.13,Z),(x+i*w*.31,y+h*.37,Z),.105)
+        box(oak_beam,x,y+h*.374,Z,w*.64,.125,.164)
+        box(iron,x,y+h*.465,Z,.46,.586,.189)
+        box(brass,x,y+h*.46,Z,.049,.614,.203)
+        for s in [-1,1]:
+            beam(iron,(x,y+h+.06,Z+.16*side),(x+s*(w/2+.23),y-h*.46/w,Z+.16*side),.16,.23)
+    for s in [-1,1]:
+        length=hypot(h,w/2)
+        count=ceil(length/.39)
+        for i in range(count):
+            t=i/count
+            a=atan2(h,w/2)
+            box(c,x+s*(t*w/2+.12),y+(1-t)*h-.10,z,length/count+.46/count,.12,d+.36,(0,0,-s*a))
+    box(iron,x,y+h-.02,z,.24,.21,d+.55)
+
+def lancet(x,y,z,w,h,lit=False):
+    box(iron,x,y,z,w+.12,h,.12)
+    box('ffbb56' if lit else '273033',x,y+.075,z+.07,w-.045,h-.15,.035)
+    for dx in [-.5,0,.5]:
+        box(oak_beam,x+w*dx,y,z+.096,.068,h,.075)
+    box(iron,x,y+h*.62,z+.1,w,.073,.08)
+    box('ab9689',x,y-.076,z+.05,w+.31,.1,.29)
+
+def house(tall):
+    w,d=4.6,5.8
+    floors=3 if tall else 2
+    box('a99385',0,-2,0,w,4.66,d)
+    for level in range(floors):
+        y=level*2.59
+        W=w+.22*level
+        D=d+.27*level
+        if level: box(lime,0,y,0,W,2.62,D)
+        box(oak_beam,0,y+2.36,0,W+.19,.24,D+.22)
+        for s in [-1,1]:
+            Z=s*D/2
+            for i in [-1,0,1]:
+                X=i*W*.326
+                if i==0 and not level:
+                    box(oak_beam,0,0,Z,1.12,2.12,.15)
+                else:
+                    start=len(v)
+                    lancet(X,y+.86,Z,.74,1.21,(i+level+int(tall))%4==0)
+                    if s<0:
+                        for j in range(start,len(v)):
+                            a,b,c=v[j]; v[j]=(-a,b,2*Z-c)
+            for i in range(4):
+                box(oak_beam,W*(i/3-.5),y,Z,.155,2.5,.16)
+                box(oak_beam,s*W*.5,y,D*(i/3-.5),.16,2.52,.16)
+            if level:
+                for i in [-1,1]:
+                    beam(oak_beam,(i*W*.5,y+.11,Z),(i*W*.19,y+2.42,Z),.115)
+                    beam(oak_beam,(s*W*.5,y,-i*D*.5),(s*W*.5,y+2.4,-i*.92),.14)
+    gable(0,floors*2.59,0,W,3.46 if tall else 2.78,D,'68524a' if tall else '824a36')
+    box('a99385',1.41,y+3.13,-1.56,.73,3.37,.84)
+    box(iron,1.41,y+6.44,-1.56,.84,.19,.96)
+
+def curtain():
+    box('ab9689',0,-2.,0,6.,6.15,1.55)
+    for y,w,h,c in [(0,2.13,.68,'a99385'),(.68,1.94,.24,stone),(3.46,1.86,.24,stone),(3.79,2.04,.49,'d2c2ac')]:
+        box(c,0,y,0,6.,h,w)
+    for i in range(5):
+        x=(i-2)*1.2
+        box(stone,x,4.26,.61,.75,.8,.78)
+        box('ab9689',x,5.06,.61,.85,.12,.92)
+        box(stone,x,3.15,.86,.33,.66,.46)
+    for x in [-2.,2.]:
+        box('a99385',x,0,1.,.74,3.41,.78)
+        box(iron,x,1.89,1.396,.116,.87,.036)
+
+def belfry():
+    box('a99385',0,-4,0,4.5,17,4.5)
+    for y in [6.,10.3,12.98,13.33]:
+        box(stone,0,y,0,4.97,.24,4.97)
+    for a in range(4):
+        turn=a*pi/2
+        for i in [-1,0,1]:
+            x=i*1.17
+            box(iron,2.26*sin(turn)+x*cos(turn),10.8,2.26*cos(turn)-x*sin(turn),.68,1.94,.08,(0,turn,0))
+        x,z=2.17*cos(turn)-2.17*sin(turn),2.17*sin(turn)+2.17*cos(turn)
+        box(stone,x,-1,z,.62,15.5,.62)
+        part(tile,x,14.5,z,.64,2.74,.018,4)
+    part(tile,0,13.54,0,3.9,3.21,2.01,4)
+    part('ab9689',0,16.72,0,1.86,1.76,n=8)
+    part(tile,0,18.4,0,2.26,7.83,.043,8)
+    orb(brass,0,26.14,0,.22,.22)
+
+def keep():
+    # Gatehouse, high hall, corner bartizans and a recessed timber gateway.
+    for y,w,d,h,c in [(0,5.69,5.46,.48,'ab9689'),(.47,5.28,5.12,5.08,'d2c2ac'),(5.54,5.6,5.47,.29,stone)]:
+        box(c,0,y,0,w,h,d)
+    box('a99385',0,5.81,-.59,4.28,2.63,3.87)
+    for j in range(-2,3):
+        lancet(.805*j,6.13,1.37,.43,1.73,j%3==0)
+    gable(0,8.44,-.59,4.39,3.24,3.96,'304654')
+    for s in [-1,1]:
+        for t in [-1,1]:
+            tower(s*2.11,t*1.97,.99,5.9 if t==1 else (8.8 if s==1 else 7.32))
+        for j in range(3):
+            box(stone,s*2.64,5.81,(j-1)*.86,.39,.57,.51)
+        pennant(s*1.17,5.31,2.79,0,1.82,.32)
+        for j in range(7):
+            box('ab9689' if j%2 else stone,s*1.068,.31*j+.24,2.69,.37,.295,.48)
+        for y in [.63,1.74]:
+            box(iron,s*.47,y,2.695,.79,.087,.089)
+            for dx in [-.28,.28]: orb(brass,s*.47+dx,y+.043,2.752,.034,.034)
+        orb(brass,s*.123,1.13,2.75,.073,.083)
+    for j in range(14):
+        x=(j-6.5)*.128
+        box(oak_beam if j%3 else wood,x,.23,2.598,.122,1.84+sqrt(.83-x*x),.135)
+    for j in range(15):
+        a=(j-7)*pi/15
+        box(trim if j==7 else stone,1.063*sin(a),2.19+1.063*cos(a),2.68,.207,.39,.51,(0,0,-a))
+    for j in range(-2,3):
+        box(stone,j*.58,5.81,2.52,.38,.56,.42)
+        box('ab9689',j*.58,5.16,2.64,.23,.42,.29)
+    for i in [-1,0,1]: lancet(i*.52,3.67,2.58,.32,1.29,i==0)
+    for i in range(3): box('ab9689',0,.082*i,3.07-i*.135,2.49,.084,1.05-.23*i)
+    flag(0,11.71,-.58)
+
+def river_bridge():
+    # Narrow wrought railings leave the walking surface and ability cues clear.
+    rng=random.Random(792)
+    box('a99385',0,-.62,0,9.06,.62,5.62)
+    for j in range(15):
+        for i in range(7):
+            x=(j-7)*.60
+            z=(i-3)*.738
+            box(rng.choice(['ab9689','a99385','c3afa0']),x,-.045,z,.594,.096+rng.uniform(-.004,.004),.73)
+    for side in [-1,1]:
+        z=side*2.67
+        for j in range(11):
+            x=(j-5)*.82
+            box('ab9689',x,-.1,z,.81,.34,.43)
+            box('d2c2ac',x,.24,z,.81,.079,.489)
+        for i in range(-2,3):
+            x=i*2.17
+            end=abs(i)==2
+            for y,w,h,c in [(.0,.68,.39,'ab9689'),(.39,.61,.095,stone),(.485,.484,.5,'a99385'),(.985,.573,.078,stone),(1.063,.645,.085,'ab9689')]:
+                box(c,x,y,z,w,h,w)
+            if end:
+                part(iron,x,1.14,z,.254,.114,.123,12)
+                part(iron,x,1.248,z,.096,.24,n=10)
+                part(iron,x,1.445,z,.086,.182,.292,8)
+                part(brass,x,1.61,z,.28,.038,n=8)
+                part('ffea85',x,1.65,z,.201,.501,.246,8)
+                for j in range(8):
+                    a=(j+.5)*tau/8
+                    beam(iron,(x+.209*cos(a),1.64,z+.209*sin(a)),(x+.262*cos(a),2.17,z+.262*sin(a)),.028)
+                part(iron,x,2.15,z,.329,.06,n=8)
+                part(iron,x,2.21,z,.34,.291,.071,8)
+                orb(brass,x,2.53,z,.063,.076)
+            else: part('a99385',x,1.144,z,.403,.121,.11,4)
+            if i==2: continue
+            for y in [.395,.896,.969]:
+                box(iron,x+1.085,y,z,1.72,.057,.093)
+            for j in range(8):
+                X=x+.352+j*.21
+                box(iron,X,.31,z,.033,.65,.045)
+                for s in [-1,1]:
+                    beam(iron,(X,.71,z),(X+s*.105,.90,z),.023)
+
+def rock(rng,x,z,r,height,c,y=-.055):
+    # Follow the same fracture planes through successive weathered rings.
+    facets=rng.randrange(6,10)
+    phase=rng.random()*tau
+    points=[(phase+i*tau/facets,rng.uniform(.81,1.17)) for i in range(facets)]
+    skew=rng.uniform(-.42,.42)
+    bevel=rng.uniform(.19,.36)
+    base=len(v)
+    for j,(dy,w) in enumerate([(0,.89),(.19,1.08),(.65,.94),(1-bevel*.4,.79),(1,.44)]):
+        for a,width in points:
+            radius=r*width*w*rng.uniform(.89,1.1)
+            h=y+height*(dy+min(.18,dy)*(.57*sin(a)+rng.uniform(-.25,.25)))
+            v.append((round(x+cos(a)*radius+skew*dy*r,4),round(h,4),round(z+.87*sin(a)*radius,4)))
+        if j:
+            origin=base+(j-1)*facets
+            for i in range(facets):
+                n=(i+1)%facets
+                face(c,[origin+i,origin+i+facets,origin+n+facets,origin+n])
+    face(c,list(reversed(range(len(v)-facets,len(v)))))
+
+def outcrop(ore):
+    rng=random.Random(853 if ore else 172)
+    for j in range(18):
+        a=j*2.4
+        d=1.2*(j/18)**.71
+        x,z=cos(a)*d,sin(a)*d
+        r=.75-.021*j
+        h=(1.72 if ore else 3.14)*(1-j*.046)*rng.uniform(.77,1.14)
+        rock(rng,x,z,r,h,rng.choice(['4d504d','656962','696865','777470','525961','766960']))
+        if ore and j%3:
+            for i in range(3):
+                rock(rng,x+cos(a+i)*r*.66,z+sin(a+i)*r*.66,r*rng.uniform(.21,.49),h*.29,rng.choice(['ed9429','ffda54','bc743a']),h*.62)
+    for j in range(32):
+        a=j*2.4
+        d=rng.uniform(1.36,1.64)
+        r=rng.uniform(.08,.29)
+        rock(rng,cos(a)*d,sin(a)*d,r,r*rng.uniform(.66,1.66),'797676' if j%3 else '4e5865')
+
+def elder():
+    # A twisted hollow trunk with root feet and living branches. Crown
+    # sprays use the same UV convention as the harvestable oaks.
+    rng=random.Random(3812)
+    trunk='674936'
+    def limb(points):
+        loft(trunk,[(x,y,z,r,r*.93) for x,y,z,r in points],9,.11)
+    limb([(0,.84,0,.39),(-.06,1.28,.01,.55),(.09,1.8,.015,.42),(0,2.46,0,.82),
+          (.04,2.67,.024,.56),(0,3.25,.084,.406),(-.13,3.56,-.04,.19)])
+    for s in (-1,1):
+        limb([(s*.51,-.065,0,.32),(s*.49,.196,.046,.286),(s*.394,.67,.128,.203),
+              (s*.29,.92,.012,.26),(s*.245,1.4,.018,.28)])
+        for i in range(5):
+            a=i*1.25
+            limb([(s*.52+.38*cos(a),-.052,.16+.4*sin(a),.051),(s*.51,.31,.03,.164)])
+        limb([(1.11*s,1.31,.403,.235),(1.26*s,1.59,.166,.196),(.985*s,1.99,.018,.17),
+              (s*.88,2.49,0,.35),(s*.63,2.78,0,.217)])
+        for j in range(4):
+            limb([(s*(.886+.13*j),.866+.056*abs(j-1),.61,.036),(s*(.91+.137*j),1.16,.468,.085),
+                  (s*1.12,1.4,.4,.115)])
+        part(team,1.18*s,1.45,.25,.264,.12,.271,10)
+        limb([(.32*s,2.66,.01,.189),(.68*s,3.11,-.051,.126),(.89*s,3.51,.05,.095),
+              (1.19*s,3.79,.104,.058),(1.21*s,4.25,.199,.009)])
+        orb('ffe965',.178*s,2.96,.51,.104,.044,.051)
+        box('503d2c',.172*s,3.023,.488,.332,.09,.141,(0,.36*s,.35*s))
+        for j in range(4):
+            limb([((.018+j*.09)*s,2.04+j*.122,.84-j*.039,.011),
+                  ((.061+j*.086)*s,2.61,.59,.058),((.048+j*.081)*s,2.86,.413,.084)])
+    orb(team,0,1.78,.466,.206,.32,.14)
+    orb('ffe965',0,1.78,.581,.069,.159,.065)
+    for j in range(23):
+        a=2.4*j
+        w=rng.uniform(.26,1.36)
+        p=Vector((cos(a)*w,4.21-.46*w+rng.uniform(-.25,.45),sin(a)*w-.36))
+        limb([(0,2.74,-.12,.159),(.65*p.x,3.51,.65*p.z,.095),(*p,.037)])
+        for k in range(11):
+            b=k*2.4
+            d=Vector((cos(b),rng.uniform(-.73,1.03),sin(b))).normalized()
+            cross=d.cross(Vector((0,1,0))).normalized()
+            w=rng.uniform(.46,.85)
+            start=len(v)
+            for t,u in [(0,-1),(0,1),(1,1),(1,-1)]:
+                q=p+d*w*t+cross*u*w*.48
+                v.append(tuple(round(r,4) for r in q))
+            joints[len(f)]=4
+            face(rng.choice(['448141','829648','8f9538','587b36']),list(range(start,start+4)))
+
+def titan():
+    rng=random.Random(112)
+    for side in [-1,1]:
+        for j,(x,y,z,r,h) in enumerate([(.412,-.04,.08,.45,.58),(.37,.38,0,.355,.71),
+                      (.93,1.94,0,.568,.94),(1.107,1.39,.13,.35,.81),
+                      (1.18,.77,.315,.449,.79)]):
+            rock(rng,x*side,z,r,h,'696966' if j%2 else '4d555b',y)
+        part(team,side*1.16,1.395,.231,.399,.158,.403,9)
+        for j in range(3):
+            part('bc743a',side*(.83+j*.17),2.51,0,.138,.73-.116*j,.01,5,rot=(0,0,-side*(.23+.23*j)))
+    rock(rng,0,0,.63,1.16,'626567',.715)
+    rock(rng,0,0,.89,1.07,'565c64',1.534)
+    part(team,0,1.346,0,.661,.143,.715,9)
+    rock(rng,0,.13,.493,.806,'626365',2.37)
+    for s in [-1,1]:
+        orb('ffe965',.167*s,2.81,.555,.111,.043,.056)
+        box('646262',.165*s,2.841,.52,.368,.127,.231,(0,s*.18,s*.21))
+    box(brass,0,1.679,.784,.591,.591,.155,(0,0,.785))
+    box(team,0,1.773,.878,.453,.453,.095,(0,0,.785))
+    box('ffe965',0,1.921,.938,.234,.234,.07,(0,0,.785))
+
+def mount(k):
+    chestnut='714132' if k=='scout' else '49332d'
+    mane='2d2525'
+    orb(chestnut,0,1.139,0,.368,.401,.875,16)
+    for s in (-1,1):
+        orb(chestnut,0,1.16,s*.577,.368,.413,.424,12)
+    loft(chestnut,[(0,h,z,r,d) for h,z,r,d in [
+        (1.12,.635,.292,.31),(1.45,.776,.253,.324),(1.68,.891,.19,.291),(1.92,.991,.156,.237)]],14)
+    orb(chestnut,0,1.858,1.11,.183,.208,.292,14)
+    loft([mane,chestnut,chestnut,leather,chestnut],[(0,h,z,r,d) for h,z,r,d in [
+        (1.49,1.43,.099,.072),(1.54,1.421,.145,.138),(1.60,1.412,.146,.142),
+        (1.647,1.395,.148,.139),(1.694,1.36,.152,.149),(1.921,1.157,.171,.188)]],12)
+    for side in (-1,1):
+        part(chestnut,.102*side,1.982,1.03,.068,.227,.008,8,rot=(.17,0,-side*.28))
+        orb('16151b',.155*side,1.89,1.213,.038,.03,.04)
+        orb(mane,.098*side,1.568,1.519,.029,.024,.025)
+        box(leather,.17*side,1.58,1.42,.032,.492,.032,rot=(-.83,0,0))
+        for end in [-1,1]:
+            start=len(f)
+            X=.202*side
+            Z=.628*end
+            loft(chestnut,[(X,h,Z+offset,r,d) for h,offset,r,d in [
+                (.095,.038,.067,.078),(.299,0,.052,.068),(.53,-.066,.087,.082),
+                (.68,-.049,.077,.096),(.889,.04,.139,.139),(1.19,0,.16,.194)]],9)
+            part(mane,X,.015,Z+.062,.111,.133,.083,9,.144)
+            joints.update({j:side*(1 if end==1 else 6) for j in range(start,len(f))})
+    for j in range(8):
+        orb(mane,0,1.47+j*.071,.448+.053*j,.078,.09,.133)
+        orb(mane,0,1.373-j*.12,-.924-.195*sin(j*.285),.073+j*.006,.16,.104)
+    orb(team,0,1.36,-.144,.422,.208,.518,14)
+    orb(leather,0,1.492,-.114,.351,.132,.368)
+    start=len(v)
+    person(0,.682,-.06,k)
+    for j in range(start,len(v)):
+        X,Y,Z=v[j]
+        if Y<1.45:
+            X+=copysign(.28*min(1.,(1.46-Y)*2.8),X)
+            Z+=.258*(1.45-Y)
+        v[j]=(round(X,4),Y,round(Z,4))
+
+def wyrm():
+    # Local forward +Z. Sweep changing cross sections along spine and limbs.
+    hide='81332c'; red='ad452b'; belly='c28a54'; ridge='412331'; horn='d6b07d'
+    def sweep(c,points,n=10):
+        centers=[Vector(p[:3]) for p in points]
+        last=None
+        for j,(p,data) in enumerate(zip(centers,points,strict=True)):
+            t=(centers[min(j+1,len(points)-1)]-centers[max(0,j-1)]).normalized()
+            ref=last if last is not None else (Vector((1,0,0)) if abs(t.x)<.9 else Vector((0,0,1)))
+            u=(ref-t*ref.dot(t)).normalized()
+            last=u
+            w=t.cross(u)
+            base=len(v)
+            for i in range(n):
+                a=tau*i/n
+                q=p+u*cos(a)*data[3]+w*sin(a)*data[-1]
+                v.append(tuple(round(value,4) for value in q))
+            if j==0:
+                face(c,list(reversed(range(base,base+n))))
+                continue
+            for i in range(n):
+                k=base+i; l=base+(i+1)%n
+                face(c,[k-n,l-n,l,k])
+        face(c,list(range(base,base+n)))
+    spine=[(-1.9,.29,-5.8,.035),(-.8,.29,-5.7,.14),(.49,.34,-5.12,.23),(.9,.53,-4.1,.31),(.62,.93,-3.2,.48),(0,1.26,-2.17,.76),(0,1.57,-1.03,1.17),(0,1.85,.04,1.28),(0,2.12,.78,1.1),(0,2.69,1.18,.75),(0,3.43,1.24,.609),(0,4.06,1.52,.55),(0,4.34,2.04,.49)]
+    sweep(hide,spine,20)
+    for _i,(x,y,z,r) in enumerate(spine[1:-1]):
+        Y=y+r*.88
+        sweep(ridge,[(x,Y-.1,z,r*.32),(x,Y+r*.48,z-.29,r*.18),(x,Y+r*.82,z-.78*r,.013)],7)
+    for i in range(9):
+        t=i/8
+        orb(belly,0,1.74+t*2.46,1.43+.63*t+.11*sin(t*pi),.77-.39*t,.235,.21,12)
+    sweep(red,[(0,4.3,1.54,.39,.49),(0,4.48,2.02,.79,.72),(0,4.42,2.62,.73,.54),(0,4.24,3.11,.49,.34),(0,4.23,3.61,.435,.268),(0,4.22,3.79,.32,.168)],16)
+    sweep(ridge,[(0,3.99,2.22,.49,.32),(0,3.67,3.1,.45,.155),(0,3.55,3.63,.37,.13)])
+    orb('f78431',0,3.87,2.97,.36,.11,.59)
+    for s in [-1,1]:
+        orb(ridge,s*.549,4.46,2.83,.231,.202,.205)
+        orb('ffe965',s*.563,4.47,2.946,.173,.093,.137)
+        orb('22151b',s*.55,4.47,3.065,.026,.093,.021)
+        orb(ridge,s*.237,4.36,3.686,.081,.053,.093)
+        sweep(ridge,[(s*.28,4.52,3.15,.095),(s*.65,4.72,2.76,.166),(s*.94,4.91,2.11,.014)])
+        for j in range(4):
+            x=s*(.34+.043*j); z=3.56-.24*j
+            sweep(horn,[(x,4.07,z,.088),(x,3.89-.18*(j==1),z-.038,.005)],6)
+        sweep(horn,[(s*.52,4.81,2.03,.254),(s*.83,5.18,1.65,.205),(s*1.02,5.49,1.32,.12),(s*1.07,5.98,.89,.012)])
+        for i in range(3):
+            sweep(red,[(s*.56,4.45-i*.233,2.28,.23),(s*1.08,4.48-i*.26,1.91,.163),(s*(1.54-.09*i),4.72-.34*i,1.28,.01)])
+        for fore in (False,True):
+            z=1. if fore else -1.55
+            sweep(hide,[(s*.76,1.96,z,.63),(s*1.37,1.34,z+.27,.53),(s*1.56,.75,z-.22,.29),(s*1.61,.22,z+.38,.244)],12)
+            orb(red,s*1.62,.236,z+.43,.42,.221,.486)
+            for j in [-1,0,1]:
+                x=s*1.62+j*.256
+                sweep(horn,[(x,.24,z+.64,.135),(x+j*.036,.178,z+1.,.092),(x+j*.11,.031,z+1.25,.012)],7)
+        for j in range(6):
+            orb(red,s*(1.09+.126*sin(j*.69)),2.13,.61-.398*j,.161,.29,.325)
+        # Ribbed, scalloped sails attached to an articulated shoulder.
+        start=len(f)
+        elbow=(2.63,3.42,-.95)
+        wrist=(4.22,5.51,.19)
+        def sided(p,s=s): return (s*p[0],*p[1:])
+        sweep(hide,[sided(p) for p in [(1.,2.48,0,.41),(*elbow,.32),(*wrist,.194),(4.48,6.12,.33,.012)]])
+        ends=[(7.49,3.16,-1.18),(6.41,1.9,-2.42),(5.07,1.24,-3.03),(3.13,1.07,-3.28),(1.13,1.81,-1.3)]
+        for j,end in enumerate(ends):
+            sweep(ridge,[sided(p) for p in [(*wrist,.138),(*end,.024)]],7)
+            if not j: continue
+            prev=Vector(ends[j-1])
+            for row in range(9):
+                t=row/8
+                for i in range(7):
+                    u=i/6
+                    q=Vector(wrist).lerp(prev.lerp(Vector(end),u),t)
+                    q.y+=.39*sin(pi*u)*t**4
+                    q.z+=.35*sin(pi*u)*sin(t*pi)
+                    v.append(tuple(round(c,4) for c in sided(q)))
+                    if row and i:
+                        a=len(v)-1
+                        face('b65135' if i in (1,6) else ('632331' if row==8 else '8f302c'),[a-8,a-7,a,a-1])
+        sweep(red,[sided(p) for p in [(*elbow,.184),(1.13,1.81,-1.3,.09)]])
+        for j in range(start,len(f)): joints[j]=s*7
+
+def farm():
+    box('523324',0,-.11,0,4.3,.24,4.3)
+    for i in range(7):
+        x=(i-3)*.6
+        box('79462a',x,.13,0,.47,.115,4.14)
+        if i<6: box('326c74',x+.3,.13,0,.1,.03,4.18)
+    for s in [-1,1]:
+        for i in [-2,0,2]:
+            box(oak_beam,2.1*s,.06,i,.14,.92,.14)
+            box('c49b67',2.1*s,.98,i,.17,.04,.17)
+        for y in [.35,.71]:
+            box(wood,2.1*s,y,0,.08,.11,4.22)
+            box(wood,1.52*s,y,2.04,1.2,.11,.09)
+        box(oak_beam,.96*s,.06,2.04,.12,.83,.12)
+    box('b07f50',0,.16,-1.55,4.1,1.27,1.02)
+    for i in range(13):
+        box('864734',(i-6)*.315,.21,-1.,.292,1.17,.065)
+    for x in [-1.97,-.42,.42,1.97]:
+        box(oak_beam,x,.14,-.95,.13,1.42,.13)
+    box('422928',0,.19,-.95,.78,1.19,.12)
+    box(team,0,1.16,-.86,.76,.21,.05)
+    gable(0,1.43,-1.55,4.15,.85,1.39,'bd6134')
+    for y in [.32,.94]:
+        box(oak_beam,1.26,y,-.93,1.49,.09,.07)
+    for j in range(3):
+        box('de9d3b',-1.52+(j%2)*.51,.21+.38*(j//2),-.58,.49,.38,.54)
+        box(wood,-1.52+(j%2)*.51,.21+.38*(j//2),-.58,.052,.39,.55)
+
+def wheat():
+    rng=random.Random(45)
+    for i in range(7):
+        for j in range(10):
+            for k in [-1,1]:
+                x=(i-3)*.60+k*.1+rng.uniform(-.06,.06)
+                z=-.49+.255*j+rng.uniform(-.09,.09)
+                if z<0 and x<-.8: continue
+                h=rng.uniform(.42,.78)
+                part(rng.choice(['92923c','bba745','8a8436']),x,0,z,.06,h,.038,4)
+                part(rng.choice(['f8c45b','ffc340','e79824']),x,h,z,.084,.23,.024,5,rot=(.12,0,rng.uniform(-.32,.32)))
+
+def grain():
+    orb('b88043',0,.04,0,.32,.38,.24)
+    part('dba961',0,.31,0,.15,.19,.23,8)
+    part(wood,0,.34,0,.172,.045)
+    orb('ffcb4d',0,.48,0,.2,.067)
+
+def hoard():
+    rng=random.Random(24)
+    for side in (-1,1):
+        x,z=side*4.5,-2.2
+        for dx,dz,size in [(0,0,1.6),(1.35,.27,.98),(-1.4,.55,.8)]:
+            part('be691b',x+dx,-.06,z+dz,size,size*.59,.09,13)
+            for _ in range(66):
+                a=rng.random()*tau
+                r=rng.random()*size*1.23
+                y=max(.01,(size-r)*.56)
+                part(rng.choice(['ffb733','ffdd67','de8c1c']),x+dx+r*cos(a),y,z+dz+r*sin(a),.14,.065,n=7,rot=(.44*sin(a),0,-.44*cos(a)))
+        for j in range(4):
+            for i in range(4-j):
+                box('ffbc38',x+.42*(i+j*.5),.02+j*.18,z+1.48,.40,.176,.73)
+        x-=1.14
+        z+=1.42
+        box(wood,x,0,z,1.18,.74,.69)
+        for dx in (-.45,.45,0):
+            box(brass,x+dx,0,z,.096,.77,.74)
+        box(gold,x,.38,z+.38,.22,.25,.05)
+
+def crags():
+    rng=random.Random(808)
+    for j in range(17):
+        x=(j-8)*2.32
+        rock(rng,x,0.,rng.uniform(3.,5.4),rng.uniform(8.,19.),rng.choice(['534f50','504544','655c53','423f40']))
+        rock(rng,x,3.3,rng.uniform(2.,3.),rng.uniform(3.,9.),'686059')
+        for _i in range(4):
+            rock(rng,x+rng.uniform(-1,1),5.4,rng.uniform(.15,.51),rng.uniform(.32,1.64),'ed9429')
+    for s in [-1,1]:
+        for j in range(7):
+            rock(rng,s*(12.8+j*.43),5.3+j*1.05,2.72,8.9-j*.96,'665853')
+
+for k in 'palace stable academy armory tower tree gold water mountain wall warrior shooter wizard king soldier guard villager archer cavalry scout siege treant maple peak sun_knight stonewarden reaver archon geomancer stormbinder golem bridge grove autumn cottage guildhall curtain belfry coppice copper dragon crags hoard farm wheat grain'.split():
+    v=[];f=[];cols=[];joints={}
+    if k=='dragon': wyrm()
+    elif k=='crags': crags()
+    elif k=='hoard': hoard()
+    elif k=='farm': farm()
+    elif k=='wheat': wheat()
+    elif k=='grain': grain()
+    elif k=='palace': keep()
+    elif k in ('cottage','guildhall'): house(k=='guildhall')
+    elif k=='curtain': curtain()
+    elif k=='belfry': belfry()
+    elif k=='tower': tower(0,0,1,3.3)
+    elif k in ['stable','academy','armory']:
+        box(stone,0,0,0,3.8,2.35,3)
+        box(wood,0,0,1.51,1.52,1.9,.1)
+        gable(0,2.32,0,3.82,1.87,3.04,'304654')
+        for side in [-1,1]:
+            for i in range(5):
+                box(wood,1.905*side,0,(i-2)*.69,.103,2.358,.116)
+            for y in (.23,1.01,2.21): box(wood,1.92*side,y,0,.112,.116,3.)
+            pennant(1.995*side,2.24,0,side*pi/2,1.33,.36)
+            box(wood,1.18*side,0,1.52,.16,2.32,.146)
+            box(navy,1.52*side,1.02,1.505,.395,.89,.054)
+            box('ffbb56',1.52*side,1.06,1.548,.29,.765,.041)
+            box(wood,1.52*side,1.04,1.59,.036,.81,.04)
+        flag(0,4.23,0)
+        if k=='academy': tower(1.5,0,.83,3.9)
+        if k=='armory': box(dark,-1,2,0,.64,2.33,.64)
+        if k=='stable': box(wood,0,1.89,1.74,3,.22,1)
+    elif k in ['tree','maple']: oak(k=='maple')
+    elif k in ('coppice','copper'): oak(k=='copper',old=True)
+    elif k=='peak':
+        for _j in range(11):
+            x,z=random.uniform(-.64,.64),random.uniform(-.64,.64)
+            h=2.7-1.7*hypot(x,z)
+            part(random.choice(['525673','505e71','70768a']),x,0,z,.65,h*.8,.19,6)
+            part('d5dcdf',x,h*.8,z,.204,h*.27,.045,6)
+    elif k=='treant': elder()
+    elif k=='water':
+        part('39d5de',0,-.018,0,1.87,.058,n=32)
+        rng=random.Random(74)
+        for i in range(28):
+            a=i*tau/28
+            rock(rng,1.82*sin(a),1.82*cos(a),rng.uniform(.28,.57),rng.uniform(.22,.64),rng.choice(['746d61','67665a','576152']))
+            if i%4==0:
+                for _j in range(12):
+                    d=a+rng.uniform(-.15,.15)
+                    part('68703d',1.73*sin(d),.02,1.73*cos(d),.039,rng.uniform(.21,.69),.003,4,rot=(rng.uniform(-.55,.55),0,rng.uniform(-.57,.57)))
+    elif k=='bridge': river_bridge()
+    elif k in ('grove','autumn'): oak(k=='autumn',True)
+    elif k in ['gold','mountain']:
+        outcrop(k=='gold')
+        # Keep the same seeded layout for all downstream models.
+        for _i in range(9):
+            random.uniform(.9,2.55)
+            random.randrange(3)
+    elif k=='wall':
+        for i in range(9):
+            a=i*2.4; h=random.uniform(.9,2.55)*1.6
+            part(random.choice([dark,steel,'606682']),sin(a)*i*.17,0,cos(a)*i*.17,.76,h,.17,5,rot=(.12,0,.12))
+    elif k=='siege':
+        box(wood,0,.34,0,1.35,.72,2.5)
+        box(dark,0,.91,1,.55,.54,2)
+        for i in [-1,1]:
+            for j in [-1,1]: part(dark,i*.88,.5,j*.78,.5,.24,n=10,rot=(0,0,1.57))
+    elif k in ['cavalry','scout']: mount(k)
+    elif k in ['archon','geomancer','stormbinder']:
+        person(0,0,0,'wizard',['wizard','archon','geomancer','stormbinder'].index(k))
+    elif k=='golem': titan()
+    elif k in ['sun_knight','stonewarden','reaver']:
+        person(0,0,0,'warrior',['warrior','sun_knight','stonewarden','reaver'].index(k))
+    else: person(0,0,0,k)
+    mesh=bpy.data.meshes.new(k)
+    mesh.from_pydata([(x,-z,y) for x,y,z in v],[],f)
+    obj=bpy.data.objects.new(k,mesh); bpy.context.collection.objects.link(obj)
+    obj.location=(len(kit)%5*10,len(kit)//5*10,0)
+    pal=list(dict.fromkeys(cols))
+    for c in pal:
+        m=bpy.data.materials.get(c) or bpy.data.materials.new(c)
+        m.diffuse_color=tuple((q/255)**2.2 for q in bytes.fromhex('138fa8' if c=='team' else c))+(1,)
+        mesh.materials.append(m)
+    for p,c in zip(mesh.polygons,cols,strict=True): p.material_index=pal.index(c)
+    mesh.calc_loop_triangles()
+    triangles=[]
+    for t in mesh.loop_triangles:
+        if t.area<=0: continue
+        idx=t.polygon_index
+        joint=joints.get(idx,0)
+        tri=[cols[idx],*t.vertices,joint]
+        if joint==4: tri.extend(f[idx].index(i) for i in t.vertices)
+        triangles.append(tri)
+    kit[k]=[v,triangles]
+bpy.ops.wm.save_as_mainfile(filepath=root+'/Crownfall.blend',compress=True)
+with open(root+'/../kit.json', 'w') as output:
+    json.dump(kit, output, separators=(',', ':'))

@@ -1,0 +1,90 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Group can tend a farm
+PASS Group and repeated farm clicks keep one carrier
+PASS Placement warns before building beyond irrigation
+PASS Multiple builders start one field
+PASS Only one builder stays on the farm
+PASS Surplus field releases its worker
+PASS Dry field cannot steal a farmer
+PASS Captured spring resumes the paused field automatically
+PASS Uncollected loads never spend irrigation twice
+PASS Losing a spring preserves the last harvest
+PASS Last paid load continues home after the farm pauses
+PASS Last harvest reaches the granary
+PASS Water shortage releases the last farmer
+PASS Refilling water restores staffing
+PASS Keep the local water carrier when supplies are low
+PASS New workers fill open farm jobs
+PASS Automatic replacement after a lost farmer
+PASS Group can tend a farm
+PASS Group and repeated farm clicks keep one carrier
+PASS Placement warns before building beyond irrigation
+PASS Multiple builders start one field
+PASS Only one builder stays on the farm
+PASS Surplus field releases its worker
+PASS Dry field cannot steal a farmer
+PASS Captured spring resumes the paused field automatically
+PASS Uncollected loads never spend irrigation twice
+PASS Losing a spring preserves the last harvest
+PASS Last paid load continues home after the farm pauses
+PASS Last harvest reaches the granary
+PASS Water shortage releases the last farmer
+PASS Refilling water restores staffing
+PASS Keep the local water carrier when supplies are low
+PASS New workers fill open farm jobs
+PASS Automatic replacement after a lost farmer
+PASS Automatic workers cover food and local water
+PASS Explicit resource assignment overrides automatic farm jobs
+PASS G restores a farmer
+PASS Loaded workers finish a delivery even after farm loss and reassignment
+PASS A bot saves its water carrier during drought
+PASS A ship needs food before launch
+PASS Each launch consumes one slot and ten food
+PASS Guards require both food payments together
+PASS Guards require two free slots
+PASS Guard recruitment fills the last two slots
+PASS Seven harvest routes cover 120 residents and a surplus
+PASS Staffed farms store every delivery without automatic spending
+PASS Only deployed residents count at the start
+PASS Distant workers do not count until arrival
+PASS Pair of villagers supplies spring 1
+PASS Distant workers do not count until arrival
+PASS Pair of villagers supplies spring 2
+PASS Distant workers do not count until arrival
+PASS Pair of villagers supplies spring 3
+PASS Losing a spring worker reduces capacity
+PASS A replacement restores the supply
+PASS No purchases beyond 120
+PASS Claim loss pauses recruitment and preserves troops
+PASS Expired claims lose irrigation and housing
+PASS Invalid farm placement is free
+PASS Farm payment reserves a site before harvest
+PASS Farm costs 45 wood
+PASS Farm order assigns one carrier
+PASS Only irrigated plots spend water
+PASS Collected grain stays in transit
+PASS Snapshots preserve cargo separately from castle reserves
+PASS Delivery at castle wall credits food once
+PASS A held rich spring irrigates additional farms
+PASS A lost carrier never delivers its cargo
+PASS Earlier farms get irrigation first
+PASS Invalid farm placement is free
+PASS Farm payment reserves a site before harvest
+PASS Farm costs 45 wood
+PASS Farm order assigns one carrier
+PASS Only irrigated plots spend water
+PASS Collected grain stays in transit
+PASS Snapshots preserve cargo separately from castle reserves
+PASS Delivery at castle wall credits food once
+PASS A held rich spring irrigates additional farms
+PASS A lost carrier never delivers its cargo
+PASS Earlier farms get irrigation first
+PASS Recruit soldier from castle food
+PASS No villager is converted
+PASS Empty granary stops purchases without famine
+PASS Grain in transit cannot be spent
+PASS Emergency reserve can only restart the workforce
+PASS Recovery reserve restarts the last farmer

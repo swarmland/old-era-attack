@@ -1,0 +1,189 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Clicking a visible enemy locks the Wizard target
+PASS Wizard approaches and attacks at spell range
+PASS Ground order clears the Wizard lock
+PASS Casting holds position and suspends basic attacks
+PASS Cancel clears the pending strike without cost
+PASS Blind interrupts a spell
+PASS Death removes the telegraph and impact
+PASS Tree survives until release
+PASS No early release or cost for slot 2
+PASS Cast finishes at the deadline
+PASS Lost target cannot consume another tree
+PASS Wall is not solid during casting
+PASS Control transfer clears the pending cast
+PASS No early release or cost for slot 1
+PASS Cast finishes at the deadline
+PASS Defensive aura does not amplify Frost pulse
+PASS No early release or cost for slot 1
+PASS Cast finishes at the deadline
+PASS Moving the Vanguard does not change spell damage
+PASS Wizard authorization 0/17
+PASS Wizard authorization 1/17
+PASS Wizard authorization 2/17
+PASS Wizard authorization 3/17
+PASS No early release or cost for slot 1
+PASS Cast finishes at the deadline
+PASS Wizard authorization 0/18
+PASS Wizard authorization 1/18
+PASS Wizard authorization 2/18
+PASS Wizard authorization 3/18
+PASS No early release or cost for slot 2
+PASS Cast finishes at the deadline
+PASS Wizard authorization 0/19
+PASS Wizard authorization 1/19
+PASS Wizard authorization 2/19
+PASS Wizard authorization 3/19
+PASS No early release or cost for slot 3
+PASS Cast finishes at the deadline
+PASS Empty alternate casts cost nothing
+PASS Blindness and mana gate Frost
+PASS Regular spell locks alternate
+PASS No early release or cost for slot 1
+PASS Cast finishes at the deadline
+PASS No early release or cost for slot 2
+PASS Cast finishes at the deadline
+PASS Bot cleanses a blinded teammate
+PASS No early release or cost for slot 1
+PASS Cast finishes at the deadline
+PASS Wounded bot slows approaching melee enemies
+PASS No early release or cost for slot 3
+PASS Cast finishes at the deadline
+PASS Bot breaks summoned walls
+PASS No early release or cost for slot 1
+PASS Cast finishes at the deadline
+PASS Arcanist Frost shares E
+PASS Arcanist Frost centers on caster
+PASS Arcanist Frost skips forts and neutrals
+PASS Arcanist Purify preview checks range and side
+PASS No early release or cost for slot 2
+PASS Cast finishes at the deadline
+PASS Arcanist Purify breaks forced melee
+PASS Arcanist Purify breaks Stomp
+PASS Arcanist Only cleansed allies gain a shield
+PASS Arcanist Purify preserves longer shields and respects the edge
+PASS Arcanist Purify cleanses and earns support
+PASS Arcanist Purify affects only allies
+PASS No early release or cost for slot 3
+PASS Cast finishes at the deadline
+PASS Arcanist Shatter clears both teams' conjured walls
+PASS Arcanist Shatter respects range and protects permanent defenses
+PASS No early release or cost for slot 1
+PASS Cast finishes at the deadline
+PASS Wildkeeper Frost shares E
+PASS Wildkeeper Frost centers on caster
+PASS Wildkeeper Frost skips forts and neutrals
+PASS Wildkeeper Purify preview checks range and side
+PASS No early release or cost for slot 2
+PASS Cast finishes at the deadline
+PASS Wildkeeper Purify breaks forced melee
+PASS Wildkeeper Purify breaks Stomp
+PASS Wildkeeper Only cleansed allies gain a shield
+PASS Wildkeeper Purify preserves longer shields and respects the edge
+PASS Wildkeeper Purify cleanses and earns support
+PASS Wildkeeper Purify affects only allies
+PASS No early release or cost for slot 3
+PASS Cast finishes at the deadline
+PASS Wildkeeper Shatter clears both teams' conjured walls
+PASS Wildkeeper Shatter respects range and protects permanent defenses
+PASS No early release or cost for slot 0
+PASS Cast finishes at the deadline
+PASS Geomancer heals allies only
+PASS Geomancer healing assist and cost
+PASS Ward shields friends
+PASS Geomancer cooldown and cast delay
+PASS No early release or cost for slot 1
+PASS Cast finishes at the deadline
+PASS Geomancer single impact cost
+PASS Geomancer damage on impact
+PASS Rift slows on impact
+PASS No early release or cost for slot 2
+PASS Cast finishes at the deadline
+PASS Geomancer summon stats and position
+PASS Geomancer tree consumption
+PASS Geomancer summon awards kill to caster
+PASS No early release or cost for slot 3
+PASS Cast finishes at the deadline
+PASS Geomancer wall matches preview
+PASS Geomancer Runic Ward cooldown
+PASS Geomancer Fault Line cooldown
+PASS Geomancer Rune Golem cooldown
+PASS Geomancer Citadel cooldown
+PASS Geomancer wall and summon expire
+PASS No early release or cost for slot 1
+PASS Cast finishes at the deadline
+PASS Geomancer Frost shares E
+PASS Geomancer Frost centers on caster
+PASS Geomancer Frost skips forts and neutrals
+PASS Geomancer Purify preview checks range and side
+PASS No early release or cost for slot 2
+PASS Cast finishes at the deadline
+PASS Geomancer Purify breaks forced melee
+PASS Geomancer Purify breaks Stomp
+PASS Geomancer Only cleansed allies gain a shield
+PASS Geomancer Purify preserves longer shields and respects the edge
+PASS Geomancer Purify cleanses and earns support
+PASS Geomancer Purify affects only allies
+PASS No early release or cost for slot 3
+PASS Cast finishes at the deadline
+PASS Geomancer Shatter clears both teams' conjured walls
+PASS Geomancer Shatter respects range and protects permanent defenses
+PASS No early release or cost for slot 0
+PASS Cast finishes at the deadline
+PASS Stormbinder heals allies only
+PASS Stormbinder healing assist and cost
+PASS Surge hastens friends
+PASS Stormbinder cooldown and cast delay
+PASS No early release or cost for slot 1
+PASS Cast finishes at the deadline
+PASS Stormbinder single impact cost
+PASS Stormbinder damage on impact
+PASS Chain Storm can drain 45 from a single target
+PASS No early release or cost for slot 2
+PASS Cast finishes at the deadline
+PASS Stormbinder summon stats and position
+PASS Stormbinder tree consumption
+PASS Stormbinder summon awards kill to caster
+PASS No early release or cost for slot 3
+PASS Cast finishes at the deadline
+PASS Stormbinder wall matches preview
+PASS Stormbinder Surge cooldown
+PASS Stormbinder Chain Storm cooldown
+PASS Stormbinder Stormheart cooldown
+PASS Stormbinder Thunder Cage cooldown
+PASS Stormbinder wall and summon expire
+PASS No early release or cost for slot 1
+PASS Cast finishes at the deadline
+PASS Stormbinder Frost shares E
+PASS Stormbinder Frost centers on caster
+PASS Stormbinder Frost skips forts and neutrals
+PASS Stormbinder Purify preview checks range and side
+PASS No early release or cost for slot 2
+PASS Cast finishes at the deadline
+PASS Stormbinder Purify breaks forced melee
+PASS Stormbinder Purify breaks Stomp
+PASS Stormbinder Only cleansed allies gain a shield
+PASS Stormbinder Purify preserves longer shields and respects the edge
+PASS Stormbinder Purify cleanses and earns support
+PASS Stormbinder Purify affects only allies
+PASS No early release or cost for slot 3
+PASS Cast finishes at the deadline
+PASS Stormbinder Shatter clears both teams' conjured walls
+PASS Stormbinder Shatter respects range and protects permanent defenses
+PASS Race independent of King and retained on replacement
+PASS Reject invalid claims
+PASS No tree costs nothing
+PASS Tree beyond reach cannot be consumed
+PASS Blocked golem is free
+PASS Insufficient mana cancels every spell
+PASS Automatic basic hit restores mana
+PASS No early release or cost for slot 3
+PASS Cast finishes at the deadline
+PASS Partial wall skips occupied sections
+PASS Fully blocked wall is free
+PASS No early release or cost for slot 1
+PASS Cast finishes at the deadline
+PASS Tempest healing capped against groups

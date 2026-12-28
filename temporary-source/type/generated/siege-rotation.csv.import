@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://btq5v0luh3n2e"
+
+[deps]
+
+files=["res://siege-rotation.policy.translation", "res://siege-rotation.swap.translation", "res://siege-rotation.west.translation", "res://siege-rotation.east.translation", "res://siege-rotation.winner.translation", "res://siege-rotation.method.translation", "res://siege-rotation.seconds.translation", "res://siege-rotation.west.translation", "res://siege-rotation.east.translation", "res://siege-rotation.west.translation", "res://siege-rotation.east.translation"]
+
+source_file="res://siege-rotation.csv"
+dest_files=["res://siege-rotation.policy.translation", "res://siege-rotation.swap.translation", "res://siege-rotation.west.translation", "res://siege-rotation.east.translation", "res://siege-rotation.winner.translation", "res://siege-rotation.method.translation", "res://siege-rotation.seconds.translation", "res://siege-rotation.west.translation", "res://siege-rotation.east.translation", "res://siege-rotation.west.translation", "res://siege-rotation.east.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

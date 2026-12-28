@@ -1,0 +1,4 @@
+".tmp/lint-env/bin/gdlint" .
+./king_tools.gd:14: Error: Max allowed line length (180) exceeded (max-line-length)
+Failure: 1 problem found
+make: *** [lint] Error 1

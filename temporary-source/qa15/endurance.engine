@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+Verified through 300 seconds
+Verified through 600 seconds
+Verified through 899 seconds
+Verified through 1199 seconds
+Verified through 1499 seconds
+Verified through 1799 seconds
+Verified through 2099 seconds
+Verified through 2399 seconds
+Verified through 2700 seconds
+Verified through 3000 seconds
+Winner 1 at tick 60616, verified 58742 frames, skipped 1874

@@ -1,0 +1,22 @@
+exec(open('.tmp/real/edit.py').read().split("edit('architecture")[0])
+edit('test_graphics.gd',('"pasture","construction"]','"pasture","construction","summit","troop_contact","foundation_skirt"]'),('  var projected=view.build(m,0,[]).crowns[1].has("summit")','''  world.formation.start(world.arcana.crowns)
+  check(world.formation.contact_material.get_shader_parameter("summit_count")==int(near),"Only visible peaks deform contact patches "+str(near))
+  var projected=view.build(m,0,[]).crowns[1].has("summit")'''),(' var site={blueprint="armory",progress=.09}',''' world.foundation_skirt(node,"foundation")
+ var ground=node.get_child(0)
+ check(ground.mesh.material.get_shader_parameter("working") and ground.mesh.material.get_shader_parameter("soil")!=null,"Construction sites expose disturbed soil")
+ var site={blueprint="armory",progress=.09}'''),(' fx.scorch(world,p,3.,fx.Style.FIRE)',''' fx.scorch(world,p,3.,fx.Style.STORM)
+ check(fx.scars.size()==1 and fx.scars[0].style==fx.Style.STORM,"Storm strikes leave an ionized impact mark")
+ fx.scorch(world,p,3.,fx.Style.FIRE)'''))
+edit('test_motion.gd',('  var am=a.champion_rig','''  world.formation.contact(b,kind=="cavalry")
+  world.formation.finish()
+  check(world.formation.contacts.visible_instance_count==1,kind+" retains ground contact during batching")
+  var am=a.champion_rig'''),(' world.formation.finish()\n\nfunc check_falls',''' world.formation.finish()
+ check(world.formation.contacts.visible_instance_count==0,"Hidden troops leave no contact patches")
+
+func check_falls'''))
+edit('test_sound.gd',(' hero.loading=.8',''' var last=bank.voices[bank.cursor]
+ bank.footstep(hero)
+ var next_step=bank.voices[bank.cursor]
+ bank.footstep(hero)
+ check(absf(last.volume_db-next_step.volume_db)>.8,"Alternating steps carry different accents")
+ hero.loading=.8'''))

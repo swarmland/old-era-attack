@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+OPEN 0 pick 0 wins 0 median 49.5499999999993 minmax 43.7999999999996 49.9499999999993
+OPEN 0 pick 1 wins 0 median 49.5499999999993 minmax 43.7999999999996 54.799999999999
+OPEN 0 pick 2 wins 12 median 52.4249999999992 minmax 43.7999999999996 76.5499999999978
+OPEN 2 pick 0 wins 0 median 50.0499999999993 minmax 43.5499999999997 56.0999999999989
+OPEN 2 pick 1 wins 2 median 46.5499999999995 minmax 42.0499999999997 51.7999999999992
+OPEN 2 pick 2 wins 4 median 46.5499999999995 minmax 41.2999999999998 62.8499999999986

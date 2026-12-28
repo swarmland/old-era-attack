@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://3df0gnxu4cqu"
+
+[deps]
+
+files=["res://progression-matches.swap.translation", "res://progression-matches.west.translation", "res://progression-matches.east.translation", "res://progression-matches.before.translation", "res://progression-matches.before.translation", "res://progression-matches.before.translation", "res://progression-matches.after.translation", "res://progression-matches.after.translation", "res://progression-matches.after.translation"]
+
+source_file="res://progression-matches.csv"
+dest_files=["res://progression-matches.swap.translation", "res://progression-matches.west.translation", "res://progression-matches.east.translation", "res://progression-matches.before.translation", "res://progression-matches.before.translation", "res://progression-matches.before.translation", "res://progression-matches.after.translation", "res://progression-matches.after.translation", "res://progression-matches.after.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

@@ -1,0 +1,39 @@
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, blend_add, shadows_disabled;
+uniform sampler2D noise_map : repeat_enable,filter_linear_mipmap;
+varying flat float age;
+varying flat float flame;
+varying flat float seed;
+void vertex(){
+ age=INSTANCE_CUSTOM.x;
+ flame=INSTANCE_CUSTOM.z;
+ seed=INSTANCE_CUSTOM.y;
+ vec3 along=-MODEL_MATRIX[2].xyz;
+ vec3 crosswise=cross(normalize(along),INV_VIEW_MATRIX[2].xyz);
+ if(dot(crosswise,crosswise)<.0001) crosswise=INV_VIEW_MATRIX[0].xyz;
+ float width=flame>.5?.43+UV.y*2.94:.19;
+ vec3 pos=MODEL_MATRIX[3].xyz+along*(UV.y-.5)+normalize(crosswise)*(UV.x-.5)*width;
+ POSITION=PROJECTION_MATRIX*VIEW_MATRIX*vec4(pos,1.);
+}
+void fragment(){
+ float d=abs(UV.x*2.-1.);
+ if(flame>.5){
+  // Advect two scales of turbulence from the mouth towards the hit.
+  vec2 uv=vec2(UV.x*.086+seed,UV.y*.28-age*.79);
+  float eddy=texture(noise_map,uv).r;
+  float detail=texture(noise_map,uv*2.68+vec2(age*.08,seed)).r;
+  float front=smoothstep(-.16,.03,age*4.-UV.y);
+  float tail=1.-smoothstep(.22,.85,age-UV.y*.16);
+  float fuel=clamp(1.-d*1.19+(eddy-.5)*1.48+(detail-.5)*.66-.21*UV.y,0.,1.);
+  vec3 fire=mix(vec3(.96,.083,.006),vec3(1.,.48,.028),smoothstep(.12,.68,fuel));
+  ALBEDO=mix(fire,vec3(1.,.94,.62),smoothstep(.64,1.,fuel));
+  float tip=1.-smoothstep(.79,1.,UV.y+.08*(1.-fuel));
+  ALPHA=tip*front*tail*smoothstep(.02,.4,fuel)*(1.-smoothstep(.75,1.,d))*(.62+.36*fuel);
+ }else{
+  float travel=age*1.44;
+  float hot=1.-smoothstep(.0,.235,abs(travel-UV.y));
+  float path=smoothstep(-.32,.02,travel-UV.y);
+  ALBEDO=mix(COLOR.rgb,vec3(1.),.55*hot+.44*exp(-d*10.));
+  ALPHA=(1.-age)*(.51*path+.21+.85*hot)*exp(-d*(4.-2.*hot));
+ }
+}

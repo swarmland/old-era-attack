@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+Old Era Attack solo slot 0
+PASS Chat opens
+PASS Tab preserves chat focus while typing
+PASS Team message submitted
+PASS Shift Enter selects all
+PASS Escape cancels typing
+PASS Wheel points right
+PASS Release sends call
+PASS Center cancels
+PASS History cleared on leave
+ERROR: Couldn't create an ENet host.
+   at: _create (modules/enet/enet_connection.cpp:319)
+   GDScript backtrace (most recent call first):
+       [0] run (res://test_comms.gd:63)
+ERROR: Local server failed
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://test_comms.gd:64)

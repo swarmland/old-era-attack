@@ -1,0 +1,31 @@
+func rally_flags(a):
+ var sim=game.sim
+ for caller in sim.rallies[a.t]:
+  var order=sim.rallies[a.t][caller]
+  var left=order.ends-sim.clock
+  if left<=0: continue
+  var p=project(order.p)
+  var s=1. if expanded else .62
+  var pulse=fmod(left,1.)
+  var color=GOLD if caller==a.id else hud.TEAMS[a.t]
+  ring(p,(10+12*(1.-pulse))*s,Color(color,pulse),2.)
+  disc(p,5*s,INK)
+  disc(p,3*s,color)
+  var tip=p+Vector2.UP*26*s
+  line(p,tip,INK,5*s)
+  line(p,tip,color,2*s)
+  poly(tip,[-1,-1,22,5,-1,15],INK,s)
+  poly(tip,[1,1,17,5,1,12],color,s)
+  if not expanded: continue
+  if order.helper>=0:
+   var b=sim.u[order.helper]
+   var start=project(b.p)
+   var dir=start.direction_to(p)
+   for i in range(12,int(start.distance_to(p))-8,12):
+    line(start+dir*i,start+dir*(i+6),Color(color,.78),2)
+  var txt=hud.NAMES[caller%4]+"   ·   %ds"%ceili(left)
+  var x=clampf(p.x,bounds.position.x+73,bounds.end.x-73)
+  var y=p.y-54 if p.y>bounds.position.y+60 else p.y+13
+  hud.box(x-71,y,142,25,INK)
+  hud.label(x,y+18,txt,15,color,hud.bold,true)
+

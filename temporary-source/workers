@@ -1,0 +1,27 @@
+func gather(a,p,single):
+ var site=null
+ var distance=3.
+ var workers=[]
+ for b in u.values():
+  if b.hp<=0: continue
+  if b.k in SITES and b.p.distance_to(p)<distance:
+   distance=b.p.distance_to(p)
+   site=b
+  elif b.k=="villager" and b.t==a.t: workers.append(b)
+ if not site:
+  note(a,"Aim at gold, a tree, stone or water")
+  return false
+ if workers.is_empty():
+  note(a,"Train a villager first")
+  return false
+ var count=0
+ var closest=null
+ for worker in workers:
+  if worker.job==site.id: count+=1
+  elif not single: worker.job=site.id
+  elif not closest or worker.p.distance_to(site.p)<closest.p.distance_to(site.p): closest=worker
+ if single and closest: closest.job=site.id
+ count=mini(count+1,workers.size()) if single else workers.size()
+ note(a,"%s   ·   %d of %d workers"%[["Gold","Wood","Stone","Water"][SITES.find(site.k)],count,workers.size()])
+ return true
+

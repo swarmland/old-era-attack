@@ -1,0 +1,47 @@
+".tmp/lint-env/bin/gdlint" .
+Success: no problems found
+".tmp/lint-env/bin/ruff" check .
+All checks passed!
+python3 run_tests.py --network --full
+test.gd — 36 passed
+test_authority.gd — 43 passed
+test_balance.gd — 33 passed
+test_bots.gd — 46 passed
+test_comms.gd — 54 passed
+test_dragon.gd — 25 passed
+FAIL test_fights.gd (exit 1) — see /Users/nicco/Documents/ChatGPT/pewpew/.tmp/tests/test_fights.log
+PASS Sustained [1] fight, late=true, resolved in 35.30s
+PASS Sustained [2] fight, late=false, resolved in 63.65s
+PASS Sustained [2] fight, late=true, resolved in 38.45s
+ERROR: Sustained [0, 1, 2] fight, late=false, resolved in 91.80s
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://test_fights.gd:10)
+       [1] _initialize (res://test_fights.gd:48)
+PASS Sustained [0, 1, 2] fight, late=true, resolved in 49.05s
+PASS Late Warrior versus Shooter duels in 30–90 seconds: 20/24
+test_graphics.gd — 49 passed
+test_guardians.gd — 38 passed
+test_king.gd — 29 passed
+test_lobby.gd — 17 passed
+test_map.gd — 60 passed
+test_matchmaking.gd — 16 passed
+test_menu.gd — 78 passed
+test_meta.gd — 26 passed
+test_motion.gd — 17 passed
+test_population.gd — 47 passed
+test_production.gd — 101 passed
+test_protocol.gd — 47 passed
+test_recovery.gd — 17 passed
+test_resurrection.gd — 26 passed
+test_roster.gd — 129 passed
+test_scouting.gd — 20 passed
+test_shooter.gd — 32 passed
+test_stronghold.gd — 96 passed
+test_turn_index.gd — 1 passed
+test_tutorial.gd — 251 passed
+test_vale.gd — 31 passed
+test_warrior.gd — 34 passed
+test_wizard.gd — 110 passed
+1524 checks passed across 30 suites, 1 suites failed
+make: *** [verify] Error 1

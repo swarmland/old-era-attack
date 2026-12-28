@@ -1,0 +1,33 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS Humans locked for reconnect
+PASS Humans military bonus
+PASS Humans nine per gather
+PASS Humans no cost without allies
+PASS Humans power shields allies only
+PASS Humans cooldown
+PASS Muster reinforcements
+PASS Both Vanguard arrive protected by Muster
+PASS Elves locked for reconnect
+PASS Elves military bonus
+PASS Elves nine per gather
+PASS Elves no cost without allies
+PASS Elves power shields allies only
+PASS Elves cooldown
+PASS Bloom heals living allies
+PASS Dwarves locked for reconnect
+PASS Dwarves military bonus
+PASS Dwarves nine per gather
+PASS Dwarves no cost without allies
+PASS Dwarves power shields allies only
+PASS Dwarves cooldown
+PASS Reforge repairs buildings
+PASS Reject invalid race
+PASS Ranged guards independently
+PASS Riders advance separately
+PASS Full recall resets groups
+PASS Bot pays construction and training
+PASS Royal siege unaffected
+PASS Combat heroes respawn while the keep stands
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)

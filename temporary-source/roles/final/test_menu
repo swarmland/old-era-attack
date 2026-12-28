@@ -1,0 +1,288 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Every role previews its gameplay camera
+PASS Opening steps fit role 0 race 0
+PASS Opening steps fit role 0 race 1
+PASS Opening steps fit role 0 race 2
+PASS Opening steps fit role 0 race 3
+PASS Opening steps fit role 1 race 0
+PASS Opening steps fit role 1 race 1
+PASS Opening steps fit role 1 race 2
+PASS Opening steps fit role 2 race 0
+PASS Opening steps fit role 2 race 1
+PASS Opening steps fit role 2 race 2
+PASS Opening steps fit role 2 race 3
+PASS Opening steps fit role 3 race 0
+PASS Opening steps fit role 3 race 1
+PASS Opening steps fit role 3 race 2
+PASS Skill silhouettes rasterize
+PASS Alternate spell has a symbol
+PASS Alternate spell has a symbol
+PASS Alternate spell has a symbol
+PASS Alternate spell has a symbol
+PASS HUD sheet has four square rows
+PASS HUD sheet has four square rows
+PASS HUD sheet has four square rows
+PASS HUD sheet has four square rows
+PASS Skill 18 has a symbol
+PASS Paired warrior icons agree
+PASS Skill 21 has a symbol
+PASS Paired warrior icons agree
+PASS Skill 2 has a symbol
+PASS Paired warrior icons agree
+PASS Skill 0 has a symbol
+PASS Paired warrior icons agree
+PASS Skill 26 has a symbol
+PASS Paired warrior icons agree
+PASS Skill 24 has a symbol
+PASS Paired warrior icons agree
+PASS Skill 17 has a symbol
+PASS Paired warrior icons agree
+PASS Skill 27 has a symbol
+PASS Paired warrior icons agree
+PASS Skill 26 has a symbol
+PASS Paired warrior icons agree
+PASS Skill 24 has a symbol
+PASS Paired warrior icons agree
+PASS Skill 17 has a symbol
+PASS Paired warrior icons agree
+PASS Skill 27 has a symbol
+PASS Paired warrior icons agree
+PASS Skill 18 has a symbol
+PASS Paired warrior icons agree
+PASS Skill 21 has a symbol
+PASS Paired warrior icons agree
+PASS Skill 2 has a symbol
+PASS Paired warrior icons agree
+PASS Skill 0 has a symbol
+PASS Paired warrior icons agree
+PASS Skill 4 has a symbol
+PASS Skill 5 has a symbol
+PASS Skill 6 has a symbol
+PASS Skill 7 has a symbol
+PASS Skill 4 has a symbol
+PASS Skill 5 has a symbol
+PASS Skill 6 has a symbol
+PASS Skill 28 has a symbol
+PASS Skill 4 has a symbol
+PASS Skill 5 has a symbol
+PASS Skill 6 has a symbol
+PASS Skill 29 has a symbol
+PASS Skill 8 has a symbol
+PASS Skill 9 has a symbol
+PASS Skill 10 has a symbol
+PASS Skill 11 has a symbol
+PASS Skill 32 has a symbol
+PASS Skill 33 has a symbol
+PASS Skill 34 has a symbol
+PASS Skill 35 has a symbol
+PASS Skill 36 has a symbol
+PASS Skill 37 has a symbol
+PASS Skill 38 has a symbol
+PASS Skill 39 has a symbol
+PASS Skill 40 has a symbol
+PASS Skill 41 has a symbol
+PASS Skill 42 has a symbol
+PASS Skill 43 has a symbol
+PASS Each distinct ability has its own tile outside the item row
+PASS Skill 0 has its own inspect region
+PASS Skill 1 has its own inspect region
+PASS Skill 2 has its own inspect region
+PASS Skill 3 has its own inspect region
+PASS Solo hides connection settings
+PASS Opening screen skips team and race decisions
+PASS Practice and a full bot match are both one click away
+PASS Done keeps chosen team and race
+PASS Arrow shortcut shows the change in Customize
+PASS Escape returns to the role overview
+PASS Join reveals the host address
+PASS Empty address keeps the lobby open
+PASS Host hides the address
+PASS Host defaults to invite only
+PASS Open hosting is optional
+PASS Host can restore invite-only admission
+PASS Arrow keys wrap role selection
+PASS Preview role 0 lineage 0
+PASS Preview role 0 lineage 1
+PASS Preview role 0 lineage 2
+PASS Preview role 0 lineage 3
+PASS Lineage navigation wraps
+PASS Preview role 1 lineage 0
+PASS Preview role 1 lineage 1
+PASS Preview role 1 lineage 2
+PASS Lineage navigation wraps
+PASS Preview role 2 lineage 0
+PASS Preview role 2 lineage 1
+PASS Preview role 2 lineage 2
+PASS Preview role 2 lineage 3
+PASS Lineage navigation wraps
+PASS Preview role 3 lineage 0
+PASS Preview role 3 lineage 1
+PASS Preview role 3 lineage 2
+PASS Lineage navigation wraps
+Old Era Attack solo slot 6
+PASS Enter starts chosen role and banner
+PASS Inspect mode blocks aim and spells
+PASS Inspection suppresses held controls
+PASS Release F1 returns to cursor targeting
+PASS Escape dismisses inspection before pause
+PASS Wizard follows with a visible pointer
+PASS Compact HUD is the gameplay default
+PASS Compact skill fits the bar
+PASS Compact skill fits the bar
+PASS Compact skill fits the bar
+PASS Compact skill fits the bar
+PASS Compact map omits the legend
+PASS F7 restores detailed controls
+PASS F7 reduces HUD clutter
+PASS Roster blocks movement and attacks
+PASS Roster close button resumes control
+PASS Roster replaces tactical map
+PASS Escape dismisses roster before match menu
+PASS Esc freezes solo simulation
+PASS Menu blocks combat abilities
+PASS Pause menu restores full HUD
+PASS Music level leaves other audio enabled
+PASS Audio and graphics controls
+PASS Leaving requires confirmation
+PASS Stay returns to match menu
+PASS Resume restores live play
+PASS Online menu leaves simulation running
+Old Era Attack solo slot 6
+PASS Play again creates a fresh match
+PASS Leave returns to the hall
+PASS Escape cancels reconnect and clears ticket
+PASS Reconnect deadline returns to menu
+Old Era Attack solo slot 4
+PASS HUD toggle does not move Warrior
+PASS Hidden shop rows release the battlefield
+PASS Compact bag opens upgrades without changing layout
+PASS Shop tile 0 accepts clicks
+PASS Shop tile 1 accepts clicks
+PASS Shop tile 2 accepts clicks
+PASS Shop respects gold and preserves slot order
+Old Era Attack solo slot 7
+PASS Distinct tile and icon for production 0
+PASS Distinct tile and icon for production 1
+PASS Distinct tile and icon for production 2
+PASS Distinct tile and icon for production 3
+PASS Distinct tile and icon for production 4
+PASS Distinct tile and icon for production 5
+PASS Distinct tile and icon for production 6
+PASS Distinct tile and icon for production 7
+PASS Distinct tile and icon for production 8
+PASS Distinct tile and icon for production 9
+PASS Locked archer explains price and missing armory
+PASS Inspecting a building never queues it
+PASS Armory tile starts placement after inspection
+PASS King starts with trays folded
+PASS Compact King retains army buttons
+PASS Squad button fits army strip 0
+PASS Squad button fits army strip 1
+PASS Squad button fits army strip 2
+PASS Squad button fits army strip 3
+PASS Shorter command panel releases battlefield clicks
+PASS Shorter population panel releases battlefield clicks
+PASS Compact production tile fits
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Compact production tile fits
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Compact production tile fits
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Compact production tile fits
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Compact production tile fits
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Compact production tile fits
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Compact production tile fits
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Compact production tile fits
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Compact production tile fits
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Compact production tile fits
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Compact production tile fits
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Compact production tile fits
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Compact production tile fits
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Compact production tile fits
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Each tool has its own target
+PASS Hidden economy panel releases the field
+PASS Chat opens from the shortcut strip
+PASS Shift-click opens all chat

@@ -1,0 +1,62 @@
+def oak(autumn,backdrop=False):
+    # Model a branching scaffold. Joint 4 marks leaf sprays with per-corner UVs.
+    rng=random.Random(31+int(autumn)*753+int(backdrop)*34)
+    R=rng.uniform
+    up=Vector((0,1,0))
+    bark=['493930','604b39','534338','483831','534134']
+    leaves=['913f1e','b35520','c16a23','d48b32','d39b43'] if autumn else ['304831','485c32','566930','677540','828842']
+    def radial(a): return Vector((cos(a),0,sin(a)))
+    def limb(a,b,r,t,n=6):
+        axis=(b-a).normalized()
+        i=axis.orthogonal().normalized()
+        j=i.cross(axis)
+        s=len(v)
+        for origin,width in [(a,r),(b,t)]:
+            for k in range(n):
+                angle=tau*k/n
+                p=origin+(i*cos(angle)+j*sin(angle))*width*R(.91,1.09)
+                v.append(tuple(round(c,4) for c in p))
+        for k in range(n):
+            l=(k+1)%n
+            face(rng.choice(bark),[s+k,s+n+k,s+n+l,s+l])
+    def spray(p,d,w,hue):
+        d=d.normalized()
+        across=d.orthogonal().normalized()
+        across=(across*cos(w*38)+across.cross(d)*sin(w*38))*w*.58
+        s=len(v)
+        for q in [p-across*.66,p+across*.66,p+across+d*w,p-across+d*w]:
+            v.append(tuple(round(c,4) for c in q))
+        joints[len(f)]=4
+        face(hue,[s,s+1,s+2,s+3])
+    trunk=[Vector((0,-.09,0)),Vector((.06,.42,.01)),Vector((-.07,1.52,-.05)),Vector((.12,2.45,-.1)),Vector((.03,3.5,.15)),Vector((-.15,4.7,.18)),Vector((.2,5.65,.08))]
+    radii=[.54,.34,.263,.207,.154,.095,.025]
+    for j in range(6): limb(trunk[j],trunk[j+1],radii[j]*1.15,radii[j+1],9)
+    if not backdrop:
+        for i in range(9):
+            d=radial(2.4*i)
+            limb(trunk[1]+d*.12,d*R(.72,1.13)-up*.075,.2,.055)
+    count=12 if backdrop else 19
+    for i in range(count):
+        t=i/(count-1)
+        a=i*2.4+R(-.35,.35)
+        d=radial(a)
+        h=1.62+t*3.42
+        origin=trunk[1] if h<1.52 else trunk[2].lerp(trunk[3],(h-1.52)/.93)
+        if h>2.45: origin=trunk[3].lerp(trunk[4],(h-2.45)/1.05)
+        if h>3.5: origin=trunk[4].lerp(trunk[5],(h-3.5)/1.2)
+        reach=(1.56-.95*t*t)*R(.77,1.24)
+        elbow=origin+d*reach*.49+up*R(.38,.77)
+        end=origin+d*reach+up*R(.61,1.14)
+        limb(origin,elbow,.135-.07*t,.08-.035*t)
+        limb(elbow,end,.091-.04*t,.024)
+        forks=3 if backdrop else 6
+        for j in range(forks):
+            ray=radial(a+j*2.4)
+            base=elbow.lerp(end,R(.27,1.))
+            tip=base+ray*R(.29,.74)+up*R(.04,.66)
+            if not backdrop: limb(base,tip,.043,.009,4)
+            for l in range(4 if backdrop else 6):
+                axis=radial(l*2.4+j)+ray*.46+up*R(-.8,1.3)
+                color=leaves[max(0,min(4,int((tip.y-2)*.81+R(-1.25,1.4))))]
+                spray(tip-axis*.16,axis,R(.84,1.34) if backdrop else R(.55,1.),color)
+

@@ -1,0 +1,15 @@
+diff --git a/gait.gd b/gait.gd
+index 12d2c80..2ddebe8 100644
+--- a/gait.gd
++++ b/gait.gd
+@@ -165,7 +165,9 @@ func pose(unit,delta_pos:Vector3,dt:float,overlay):
+  var settle=pulse(.24-landing,0.,.064,.24)
+  var tuck=smoothstep(0.,.58,air)
+  if champion_rig:
+-  champion_rig.animate(self,distance,overlay,clampf(unit.hit/.13,0.,1.),duck,air,settle)
++  var spell=unit.get("spell",{})
++  var seated=unit.k=="wizard" and spell.has("pulses") and spell.get("slot")==2
++  champion_rig.animate(self,distance,overlay,clampf(unit.hit/.13,0.,1.),duck,air,settle,seated)
+   return (footfall and air<=0.) or landed
+  var ground=1.-tuck
+  var breath=sin(breath_time)*.012*(1.-pace)

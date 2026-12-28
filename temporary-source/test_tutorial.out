@@ -1,0 +1,45 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+Crownfall solo slot 0
+PASS Paused opening for role 0
+PASS Map study
+PASS Movement
+PASS Blocked action ignored
+PASS First role action
+PASS Second role action
+PASS Escort
+PASS Continue match
+Crownfall solo slot 5
+PASS Paused opening for role 1
+PASS Map study
+PASS Movement
+PASS Blocked action ignored
+PASS First role action
+PASS Second role action
+PASS Escort
+PASS Continue match
+Crownfall solo slot 2
+PASS Paused opening for role 2
+PASS Map study
+PASS Movement
+PASS Blocked action ignored
+PASS First role action
+PASS Second role action
+PASS Escort
+PASS Continue match
+Crownfall solo slot 7
+PASS Paused opening for role 3
+PASS Map study
+PASS Movement
+PASS Blocked action ignored
+PASS First role action
+PASS Second role action
+PASS Escort
+PASS Continue match
+Crownfall solo slot 7
+PASS Skip resumes simulation
+Crownfall solo slot 7
+Crownfall solo slot 7
+PASS Normal solo stays independent

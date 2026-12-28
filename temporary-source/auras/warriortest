@@ -1,0 +1,57 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Aura includes troops and heroes on its edge
+PASS siege excluded from aura
+PASS villager excluded from aura
+PASS tower excluded from aura
+PASS wall excluded from aura
+PASS No self or enemy aura
+PASS Vanguard rewards coordinated focus and gets support credit
+PASS Vanguard stops at half health
+PASS Vanguard cannot amplify attacks outside the formation
+PASS Summons use their own position before credit goes to the caster
+PASS Buildings are immune to focus bonuses
+PASS Sunlight picks the lowest health fraction once per hit
+PASS Sunlight helps a wounded hero and skips corpses
+PASS Sunlight stops at half health
+PASS Stonewarden protects allies from distant hits and halves slows
+PASS Close attacks bypass Stone Veil
+PASS Leaving range removes both passives immediately
+PASS Blood Hunt starts strictly below one quarter health
+PASS A fallen Warrior provides no bonuses
+PASS Warrior is independent of the King
+PASS Replacement inherits race
+PASS Invalid choices rejected
+PASS Buildings give no Momentum
+PASS Basic attacks fill Momentum
+PASS A miss preserves Momentum
+PASS Empowered Cleave extends reach and damage
+PASS Cooldown prevents repeat
+PASS Iron skin protects Vanguard
+PASS Quake centered on caster
+PASS Momentum expires out of combat
+PASS Empowered Siphon heals the party
+PASS Healing grants assist credit
+PASS War cry only aids allies
+PASS Sunfall respects cast range
+PASS Empowered Crush shields and slows
+PASS Slow reduces walking speed by 40%
+PASS Bulwark has a limited radius
+PASS Fault line gives time to dodge
+PASS Fault line applies control on impact
+PASS Rend rewards wounded targets and caps healing
+PASS Frenzy doubles basic attack speed
+PASS Ruin checks health on impact
+PASS Death clears Momentum and Frenzy
+PASS Chase selects a visible enemy
+PASS Retreating breaks chase
+PASS Vanguard rush distance and no mana cost
+PASS Vanguard rush cooldown
+PASS Sun Knight rush distance and no mana cost
+PASS Sun Knight rush cooldown
+PASS Stonewarden rush distance and no mana cost
+PASS Stonewarden rush cooldown
+PASS Reaver rush distance and no mana cost
+PASS Reaver rush cooldown

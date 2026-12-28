@@ -1,0 +1,77 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Tower fire matches starter rifle with wider scouting
+PASS Tower spots distant enemies in team snapshots
+PASS Tower sight ends outside 60 m
+PASS Scouting beyond attack range does not fire
+PASS Tower fires at the rifle boundary
+PASS Tower stops upgraded sniper shots without taking damage
+PASS Delayed orb still damages tower after switching to sniper
+PASS Gate stays immune after assault unlock
+PASS Starter rifle still damages the gate
+PASS Visible tower reports crew health without private archer orders
+PASS Public gate objective hides crew behind fog
+PASS Aimed Star rifle shot removes the sentry and preserves the gate
+PASS Vacant tower damage flash expires
+PASS Empty gate cannot fire or scout at range
+PASS Equipment keys cannot spend gold
+PASS FPS key bindings
+PASS Only the Shooter has equipment commands and no direct throw RPC
+PASS A single trigger respects the fire interval
+PASS Recharge started
+PASS Swap cancels recharge and draw blocks fire
+PASS Separate ammo with shared recovery across switches
+PASS Only the active cell refills
+PASS Empty trigger begins a reload
+PASS Wheel wraps backwards
+PASS Wheel wraps forwards
+PASS Utility uses the selected slot then returns to a gun
+PASS Equipping again cannot reset utility cooldown
+PASS Crouch lowers perspective and speed
+PASS Midair jump ignored
+PASS Landing and expired stance input
+PASS Shift increases travel speed
+PASS A crouched player clears a high ray
+PASS Standing at the same position is exposed
+PASS Visible pose replicates without disclosing enemy ammo
+PASS Death clears transients
+PASS King can join with a different race
+PASS Replacement inherits the Shooter
+PASS Invalid choices rejected
+PASS Two hits prime Sunmark
+PASS Charge expires
+PASS Three hits mark the enemy
+PASS Sunmark softens return damage against the marking Shooter
+PASS Sunmark does not protect the whole team
+PASS Unmarked enemies still deal full damage
+PASS Ally benefits from mark
+PASS Neutral pressure gets no Sunmark bonus
+PASS Sunmark protection ends when the mark expires
+PASS Mark expires
+PASS Rally counts another ally at its edge
+PASS Rally only hastens nearby allies
+PASS Prism requires funds
+PASS Prism grants gear health exactly once
+PASS Prism is unique and costs 100
+PASS Prism charges in two hits
+PASS Kill grants gold without XP
+PASS Death clears charge
+PASS Renewal restores health and speed
+PASS Renewal saves team heal when no ally is hurt
+PASS Renewal picks lowest health fraction within 15 m
+PASS Renewal earns support credit
+PASS Only ally healing has a cooldown
+PASS Renewal recharges and skips fallen heroes
+PASS Slipstep follows aim
+PASS Cooldown prevents second dash
+PASS Movement overrides aim and trees stop the dash
+PASS Blocked dash keeps cooldown ready
+PASS Structures do not build charge
+PASS Stoneguard refreshes without stacking
+PASS Excess damage reaches health
+PASS Haven count excludes caster, buildings and enemies
+PASS Haven protects allies inside only
+PASS Haven stays at cast position
+PASS Haven expires

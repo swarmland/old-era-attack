@@ -1,0 +1,33 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+1199 ms 1215 searches 31 routes 1 grids 1 bodies 169
+2399 ms 1103 searches 63 routes 4 grids 4 bodies 163
+3599 ms 1005 searches 89 routes 0 grids 0 bodies 166
+4799 ms 964 searches 110 routes 0 grids 0 bodies 162
+5999 ms 925 searches 142 routes 4 grids 4 bodies 162
+7199 ms 881 searches 164 routes 0 grids 0 bodies 165
+8399 ms 960 searches 194 routes 1 grids 1 bodies 162
+9599 ms 982 searches 220 routes 5 grids 2 bodies 159
+10799 ms 935 searches 234 routes 1 grids 1 bodies 157
+11999 ms 936 searches 250 routes 2 grids 2 bodies 158
+13199 ms 905 searches 266 routes 4 grids 4 bodies 156
+14399 ms 1018 searches 286 routes 6 grids 3 bodies 157
+15599 ms 897 searches 314 routes 5 grids 3 bodies 158
+16799 ms 891 searches 338 routes 5 grids 3 bodies 158
+17999 ms 941 searches 361 routes 4 grids 3 bodies 158
+19199 ms 879 searches 386 routes 5 grids 4 bodies 158
+20399 ms 913 searches 410 routes 3 grids 2 bodies 159
+21599 ms 913 searches 436 routes 3 grids 3 bodies 156
+22799 ms 921 searches 462 routes 4 grids 5 bodies 158
+23999 ms 969 searches 490 routes 6 grids 5 bodies 158
+25199 ms 979 searches 520 routes 9 grids 5 bodies 158
+26399 ms 995 searches 548 routes 8 grids 5 bodies 156
+27599 ms 938 searches 573 routes 6 grids 5 bodies 156
+28799 ms 946 searches 606 routes 7 grids 5 bodies 158
+29999 ms 1047 searches 628 routes 7 grids 5 bodies 160
+31199 ms 1198 searches 651 routes 6 grids 5 bodies 156
+32399 ms 1246 searches 677 routes 5 grids 2 bodies 158
+33599 ms 1034 searches 766 routes 6 grids 2 bodies 153
+33795 ms 236 searches 774 routes 4 grids 2 bodies 154

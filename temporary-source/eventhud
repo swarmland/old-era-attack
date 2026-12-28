@@ -1,0 +1,43 @@
+func events(sim,a):
+ var mid=size.x/2
+ var s=sim.shrine
+ var x=mid-176
+ var side="North" if s.p.y<0 else "South"
+ var heading=side+" shrine"
+ var c=GOLD
+ var state="Opens in %ds"%ceili(s.opens-sim.clock)
+ if s.owner>=0:
+  c=TEAMS[s.owner]
+  state=("Tide" if s.owner==0 else "Ember")+" secured"
+ elif sim.shrine_open():
+  if absf(s.progress)>.01: c=TEAMS[0] if s.progress>0 else TEAMS[1]
+  state=("Contested" if s.contested else "Hold for 4s")+"   ·   %ds"%ceili(s.closes-sim.clock)
+ frame(x,94,352,46)
+ diamond(x+22,115,9,c)
+ diamond(x+22,115,4,INK)
+ label(x+42,121,heading,18,IVORY,title)
+ label(x+264,121,state,15,c,bold,true)
+ if sim.shrine_open():
+  bar(x+5,133,342,4,absf(s.progress)/sim.HOLD_SECONDS,c)
+ for j in sim.feed.size():
+  var event=sim.feed[j]
+  var y=267+j*34
+  box(size.x-358,y,338,30,Color("071824dc"))
+  box(size.x-358,y,4,30,TEAMS[event[1]])
+  label(size.x-345,y+20,event[0],14,TEAMS[event[1]],bold)
+ var action="B   Recall"
+ if not sim.has(a.t,"palace"): action="Palace lost"
+ elif a.return_cd>0: action="B   %ds"%ceili(a.return_cd)
+ if a.recall>0:
+  action="B   Cancel"
+  frame(mid-170,size.y-254,340,52)
+  label(mid,size.y-229,"Recalling   ·   %.1fs"%a.recall,17,IVORY,bold,true)
+  bar(mid-150,size.y-219,300,6,1.-a.recall/sim.RECALL_SECONDS,TEAMS[a.t])
+ box(mid-496,size.y-169,119,29,INK)
+ label(mid-437,size.y-149,action,15,GOLD if a.return_cd==0 else FAINT,bold,true)
+ for strike in sim.strikes:
+  if sim.u[strike.source].t==a.t or strike.p.distance_to(a.p)>strike.r+a.r: continue
+  box(mid-113,size.y*.5+55,226,36,Color("691f20ed"))
+  label(mid,size.y*.5+79,"MOVE   ·   %.1fs"%maxf(0.,strike.ends-sim.clock),18,IVORY,bold,true)
+  break
+

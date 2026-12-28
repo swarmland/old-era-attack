@@ -1,0 +1,14 @@
+Judging impact scars and displaced material only (excluding HUD, unit poses, and camera framing):
+
+**First-person — Pick: A (A: 6/10, B: 5/10)**
+B adds real 3D crater depth, but up close its scale and material regression breaks realism. At 1.25s ([Bfirstsmoke.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/turfAB291a/Bfirstsmoke.png)), rim chunks are oversized, faceted pale tan wedges (foreground right rivals a soldier's torso) with boxy blocks sitting cleanly on intact grass and dirt near the muzzle. At 3.2s ([Bfirstscar.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/turfAB291a/Bfirstscar.png)), cooling exposes bright sunlit sandstone-like boulders clashing with dark scorched turf. A ([Afirstsmoke.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/turfAB291a/Afirstsmoke.png), [Afirstscar.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/turfAB291a/Afirstscar.png)) blends better into grass and dirt, though it feels too flat: glowing lava pads cool to dull pink-grey scabs, the front-left shard looks wafer-thin and lifted, and tiny ember chips lack contact shadows.
+
+**Hero-follow — Pick: Tie (A: 6/10, B: 6/10)**
+At 1.25s ([Bherosmoke.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/turfAB291a/Bherosmoke.png)), B's raised rim and lit crevices sell recessed depth better than A's flat molten patches ([Aherosmoke.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/turfAB291a/Aherosmoke.png)). By 3.2s, A flattens into a soot smudge with pasted crust pads ([Aheroscar.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/turfAB291a/Aheroscar.png)), while B becomes a bright beige rock ring with stray tan chunks perched on untouched grass ([Bheroscar.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/turfAB291a/Bheroscar.png)).
+
+**Overhead — Pick: A (A: 7/10, B: 5/10)**
+At 1.25s ([Aarmysmoke.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/turfAB291a/Aarmysmoke.png)), A reads cleanly as a scorched grass blast and stays plausible—though flat—at 3.2s ([Aarmyscar.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/turfAB291a/Aarmyscar.png)). B's rim reads punchier at 1.25s ([Barmysmoke.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/turfAB291a/Barmysmoke.png)), but by 3.2s ([Barmyscar.png](file:///Users/nicco/Documents/ChatGPT/pewpew/.tmp/real/turfAB291a/Barmyscar.png)) the pale ring reads like a stone firepit echoing the nearby rock pond.
+
+**Top Two Fixes (keep B's depth, fix its regressions):**
+1. **Match turf substrate and char:** Replace B's bright sandy rock albedo with dark damp topsoil, charred inner faces, and singed grass roots so cooled mounds read as upturned sod.
+2. **Reduce scale and ground debris:** Shrink rim clods ~50%, break the circular stone-ring layout into irregular low berms, and add scorch/AO grounding under outer chips so none look dropped or floating.

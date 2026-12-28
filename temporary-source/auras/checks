@@ -1,0 +1,70 @@
+func check_auras():
+ var m=arena(0)
+ var leader=m.u[0]
+ var ally=m.u[1]
+ var enemy=m.u[4]
+ ally.p=Vector2.UP*8
+ var soldier=m.spawn("soldier",0,ally.p)
+ check(W.covers(leader,soldier) and W.covers(leader,ally),"Aura includes troops and heroes on its edge")
+ for kind in ["siege","villager","tower","wall"]:
+  check(not W.covers(leader,m.spawn(kind,0,ally.p)),kind+" excluded from aura")
+ check(not W.covers(leader,leader) and not W.covers(leader,enemy),"No self or enemy aura")
+ m.hurt(ally,enemy,100.)
+ check(enemy.hp==enemy.cap-106 and m.support[1].has(0),"Vanguard rewards coordinated focus and gets support credit")
+ enemy.hp=enemy.cap*.5
+ m.hurt(ally,enemy,100.)
+ check(enemy.hp==enemy.cap*.5-100,"Vanguard stops at half health")
+ enemy.hp=enemy.cap
+ enemy.p=Vector2.RIGHT*9
+ m.hurt(ally,enemy,100.)
+ check(enemy.hp==enemy.cap-100,"Vanguard cannot amplify attacks outside the formation")
+ enemy.p=Vector2.RIGHT
+ var pet=m.spawn("treant",0,ally.p)
+ pet.summoner=2
+ m.hurt(pet,enemy,100.)
+ check(enemy.hp==enemy.cap-206,"Summons use their own position before credit goes to the caster")
+ var tower=m.spawn("tower",1,enemy.p)
+ m.hurt(m.u[2],tower,100.)
+ check(tower.hp==tower.cap-100,"Buildings are immune to focus bonuses")
+ m=arena(1)
+ leader=m.u[0]
+ ally=m.u[2]
+ enemy=m.u[4]
+ ally.p=Vector2.UP*3
+ soldier=m.spawn("soldier",0,ally.p)
+ soldier.hp=12
+ ally.hp=500
+ m.basic_attack(leader,enemy,m.troop_stats(leader),true)
+ check(soldier.hp==16 and ally.hp==500,"Sunlight picks the lowest health fraction once per hit")
+ soldier.hp=0
+ m.basic_attack(leader,enemy,m.troop_stats(leader),true)
+ check(ally.hp==508 and m.support[2].has(0),"Sunlight helps a wounded hero and skips corpses")
+ ally.hp=ally.cap*.5
+ m.basic_attack(leader,enemy,m.troop_stats(leader),true)
+ check(ally.hp==ally.cap*.5,"Sunlight stops at half health")
+ m=arena(2)
+ ally=m.u[1]
+ ally.p=Vector2.ZERO
+ enemy=m.u[5]
+ enemy.p=Vector2.RIGHT*9
+ m.hurt(enemy,ally,100.)
+ check(ally.hp==ally.cap-92 and W.slow_factor(m,ally)==.8,"Stonewarden protects allies from distant hits and halves slows")
+ enemy.p=Vector2.RIGHT*8
+ m.hurt(enemy,ally,100.)
+ check(ally.hp==ally.cap-192,"Close attacks bypass Stone Veil")
+ ally.p=Vector2.UP*8.1
+ m.hurt(enemy,ally,100.)
+ check(ally.hp==ally.cap-292 and W.slow_factor(m,ally)==.6,"Leaving range removes both passives immediately")
+ m=arena(3)
+ leader=m.u[0]
+ ally=m.u[2]
+ ally.p=Vector2.UP*3
+ enemy=m.u[4]
+ enemy.hp=enemy.cap*.25
+ m.hurt(ally,enemy,100.)
+ m.hurt(ally,enemy,100.)
+ check(enemy.hp==enemy.cap*.25-208,"Blood Hunt starts strictly below one quarter health")
+ leader.hp=0
+ m.hurt(ally,enemy,100.)
+ check(enemy.hp==enemy.cap*.25-308,"A fallen Warrior provides no bonuses")
+

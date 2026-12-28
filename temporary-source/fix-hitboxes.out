@@ -1,0 +1,67 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+Old Era Attack solo slot 1
+PASS Camera origin matches authoritative shot start
+PASS Camera center ray matches authoritative aim vector
+PASS warrior race 0 rendered head +.08 registers headshot
+PASS warrior race 0 rendered head +.65 misses
+PASS warrior race 0 rendered torso registers body hit
+PASS warrior race 1 rendered head +.08 registers headshot
+PASS warrior race 1 rendered head +.65 misses
+PASS warrior race 1 rendered torso registers body hit
+PASS warrior race 2 rendered head +.08 registers headshot
+PASS warrior race 2 rendered head +.65 misses
+PASS warrior race 2 rendered torso registers body hit
+PASS warrior race 3 rendered head +.08 registers headshot
+PASS warrior race 3 rendered head +.65 misses
+PASS warrior race 3 rendered torso registers body hit
+PASS shooter race 0 rendered head +.08 registers headshot
+PASS shooter race 0 rendered head +.65 misses
+PASS shooter race 0 rendered torso registers body hit
+PASS shooter race 1 rendered head +.08 registers headshot
+PASS shooter race 1 rendered head +.65 misses
+PASS shooter race 1 rendered torso registers body hit
+PASS shooter race 2 rendered head +.08 registers headshot
+PASS shooter race 2 rendered head +.65 misses
+PASS shooter race 2 rendered torso registers body hit
+PASS wizard race 0 rendered head +.08 registers headshot
+PASS wizard race 0 rendered head +.65 misses
+PASS wizard race 0 rendered torso registers body hit
+PASS wizard race 1 rendered head +.08 registers headshot
+PASS wizard race 1 rendered head +.65 misses
+PASS wizard race 1 rendered torso registers body hit
+PASS wizard race 2 rendered head +.08 registers headshot
+PASS wizard race 2 rendered head +.65 misses
+PASS wizard race 2 rendered torso registers body hit
+PASS wizard race 3 rendered head +.08 registers headshot
+PASS wizard race 3 rendered head +.65 misses
+PASS wizard race 3 rendered torso registers body hit
+PASS king race 0 rendered head +.08 registers headshot
+PASS king race 0 rendered head +.65 misses
+PASS king race 0 rendered torso registers body hit
+PASS king race 1 rendered head +.08 registers headshot
+PASS king race 1 rendered head +.65 misses
+PASS king race 1 rendered torso registers body hit
+PASS king race 2 rendered head +.08 registers headshot
+PASS king race 2 rendered head +.65 misses
+PASS king race 2 rendered torso registers body hit
+PASS shooter race 0 crouch rendered head +.08 registers headshot
+PASS shooter race 0 crouch rendered head +.65 misses
+PASS shooter race 0 prone rendered head +.08 registers headshot
+PASS shooter race 0 prone rendered head +.65 misses
+PASS shooter race 0 jump rendered head +.08 registers headshot
+PASS shooter race 0 jump rendered head +.65 misses
+PASS shooter race 1 crouch rendered head +.08 registers headshot
+PASS shooter race 1 crouch rendered head +.65 misses
+PASS shooter race 1 prone rendered head +.08 registers headshot
+PASS shooter race 1 prone rendered head +.65 misses
+PASS shooter race 1 jump rendered head +.08 registers headshot
+PASS shooter race 1 jump rendered head +.65 misses
+PASS shooter race 2 crouch rendered head +.08 registers headshot
+PASS shooter race 2 crouch rendered head +.65 misses
+PASS shooter race 2 prone rendered head +.08 registers headshot
+PASS shooter race 2 prone rendered head +.65 misses
+PASS shooter race 2 jump rendered head +.08 registers headshot
+PASS shooter race 2 jump rendered head +.65 misses

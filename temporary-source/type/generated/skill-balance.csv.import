@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://b2ahb5j2h4bxn"
+
+[deps]
+
+files=["res://skill-balance.role.translation", "res://skill-balance.lineage.translation", "res://skill-balance.lineage.translation", "res://skill-balance.level.translation", "res://skill-balance.swapped.translation", "res://skill-balance.previous.translation", "res://skill-balance.previous.translation", "res://skill-balance.current.translation", "res://skill-balance.current.translation"]
+
+source_file="res://skill-balance.csv"
+dest_files=["res://skill-balance.role.translation", "res://skill-balance.lineage.translation", "res://skill-balance.lineage.translation", "res://skill-balance.level.translation", "res://skill-balance.swapped.translation", "res://skill-balance.previous.translation", "res://skill-balance.previous.translation", "res://skill-balance.current.translation", "res://skill-balance.current.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

@@ -1,0 +1,123 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+PASS Training positions mirror despite unrelated spawns and buildings
+PASS Nine distinct muster positions cycle
+PASS Each city advances only for its own training orders
+PASS Tide villager rejects insufficient funds
+PASS Tide villager preview
+PASS Tide villager exact price
+PASS Tide villager direct recruitment
+PASS Tide villager insufficient food costs nothing
+PASS Tide soldier rejects insufficient funds
+PASS Tide soldier preview
+PASS Tide soldier exact price
+PASS Tide soldier direct recruitment
+PASS Tide soldier insufficient food costs nothing
+PASS Tide archer rejects insufficient funds
+PASS Tide archer preview
+PASS Tide archer exact price
+PASS Tide archer direct recruitment
+PASS Tide archer insufficient food costs nothing
+PASS Tide scout rejects insufficient funds
+PASS Tide scout preview
+PASS Tide scout exact price
+PASS Tide scout direct recruitment
+PASS Tide scout insufficient food costs nothing
+PASS Tide cavalry rejects insufficient funds
+PASS Tide cavalry preview
+PASS Tide cavalry exact price
+PASS Tide cavalry direct recruitment
+PASS Tide cavalry insufficient food costs nothing
+PASS Tide siege rejects insufficient funds
+PASS Tide siege checks secondary cost
+PASS Tide siege preview
+PASS Tide siege exact price
+PASS Tide siege direct recruitment
+PASS Tide siege insufficient food costs nothing
+PASS Tide armory rejects insufficient funds
+PASS Tide armory preview
+PASS Tide armory requires labor
+PASS Tide armory exact price
+PASS Tide armory direct recruitment
+PASS Tide stable rejects insufficient funds
+PASS Tide stable preview
+PASS Tide stable requires labor
+PASS Tide stable exact price
+PASS Tide stable direct recruitment
+PASS Tide academy rejects insufficient funds
+PASS Tide academy checks secondary cost
+PASS Tide academy preview
+PASS Tide academy requires labor
+PASS Tide academy exact price
+PASS Tide academy direct recruitment
+PASS Tide tower rejects insufficient funds
+PASS Tide tower checks secondary cost
+PASS Tide tower preview
+PASS Tide tower requires labor
+PASS Tide tower exact price
+PASS Tide tower direct recruitment
+PASS Tide farm rejects insufficient funds
+PASS Tide farm preview
+PASS Tide farm requires labor
+PASS Tide farm exact price
+PASS Tide farm direct recruitment
+PASS Ember villager rejects insufficient funds
+PASS Ember villager preview
+PASS Ember villager exact price
+PASS Ember villager direct recruitment
+PASS Ember villager insufficient food costs nothing
+PASS Ember soldier rejects insufficient funds
+PASS Ember soldier preview
+PASS Ember soldier exact price
+PASS Ember soldier direct recruitment
+PASS Ember soldier insufficient food costs nothing
+PASS Ember archer rejects insufficient funds
+PASS Ember archer preview
+PASS Ember archer exact price
+PASS Ember archer direct recruitment
+PASS Ember archer insufficient food costs nothing
+PASS Ember scout rejects insufficient funds
+PASS Ember scout preview
+PASS Ember scout exact price
+PASS Ember scout direct recruitment
+PASS Ember scout insufficient food costs nothing
+PASS Ember cavalry rejects insufficient funds
+PASS Ember cavalry preview
+PASS Ember cavalry exact price
+PASS Ember cavalry direct recruitment
+PASS Ember cavalry insufficient food costs nothing
+PASS Ember siege rejects insufficient funds
+PASS Ember siege checks secondary cost
+PASS Ember siege preview
+PASS Ember siege exact price
+PASS Ember siege direct recruitment
+PASS Ember siege insufficient food costs nothing
+PASS Ember armory rejects insufficient funds
+PASS Ember armory preview
+PASS Ember armory requires labor
+PASS Ember armory exact price
+PASS Ember armory direct recruitment
+PASS Ember stable rejects insufficient funds
+PASS Ember stable preview
+PASS Ember stable requires labor
+PASS Ember stable exact price
+PASS Ember stable direct recruitment
+PASS Ember academy rejects insufficient funds
+PASS Ember academy checks secondary cost
+PASS Ember academy preview
+PASS Ember academy requires labor
+PASS Ember academy exact price
+PASS Ember academy direct recruitment
+PASS Ember tower rejects insufficient funds
+PASS Ember tower checks secondary cost
+PASS Ember tower preview
+PASS Ember tower requires labor
+PASS Ember tower exact price
+PASS Ember tower direct recruitment
+PASS Ember farm rejects insufficient funds
+PASS Ember farm preview
+PASS Ember farm requires labor
+PASS Ember farm exact price
+PASS Ember farm direct recruitment

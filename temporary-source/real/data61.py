@@ -1,0 +1,9 @@
+fight='6 / 6 | 5 / 4 | 5 / 6 | 4 / 3 | 6 / 6'
+ride='4 / 4 | 6 / 6 | 5 / 4'
+cleanup=' and 61'
+observation='Both reviewers saw the incoming fire above the target. Persistent marks remained at 6 from both, and Claude still found the ash border repetitive. Neither considered the bodies convincingly grounded.'
+gem='5 / 6 / 6'
+cla='5 / 5.5 / 5'
+ui='8 / 7'
+vals=['7 / 6','4 / 4.5','5 / 5','6 / 5.5','Unrated','5 / 6.5','6 / 4','6 / 6.5','7 / 7','7 / 7']
+intro='Round 61 had no confirmed pair of 8s on the ten objectives. Both reviewers saw the ground impact, but disagreed about how legible the crater remained two seconds later. Neither could judge audio from the stills.'
