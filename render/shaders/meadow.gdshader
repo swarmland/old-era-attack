@@ -15,11 +15,9 @@ uniform vec4 bowls;
 uniform vec4 burns[4];
 uniform sampler2D sward : repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D turf_diff : repeat_enable,filter_linear_mipmap_anisotropic;
-uniform sampler2D turf_nor_gl : repeat_enable,filter_linear_mipmap;
 uniform sampler2D soil_diff : repeat_enable,filter_linear_mipmap_anisotropic;
-uniform sampler2D soil_nor_gl : repeat_enable,filter_linear_mipmap;
+uniform sampler2DArray ground_normals : repeat_enable,filter_linear_mipmap;
 uniform sampler2D pavers_diff : repeat_enable,filter_linear_mipmap_anisotropic;
-uniform sampler2D pavers_nor_gl : repeat_enable,filter_linear_mipmap;
 uniform sampler2D noise_map : repeat_enable,filter_linear_mipmap;
 float noise(vec2 uv){return texture(noise_map,uv).r;}
 void vertex(){p=(MODEL_MATRIX*vec4(VERTEX,1.)).xz;}
@@ -174,9 +172,9 @@ void fragment(){
  float damp_lip=1.-smoothstep(.015,.24,abs(shore-2.43+.085*(fine-.5)));
  land*=1.-.37*damp_lip;
  // Map the OpenGL tangent frame to the horizontal game plane.
- vec2 grass_n=texture(turf_nor_gl,turf_uv).rg*2.-1.;
- vec2 dirt_n=texture(soil_nor_gl,soil_uv).rg*2.-1.;
- vec2 rock_n=textureGrad(pavers_nor_gl,street_uv,sx,sy).rg*2.-1.;
+ vec2 grass_n=texture(ground_normals,vec3(turf_uv,1.)).rg*2.-1.;
+ vec2 dirt_n=texture(ground_normals,vec3(soil_uv,0.)).rg*2.-1.;
+ vec2 rock_n=textureGrad(ground_normals,vec3(street_uv,2.),sx,sy).rg*2.-1.;
  vec2 slope=(grass_n*turf_weight*.55+rock_n*stone_weight*1.07+dirt_n*(1.-turf_weight-stone_weight)*.71)*vec2(-1.,1.);
  // Bind the broad catchment to the same sun as the fine surface normals.
  vec2 drainage=(basin_map.gb-.5)*1.16;

@@ -3,7 +3,7 @@ render_mode cull_disabled;
 #include "res://render/shaders/fragment_motion.gdshaderinc"
 uniform sampler2D noise_map : repeat_enable,filter_linear_mipmap;
 uniform sampler2D soil_diff : repeat_enable,filter_linear_mipmap_anisotropic;
-uniform sampler2D soil_nor_gl : repeat_enable,filter_linear_mipmap;
+uniform sampler2DArray ground_normals : repeat_enable,filter_linear_mipmap;
 uniform sampler2D turf_diff : repeat_enable,filter_linear_mipmap;
 uniform sampler2D cliff_diff : repeat_enable,filter_linear_mipmap;
 uniform vec2 city_offset;
@@ -131,7 +131,7 @@ void fragment(){
  // bowl. Tilt the sampling plane slightly to keep striations on cuts.
  vec2 uv=ground.xz*.51+ground.y*vec2(.19,-.26);
  vec3 earth=texture(soil_diff,uv).rgb;
- vec2 grit=texture(soil_nor_gl,uv).rg*2.-1.;
+ vec2 grit=texture(ground_normals,vec3(uv,0.)).rg*2.-1.;
  float grain=dot(earth,vec3(.31,.57,.12));
  float vein=texture(noise_map,uv*.37).r;
  float fleck=texture(noise_map,uv*1.59).r;

@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode depth_draw_never, shadows_disabled;
 uniform sampler2D soil : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D noise_map : repeat_enable, filter_linear_mipmap;
-uniform sampler2D soil_nor_gl : repeat_enable, filter_linear_mipmap;
+uniform sampler2DArray ground_normals : repeat_enable, filter_linear_mipmap;
 uniform vec2 half_span;
 uniform bool working;
 uniform vec4 scaffold;
@@ -92,7 +92,7 @@ void fragment(){
  base=mix(base,vec3(.56,.49,.414)*(.68+.6*grit),lime*.71);
  base*=1.-.46*groove;
  ALBEDO=base*(1.-.49*max(sill,press))*(1.-.53*contact);
- NORMAL_MAP=texture(soil_nor_gl,world*.33).rgb;
+ NORMAL_MAP=texture(ground_normals,vec3(world*.33,0.)).rgb;
  NORMAL_MAP_DEPTH=1.14-.46*tread;
  AO=1.-.19*max(wet,press)-.38*contact;
  ROUGHNESS=.94-.29*max(wet,traffic*(1.-grit_mask));

@@ -55,7 +55,7 @@ func foundation_skirt(node,kind):
   paint.set_shader_parameter("scaffold",fit)
   paint.set_shader_parameter("noise_map",plinth_grain)
   Surfaces.bind(paint,"soil","res://art/surfaces/"+Surfaces.MAPS.soil+"_diff_1k.jpg")
-  Surfaces.bind(paint,"soil_nor_gl","res://art/surfaces/"+Surfaces.MAPS.soil+"_nor_gl_1k.jpg")
+  Surfaces.bind(paint,"ground_normals",Surfaces.GROUND_NORMALS)
   paint.render_priority=-4
   patch.material=paint
   skirts[fit]=patch
@@ -261,10 +261,7 @@ func _ready():
  scales.set_shader_parameter("scutes",Surfaces.read("res://art/surfaces/wyrm_scales.png"))
  enamel.set_shader_parameter("vault",landscape.vault)
  enamel.set_shader_parameter("skyline",landscape.skyline)
- Surfaces.bind(enamel,"wardrobe","res://art/wardrobe/materials.png")
- Surfaces.bind(enamel,"veterans","res://art/wardrobe/veterans.png")
- Surfaces.bind(enamel,"court","res://art/wardrobe/court.png")
- Surfaces.bind(enamel,"portraits","res://art/wardrobe/faces.png")
+ Surfaces.bind(enamel,"wardrobe",Surfaces.WARDROBE)
  Surfaces.bind_maps(enamel,["cliff","planks"])
  Surfaces.bind(enamel,"blocks_diff","res://art/surfaces/ashlar.png")
  Surfaces.bind(enamel,"blocks_nor_gl","res://art/surfaces/limestone.png")

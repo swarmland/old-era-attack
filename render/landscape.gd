@@ -27,7 +27,9 @@ func material(path):
  if path=="water":
   Surfaces.bind(m,"seabed","res://art/surfaces/"+Surfaces.MAPS.soil+"_diff_1k.jpg")
  if path=="meadow":
-  Surfaces.bind_maps(m,["turf","soil","pavers"])
+  for key in ["turf","soil","pavers"]:
+   Surfaces.bind(m,key+"_diff","res://art/surfaces/"+Surfaces.MAPS[key]+"_diff_1k.jpg")
+  Surfaces.bind(m,"ground_normals",Surfaces.GROUND_NORMALS)
   Surfaces.bind(m,"sward","res://art/surfaces/sward.png")
  if path in ["meadow","horizon","water"]:
   m.set_shader_parameter("vault",vault)

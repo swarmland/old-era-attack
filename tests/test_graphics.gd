@@ -435,9 +435,11 @@ func run():
   if level==0:
    var batch=world.formation.groups["soldier"+str(2*m.crowns[0].race)].multimesh
    check(batch.use_colors and batch.visible_instance_count>0,"Active soldier batches carry per-instance colours")
-  for slot in ["wardrobe","portraits","court","veterans"]:
-   var atlas=world.kit.king0.surface_get_material(0).get_shader_parameter(slot)
-   check(atlas.get_width()==256 if level==0 else atlas.get_width()>=1024,slot+" resolution matches tier")
+  var atlas=world.kit.king0.surface_get_material(0).get_shader_parameter("wardrobe")
+  check(atlas.get_layers()==4,"Character materials, veterans, court and portraits share one sampler")
+  check(atlas.get_width()==(256 if level==0 else 1254),"Character texture resolution matches tier")
+  var normals=world.meadow.get_shader_parameter("ground_normals")
+  check(normals.get_layers()==3 and normals.get_width()==(256 if level==0 else 1024),"Ground normal layers follow quality")
   check(world.meadow.get_shader_parameter("turf_diff").get_width()==(256 if level==0 else 1024),"Surface resolution matches tier")
   var field=world.meadow.get_shader_parameter("watershed")
   check(field==world.ocean.get_shader_parameter("watershed"),"Shallows and strand use the same coast")
@@ -448,7 +450,7 @@ func run():
   var fragment_map=disturbed.get_shader_parameter("cliff_diff")
   check(fragment_map!=null and fragment_map==world.kit.armory0.surface_get_material(0).get_shader_parameter("cliff_diff"),"Broken pavers share stone grain at tier "+str(level))
   check(disturbed.get_shader_parameter("city_offset")==world.meadow.get_shader_parameter("city_offset"),"Ejected stone follows the mirrored town offset")
-  for slot in ["soil_diff","soil_nor_gl","turf_diff"]:
+  for slot in ["soil_diff","ground_normals","turf_diff"]:
    var soil=disturbed.get_shader_parameter(slot)
    check(soil!=null and soil==world.meadow.get_shader_parameter(slot),"Displaced earth shares "+slot+" across tiers")
   var bed=world.meadow.get_shader_parameter("riverbed")
@@ -702,7 +704,7 @@ func check_magic_sight(world,m):
    var expected=256 if level==0 else (2048 if slot=="shingle" else 1024)
    var map=hill.get_shader_parameter(slot)
    check(map==debris.get_shader_parameter(slot) and map.get_width()==expected,"Live rock detail matches across both surfaces "+slot+" "+str(level))
-  for slot in ["soil_diff","soil_nor_gl","pavers_diff","turf_diff","turf_nor_gl","sward","watershed"]:
+  for slot in ["soil_diff","ground_normals","pavers_diff","turf_diff","sward","watershed"]:
    var map=world.meadow.get_shader_parameter(slot)
    check(map==hill.get_shader_parameter(slot) and map==debris.get_shader_parameter(slot),"Live summit retains meadow map "+slot+" "+str(level))
  world.quality(old_quality)
@@ -863,7 +865,7 @@ func check_settlement(world):
  world.foundation_skirt(node,"foundation")
  var ground=node.get_child(0)
  check(ground.mesh.material.get_shader_parameter("working") and ground.mesh.material.get_shader_parameter("soil")!=null,"Construction sites expose disturbed soil")
- check(ground.mesh.material.get_shader_parameter("soil_nor_gl")==world.meadow.get_shader_parameter("soil_nor_gl"),"The building apron reuses the terrain normal map")
+ check(ground.mesh.material.get_shader_parameter("ground_normals")==world.meadow.get_shader_parameter("ground_normals"),"The building apron reuses the terrain normal map")
  var pasture=world.pasture
  pasture.plots.append(Vector2(28,12))
  for paint in world.cover_materials:

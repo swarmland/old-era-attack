@@ -10,10 +10,7 @@ uniform sampler2D blocks_nor_gl : repeat_enable,filter_linear_mipmap_anisotropic
 uniform sampler2D planks_diff : repeat_enable,filter_linear_mipmap;
 uniform sampler2D planks_nor_gl : repeat_enable,filter_linear_mipmap;
 uniform sampler2D noise_map : repeat_enable,filter_linear_mipmap;
-uniform sampler2D court : repeat_disable,filter_linear_mipmap;
-uniform sampler2D wardrobe : repeat_disable,filter_linear_mipmap;
-uniform sampler2D veterans : repeat_disable,filter_linear_mipmap;
-uniform sampler2D portraits : repeat_disable,filter_linear_mipmap;
+uniform sampler2DArray wardrobe : repeat_disable,filter_linear_mipmap;
 uniform vec3 stride_drape = vec3(0.);
 varying vec3 local_pos;
 varying vec3 axis;
@@ -368,7 +365,7 @@ void fragment(){
   vec2 tile=vec2(mod(swatch-1.,2.),floor((swatch-1.)*.5));
   vec2 atlas=(tile+.046+.908*abs(fract(coord*.5)*2.-1.))*.5;
   float lod=clamp(log2(max(.001,length(fwidth(coord))*435.)),0.,5.);
-  vec3 fabric=textureLod(wardrobe,atlas,lod).rgb;
+  vec3 fabric=textureLod(wardrobe,vec3(atlas,0.),lod).rgb;
   if(swatch==1.) base=fabric*.96;
   if(swatch==2.){
    float gild=smoothstep(.01,.41,fabric.r-fabric.b);
@@ -389,7 +386,7 @@ void fragment(){
   if(UV.x>.5) coord=vec2(.5+p.x*1.34,.5+(1.018-p.y)*1.29);
   vec2 sample_uv=.5-abs(fract(.5*coord)*2.-1.);
   float mip=clamp(log2(max(.001,length(fwidth(coord))*265.)),0.,4.);
-  vec3 silk=textureLod(court,(tile+.5+.88*sample_uv)*.25,mip).rgb;
+  vec3 silk=textureLod(wardrobe,vec3((tile+.5+.88*sample_uv)*.25,2.),mip).rgb;
   float thread=smoothstep(.09,.35,silk.r-silk.b);
   metal=id>=12. && id!=14.?.81:.39*thread;
   base=silk*(1.09+.21*rough);
@@ -485,11 +482,11 @@ void fragment(){
    if(race==0.) uv.x+=.013;
    float mask=smoothstep(.083,.131,p.z)*(1.-smoothstep(.36,.452,abs(uv.x-.5)));
    mask*=smoothstep(.005,.095,uv.y)*(1.-smoothstep(.89,.987,uv.y));
-   vec3 face=texture(portraits,.5*(tile+clamp(uv,vec2(.02),vec2(.98)))).rgb;
+   vec3 face=texture(wardrobe,vec3(.5*(tile+clamp(uv,vec2(.02),vec2(.98))),3.)).rgb;
    if(COLOR.a<.966){
     vec2 veteran_uv=vec2(.5+p.x*5.91,(1.6589-p.y)*5.64+.227);
     if(race==1.) veteran_uv.y+=.022;
-    face=texture(veterans,.5*(tile+clamp(veteran_uv,vec2(.02),vec2(.98)))).rgb;
+    face=texture(wardrobe,vec3(.5*(tile+clamp(veteran_uv,vec2(.02),vec2(.98))),1.)).rgb;
    }
    ALBEDO=mix(ALBEDO,face,mask);
   }

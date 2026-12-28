@@ -1,14 +1,12 @@
 // Sample the underlying terrain at its original world coordinates.
 // The moving ground carries its tracks and stretches apart on steep grades.
-uniform sampler2D turf_nor_gl : repeat_enable, filter_linear_mipmap;
 uniform sampler2D soil_diff : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D pavers_diff : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D trails : repeat_disable,filter_linear;
 uniform sampler2D sward : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D watershed : repeat_disable,filter_linear_mipmap;
 uniform vec2 city_offset;
-uniform sampler2D pavers_nor_gl : repeat_enable,filter_linear_mipmap;
-uniform sampler2D soil_nor_gl : repeat_enable,filter_linear_mipmap;
+uniform sampler2DArray ground_normals : repeat_enable,filter_linear_mipmap;
 #include "res://render/shaders/grassland.gdshaderinc"
 
 vec3 lifted_ground(vec2 p,vec2 offset,vec3 cliff,vec3 axis,float apron,float debris,float fault,out float paving,inout vec3 normal){
@@ -108,8 +106,8 @@ vec3 lifted_ground(vec2 p,vec2 offset,vec3 cliff,vec3 axis,float apron,float deb
  land=mix(land,soil*vec3(.61,.49,.37),3.8*sod*(1.-intact_sod));
  // Preserve the relief in the mortar at the join. A sheared stone
  // breaks back to gravel before it can stretch into a vertical slab.
- vec2 paving_normal=texture(pavers_nor_gl,street).rg*2.-1.;
- vec2 earth_normal=texture(soil_nor_gl,course*.285).rg*2.-1.;
+ vec2 paving_normal=texture(ground_normals,vec3(street,2.)).rg*2.-1.;
+ vec2 earth_normal=texture(ground_normals,vec3(course*.285,0.)).rg*2.-1.;
  // The earth carries broken lengths of road up the low bank.
  // The last exposed courses disappear under soil at uneven heights.
  float erosion=.46*debris+.33*grain+.21*tuft_noise+.065*joint+.22*grade;
@@ -123,7 +121,7 @@ vec3 lifted_ground(vec2 p,vec2 offset,vec3 cliff,vec3 axis,float apron,float deb
  float surviving=max(salvage,(1.-smoothstep(.58,.78,erosion))*edge_hold);
  float remnants=road*loose*surviving*(1.-.85*fault);
  paving=remnants+intact;
- vec2 sod_normal=texture(turf_nor_gl,warped*.244).rg*2.-1.;
+ vec2 sod_normal=texture(ground_normals,vec3(warped*.244,1.)).rg*2.-1.;
  vec2 tilt=mix(.55*sod_normal,.71*earth_normal,bare);
  tilt=mix(tilt,1.07*paving_normal,max(intact,remnants));
  tilt+=(basin.gb-.5)*vec2(-1.16,1.16)*(.96*(1.-bare)+.28*fork);

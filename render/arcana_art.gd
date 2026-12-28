@@ -84,7 +84,7 @@ func bind_ground(world,mat):
  refresh_ground(world,mat)
 
 func refresh_ground(world,mat):
- for key in ["turf_diff","soil_diff","pavers_diff","pavers_nor_gl","soil_nor_gl","turf_nor_gl","sward","city_offset","trails","noise_map","watershed"]:
+ for key in ["turf_diff","soil_diff","pavers_diff","ground_normals","sward","city_offset","trails","noise_map","watershed"]:
   mat.set_shader_parameter(key,world.meadow.get_shader_parameter(key))
 
 func refresh_peaks(world):

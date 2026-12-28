@@ -167,8 +167,8 @@ func run():
     corners+=part.surface_get_array_index_len(0)
    check(vertices>0 and vertices<corners and corners>0,name+" shares corners across all ten articulated meshes")
  var material=world.kit.wizard0.surface_get_material(0)
- for slot in ["wardrobe","portraits"]:
-  check(material.get_shader_parameter(slot)!=null,"Character texture bound for "+slot)
+ var wardrobe=material.get_shader_parameter("wardrobe")
+ check(wardrobe!=null and wardrobe.get_layers()==4,"Character material includes the portrait layer")
  for team in 2:
   for race in 4:
    var heads=[world.MAGES[race]+str(team)]
